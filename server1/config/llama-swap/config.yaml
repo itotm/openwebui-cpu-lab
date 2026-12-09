@@ -1,0 +1,979 @@
+# llama-swap configuration (server1)
+healthCheckTimeout: 600
+globalTTL: 1800
+startPort: 10001
+sendLoadingState: true
+hooks:
+  on_startup:
+    preload:
+      - gemma-4-26b-a4b
+apiKeys:
+  - "${env.LLAMA_API_KEY}"
+
+macros:
+  ik: >
+    /home/user/src/ik_llama.cpp-c1ff7dc1/build/bin/llama-server
+    --host 127.0.0.1 --port ${PORT}
+    -t 6 -tb 20 --jinja
+  ik20: >
+    /home/user/src/ik_llama.cpp-c1ff7dc1/build/bin/llama-server
+    --host 127.0.0.1 --port ${PORT}
+    -t 20 -tb 20 --jinja
+  c16: -c 16384
+  c32: -c 32768
+  c128: -c 131072
+  mtp: --spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks
+  llm: /srv/modelli/llm
+  sd: >
+    nice -n 19 /home/user/src/stable-diffusion.cpp-1203/build/bin/sd-server
+    --listen-ip 127.0.0.1 --listen-port ${PORT}
+    --model-dir /srv/modelli/immagini -t 10
+  sdu: >
+    nice -n 19 /home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64/sd-server
+    --listen-ip 127.0.0.1 --listen-port ${PORT}
+    --model-dir /srv/modelli/immagini -t 20
+  img: /srv/modelli/immagini
+  tae: /srv/modelli/immagini/tae
+  upscaler: /srv/modelli/immagini/upscaler
+  sa3: >
+    nice -n 19 /home/user/src/sa3.cpp-0.2.8/build/bin/sa3-server
+    --host 127.0.0.1 --port ${PORT}
+    --models-dir /srv/modelli/musica/sa3 --threads 10
+  sdv: >
+    nice -n 19 /home/user/src/stable-diffusion.cpp-1203/build/bin/sd-server
+    --listen-ip 127.0.0.1 --listen-port ${PORT}
+    --model-dir /srv/modelli/video -t 10
+  vid: /srv/modelli/video
+  h3comuni: >
+    --vae /srv/modelli/video/h3/minimax_h3_video_vae_fp16.safetensors
+    --audio-vae /srv/modelli/video/h3/minimax_h3_audio_vae_fp32.safetensors
+    --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+  lc: >
+    env -u LLAMA_API_KEY /home/user/src/llama.cpp-v1.1.1/build/bin/llama-server
+    --host 127.0.0.1 --port ${PORT} -t 10 -tb 20 --jinja
+  janas: /home/user/src/janas-2026.12.01/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT}
+  acpp: >
+    nice -n 19 /home/user/src/audio.cpp-0.9.7/build/bin/audiocpp_server
+    --host 127.0.0.1 --port ${PORT} --backend cpu --threads 10
+  mus: /srv/modelli/musica
+
+routing:
+  router:
+    use: group
+    settings:
+      groups:
+        chat:
+          swap: true
+          exclusive: false
+          members:
+            - qwen4-35b-a3b
+            - qwen3-vl-30b-a3b-thinking
+            - qwen3.6-35b-a3b-abliterated
+            - gemma-4-26b-a4b
+            - janas-qwen3.6-35b-a3b
+            - qwen3.6-35b-a3b-documenti
+            - inkling-2-mini
+        immagini:
+          swap: true
+          exclusive: false
+          members:
+            - img-flux2-klein-4b
+            - img-flux2-klein-4b-tae
+            - img-z-image-turbo
+            - img-z-image-turbo-tae
+            - img-z-image-turbo-nsfw
+            - img-z-image-turbo-nsfw-tae
+            - img-flux2-klein-9b
+            - img-flux2-klein-9b-tae
+            - img-mage-flow-turbo
+            - img-qwen-image-2.1-turbo
+            - img-qwen-image-2.1-turbo-tae
+            - img-lustify-endgame
+            - img-lustify-endgame-tae
+            - img-realvisxl-v5-lightning
+            - img-realvisxl-v5-lightning-tae
+            - img-minimax-h3-image
+            - img-mage-flow-edit
+            - img-anima-turbo
+            - img-ernie-image-turbo
+            - img-iris-3b-turbo
+            - img-anima-turbo-12b
+            - img-moss-image
+            - img-wai-illustrious
+            - img-one-obsession
+            - img-nova-comic
+            - img-minimax-h3-2passi
+            - img-realarchvis
+            - img-ming-image
+            - img-beyond-reality
+        piccoli:
+          swap: false
+          exclusive: false
+          members:
+            - lfm2.5-8b-a1b
+            - hy-mt2-7b
+            - embeddinggemma-2
+        ingrandimento:
+          swap: false
+          exclusive: false
+          members:
+            - img-upscale
+        suoni:
+          swap: true
+          exclusive: false
+          members:
+            - audio-sa3-music
+            - audio-sa3-sfx
+            - audio-sa3-medium
+            - audio-magenta-rt2
+            - audio-moss-sfx
+            - audio-midasheng
+        video:
+          swap: true
+          exclusive: false
+          members:
+            - vid-h3-flash
+            - vid-h3-flash-ref
+            - vid-h3-pruned
+            - vid-ltx23-distilled
+        volti:
+          swap: true
+          exclusive: false
+          members:
+            - img-photomaker
+        utilita:
+          swap: false
+          exclusive: false
+          members:
+            - img-sfondo
+            - audio-tracce
+
+models:
+  qwen4-35b-a3b:
+    disableKeepAlives: true
+    name: "🐉 Qwen4 35B-A3B"
+    description: "Qwen4: code, analysis, tools, translations, long texts. Thinks before answering. Reads images. ~14 tokens/s, 32k context."
+    checkEndpoint: /health
+    cmd: >
+      ${ik20} ${c32} -np 1 -dple --spec-type mtp:n_max=1,p_min=0.0 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0
+      -m ${llm}/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf
+      --mmproj ${llm}/qwen4-35b-a3b/mmproj-F16.gguf
+  qwen3-vl-30b-a3b-thinking:
+    disableKeepAlives: true
+    name: "👁️ Qwen3-VL 30B-A3B Thinking"
+    description: "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~15 tokens/s, 32k context."
+    cmd: >
+      ${ik} ${c32} --reasoning-budget 4096 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0
+      -m ${llm}/qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf
+      --mmproj ${llm}/qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf
+  qwen3.6-35b-a3b-abliterated:
+    disableKeepAlives: true
+    name: "🔓 Qwen3.6 35B-A3B uncensored"
+    description: "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~18 tokens/s, 32k context."
+    cmd: >
+      ${ik} ${c32} --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf
+      --mmproj ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf
+  gemma-4-26b-a4b:
+    disableKeepAlives: true
+    name: "💎 Gemma 4 26B-A4B"
+    description: "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~21 tokens/s, 32k context."
+    ttl: 0
+    checkEndpoint: /health
+    cmd: >
+      ${ik} ${c32} --temp 0.7 --spec-type mtp:n_max=3,p_min=0.6 -m ${llm}/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
+      -md ${llm}/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf
+      --mmproj ${llm}/gemma-4-26b-a4b-qat/mmproj-F16.gguf
+  janas-qwen3.6-35b-a3b:
+    disableKeepAlives: true
+    name: "🏎️ Qwen3.6 35B-A3B"
+    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~27 tokens/s, 32k context."
+    checkEndpoint: /health
+    env:
+      - "JANAS_EXPERT_IO=buffered"
+    cmd: ${janas} --name janas-qwen3.6-35b-a3b --ctx 32768 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen3.6-35b-a3b-q4km.jns
+
+  qwen3.6-35b-a3b-documenti:
+    disableKeepAlives: true
+    name: "📄 Qwen3.6 35B-A3B · documents 128k"
+    description: "For long documents, up to about 100 pages (128k context): reading takes minutes (about 35 min for 90k tokens), then ~8 tokens/s. Thinks, reads images."
+    cmd: >
+      ${ik} ${c128} --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
+      --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
+
+  inkling-2-mini:
+    disableKeepAlives: true
+    name: "💻 Inkling 2 Mini 26B-A5B"
+    description: "Thinking Machines, for code. Reads images. ~7 tokens/s, 32k context."
+    cmd: >
+      ${ik} ${c32} --temp 0.7 --reasoning-budget 1536 -m ${llm}/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf
+      --mmproj ${llm}/inkling-2-mini/mmproj-F16.gguf
+  lfm2.5-8b-a1b:
+    disableKeepAlives: true
+    name: "💧 LFM2.5 8B-A1B"
+    description: "Small and very quick (Liquid AI, 1.5B active): writes the chat titles, tags and search queries of Open WebUI. Answers without thinking, text only. 16k context."
+    unlisted: true
+    cmd: >
+      ${ik} ${c16} --reasoning-budget 0 --temp 0.2 --repeat-penalty 1.05 -m ${llm}/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf
+  hy-mt2-7b:
+    disableKeepAlives: true
+    name: "🌍 Hy-MT2 7B translator"
+    description: "Tencent translator (33 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. 8k context."
+    cmd: >
+      ${lc} -c 8192 --temp 0.7 --top-p 0.6 --top-k 20 --repeat-penalty 1.05 -m ${llm}/hy-mt2/Hy-MT2-7B-UD-Q4_K_XL.gguf
+  embeddinggemma-2:
+    disableKeepAlives: true
+    name: "🧮 EmbeddingGemma 2"
+    description: "Embeddings for Open WebUI (documents and Knowledge), 300M, official llama.cpp."
+    unlisted: true
+    cmd: >
+      ${lc} --embedding -c 8192 -b 8192 -ub 8192 -m ${llm}/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf
+  img-flux2-klein-4b:
+    disableKeepAlives: true
+    name: "FLUX.2 klein 4B"
+    aliases:
+      - "✏️ FLUX.2 klein 4B - fast, edits (1m30)"
+      - "✏️ FLUX.2 klein 4B ✅ - fast, edits (1m30)"
+      - "✏️ FLUX.2 klein 4B · fast, edits · 1m30"
+      - "⭐ FLUX.2 klein 4B · everyday, edits · 1m30"
+      - "⭐ FLUX.2 klein 4B · 1m30 · edits"
+      - "⭐ FLUX.2 klein 4B · 1m50 · edits"
+      - "🖌 klein Watercolor"
+      - "🖌 klein Studio Portrait"
+      - "🖌 klein Pixel art"
+      - "🖌 klein Anime"
+      - "🖌 Watercolor (1m30)"
+      - "🖌 Studio portrait photo (1m30)"
+      - "🖌 Pixel art sprite (1m30)"
+      - "🖌 Anime illustration (1m30)"
+    description: "Images, fast and good for edits too: ~1 min 30 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512 --lora-model-dir ${img}/lora
+  img-flux2-klein-4b-tae:
+    disableKeepAlives: true
+    name: "FLUX.2 klein 4B · fast decode (TAE)"
+    aliases:
+      - "⏩ FLUX.2 klein 4B TAE - fast decode (1m20)"
+      - "⏩ FLUX.2 klein 4B TAE · fast decode · 1m20"
+      - "⏩ FLUX.2 klein 4B TAE · 1m20"
+      - "⏩ FLUX.2 klein 4B TAE · 1m40"
+      - "FLUX.2 klein 4B TAE · 1m40"
+    description: "Like klein 4B with fast decoding: ~1 min 20 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
+      --tae ${tae}/taef2/taef2.safetensors
+      --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-z-image-turbo:
+    disableKeepAlives: true
+    name: "Z-Image Turbo"
+    aliases:
+      - "📷 Z-Image - best photos (3m50)"
+      - "📷 Z-Image ✅ - best photos (3m50)"
+      - "📷 Z-Image · best photos · 3m50"
+      - "📷 Z-Image · 3m50 · best photos"
+      - "📷 Z-Image · 4m50 · best photos"
+      - "Z-Image · 4m50 · best photos"
+      - "🖌 Z-Image Vintage Comics"
+      - "🖌 Vintage American comic (3m50)"
+      - "🖌 Vintage American comic ✅ (3m50)"
+      - "🖌 Everyday realistic photo (3m50)"
+      - "🖌 35mm film photo (3m50)"
+      - "🖌 Cinematic movie still (3m50)"
+      - "🖌 Technicolor film look (3m50)"
+      - "🖌 Pratt-style watercolor comic (3m50)"
+    description: "Photorealistic images: ~3 min 50 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q4_0.gguf
+      --vae ${img}/z-image-turbo/ae.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512 --lora-model-dir ${img}/lora
+  img-z-image-turbo-tae:
+    disableKeepAlives: true
+    name: "Z-Image Turbo · fast decode (TAE)"
+    aliases:
+      - "⏩ Z-Image TAE - fast decode (3m40)"
+      - "⏩ Z-Image TAE · fast decode · 3m40"
+      - "⏩ Z-Image TAE · 3m40"
+      - "⏩ Z-Image TAE · 4m35"
+      - "Z-Image TAE · 4m35"
+    description: "Like Z-Image Turbo with fast decoding: ~3 min 40 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q4_0.gguf
+      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-z-image-turbo-nsfw:
+    disableKeepAlives: true
+    name: "Z-Image Turbo NSFW v2"
+    aliases:
+      - "🔞 Z-Image NSFW - explicit photos (3m50)"
+      - "🔞 Z-Image NSFW ✅ - explicit photos (3m50)"
+      - "🔞 Z-Image NSFW · explicit photos · 3m50"
+      - "🔞 Z-Image NSFW · 3m50"
+      - "🔞 Z-Image NSFW · 5m"
+    description: "Uncensored images (community version by lesliemore): ~3 min 50 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q4_0.gguf
+      --vae ${img}/z-image-turbo/ae.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-z-image-turbo-nsfw-tae:
+    disableKeepAlives: true
+    name: "Z-Image Turbo NSFW v2 · fast decode (TAE)"
+    aliases:
+      - "🔞 Z-Image NSFW TAE - explicit, fast decode (3m35)"
+      - "🔞 Z-Image NSFW TAE · explicit, fast decode · 3m35"
+      - "🔞 Z-Image NSFW TAE · 3m35"
+      - "🔞 Z-Image NSFW TAE · 4m45"
+    description: "Like Z-Image NSFW with fast decoding: ~3 min 35 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q4_0.gguf
+      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-flux2-klein-9b:
+    disableKeepAlives: true
+    name: "FLUX.2 klein 9B"
+    aliases:
+      - "🎨 FLUX.2 klein 9B - high quality (2m30)"
+      - "🎨 FLUX.2 klein 9B · high quality · 2m30"
+      - "🎨 FLUX.2 klein 9B · 2m30"
+      - "🎨 FLUX.2 klein 9B · 5m15"
+      - "FLUX.2 klein 9B · 5m15"
+      - "🖌 klein Fantasy"
+      - "🖌 klein Tuniques Bleues"
+      - "🖌 Fantasy illustration (2m30)"
+      - "🖌 Franco-Belgian comic (2m30)"
+      - "🖌 Ligne claire comic (2m30)"
+    description: "Images, quality on par with Z-Image: ~2 min 30 s at 768 px (non-commercial license)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512 --lora-model-dir ${img}/lora
+  img-flux2-klein-9b-tae:
+    disableKeepAlives: true
+    name: "FLUX.2 klein 9B · fast decode (TAE)"
+    aliases:
+      - "⏩ FLUX.2 klein 9B TAE - fast decode (2m25)"
+      - "⏩ FLUX.2 klein 9B TAE · fast decode · 2m25"
+      - "⏩ FLUX.2 klein 9B TAE · 2m25"
+      - "⏩ FLUX.2 klein 9B TAE · 5m"
+      - "FLUX.2 klein 9B TAE · 5m"
+    description: "Like klein 9B with fast decoding: ~2 min 25 s at 768 px (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf
+      --tae ${tae}/taef2/taef2.safetensors
+      --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-mage-flow-turbo:
+    disableKeepAlives: true
+    name: "Mage-Flow Turbo"
+    aliases:
+      - "🔤 Mage-Flow - lettering, quick (35s)"
+      - "🔤 Mage-Flow · lettering, quick · 35s"
+      - "🔤 Mage-Flow · 35s · lettering"
+      - "🔤 Mage-Flow · 55s · lettering"
+      - "Mage-Flow · 55s · lettering"
+    description: "Images with good prompt adherence and lettering: ~35 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf
+      --vae ${img}/mage-flow-turbo/mage_flow_vae_bf16.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-qwen-image-2.1-turbo:
+    disableKeepAlives: true
+    name: "Qwen-Image 2.1 Turbo"
+    aliases:
+      - "🏆 Qwen-Image 2.1 - top quality (5m40)"
+      - "🏆 Qwen-Image 2.1 ✅ - top quality (5m40)"
+      - "🏆 Qwen-Image 2.1 · top quality · 5m40"
+      - "🏆 Qwen-Image 2.1 · 5m40 · top"
+      - "Qwen-Image 2.1 · 5m40 · top"
+    description: "Images, the best open model (lettering, transparent background): ~5 min 40 s at 768 px (non-commercial)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
+      --vae ${img}/qwen-image-2.1-turbo/qwen_image_2.1_vae_bf16.safetensors
+      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
+      --sigmas qwen-image-2.1-turbo --sampling-method euler
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-qwen-image-2.1-turbo-tae:
+    disableKeepAlives: true
+    name: "Qwen-Image 2.1 Turbo · fast decode (TAE)"
+    aliases:
+      - "⏩ Qwen-Image 2.1 TAE - fast decode (5m15)"
+      - "⏩ Qwen-Image 2.1 TAE · fast decode · 5m15"
+      - "⏩ Qwen-Image 2.1 TAE · 5m15"
+      - "Qwen-Image 2.1 TAE · 5m15"
+    description: "Like Qwen-Image 2.1 with fast decoding: ~5 min 15 s at 768 px (non-commercial)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
+      --tae ${tae}/taeqi2_1/taeqi2_1.safetensors
+      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
+      --sigmas qwen-image-2.1-turbo --sampling-method euler
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-lustify-endgame:
+    disableKeepAlives: true
+    name: "LUSTIFY ENDGAME DMD2 (SDXL)"
+    aliases:
+      - "🔞 LUSTIFY - explicit photos, quick (50s)"
+      - "🔞 LUSTIFY · explicit photos, quick · 50s"
+      - "🔞 LUSTIFY · 50s"
+      - "🔞 LUSTIFY · 1m05"
+    description: "Uncensored photorealistic images, 8 steps, always 768x768: ~50 s"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
+      --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --type q4_0
+  img-lustify-endgame-tae:
+    disableKeepAlives: true
+    name: "LUSTIFY ENDGAME DMD2 (SDXL) · fast decode (TAE)"
+    aliases:
+      - "🔞 LUSTIFY TAE - explicit, fast decode (40s)"
+      - "🔞 LUSTIFY TAE · explicit, fast decode · 40s"
+      - "🔞 LUSTIFY TAE · 40s"
+      - "🔞 LUSTIFY TAE · 50s"
+    description: "Like LUSTIFY with fast decoding, always 768x768: ~40 s (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
+      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
+      --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --type q4_0
+  img-realvisxl-v5-lightning:
+    disableKeepAlives: true
+    name: "RealVisXL V5 Lightning (SDXL)"
+    aliases:
+      - "📷 RealVisXL - photos, quick (35s)"
+      - "📷 RealVisXL · photos, quick · 35s"
+      - "📷 RealVisXL · 35s · photos"
+      - "📷 RealVisXL · 50s · photos"
+      - "RealVisXL · 50s · photos"
+    description: "Photorealistic images, light censorship, 6 steps, always 768x768: ~35 s"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16-Q4_0.gguf
+      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
+  img-realvisxl-v5-lightning-tae:
+    disableKeepAlives: true
+    name: "RealVisXL V5 Lightning (SDXL) · fast decode (TAE)"
+    aliases:
+      - "⏩ RealVisXL TAE - fast decode (30s)"
+      - "⏩ RealVisXL TAE · fast decode · 30s"
+      - "⏩ RealVisXL TAE · 30s"
+      - "⏩ RealVisXL TAE · 40s"
+      - "RealVisXL TAE · 40s"
+    description: "Like RealVisXL with fast decoding, always 768x768: ~30 s (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16-Q4_0.gguf
+      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
+      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
+
+  img-minimax-h3-image:
+    disableKeepAlives: true
+    name: "MiniMax-H3-Image"
+    aliases:
+      - "🧷 MiniMax-H3-Image - references (2m40)"
+      - "🧷 MiniMax-H3-Image · references · 2m40"
+      - "🧷 MiniMax-H3-Image · 2m40 · references"
+      - "MiniMax-H3-Image · 2m40 · references"
+    description: "Images and edits with up to 16 references, 20B distilled to 6 steps. MiniMax H3-Image license (excludes the EU); ~2 min 40 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
+      --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors
+      --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --sampling-method euler --sigmas minimax-h3-image --cfg-scale 1.0 --steps 6 --rng cpu
+      -W 768 -H 768
+  img-mage-flow-edit:
+    disableKeepAlives: true
+    name: "Mage-Flow Edit Turbo"
+    aliases:
+      - "🪄 Mage-Flow Edit - edits (40s)"
+      - "🪄 Mage-Flow Edit · edits · 40s"
+      - "🪄 Mage-Flow Edit · 40s · edits"
+      - "🪄 Mage-Flow Edit · 45s · edits"
+      - "🪄 Mage-Flow Edit · 1m10 · edits"
+      - "Mage-Flow Edit · 1m10 · edits"
+      - "✏️ Mage-Flow Edit · 1m10 · edits"
+    description: "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo; ~40 s at 512 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf
+      --vae ${img}/mage-flow-turbo/mage_flow_vae_bf16.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --llm_vision ${img}/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-anima-turbo:
+    disableKeepAlives: true
+    name: "Anima Turbo 1.2"
+    aliases:
+      - "🌸 Anima Turbo 1.2 - anime, best (1m30)"
+      - "🌸 Anima Turbo 1.2 ✅ - anime, best (1m30)"
+      - "🌸 Anima Turbo 1.2 · anime, best · 1m30"
+      - "🌸 Anima Turbo · 1m25 · anime"
+      - "🌸 Anima Turbo · 3m05 · anime"
+      - "Anima Turbo · 3m05 · anime"
+      - "🎌 Anima Turbo · 3m05 · anime"
+    description: "Anime-style illustrations, Anima Turbo 1.2 (Q8_0), 8 steps; CircleStone non-commercial license; ~1 min 30 s at 768 px (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2-Q8_0.gguf
+      --vae ${img}/anima/qwen_image_vae.safetensors
+      --llm ${img}/anima/qwen_3_06b_base.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 8 -W 768 -H 768
+  img-ernie-image-turbo:
+    disableKeepAlives: true
+    name: "ERNIE-Image Turbo"
+    aliases:
+      - "📰 ERNIE-Image Turbo - long text (4m15)"
+      - "📰 ERNIE-Image Turbo · long text · 4m15"
+      - "📰 ERNIE-Image Turbo · 4m15 · long text"
+      - "📰 ERNIE-Image Turbo · 9m30 · long text"
+      - "ERNIE-Image Turbo · 9m30 · long text"
+    description: "Images with long text, posters and comics (Baidu, 8B), 8 steps; Apache 2.0; ~4 min 15 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/ernie-image-turbo/ernie-image-turbo-Q4_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-iris-3b-turbo:
+    disableKeepAlives: true
+    name: "Iris-3B Turbo"
+    aliases:
+      - "⭐ Iris-3B Turbo - everyday (2m40)"
+      - "⭐ Iris-3B Turbo · everyday · 2m40"
+      - "🔬 Iris-3B Turbo · 1024 px · 2m35"
+      - "🔬 Iris-3B Turbo · 2m35 · 1024"
+      - "🔬 Iris-3B Turbo · 4m20 · 1024"
+      - "Iris-3B Turbo · 4m20 · 1024"
+      - "🔲 Iris-3B Turbo · 4m20 · 1024"
+    description: "Images always at 1024x1024 (3B, no VAE), 4 steps; Apache 2.0; ~2 min 35 s"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "1024x1024"
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/iris/iris-3b-turbo-Q8_0.gguf
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --sampling-method euler --sigmas 1.0,0.938,0.833,0.625,0.0 --cfg-scale 1.0 --steps 4
+      -W 1024 -H 1024
+  img-anima-turbo-12b:
+    disableKeepAlives: true
+    name: "Anima Turbo 1.2b"
+    aliases:
+      - "🌸 Anima 1.2b - anime, flat (1m30)"
+      - "🌸 Anima 1.2b · anime, flat · 1m30"
+      - "🖌 Anima PC-98"
+      - "🖌 Anima Rutkowski"
+      - "🖌 Anima Painterly"
+      - "🖌 Anima Urasawa manga"
+      - "🖌 Retro PC-98 anime (1m30)"
+      - "🖌 Epic fantasy painting (1m30)"
+      - "🖌 Epic fantasy painting ✅ (1m30)"
+      - "🖌 Oil painting (1m30)"
+      - "🖌 Black and white manga (1m30)"
+    description: "Anime illustrations, Anima Turbo 1.2b (Q8_0), 8 steps; base of the Anima styles; CircleStone non-commercial license; ~1 min 30 s at 768 px (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2b-Q8_0.gguf
+      --vae ${img}/anima/qwen_image_vae.safetensors --llm ${img}/anima/qwen_3_06b_base.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 8 -W 768 -H 768 --lora-model-dir ${img}/lora
+  img-moss-image:
+    disableKeepAlives: true
+    name: "MOSS-Image SFT + 4-step LoRA"
+    aliases:
+      - "🔤 MOSS-Image - text, posters, styles (2m45)"
+      - "🔤 MOSS-Image ✅ - text, posters, styles (2m45)"
+      - "🔤 MOSS-Image · text, posters, styles · 2m45"
+      - "🖌 MOSS Pixel art"
+      - "🖌 MOSS Gouache"
+      - "🖌 Pixel art game icon (2m45)"
+      - "🖌 Pixel art game icon ✅ (2m45)"
+      - "🖌 Gouache painting (2m45)"
+    description: "Images with excellent lettering and layouts (posters), also photos, anime and 3D; 4-step distilled LoRA (added by the Images tool); ~2 min 45 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/moss-image/MOSS-Image-SFT-Q8_0.gguf --llm ${img}/moss-image/Qwen3.5-9B-Q8_0.gguf
+      --tokenizer ${img}/moss-image/tokenizer.json --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 4 -W 768 -H 768 --lora-model-dir ${img}/lora
+  img-wai-illustrious:
+    disableKeepAlives: true
+    name: "WAI-Illustrious v17 + DMD2 (SDXL)"
+    aliases:
+      - "🌸 WAI v17 - anime, popular (1m10)"
+      - "🌸 WAI v17 · anime, popular · 1m10"
+    description: "Anime illustrations on SDXL (the most popular Illustrious fine-tune) with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 10 s"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    filters:
+      setParams:
+        size: 768x768
+    cmd: >
+      ${sdu} -m ${img}/sdxl/waiIllustriousSDXL_v170.safetensors --type q8_0
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-one-obsession:
+    disableKeepAlives: true
+    name: "One Obsession v2.2 + DMD2 (SDXL)"
+    aliases:
+      - "🌸 One Obsession - anime, retro (1m10)"
+      - "🌸 One Obsession · anime, retro · 1m10"
+      - "🖌 One Obsession Retro"
+      - "🖌 1990s retro anime (1m10)"
+    description: "Anime illustrations on SDXL with the DMD2 LoRA at 8 steps, always 768x768; base of the One Obsession Retro style (1990s anime); ~1 min 10 s"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    filters:
+      setParams:
+        size: 768x768
+    cmd: >
+      ${sdu} -m ${img}/sdxl/oneObsession_v22.safetensors --type q8_0
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-nova-comic:
+    disableKeepAlives: true
+    name: "Nova Comic XL + DMD2 (SDXL)"
+    aliases:
+      - "🗯 Nova Comic XL - western comics (1m35)"
+      - "🗯 Nova Comic XL · western comics · 1m35"
+    description: "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 35 s"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: 768x768
+    cmd: >
+      ${sd} --diffusion-model ${img}/sdxl/nova-comic/unet.safetensors --clip_l ${img}/sdxl/nova-comic/clip_l.safetensors
+      --clip_g ${img}/sdxl/nova-comic/clip_g.safetensors --vae ${img}/sdxl/nova-comic/vae.safetensors --type q8_0
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-minimax-h3-2passi:
+    disableKeepAlives: true
+    name: "MiniMax-H3-Image · 2-step pDMD"
+    aliases:
+      - "🧩 MiniMax-H3 2-step - references, quick (45s)"
+      - "🧩 MiniMax-H3 2-step · references, quick · 45s"
+    description: "MiniMax-H3-Image with the pDMD LoRA at 2 steps (added by the Images tool): about 3 times faster than the 6-step entry. MiniMax H3-Image license (excludes the EU); ~45 s at 768 px (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
+      --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 2 --rng cpu -W 768 -H 768 --lora-model-dir ${img}/lora
+  img-realarchvis:
+    disableKeepAlives: true
+    name: "RealArchvis XL v3 Lightning (SDXL)"
+    aliases:
+      - "🏛 RealArchvis XL - architecture, interiors (2m)"
+      - "🏛 RealArchvis XL · architecture, interiors · 2m"
+    description: "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, always 768x768; images not for sale (license); ~2 min (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: 768x768
+    cmd: >
+      ${sd} -m ${img}/realarchvis-xl/RealArchvisXL_v3_Lightning.safetensors --type q8_0
+      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.5 --steps 8 -W 768 -H 768
+  img-ming-image:
+    disableKeepAlives: true
+    name: "Ming-Image 0.2 Design"
+    aliases:
+      - "🪧 Ming-Image Design - posters, transparent bg (4m30)"
+      - "🪧 Ming-Image Design · posters, transparent bg · 4m30"
+    description: "Graphic design: posters, logos, stickers, also with transparent background (Ant Group, Q8_0 + Ling-Mini Q3_K_M), 12 steps; ~4 min 30 s at 768 px (estimate)"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/ming-image/Ming-Image-0.2-Design-Q8_0.gguf --llm ${img}/ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf
+      --vae ${img}/ming-image/ming_image_vae_bf16.safetensors --tokenizer ${img}/ming-image/tokenizer.json
+      --sampling-method euler --cfg-scale 1.0 --steps 12 -W 768 -H 768
+  img-beyond-reality:
+    disableKeepAlives: true
+    name: "BEYOND REALITY 3.0 (Z-Image Turbo)"
+    aliases:
+      - "📷 BEYOND REALITY - very real photos (5m30)"
+      - "📷 BEYOND REALITY · very real photos · 5m30"
+    description: "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~5 min 30 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors --type q8_0
+      --vae ${img}/z-image-turbo/ae.safetensors --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --sampling-method euler --scheduler simple --cfg-scale 1.0 --steps 10 -W 768 -H 768 --lora-model-dir ${img}/lora
+  img-upscale:
+    disableKeepAlives: true
+    name: "Upscale x4 (MoSR/ESRGAN)"
+    description: "Enlarges an image without redrawing it; called by upscale_image of the Images tool"
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      nice -n 19 /home/user/src/stable-diffusion.cpp-1187/build/bin/sd-server
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --hires-upscalers-dir ${upscaler}
+
+  audio-sa3-music:
+    disableKeepAlives: true
+    name: "Stable Audio 3 small · music"
+    description: "Instrumental tracks and loops without vocals, up to 120 s (Sounds tool)"
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "SA3_MAX_DURATION=120"
+    cmd: ${sa3} --model small-music
+  audio-sa3-sfx:
+    disableKeepAlives: true
+    name: "Stable Audio 3 small · effects"
+    description: "Sound effects and ambiences, up to 120 s (Sounds tool)"
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "SA3_MAX_DURATION=120"
+    cmd: ${sa3} --model small-sfx
+
+  audio-sa3-medium:
+    disableKeepAlives: true
+    name: "Stable Audio 3 medium · music"
+    description: "Instrumental music (1.5B, better than small, slower), up to 120 s (Sounds tool)"
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "SA3_MAX_DURATION=120"
+    cmd: ${sa3} --model medium --encoding f16
+  audio-magenta-rt2:
+    disableKeepAlives: true
+    name: "Magenta RealTime 2 · music"
+    description: "Instrumental music 48 kHz stereo from a style description (Google DeepMind, CC-BY 4.0) (Sounds tool)"
+    unlisted: true
+    checkEndpoint: /health
+    cmd: ${acpp} --task gen --family magenta_realtime_2 --model-id magenta --model ${mus}/magenta-rt2/magenta-rt2-base-q8_0.gguf
+  audio-moss-sfx:
+    disableKeepAlives: true
+    name: "MOSS-SoundEffect v2 · effects"
+    description: "Sound effects 48 kHz mono, up to 30 s, English prompts (OpenMOSS, Apache 2.0) (Sounds tool)"
+    unlisted: true
+    checkEndpoint: /health
+    cmd: ${acpp} --task gen --family moss_soundeffect --model-id moss --model ${mus}/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf
+  audio-midasheng:
+    disableKeepAlives: true
+    name: "MiDashengLM-Gen · audio scenes"
+    description: "Audio scenes that mix speech, music, effects and ambience, 16 kHz mono (Xiaomi, Apache 2.0) (Sounds tool)"
+    unlisted: true
+    checkEndpoint: /health
+    cmd: ${acpp} --task gen --family midashenglm_gen --model-id midasheng --model ${mus}/midashenglm-gen/midashenglm-gen-q8_0.gguf
+
+  vid-h3-flash:
+    disableKeepAlives: true
+    name: "Video · MiniMax-H3 HyperFlow Flash"
+    description: "Video with audio, 14B distilled to 6 steps; from text, a start image or start+end images. MiniMax H3 license (excludes the EU). ~6 min per 1 s of draft video (448×256)"
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sdv} --diffusion-model ${vid}/h3/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf ${h3comuni}
+      --sampling-method euler --cfg-scale 1.0 --sigmas hyperflow-h3-flash-6 --steps 6
+      -W 576 -H 320 --fps 24
+  vid-h3-flash-ref:
+    disableKeepAlives: true
+    name: "Video · MiniMax-H3 HyperFlow Flash Ref"
+    description: "Video with audio that keeps the people and objects of the reference images (<Picture 1>...). ~8 min per 1 s of draft video (448×256)"
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sdv} --diffusion-model ${vid}/h3/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf ${h3comuni}
+      --sampling-method euler --cfg-scale 1.0 --sigmas hyperflow-h3-flash-6 --steps 6
+      -W 576 -H 320 --fps 24
+  vid-h3-pruned:
+    disableKeepAlives: true
+    name: "Video · MiniMax-H3 pruned"
+    description: "Base MiniMax-H3 (20B, pruned), 8 steps: slower than Flash, for comparison. ~10 min per 1 s of draft video (448×256)"
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sdv} --diffusion-model ${vid}/h3/minimax_h3_fl2va_pruned-Q4_K.gguf ${h3comuni}
+      --sampling-method euler --cfg-scale 1.0 --steps 8
+      -W 576 -H 320 --fps 24
+  vid-ltx23-distilled:
+    disableKeepAlives: true
+    name: "Video · LTX-2.3 distilled"
+    description: "Video with audio, 22B distilled to 8 steps; from text, a start image or start+end images. LTX-2 Community License. ~4 min 40 s per 1 s of draft video (352×352)"
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sdv} --diffusion-model ${vid}/ltx23/ltx-2.3-22b-distilled-1.1-Q4_K_M.gguf
+      --llm ${vid}/ltx23/gemma-3-12b-it-qat-UD-Q4_K_XL.gguf
+      --embeddings-connectors ${vid}/ltx23/ltx-2.3-22b-distilled_embeddings_connectors.safetensors
+      --vae ${vid}/ltx23/ltx-2.3-22b-distilled_video_vae.safetensors
+      --audio-vae ${vid}/ltx23/ltx-2.3-22b-distilled_audio_vae.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 8
+      -W 576 -H 320 --fps 24
+
+  img-photomaker:
+    disableKeepAlives: true
+    name: "PhotoMaker (face service)"
+    description: "Face service: starts its own sd-server and builds the PhotoMaker v1/v2 DGL programs on RealVisXL Lightning"
+    unlisted: true
+    checkEndpoint: /health
+    cmd: >
+      /home/user/venv-volti/bin/python /home/user/servizio-volti/servizio_volti.py
+      --port ${PORT}
+      --sd-server /home/user/src/stable-diffusion.cpp-1187/build/bin/sd-server
+      --model-dir /srv/modelli/immagini -t 10
+      --base ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors
+      --pm-v1 ${img}/photomaker/photomaker-v1.safetensors
+      --pm-v2 ${img}/photomaker/photomaker-v2.safetensors
+      --metodo dpm++2m --scheduler karras
+
+  img-sfondo:
+    disableKeepAlives: true
+    name: "Remove background (BiRefNet)"
+    description: "Transparent-background PNG of an image; called by remove_background of the Images tool"
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "U2NET_HOME=/srv/modelli/immagini/sfondo"
+    cmd: >
+      nice -n 19 /home/user/venv-sfondo/bin/python /home/user/servizio-utilita/servizio_utilita.py
+      --modo sfondo --port ${PORT} --threads 10
+  audio-tracce:
+    disableKeepAlives: true
+    name: "Separate tracks (Demucs)"
+    description: "Vocals and instruments of a song (htdemucs, htdemucs_6s, htdemucs_ft); called by separa_tracce of the Music tool"
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "TORCH_HOME=/srv/modelli/musica/demucs/torch"
+      - "HF_HUB_OFFLINE=1"
+    cmd: >
+      nice -n 19 /home/user/venv-stems/bin/python /home/user/servizio-utilita/servizio_utilita.py
+      --modo tracce --port ${PORT} --threads 10

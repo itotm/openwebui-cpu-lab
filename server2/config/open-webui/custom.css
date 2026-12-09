@@ -1,0 +1,57 @@
+/* Open WebUI: CSS caricato da ogni pagina (/static/custom.css), montato da compose.yaml.
+   Il menu «+» della chat è largo w-70 (17,5 rem): i nomi dei modelli di immagini («icona nome - uso · tempo»)
+   restavano tagliati. Si allarga solo quando mostra un elenco a scelta singola (modello di immagini o di video),
+   senza superare lo schermo sul telefono. Nello stesso elenco i titoli dei gruppi (⭐ Recommended, 📷 Photos…)
+   diventano grandi e separati da una riga, e il tempo indicativo (span .ow-tempo, aggiunto da loader.js) è grigio.
+   I selettori usano solo struttura e ruoli, non testi, quindi valgono in ogni lingua. Se un aggiornamento cambia
+   le classi, le regole smettono di valere senza rompere niente. */
+.w-70:has([role="menuitemradio"]) {
+  width: 40rem;
+  max-width: calc(100vw - 1.5rem);
+}
+.w-70 [role="group"]:has([role="menuitemradio"]) > div.truncate.text-xs {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: inherit;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(128 128 128 / 0.25);
+}
+.w-70 [role="group"]:has([role="menuitemradio"]) > div.truncate.text-xs:first-of-type {
+  margin-top: 0;
+  border-top: none;
+}
+.ow-tempo {
+  margin-left: 0.5em;
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+/* ⧉ delle voci che stanno in più gruppi, ⓘ con la descrizione e il suo riquadro (loader.js) */
+.ow-doppio {
+  margin-left: 0.4em;
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+.ow-info {
+  margin-left: auto;
+  padding: 0 0.35em 0 0.6em;
+  opacity: 0.55;
+  cursor: help;
+}
+.ow-info:hover { opacity: 1; }
+.ow-riquadro {
+  position: fixed;
+  z-index: 99999;
+  display: none;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: pre-line;
+  background: #fff;
+  color: #1f1f23;
+  border: 1px solid rgb(128 128 128 / 0.3);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+.dark .ow-riquadro { background: #2a2a30; color: #eee; }

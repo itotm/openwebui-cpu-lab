@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Writes two Open WebUI notes with the in-app guide, created or updated by title:
+  "📘 Guida ai modelli"     which model to choose, with the times measured on this server
+  "🧰 Guida agli strumenti" toggles, Images, Music, Sounds, Documents, Web, Terminal and Export: how to ask, parameters
+Names and times come from voci_en.py (and so from config/tempi.json); the tool parameters from the installed tools,
+read inside the open-webui container. The markdown is also saved as guida-modelli.md and guida-strumenti.md.
+Run it again after new measurements or tool changes:  python3 owui/guida.py"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+from owui import api  # noqa: E402
+import voci_en as v  # noqa: E402
+
+OGGI = time.strftime("%Y-%m-%d")
+CONF = open(os.path.join(QUI, "..", "config", "llama-swap", "config.yaml"), encoding="utf-8").read()
+try:   # file LoRA scaricati: gli stili senza file non vanno in guida
+    LORA = set(os.listdir(os.path.join(QUI, "..", "modelli", "immagini", "lora")))
+except FileNotFoundError:
+    LORA = set()
+NOTA_TEMPI = ("I valori con **?** sono stime non ancora misurate qui: si aggiornano da soli "
+              "dopo le prove (config/tempi.json).")
+
+
+def tetto_janas():
+    m = re.search(r"--reasoning-budget (\d+)", CONF)
+    return int(m.group(1)) if m else None
+
+
+def quant(voce):
+    """Quantizzazione del modello di immagini della voce (Q4_0 dove l'ha scelto config/scelte.json)."""
+    m = re.search(rf"^  {re.escape(voce)}:\n(?:(?:    .*|\s*)\n)*?(?=^  \S|^\S|\Z)", CONF, re.M)
+    blocco = m.group(0) if m else ""
+    f = re.search(r"(?:--diffusion-model|--model|-m)\s+(\S+)", blocco)
+    if not f:
+        return "?"
+    q = re.search(r"(UD-Q\w+?|Q\d_[A-Z0-9_]+?|bf16|fp16|f16)(?:[.-]|$)", os.path.basename(f.group(1)), re.I)
+    if q:
+        return q.group(1).replace("UD-", "")
+    return "GGUF" if f.group(1).endswith(".gguf") else "16 bit (originale)"
+
+
+# ---------------------------------------------------------------- guida ai modelli
+CHAT = [  # id, quando usarlo, legge immagini, contesto
+    ("gemma-4-26b-a4b", "**Predefinito.** Gemma 4 26B-A4B (Google): uso generale, scrittura, analisi, domande di tutti i giorni; ragiona (selettore); **legge le immagini**", "sì", "32k"),
+    ("gemma-4-26b-a4b-fast", "Gemma 4 che risponde subito, senza ragionare: domande semplici e conversazione; **legge le immagini**", "sì", "32k"),
+    ("qwen4-35b-a3b", "Qwen4 35B-A3B (Qwen): codice, agenti, analisi e testi lunghi; ragiona (selettore); **legge le immagini**", "sì", "32k"),
+    ("qwen3.6-35b-a3b", "Il più accurato: codice, analisi, strumenti; ragiona a lungo, senza tetto di serie (minuti)", "sì", "32k"),
+    ("inkling-2-mini", "Inkling 2 Mini (Thinking Machines): codice e agenti; ragiona (tetto ~1500 token); **legge le immagini**; italiano meno curato; più lento", "sì", "32k"),
+    ("hy-mt2-7b", "**Traduzioni** (Tencent, 33 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "8k"),
+    ("qwen3.6-35b-a3b-abliterated", "Nessun rifiuto: immagini esplicite e argomenti delicati; ragiona", "sì", "32k"),
+    ("qwen3.6-35b-a3b-documenti", "Documenti lunghi, fino a circa 100 pagine: leggerli richiede minuti", "sì", "128k"),
+]
+
+
+def velocita(mid):
+    """Token/s della voce: misurato qui (tempi.json) o una stima con '?'."""
+    if mid.startswith("gemma"):
+        return v.v("gemma-4-26b-a4b", "21")
+    if mid.startswith("qwen4") and mid not in v._T:
+        return "? (da misurare a PC fermo)"
+    if mid.startswith(("inkling", "nemotron", "flint", "lfm", "hy-mt2", "qwen4")):
+        return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt2-7b": "13", "hy-mt2-1.8b": "30"}.get(mid, "?"))
+    if mid.endswith("abliterated"):
+        return v.v("qwen3.6-35b-a3b-abliterated", "18")
+    return v.v("qwen3.6-35b-a3b", "18")
+
+IMMAGINI = {  # id -> per cosa
+    "img-flux2-klein-4b": "**Uso di tutti i giorni e modifiche** (predefinito)",
+    "img-flux2-klein-4b-tae": "Come sopra, decodifica rapida",
+    "img-mage-flow-turbo": "Scritte, prompt seguito alla lettera",
+    "img-realvisxl-v5-lightning": "Foto realistica rapida (censura leggera), sempre 768×768",
+    "img-realvisxl-v5-lightning-tae": "Come sopra, decodifica rapida",
+    "img-minimax-h3-image": "Immagini e modifiche con fino a 16 riferimenti (licenza che esclude l'UE)",
+    "img-z-image-turbo": "Foto realistica di qualità",
+    "img-z-image-turbo-tae": "Come sopra, decodifica rapida",
+    "img-qwen-image-2.1-turbo": "La qualità migliore, scritte, sfondo trasparente (non commerciale)",
+    "img-qwen-image-2.1-turbo-tae": "Come sopra, decodifica rapida",
+    "img-flux2-klein-9b": "Rende come Z-Image (non commerciale)",
+    "img-flux2-klein-9b-tae": "Come sopra, decodifica rapida",
+    "img-anima-turbo": "Illustrazioni anime (non commerciale)",
+    "img-iris-3b-turbo": "Sempre 1024×1024",
+    "img-ernie-image-turbo": "Testi lunghi, poster, fumetti",
+    "img-lustify-endgame": "**Esplicito** fotorealistico, rapido, sempre 768×768",
+    "img-lustify-endgame-tae": "Come sopra, decodifica rapida",
+    "img-z-image-turbo-nsfw": "Esplicito, segue meglio il prompt",
+    "img-z-image-turbo-nsfw-tae": "Come sopra, decodifica rapida",
+    "img-anima-turbo-12b": "**Anime** (consigliato), Anima 1.2b: la base degli stili Anima (non commerciale)",
+    "img-one-obsession-anima": "Anime, fine-tune di Anima (non commerciale)",
+    "img-wai-illustrious": "Anime su SDXL (WAI v17, molto popolare), sempre 768×768",
+    "img-moss-image": "Scritte e stili diversi (OpenMOSS)",
+    "img-ming-image": "Poster, grafica, impaginazione (Ant Group), lento",
+    "img-ideogram-4": "Tipografia e loghi",
+    "img-minimax-h3-2passi": "MiniMax-H3 in 2 passi: rapido, riferimenti",
+    "img-qwen-image-2.1-texfix": "Qwen-Image 2.1 con decodifica che corregge le texture",
+    "img-zenith": "Persone e ritratti realistici (Z-Image fine-tune)",
+    "img-realarchvis": "Architettura e interni, sempre 768×768 (immagini non vendibili)",
+}
+
+
+def guida_modelli():
+    tetto = tetto_janas()
+    r = [f"# 📘 Guida ai modelli di server2", "",
+         f"Aggiornata il {OGGI}. Tempi misurati su questo PC (Ryzen 9 9900X3D, 12 core, solo CPU, container `ai` "
+         "con 50 GiB al massimo). I nomi sono quelli dei menu di Open WebUI. " + NOTA_TEMPI, "",
+         "## Scelta rapida", "",
+         "- 💎 **Predefinito:** Gemma 4 26B-A4B, per quasi tutto; legge anche le immagini allegate (foto, schermate, "
+         "documenti fotografati).",
+         "- 🐉 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (legge le immagini); 🦑 Inkling 2 Mini per un terzo parere (più lento).",
+         "- ⚡ **Domanda veloce o chiacchiera:** ⚡ Gemma 4 fast (legge le immagini): risponde subito, senza ragionare.",
+         "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High, Max) vale per Gemma 4, Qwen4 e Qwen3.6.",
+         "- 🦉 **Problema difficile** (codice, analisi, calcoli lunghi), se il tempo non conta: Qwen3.6 35B-A3B.",
+         "- 📄 **Documento lungo** (fino a circa 100 pagine): Qwen3.6 35B-A3B documents 128k.",
+         "- 🔓 **Contenuti espliciti o argomenti che gli altri rifiutano**, comprese le immagini: Qwen3.6 35B-A3B uncensored.",
+         "- ⭐ **Immagine qualsiasi:** 🏆 Qwen-Image 2.1 (predefinito, il migliore, circa 1 min) o ⭐ FLUX.2 klein 4B (più rapido; modifica anche le foto).",
+         "- 📷 **Foto realistica:** RealVisXL (rapida) o Z-Image (migliore).",
+         "- 🔤 **Scritte nell'immagine:** Mage-Flow (rapido), 🏆 Qwen-Image 2.1 (migliore), 📰 ERNIE-Image (testi lunghi, poster).",
+         "- 🌸 **Anime:** Anima 1.2b (il consigliato, base degli stili), WAI v17 (SDXL, molto popolare), One obsession Anima; manga in bianco e nero con lo stile «Black and white manga».",
+         "- 🖌 **Pittura, acquerello, fumetti, cinema:** gli **stili** (voci con il nome del genere, per esempio «Oil painting», «Watercolor painting», «Franco-Belgian comic»): stesso modello di base con una LoRA e le sue parole chiave aggiunte da sole. Si possono anche chiedere per nome («stile klein Watercolor»).",
+         "- ✂️ **Togliere lo sfondo** («togli lo sfondo a questa immagine», pochi secondi) e 🔬 **ingrandimento fine** («ingrandisci con più dettagli», x2 con SeedVR2, alcuni minuti): strumento Images.",
+         "- 🏛 **Architettura e interni:** RealArchvis XL; 🪧 **poster e grafica:** Ming-Image Design; 🔤 **tipografia:** Ideogram 4 o MOSS-Image.",
+         "- 🌍 **Traduzione di un testo:** Hy-MT2 7B translator.",
+         "- 🔞 **Immagine esplicita:** LUSTIFY (rapida) o Z-Image NSFW (segue meglio il prompt).",
+         "- 🎵 **Canzone con voce e testo** (anche in italiano): strumento Music, che sa anche rifarla in un altro stile, aggiungere o estrarre una parte.",
+         "- 🔊 **Musica senza voce, loop, effetti, scene sonore:** strumento Sounds.",
+         "- 🗣️ **Lettura ad alta voce delle risposte:** icona dell'altoparlante sotto la risposta.",
+         "",
+         "Nessun modello è caricato all'avvio: il primo messaggio aspetta il caricamento (pochi secondi se il modello "
+         "è stato usato da poco, fino a circa un minuto se va riletto dal disco). Un modello resta in memoria per "
+         "15 minuti dall'ultima richiesta. In memoria stanno al massimo un modello di chat, uno di immagini e uno di "
+         "suoni, entro 44 GiB in tutto: se non ci stanno, llama-swap chiude prima i suoni, poi le immagini e per "
+         "ultimo la chat, che si ricarica al messaggio successivo.", "",
+         "## 💬 Chat", "",
+         "| Nel menu | Quando usarlo | Velocità | Legge immagini | Contesto |", "|---|---|---|---|---|"]
+    for mid, uso, vede, ctx in CHAT:
+        base = v.VARIANTI[mid][2] if mid in v.VARIANTI else mid      # schede ⚡ fast: stessa voce di llama-swap
+        if not re.search(rf"^  {re.escape(base)}:$", CONF, re.M):
+            continue
+        nome = v.VARIANTI[mid][0] if mid in v.VARIANTI else v.CHAT[mid][0]
+        r.append(f"| **{nome}** | {uso} | ~{velocita(base)} token/s | {vede} | {ctx} |")
+    r += ["",
+          "**Quanto ragionano.** I modelli che ragionano scrivono prima un ragionamento (si apre con «Thinking») e poi "
+          "la risposta. Su Gemma 4, Qwen4 e Qwen3.6 lo decide il menu **Reasoning** in cima alla chat: **Off** risponde "
+          "subito, **Low** ragiona al massimo ~750 token, **Medium** ~1500 (il valore di serie), **High** ~4000, **Max** "
+          "~32000 (in pratica senza tetto). Fanno eccezione 🦉 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored, che di serie sono su Max: su "
+          "domande difficili ragionano per minuti. Inkling ha un tetto "
+          "fisso di ~1500 token. Le schede ⚡ fast sono lo stesso modello con il ragionamento spento: non ricaricano "
+          "niente, ma sbagliano più spesso calcoli e logica.", "",
+          "**Strumenti.** Ogni chat parte con gli strumenti spenti, così il contesto resta libero. Si accendono dal "
+          "pulsante **Integrazioni** (sotto la casella del messaggio): **Image** (con la scelta del modello di immagini), "
+          "🎵 Music, 🔊 Sounds, 📄 Documents, 🌐 Web, 💻 Terminal. Acceso, uno strumento resta come icona accanto alla "
+          "casella per tutta la chat. La data "
+          "di oggi è nel prompt di sistema, l'ora viene aggiunta in fondo a ogni messaggio. La guida, con tutti i "
+          "parametri, è nella nota **🧰 Guida agli strumenti**.", "",
+          "## 🎨 Immagini", "",
+          "Si scelgono dal menu «Choose image model» nella chat, con il pulsante Image acceso, oppure si chiede al modello "
+          "di chat di usarne uno. Il menu è diviso in gruppi per uso (⭐ Recommended, 📷 Photos, 🎨 Art & painting, 🌸 Anime & "
+          "manga, 🗯 Comics, 🧸 Cartoons & 3D, 🔤 Text, posters, logos, 🕹 Pixel art & icons, ✏️ Edits & references, 🔞 "
+          "Explicit); un modello può stare in più gruppi. Il primo di ogni gruppo, con ✅, è il consigliato; gli altri vanno "
+          "dal più rapido al più lento. Ogni nome dice a cosa serve e, in grigio, il tempo per un'immagine a 768 px con il "
+          "modello già caricato («?» = non ancora misurato qui). Predefinito: 🏆 **Qwen-Image 2.1**. Le voci 🖌 sono gli "
+          "**stili**: un modello di base con una LoRA, che lo strumento aggiunge da solo con le sue parole chiave in testa "
+          "al prompt. Uno stile si può anche chiedere per nome («stile Watercolor painting») o descrivere («un fumetto francese»: il modello di chat sceglie Franco-Belgian comic), o scegliere una volta per tutte in "
+          "**Chat Controls → Valves → 🎨 Images → 🖌 Stile**: se il modello scelto è della stessa famiglia (per esempio "
+          "Cinematic movie still su Zenith) lo stile si applica lì, altrimenti si passa al modello dello stile e la riga di "
+          "stato lo dice (⚠).", ""]
+    stili = {x[2]: x for x in v.STILI}
+    for gid, nome, voci in v.GRUPPI:
+        righe = []
+        for x in voci:
+            if x in stili:
+                b, i, c, t, u, file, parole, descr = stili[x]
+                if re.search(rf"^  {re.escape(b)}:$", CONF, re.M) and all(f.split(":")[0] in LORA for f in file.split("+")):
+                    righe.append(f"| {v.menu_alias(c)} | {descr} | stile su {v.IMMAGINI[b][0]} |")
+            elif x in v.IMMAGINI and re.search(rf"^  {re.escape(x)}:$", CONF, re.M):
+                righe.append(f"| {v.menu_alias(x)} | {IMMAGINI.get(x, v.IMMAGINI[x][1])} | {quant(x)} |")
+        if righe:
+            r += [f"### {nome}", "", "| Nel menu | Per cosa | Quantizzazione |", "|---|---|---|"] + righe + [""]
+    r += ["",
+          "**Proporzioni e dimensione.** Basta scriverle nella richiesta («verticale 9:16», «orizzontale», «grande»), "
+          "oppure sceglierle una volta per tutte in **Chat Controls → Valves → 🎨 Images → 📐 Formato / 📏 Dimensione**. "
+          "Le richieste in chat vincono sui menu; le modifiche tengono le proporzioni dell'immagine di partenza.", "",
+          "**Modifiche.** Basta allegare l'immagine e chiedere la modifica: lo strumento usa ⭐ klein 4B (o 🪄 Mage-Flow "
+          "Edit, 🧩 MiniMax-H3-Image se scelti). **Ingrandimento:** «ingrandisci questa immagine» (x4, senza ridisegnarla, "
+          "pochi secondi) oppure «ingrandisci con più dettagli» (🔬 x2 con SeedVR2 3B, che ridisegna pelle, capelli e "
+          "trame: alcuni minuti; le immagini oltre circa 775×775 vengono prima ridotte). **Sfondo:** «togli lo sfondo» "
+          "(✂️ BiRefNet, pochi secondi): PNG trasparente con il solo soggetto.", "",
+          "Per le immagini esplicite il modello di chat deve essere 🔓 **Qwen3.6 35B-A3B uncensored**: gli altri "
+          "rifiutano di chiamare lo strumento.", "",
+          "## 🎵 Musica con voce (strumento Music, ACE-Step 1.5)", "",
+          "Canzoni complete con voce e testo, anche in italiano, da una descrizione dello stile e dal testo. La variante si "
+          "scrive nella richiesta («variante bozza») o si sceglie in **Chat Controls → Valves → 🎵 Music → 🎼 Variante**. "
+          "Predefinita: **alta**. Tempi per 60 s di musica (" + ("misurati qui" if "musica-alta" in v._T else
+                                                             "stime, qui da misurare") + ").", "",
+          "| Variante | Modello | Tempo | Quando |", "|---|---|---|---|"]
+    for var, mod, pos, uso in [
+            ("lampo", "turbo 2B, senza il modello che compone", "1:10", "sentire subito un'idea; struttura più semplice"),
+            ("bozza", "turbo 2B, modello linguistico 1.7B", "1:30", "provare testo e stile prima della versione buona"),
+            ("veloce", "turbo 2B", "2:00", "canzone completa di tutti i giorni"),
+            ("veloce-plus", "sftturbo50 2B", "2:00", "come veloce, più dettaglio negli strumenti"),
+            ("**alta** ⭐", "XL turbo (4B)", "3:00", "il miglior rapporto qualità/tempo"),
+            ("alta-plus", "XL sftturbo50", "3:00", "come alta, timbro più ricco"),
+            ("finale", "SFT 2B, 32 passi", "3:30", "versione da tenere, più curata"),
+            ("massima", "XL SFT, 32 passi", "7:30", "la qualità migliore")]:
+        chiave = "musica-" + re.sub(r"[^a-z-]", "", var)
+        r.append(f"| {var} | {mod} | ~{v.v(chiave, pos)} | {uso} |")
+    r += ["",
+          "Le reti che sintetizzano la musica (DiT) sono in Q4_K_M, tranne veloce-plus (Q8_0, il Q4 non esiste): nelle "
+          "prove la sintesi era dal 25 al 50% più rapida che in Q8_0.", "",
+          "Scrivi tu il testo della canzone, o fallo scrivere al modello di chat: quello inventato da ACE-Step è debole. "
+          "Per la musica senza voce lo strumento Sounds è molto più rapido.", "",
+          "## 🔊 Suoni senza voce (strumento Sounds)", "",
+          "Il prompt va in inglese (il modello di chat lo traduce da solo). Il modello si chiede nella richiesta («con "
+          "Magenta», «con MOSS») o si sceglie in **Chat Controls → Valves → 🔊 Sounds → 🎹 Modello per la musica / 💥 "
+          "Modello per gli effetti**.", "",
+          "| Che cosa | Modello | Tempo | Punti di forza e limiti |", "|---|---|---|---|"]
+    for cosa, mod, chiave, pos, note in [
+            ("Musica strumentale, loop esatti", "🎹 ⭐ **Stable Audio 3 small** (predefinito)", "suoni-small-30s", "7 s per 30 s", "rapidissimo, 44,1 kHz stereo, fino a 120 s"),
+            ("Musica strumentale, loop esatti", "🎹 Stable Audio 3 medium", "suoni-medium-30s", "30 s per 30 s", "più ricco e vario, fino a 120 s"),
+            ("Musica strumentale", "🎷 Magenta RealTime 2", "suoni-magenta-20s", "1:10 per 20 s", "48 kHz stereo, groove e strumenti acustici; niente loop esatti"),
+            ("Effetti e ambienti", "💥 ⭐ **Stable Audio 3 small sfx** (predefinito)", "suoni-effetto-5s", "3 s per 5 s", "rapido, fino a 120 s"),
+            ("Effetti e ambienti", "💥 MOSS-SoundEffect v2", "suoni-moss-5s", "8 min per effetto", "più precisi, 48 kHz mono, fino a 30 s; lento"),
+            ("Scena sonora", "🎬 MiDashengLM-Gen", "suoni-scena-10s", "1 min per 10 s", "frase parlata **in inglese**, musica, effetti e ambiente; 16 kHz mono")]:
+        r.append(f"| {cosa} | {mod} | ~{v.v(chiave, pos)} | {note} |")
+    r += ["",
+          "Stable Audio 3 (small e medium) gira in Q4_K_M, dal 20 al 35% più rapido della versione a 16 bit; Magenta, "
+          "MOSS e MiDashengLM in Q8_0 (non ne esiste una versione Q4).", "",
+          "Per una scena si può dettare ogni livello: «una stazione, l'annuncio «The train to Milan is arriving on "
+          "platform four», freni e passi, sala grande».", "",
+          "## 🗣️ Voce", "",
+          "- **Lettura delle risposte:** 16 voci (Piper, Kokoro, Kitten, Canora) dal servizio voci del container; "
+          "predefinita Kokoro *if_sara* (italiano). Si cambia in **Settings → Audio**.",
+          "- **Dettatura:** microfono nella casella del messaggio, trascrizione con Whisper small dentro Open WebUI.", "",
+          "## 🔗 Dove si apre", "",
+          "- Da questo PC: http://127.0.0.1:3000", ""]
+    return "\n".join(r)
+
+
+# ---------------------------------------------------------------- guida agli strumenti
+STRUMENTI = [
+    ("immagini_sdcpp", "🎨 Images", "Crea, modifica e ingrandisce immagini con stable-diffusion.cpp. Mostra in chat "
+     "l'avanzamento, un'anteprima durante il disegno e i tempi delle fasi.",
+     ["«Fammi un'immagine di una volpe nel bosco all'alba, verticale 9:16» (generate_image)",
+      "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax)",
+      "«Ingrandisci questa immagine» (upscale_image, x4 senza ridisegnarla); «…con più dettagli» (x2 con SeedVR2, quality=fine)",
+      "«Togli lo sfondo a questa immagine» (remove_background, PNG trasparente)",
+      "«…stile Watercolor painting» (o descritto: «un fumetto francese») o il menu 🖌 Stile nelle Valves (stili per famiglia: vedi la guida ai modelli)"]),
+    ("musica_acestep", "🎵 Music", "Canzoni con voce e testo, anche in italiano, con ACE-Step 1.5 (servizio "
+     "ace-server nel container ai). Mostra in chat le fasi (composizione, sintesi) con la stima del tempo e poi il lettore.",
+     ["«Fai una canzone pop italiana su una mattina in città, voce femminile, chitarra acustica»",
+      "«…variante bozza» per sentire prima un'idea, «…variante massima» per la versione da tenere",
+      "dando il testo: «usa questo testo: [Verse] … [Chorus] …»",
+      "dopo una canzone, o allegando un MP3: «rifalla in versione jazz» (rifai_canzone remix, variante veloce, 2-4 min)",
+      "«aggiungi la batteria», «tieni solo la voce», «costruisci un arrangiamento intorno a questa voce» (rifai_canzone "
+      "add / extract / complete, con la DiT base a 50 passi: più lento)"]),
+    ("suoni_stable_audio", "🔊 Sounds", "Musica strumentale, loop esatti, effetti sonori e scene sonore, senza voce "
+     "cantata: Stable Audio 3 small e medium, Magenta RealTime 2, MOSS-SoundEffect v2 e MiDashengLM-Gen.",
+     ["«Una base lo-fi hip hop di 30 secondi con piano elettrico»",
+      "«Un loop di batteria di 8 battute a 90 bpm» (loop esatto, ripetibile senza stacco)",
+      "«L'effetto di una porta di legno che cigola, con MOSS»",
+      "«Una scena: stazione, annuncio “The train to Milan is arriving on platform four”, freni e passi»"]),
+    ("documenti", "📄 Documents", "Documenti PDF, DOCX, ODT, HTML, Markdown e PPTX; fogli XLSX, ODS e CSV; grafici "
+     "(HTML interattivo, SVG, PNG) e diagrammi Mermaid o Graphviz (SVG, PNG). Lavora nel container strumenti, senza "
+     "internet. Sotto la risposta compare un pannello con l'anteprima e un pulsante per ogni file, sempre anche il "
+     "sorgente (.md, .mmd, .dot, .json).",
+     ["«Fammi un PDF con il riepilogo di questa conversazione, con una tabella e un grafico a barre»",
+      "«Un foglio ODS con queste spese divise per mese, con i totali»",
+      "«Un diagramma di flusso del processo di approvazione» (create_diagram, Mermaid)",
+      "«Un grafico a linee di questi valori» (create_chart: HTML, SVG e PNG)"]),
+    ("web", "🌐 Web", "Ricerca sul web con SearXNG (container searxng, senza tracciamento) e lettura delle pagine "
+     "(testo principale di HTML e PDF), con risultati corti adatti ai contesti piccoli.",
+     ["«Cerca le novità di Open WebUI di questo mese e dammi i link»",
+      "«Leggi questa pagina e riassumila: https://…»"]),
+]
+
+ALTRO = ["## 💻 Terminal", "",
+         "Un computer Linux di prova (container strumenti, Open Terminal) con Python, pandoc, LibreOffice, mermaid e "
+         "graphviz, senza internet: il modello ci scrive file ed esegue comandi. Aggiunge molti strumenti alla "
+         "richiesta: meglio con i modelli a 32k o più. I file stanno sul PC in **~/AI/terminale** (i file da dargli "
+         "vanno in ~/AI/terminale/ingresso).", "",
+         "## 📥 Export files (pulsante sotto ogni risposta)", "",
+         "Salva i blocchi della risposta come file: diagrammi Mermaid e Graphviz in SVG, PNG e sorgente, grafici in "
+         "HTML, SVG e PNG, SVG anche in PNG, codice con l'estensione giusta, più la risposta intera in Markdown e PDF. "
+         "I file compaiono in un pannello sotto la risposta, con un pulsante per scaricarli.", "",
+         "## 📁 Dove sono i file sul PC", "",
+         "- **~/AI/terminale/documenti/**: una cartella per ogni lavoro di Documents ed Export (`aaaammgg-hhmmss-nome`).",
+         "- **~/AI/terminale/ingresso/**: file da far leggere al modello con il Terminal acceso.",
+         "- **~/AI/file-della-chat/**: tutto quello che è caricato o generato in chat (immagini, canzoni, suoni, allegati).", ""]
+
+
+def leggi_parametri():
+    """Parametri veri degli strumenti, letti nel container open-webui (che ha pydantic e le dipendenze)."""
+    for f, *_ in STRUMENTI:
+        subprocess.run(["docker", "cp", os.path.join(QUI, f + ".py"), f"open-webui:/tmp/guida-{f}.py"], check=True)
+    codice = r'''
+import importlib.util, json, sys
+out = {}
+for f in sys.argv[1:]:
+    s = importlib.util.spec_from_file_location(f, f"/tmp/guida-{f}.py"); m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    d = {}
+    for cl in ("Valves", "UserValves"):
+        d[cl] = [{"nome": n, "titolo": x.title or n, "predefinito": "(nascosta)" if "key" in n else x.default,
+                  "descrizione": x.description or "", "opzioni": (x.json_schema_extra or {}).get("enum")}
+                 for n, x in getattr(getattr(m.Tools, cl, None), "model_fields", {}).items()]
+    out[f] = d
+print(json.dumps(out, ensure_ascii=False))
+'''
+    p = subprocess.run(["docker", "exec", "open-webui", "python3", "-c", codice, *[s[0] for s in STRUMENTI]],
+                       capture_output=True, text=True, check=True)
+    return json.loads(p.stdout)
+
+
+def cella(s):
+    return str(s).replace("|", "/").replace("\n", " ")
+
+
+def guida_strumenti():
+    par = leggi_parametri()
+    r = ["# 🧰 Guida agli strumenti", "",
+         f"Aggiornata il {OGGI}. **Ogni chat parte con gli strumenti spenti**: si accendono dal pulsante "
+         "**Integrazioni** sotto la casella del messaggio e restano accesi, come icona accanto alla casella, per "
+         "tutta la chat. Le immagini si accendono con la voce **Image**, che ha anche il menu per scegliere il modello. Spenti non occupano contesto; accesi, la descrizione di ognuno costa qualche centinaio di "
+         "token, quindi conviene accendere solo quelli che servono. Poi basta chiedere: il modello li chiama da solo. "
+         "Ci sono due tipi di parametri, con un'icona che li fa riconoscere:", "",
+         "- **I tuoi menu** (valgono solo per te): nella chat **Chat Controls → Valves → nome dello strumento**. Se nel "
+         "messaggio chiedi qualcosa di diverso (formato, variante, modello), vale il messaggio. ⭐ = consigliato.",
+         "- **Impostazioni dell'amministratore** (valgono per tutti): **Workspace → Tools → ⚙️ accanto allo strumento**. "
+         "Di solito non vanno toccate.", ""]
+    for f, titolo, cosa, esempi in STRUMENTI:
+        p = par[f]
+        r += [f"## {titolo}", "", cosa, "", "**Come chiederlo:**", ""] + [f"- {e}" for e in esempi] + [""]
+        if p["UserValves"]:
+            r += [f"### I tuoi menu (Chat Controls → Valves → {titolo})", "", "| Menu | A che cosa serve | Scelte |", "|---|---|---|"]
+            for x in p["UserValves"]:
+                scelte = "<br>".join(cella(o) for o in (x["opzioni"] or []))
+                r.append(f"| **{cella(x['titolo'])}** | {cella(x['descrizione'])} | {scelte} |")
+            r.append("")
+        r += [f"### Impostazioni dell'amministratore", "", "| Parametro | Valore | A che cosa serve |", "|---|---|---|"]
+        for x in p["Valves"]:
+            val = x["predefinito"]
+            val = "sì" if val is True else "no" if val is False else (val if val != "" else "(vuoto)")
+            r.append(f"| {cella(x['titolo'])} | `{cella(val)}` | {cella(x['descrizione'])} |")
+        r.append("")
+    r += ALTRO
+    r += ["I valori mostrati sono quelli di serie dello strumento; se l'amministratore ne cambia uno, vale il suo.", ""]
+    return "\n".join(r)
+
+
+# ---------------------------------------------------------------- pubblicazione
+def pubblica(titolo, md, vecchi=()):
+    html = subprocess.run(["docker", "exec", "-i", "open-webui", "python3", "-c",
+                           "import sys,markdown; print(markdown.markdown(sys.stdin.read(), extensions=['tables']))"],
+                          input=md, capture_output=True, text=True, check=True).stdout
+    contenuto = {"json": None, "html": html, "md": md}
+    note = [n for n in api("GET", "/api/v1/notes/") if n.get("title") in (titolo, *vecchi)]
+    if note:
+        nid = note[0]["id"]
+        pag = api("GET", f"/api/v1/notes/{nid}")["data"]["pages"][0]
+        api("POST", f"/api/v1/notes/{nid}/update", {"title": titolo, "data": {"content": contenuto}, "page_id": pag["id"],
+                                                    "page_revision": int(pag.get("revision") or 0)})
+        print("aggiornata:", titolo, nid)
+    else:
+        r = api("POST", "/api/v1/notes/create", {"title": titolo, "data": {"content": contenuto}, "access_grants": []})
+        print("creata:", titolo, r["id"])
+
+
+def main():
+    for nome, titolo, md in (("guida-modelli.md", "📘 Guida ai modelli", guida_modelli()),
+                             ("guida-strumenti.md", "🧰 Guida agli strumenti", guida_strumenti())):
+        open(os.path.join(QUI, nome), "w", encoding="utf-8").write(md)
+        pubblica(titolo, md)
+
+
+if __name__ == "__main__":
+    main()

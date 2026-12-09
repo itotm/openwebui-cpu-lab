@@ -1,0 +1,34 @@
+# server1
+
+Intel Core i9-10900 with 128 GB of DDR4, no GPU.
+
+[← back to the repository](../README.md)
+
+## Documents
+
+| File | Content |
+| --- | --- |
+| [hardware.md](hardware.md) | CPU, memory, storage and the memory budget of the AI services |
+| [software.md](software.md) | every component with its exact version, build options |
+| [architecture.md](architecture.md) | how the pieces fit: ports, llama-swap groups and macros, services, Open WebUI |
+| [setup.md](setup.md) | how to replicate the configuration, step by step |
+| [models.md](models.md), [models.tsv](models.tsv) | every model file used: size, origin, sha256, which entries use it; local conversions |
+| [tests/](tests/README.md) | test results with charts: chat quality and speed, engines and their versions, threads, memory bandwidth, images, video, songs, sounds, voices |
+
+## Configuration and code
+
+| Path | Content |
+| --- | --- |
+| [config/llama-swap/config.yaml](config/llama-swap/config.yaml) | the llama-swap configuration (53 entries: chat, vision, embeddings, translation, images, upscaling, video, faces, sounds, utilities) |
+| [config/systemd/](config/systemd/README.md) | units: [llama-swap](config/systemd/llama-swap.service), [ace-server](config/systemd/ace-server.service), [voice service](config/systemd/voci.service) |
+| [config/open-webui/](config/open-webui/README.md) | [compose.yaml](config/open-webui/compose.yaml) (Open WebUI, Open Terminal, SearXNG), [custom.css](config/open-webui/custom.css), [loader.js](config/open-webui/loader.js), [Open Terminal image](config/open-webui/open-terminal/Dockerfile) with the [document converter](config/open-webui/open-terminal/documenti/README.md), [SearXNG settings](config/open-webui/searxng/settings.yml) |
+| [openwebui/tools/](openwebui/tools/README.md) | Open WebUI tools: Images, Retouch, Music, Sounds, Video, Faces, Documents, Web |
+| [openwebui/functions/](openwebui/functions/README.md) | the ⏱ Timings filter (time of each answer, split into loading, prompt reading, thinking, tools and answer) |
+| [openwebui/admin/](openwebui/admin/README.md) | scripts that configure Open WebUI through its API ([sito.py](openwebui/admin/sito.py) holds the values of the installation) |
+| [services/](services/README.md) | [voice service](services/voices/README.md) (text-to-speech, OpenAI API), [face service](services/faces/README.md) (PhotoMaker), [utility service](services/utilities/README.md) (background removal, track separation) |
+
+## Still to add
+
+| Part | State |
+| --- | --- |
+| Model origins | missing for some files (marked `?` in [models.md](models.md)) |

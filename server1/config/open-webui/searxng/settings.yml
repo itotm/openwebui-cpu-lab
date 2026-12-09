@@ -1,0 +1,15 @@
+use_default_settings: true
+server:
+  secret_key: "(segreto, solo su server1)"
+  limiter: false
+  image_proxy: false
+  public_instance: false
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "auto"
+  formats:
+    - html
+    - json
+ui:
+  default_locale: "it"

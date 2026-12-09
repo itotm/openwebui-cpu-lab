@@ -1,0 +1,23 @@
+/* Open WebUI: CSS caricato da ogni pagina (/static/custom.css), montato da compose.yaml.
+   Menu più largo (40rem) per i nomi
+   «icona Nome - uso (tempo)», e titoli dei gruppi del menu delle immagini più grandi delle voci (15px contro 13px),
+   neri, in grassetto, con una riga sopra. Il menu «+» della chat è largo w-70 (17,5 rem): si allarga solo quando
+   mostra un elenco a scelta singola (modello di immagini o di video), senza superare lo schermo sul telefono.
+   Classi viste in IntegrationsMenu.svelte di Open WebUI 0.13.5: se un aggiornamento le cambia, le regole smettono
+   di valere senza rompere niente. */
+.w-70:has([role="menuitemradio"]) {
+  width: 40rem;
+  max-width: calc(100vw - 1.5rem);
+}
+[role="group"][aria-label="Image model"] > div.truncate.text-xs {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #1f1f23;
+  padding-top: 0.6rem;
+  margin-top: 0.3rem;
+  border-top: 1px solid #e5e5e5;
+}
+[role="group"][aria-label="Image model"] > div.truncate.text-xs:first-of-type {
+  border-top: 0;
+  margin-top: 0;
+}

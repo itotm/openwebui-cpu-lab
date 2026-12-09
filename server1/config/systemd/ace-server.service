@@ -1,0 +1,16 @@
+[Unit]
+Description=ace-server (acestep.cpp, ACE-Step 1.5, modelli in /srv/modelli/musica/acestep)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=user
+Group=user
+ExecStart=/home/user/src/acestep.cpp/build/ace-server --host 0.0.0.0 --port 8085 --models /srv/modelli/musica/acestep --adapters /srv/modelli/musica/adapters --max-batch 1
+Restart=on-failure
+RestartSec=5
+OOMScoreAdjust=800
+Nice=19
+
+[Install]
+WantedBy=multi-user.target

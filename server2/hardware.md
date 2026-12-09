@@ -1,0 +1,35 @@
+# server2 — hardware
+
+| Part | Detail |
+| --- | --- |
+| CPU | AMD Ryzen 9 9900X3D (Zen 5), 12 cores / 24 threads on 2 CCDs, 3D V-Cache on CCD0 |
+| Instruction sets | AVX-512 (with VNNI and BF16), AVX2, FMA, F16C |
+| RAM | 64 GB DDR5-6000 (2 × 32 GB), dual channel: 96 GB/s theoretical, 63–67 GB/s measured ([tests](tests/README.md#memory-bandwidth)) |
+| GPU | integrated AMD Radeon, not used (all inference runs on the CPU) |
+| Model storage | 2 TB NVMe SSD (PCIe 5.0), btrfs; models in their own subvolume, outside snapshots and backups |
+| OS | Debian 13, Docker |
+
+## Memory budget of the AI services
+
+The machine is also a work desktop, so the AI services have hard limits:
+
+| Limit | Value |
+| --- | --- |
+| `ai` container (`mem_limit`) | 50 GiB; half the CPU priority of the other containers (`cpu_shares: 512`), first to be killed if memory runs out (`oom_score_adj: 800`) |
+| models loaded by llama-swap (`ram` pool of the capacity router) | 44 GiB |
+| the rest of the container | ace-server (4–8 GiB while it works) and the voice service |
+| Open Terminal / SearXNG containers | 6 GiB / 512 MiB |
+
+What can be loaded at the same time, within the 44 GiB (sizes as declared to llama-swap):
+
+| Pool | Slots | Entries and declared size |
+| --- | --- | --- |
+| `chat` | 1 | Gemma 4 23 GiB, Inkling 2 Mini 26, Qwen3.6 27 (documents 128k: 35), uncensored 26, Qwen4 29 |
+| `immagini` | 1 | 6–27 GiB (Anima 6, FLUX.2 klein 4B 10, Z-Image 13, Qwen-Image 19, MiniMax-H3 22–25, SeedVR2 fine upscale 27) |
+| `suoni` | 1 | 3–6 GiB |
+| `piccoli` | 1 | task model LFM2.5 8B-A1B 7 GiB or the Hy-MT2 translator 6 GiB, beside the chat model |
+| no pool | – | EmbeddingGemma 2 1 GiB, background removal 3 GiB, upscaler 3 GiB |
+
+A chat model and a mid-size image model fit together (for example Gemma 4 + Z-Image = 36 GiB); with a large image
+model the chat model is unloaded and reloaded for the answer. Model weights are read with `mmap`; zswap (zstd, at most
+20 % of RAM) compresses idle programs well but not quantized weights, so models are never meant to live in swap.

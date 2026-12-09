@@ -1,0 +1,141 @@
+# server2 — how to replicate
+
+Steps to rebuild this configuration on a Linux machine with Docker and the Compose plugin. Versions are in
+[software.md](software.md), the layout in [architecture.md](architecture.md). Everything lives in one folder,
+`~/.local/share/ai`, of a host user whose home is `/home/user` (uid 1000, the same uid as the user inside the
+containers); with another home, change the absolute paths in the admin scripts (`grep -rn /home/user openwebui/`).
+
+The `ai` image is compiled with `-DGGML_NATIVE=ON`, so it runs only on CPUs with the same instruction set as the one
+that built it (here Zen 5 with AVX-512): build it on the machine that will run it.
+
+## 1. Folder layout
+
+The repo folders map onto `~/.local/share/ai` as follows:
+
+```sh
+A=~/.local/share/ai
+mkdir -p $A/{immagine/voci,config/llama-swap,owui/filtri,servizi,bin,strumenti/home,searxng,modelli,open-webui/data}
+
+cp config/compose.yaml                         $A/
+cp config/ai-image/Dockerfile config/ai-image/supervisord.conf $A/immagine/
+cp services/voices/*                           $A/immagine/voci/
+cp config/llama-swap/config.yaml               $A/config/llama-swap/
+cp config/tempi.json scripts/manifest-modelli.tsv $A/config/
+cp config/open-webui/custom.css config/open-webui/loader.js $A/owui/
+cp openwebui/admin/* openwebui/tools/*.py      $A/owui/
+mv $A/owui/installa_tempi.py                   $A/owui/filtri/
+cp openwebui/functions/tempi_risposta.py       $A/owui/filtri/
+cp services/background/sfondo_server.py        $A/servizi/
+cp scripts/*.sh scripts/*.py                   $A/bin/
+cp -r config/open-terminal/*                   $A/strumenti/
+cp config/searxng/*                            $A/searxng/
+
+sed -i 's|<TIMEZONE>|Etc/UTC|' $A/compose.yaml      # your time zone
+```
+
+The result:
+
+```text
+~/.local/share/ai/
+├── compose.yaml      the four containers
+├── .env              secrets (step 2)
+├── .owui-chiave      Open WebUI admin API key for the scripts (step 6)
+├── immagine/         Dockerfile and supervisord.conf of the ai image, voci/ = the voice service
+├── config/           llama-swap/config.yaml (mounted as /etc/llama-swap), tempi.json, manifest-modelli.tsv
+├── owui/             admin scripts, tools, custom.css, loader.js; filtri/ = the ⏱ Timings filter
+├── servizi/          background removal service (mounted read-only as /home/user/servizi)
+├── bin/              download and conversion scripts
+├── strumenti/        Open Terminal image (Dockerfile, documenti/), home/ = the terminal home
+├── searxng/          settings.yml and limiter.toml (mounted read-only)
+├── modelli/          the models (/srv/modelli in the ai container)
+└── open-webui/data/  Open WebUI database and files
+```
+
+## 2. Secrets
+
+```sh
+cd ~/.local/share/ai
+printf 'LLAMA_API_KEY=%s\nWEBUI_SECRET_KEY=%s\nTERMINAL_API_KEY=%s\nSEARXNG_SECRET=%s\n' \
+  $(openssl rand -hex 32) $(openssl rand -hex 32) $(openssl rand -hex 32) $(openssl rand -hex 32) > .env
+chmod 600 .env
+```
+
+Add `CIVITAI_TOKEN=<your key>` to `.env` too: some image models and LoRA files come from civitai.com, which needs an
+API key for downloads.
+
+## 3. Models
+
+```sh
+cd ~/.local/share/ai
+python3 bin/scarica-manifest.py --anche-incerti config/manifest-modelli.tsv
+```
+
+[scarica-manifest.py](scripts/scarica-manifest.py) downloads the 228 files of [manifest-modelli.tsv](scripts/manifest-modelli.tsv)
+(about 406 GB) into `modelli/`, resumes interrupted files and checks each one against its sha256. `--anche-incerti` also
+fetches the bf16 sources of the image models that are converted locally in step 4. A group name after the manifest
+(first column) downloads only that group. Re-running skips the files already verified. When a single connection is
+slow, `bin/scarica-gruppo-parallelo.sh config/manifest-modelli.tsv GROUP [N]` downloads a group with N parallel
+connections per file ([scarica-parallelo.sh](scripts/scarica-parallelo.sh)) and checks the sha256 the same way.
+
+## 4. Images and start
+
+```sh
+cd ~/.local/share/ai
+docker compose build --pull ai strumenti     # about half an hour; each engine is a separate stage
+docker compose up -d
+bin/converti-q8.sh                           # Q8_0 conversions inside the ai container, then the LoRA metadata fix
+```
+
+[converti-q8.sh](scripts/converti-q8.sh) makes the five local Q8_0 files listed at the top of [models.md](models.md) and
+fixes the metadata of the 2-step MiniMax-H3 LoRA. llama-swap starts no model until the first request; its interface is
+at http://127.0.0.1:8080 (the API key from `.env` as password).
+
+The containers have `restart: unless-stopped`, so they come back with Docker at boot. After adding a music LoRA or
+DiT model, restart ace-server, which reads its model folders only at start:
+
+```sh
+docker exec ai supervisorctl -s unix:///tmp/supervisor.sock restart ace-server
+```
+
+## 5. Open WebUI account
+
+Open http://127.0.0.1:3000, create the admin account, then in *Settings → Account* create an API key and save it:
+
+```sh
+echo '<API key>' > ~/.local/share/ai/.owui-chiave && chmod 600 ~/.local/share/ai/.owui-chiave
+```
+
+## 6. Open WebUI configuration (through the API)
+
+The scripts in `owui/` set everything through the Open WebUI API; addresses, keys and folders are in
+[sito.py](openwebui/admin/sito.py) and [owui.py](openwebui/admin/owui.py), the only two files to adapt to another
+installation. Run them on the host, in this order:
+
+| Script | What it sets |
+| --- | --- |
+| `python3 owui/owui.py backup` | a copy of the database and the current settings, before any change |
+| `python3 owui/strumenti.py` | the tools 🎨 Images, 🪄 Retouch, 🎵 Music, 🔊 Sounds, 📄 Documents and 🌐 Web, with their valves (styles and LoRA only for the files present), and the Machine connection to Open Terminal |
+| `python3 owui/funzioni.py` | the Images filter (follows the Image button), the current-time filter, the translator filter, the 📥 Export files action; switches off Code Interpreter |
+| `python3 owui/filtri/installa_tempi.py` | the global ⏱ Timings filter |
+| `python3 owui/modelli.py` | the chat model cards: names, descriptions, capabilities, context, tags, system prompt, Image button on by default, default model, reasoning selector, ⚡ fast card, menu order |
+| `python3 owui/immagini_conn.py` | the image connections, one per group, with model names, style aliases and default model |
+| `python3 owui/compiti.py` | task model (LFM2.5 8B-A1B) and embedding model (EmbeddingGemma 2) |
+| `python3 owui/voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
+| `python3 owui/guida.py` | the two in-app notes 📘 Guida ai modelli and 🧰 Guida agli strumenti |
+
+Every script can be run again: it updates what already exists. After a change to the llama-swap entries or to
+`config/tempi.json`, run `modelli.py`, `immagini_conn.py` and `guida.py` again; after adding LoRA files,
+`strumenti.py` and `immagini_conn.py`.
+
+## 7. Optional: links for the user
+
+The Documents tool shows where its files are on the host as `~/AI/terminale/…` (`HOME_HOST` in
+[sito.py](openwebui/admin/sito.py)). To match it:
+
+```sh
+mkdir -p ~/AI
+ln -s ~/.local/share/ai/strumenti/home    ~/AI/terminale
+ln -s ~/.local/share/ai/open-webui/data/uploads ~/AI/file-della-chat
+ln -s ~/.local/share/ai/modelli            ~/AI/modelli
+ln -s ~/.local/share/ai                    ~/AI/configurazione
+```

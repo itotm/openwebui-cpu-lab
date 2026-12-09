@@ -1,0 +1,124 @@
+# server2: the ai container (llama-swap, ace-server, voice service), Open WebUI, SearXNG and Open Terminal.
+# Secrets come from .env: LLAMA_API_KEY, WEBUI_SECRET_KEY, TERMINAL_API_KEY, SEARXNG_SECRET
+name: ai
+
+services:
+  ai:
+    build: ./immagine
+    image: ai-locale:latest
+    container_name: ai
+    hostname: ai
+    restart: unless-stopped
+    environment:
+      LLAMA_API_KEY: ${LLAMA_API_KEY}
+      TZ: <TIMEZONE>
+    volumes:
+      - ./modelli:/srv/modelli
+      - ./config/llama-swap:/etc/llama-swap
+      - ./servizi:/home/user/servizi:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      ai:
+        ipv4_address: 10.0.0.30
+    mem_limit: 50g
+    cpu_shares: 512
+    oom_score_adj: 800
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5
+    container_name: open-webui
+    restart: unless-stopped
+    depends_on:
+      - ai
+    environment:
+      TZ: <TIMEZONE>
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      DEFAULT_LOCALE: en-US
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+      SCARF_NO_ANALYTICS: "true"
+      ENABLE_OLLAMA_API: "false"
+      OPENAI_API_BASE_URLS: http://10.0.0.30:8080/v1
+      OPENAI_API_KEYS: ${LLAMA_API_KEY}
+      DEFAULT_MODELS: gemma-4-26b-a4b
+      ENABLE_API_KEYS: "true"
+      ENABLE_TITLE_GENERATION: "true"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_AUTOCOMPLETE_GENERATION: "false"
+      ENABLE_IMAGE_GENERATION: "true"
+      ENABLE_IMAGE_PROMPT_GENERATION: "false"
+      IMAGE_GENERATION_ENGINE: openai
+      IMAGES_OPENAI_API_BASE_URL: http://10.0.0.30:8080/v1
+      IMAGES_OPENAI_API_KEY: ${LLAMA_API_KEY}
+      IMAGE_GENERATION_MODEL: img-qwen-image-2.1-turbo
+      IMAGE_SIZE: 768x768
+      AUDIO_TTS_ENGINE: openai
+      AUDIO_TTS_OPENAI_API_BASE_URL: http://10.0.0.30:8086/v1
+      AUDIO_TTS_OPENAI_API_KEY: nessuna
+      AUDIO_TTS_MODEL: voci
+      AUDIO_TTS_VOICE: kokoro-if_sara
+      WHISPER_MODEL: small
+    volumes:
+      - ./open-webui/data:/app/backend/data
+      - ./owui/custom.css:/app/build/static/custom.css:ro
+      - ./owui/loader.js:/app/build/static/loader.js:ro
+    ports:
+      - "127.0.0.1:3000:8080"
+    networks:
+      - ai
+      - strumenti
+
+  searxng:
+    image: docker.io/searxng/searxng:2026.12.6-410179429
+    container_name: searxng
+    hostname: searxng
+    restart: unless-stopped
+    user: "977:977"
+    environment:
+      TZ: <TIMEZONE>
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?manca SEARXNG_SECRET in .env}
+      SEARXNG_CONTACT_URL: ${SEARXNG_CONTACT_URL:-}
+      FORCE_OWNERSHIP: "false"
+    volumes:
+      - ./searxng:/etc/searxng:ro
+    tmpfs:
+      - /var/cache/searxng:uid=977,gid=977,mode=0755,size=64m
+    networks:
+      ai:
+        ipv4_address: 10.0.0.40
+    mem_limit: 512m
+    cpu_shares: 512
+
+  strumenti:
+    build: ./strumenti
+    image: strumenti-documenti:latest
+    container_name: strumenti
+    hostname: strumenti
+    restart: unless-stopped
+    environment:
+      TZ: <TIMEZONE>
+      OPEN_TERMINAL_API_KEY: ${TERMINAL_API_KEY}
+      OPEN_TERMINAL_ENABLE_DESKTOP: "false"
+      OPEN_TERMINAL_ENABLE_BROWSER: "false"
+      OPEN_TERMINAL_ENABLE_AGENTS: "false"
+    volumes:
+      - ./strumenti/home:/home/user
+    networks:
+      - strumenti
+    mem_limit: 6g
+    cpu_shares: 512
+
+networks:
+  ai:
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
+          gateway: 10.0.0.1
+  strumenti:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24

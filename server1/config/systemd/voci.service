@@ -1,0 +1,16 @@
+[Unit]
+Description=Voci (TTS) per Open WebUI: Kokoro, Kitten (audio.cpp), Canora, Piper su ai-host:8086
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=user
+WorkingDirectory=/home/user/voci
+ExecStart=/home/user/venv-tts/bin/python /home/user/voci/voci_server.py --host 0.0.0.0 --port 8086
+Nice=5
+Restart=always
+RestartSec=5
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

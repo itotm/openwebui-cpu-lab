@@ -1,0 +1,881 @@
+# llama-swap configuration (server2), generated from the entry tables; mounted as /etc/llama-swap
+healthCheckTimeout: 600
+globalTTL: 900
+startPort: 10001
+sendLoadingState: true
+apiKeys:
+  - "${env.LLAMA_API_KEY}"
+
+macros:
+  ik: >
+    /home/user/src/ik_llama.cpp-acb18b1d/build/bin/llama-server
+    --host 127.0.0.1 --port ${PORT}
+    -t 6 -tb 12 -b 2048 -ub 2048 --jinja
+  lc: >
+    /home/user/src/llama.cpp/build/bin/llama-server
+    --host 127.0.0.1 --port ${PORT}
+    -t 12 -tb 12 --jinja
+  c16: -c 16384
+  c32: -c 32768
+  c128: -c 131072
+  mtp: --spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks
+  mtpg: --spec-type mtp:n_max=2,p_min=0.0
+  llm: /srv/modelli/llm
+  sd: >
+    nice -n 19 /home/user/src/stable-diffusion.cpp/build/bin/sd-server
+    --listen-ip 127.0.0.1 --listen-port ${PORT}
+    --model-dir /srv/modelli/immagini -t 24
+  sdu: >
+    nice -n 19 /home/user/src/sd-unsloth/corrente/sd-server
+    --listen-ip 127.0.0.1 --listen-port ${PORT}
+    --model-dir /srv/modelli/immagini -t 12
+  img: /srv/modelli/immagini
+  tae: /srv/modelli/immagini/tae
+  upscaler: /srv/modelli/immagini/upscaler
+  sa3: >
+    nice -n 19 /home/user/src/sa3.cpp/build/bin/sa3-server
+    --host 127.0.0.1 --port ${PORT}
+    --models-dir /srv/modelli/musica/sa3 --threads 12
+  acpp: >
+    nice -n 19 /home/user/src/audio.cpp/build/bin/audiocpp_server
+    --host 127.0.0.1 --port ${PORT} --backend cpu --threads 12
+  mus: /srv/modelli/musica
+
+routing:
+  router:
+    use: capacity
+    settings:
+      capacity:
+        pools:
+          ram: 44
+          chat: 1
+          immagini: 1
+          suoni: 1
+          piccoli: 1
+
+models:
+  gemma-4-26b-a4b:
+    name: "💎 Gemma 4 26B-A4B"
+    description: "The default: general purpose, writing, analysis, everyday questions. Reads images (photos, screenshots, scanned pages). Thinks before answering (Reasoning selector). ~39 tokens/s, 32k context."
+    capacities:
+      ram: 23
+      chat: 1
+    evict_cost: 10
+    cmd: >
+      ${ik} ${c32} ${mtpg} --temp 0.7 -m ${llm}/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
+      -md ${llm}/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf
+      --mmproj ${llm}/gemma-4-26b-a4b-qat/mmproj-F16.gguf
+  inkling-2-mini:
+    name: "🦑 Inkling 2 Mini"
+    description: "Thinking Machines' model, strong at code and agents. Thinks (at most ~1500 tokens), reads images; less polished in Italian. ~15 tokens/s, 32k context."
+    capacities:
+      ram: 26
+      chat: 1
+    evict_cost: 10
+    cmd: >
+      ${ik} ${c32} --reasoning-budget 1536 --temp 0.7
+      -m ${llm}/inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf
+      --mmproj ${llm}/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf
+  img-anima-turbo-12b:
+    name: "Anima Turbo 1.2b"
+    aliases:
+      - "🌸 Anima 1.2b · anime, flat, base of the styles · 20s"
+      - "🖌 Pittura a olio · impressionismo · 30s"
+      - "🖌 Dipinto fantasy epico · pittura fantasy · 25s"
+      - "🗯 Manga in bianco e nero · retini, Urasawa · 30s"
+      - "🌸 Anima 1.2b - anime, flat, base of the styles · 20s"
+      - "🌸 Anima 1.2b ✅ - anime, flat, base of the styles · 20s"
+      - "🖌 Pittura a olio · 30s"
+      - "🖌 Dipinto fantasy epico · 25s"
+      - "🖌 Dipinto fantasy epico ✅ · 25s"
+      - "🖌 Manga in bianco e nero · 30s"
+    description: "Anime-style illustrations, flatter than 1.2 and closer to the base model, works better with style LoRAs; 8 steps; non-commercial; ~20s at 768 px"
+    capacities:
+      ram: 6
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2b-Q8_0.gguf
+      --vae ${img}/anima/qwen_image_vae.safetensors
+      --llm ${img}/anima/qwen_3_06b_base.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-one-obsession-anima:
+    name: "One obsession Anima v5"
+    aliases:
+      - "🌸 One obsession Anima · anime fine-tune · 20s"
+      - "🌸 One obsession Anima - anime fine-tune · 20s"
+    description: "Community Anima fine-tune, already turbo; non-commercial; ~20s at 768 px"
+    capacities:
+      ram: 6
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/anima-finetune/one-obsession-anima-v5-Q8_0.gguf
+      --vae ${img}/anima/qwen_image_vae.safetensors
+      --llm ${img}/anima/qwen_3_06b_base.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 8 -W 768 -H 768
+  img-wai-illustrious:
+    name: "WAI-Illustrious v17 + DMD2 (SDXL)"
+    aliases:
+      - "🌸 WAI v17 · anime, popular · 30s"
+      - "🧸 Cartone animato classico · Disney 2D · 35s"
+      - "👾 Pixel art · videogioco retrò · 35s"
+      - "🌸 WAI v17 - anime, popular · 30s"
+      - "🖌 Cartone animato classico · 35s"
+      - "🖌 Pixel art · 35s"
+      - "🖌 Pixel art ✅ · 35s"
+    description: "The most used anime SDXL checkpoint, with the DMD2 LoRA at 8 steps, always 768x768; may produce NSFW; ~30s"
+    capacities:
+      ram: 12
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/wai-illustrious/waiIllustriousSDXL_v170.safetensors
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode at_runtime
+  img-realarchvis:
+    name: "RealArchvis XL v3 Lightning (SDXL)"
+    aliases:
+      - "🏛 RealArchvis XL · architecture, interiors · 45s"
+      - "🏛 RealArchvis XL - architecture, interiors · 45s"
+    description: "Architecture and interiors (archviz), always 768x768; outputs not for sale; ~45s"
+    capacities:
+      ram: 12
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/realarchvis-xl/RealArchvisXL_v3_Lightning.safetensors
+      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.5 --steps 8 -W 768 -H 768
+  img-moss-image:
+    name: "MOSS-Image SFT + 4-step LoRA"
+    aliases:
+      - "🔤 MOSS-Image · text, layouts, styles · 25s"
+      - "🔤 MOSS-Image - text, layouts, styles · 25s"
+      - "🔤 MOSS-Image ✅ - text, layouts, styles · 25s"
+    description: "Images with correct lettering, layouts and many styles (photo, watercolor, anime, 3D), OpenMOSS 5B with the 4-step LoRA; Apache 2.0; ~25s at 768 px"
+    capacities:
+      ram: 13
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/moss-image/MOSS-Image-SFT-Q8_0.gguf
+      --vae ${img}/moss-image/flux2-vae-small.safetensors
+      --llm ${img}/moss-image/Qwen3.5-9B-Q4_K_M.gguf
+      --tokenizer ${img}/moss-image/tokenizer.json
+      --sampling-method euler --sigmas 1.0,0.91,0.717,0.024,0.0 --cfg-scale 1.0 --steps 4 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-ming-image:
+    name: "Ming-Image 0.2 Design"
+    aliases:
+      - "🪧 Ming-Image Design · posters, graphic design · 1m25"
+      - "🪧 Ming-Image Design - posters, graphic design · 1m25"
+    description: "A top open model for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT; ~1m25 at 768 px"
+    capacities:
+      ram: 20
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/ming-image/Ming-Image-0.2-Design-Q8_0.gguf
+      --llm ${img}/ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf
+      --vae ${img}/ming-image/ming_image_vae_bf16.safetensors
+      --tokenizer ${img}/ming-image/tokenizer.json
+      --sampling-method euler --cfg-scale 1.0 --steps 12 -W 768 -H 768
+  img-ideogram-4:
+    name: "Ideogram 4 + TurboTime"
+    aliases:
+      - "🔤 Ideogram 4 · typography, logos · 40s"
+      - "🔤 Ideogram 4 - typography, logos · 40s"
+    description: "Typography and lettering (Ideogram 4 with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~40s at 768 px"
+    capacities:
+      ram: 19
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/ideogram-4/ideogram4-Q4_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
+      --sampling-method euler --cfg-scale 1.0 --steps 4 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-minimax-h3-2passi:
+    name: "MiniMax-H3-Image · 2-step pDMD"
+    aliases:
+      - "🧩 MiniMax-H3 2-step · references, quick · 10s"
+      - "🧩 MiniMax-H3 2-step - references, quick · 10s"
+    description: "Like MiniMax-H3-Image in 2 steps with the pDMD LoRA (experimental); MiniMax H3-Image license (excludes the EU); ~10s at 768 px"
+    capacities:
+      ram: 25
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
+      --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors
+      --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 2 --rng cpu -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-qwen-image-2.1-texfix:
+    name: "Qwen-Image 2.1 Turbo · texture-fix VAE"
+    aliases:
+      - "🏆 Qwen-Image 2.1 texture-fix · cleaner textures · 1m"
+      - "🏆 Qwen-Image 2.1 texture-fix - cleaner textures · 1m"
+    description: "Like Qwen-Image 2.1 with the community VAE that removes the grid artifacts (non-commercial); ~1m at 768 px"
+    capacities:
+      ram: 19
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
+      --vae ${img}/qwen-image-2.1-turbo/texture_fix_vae_for_qwen_image_2.1_bf16.safetensors
+      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
+      --sigmas qwen-image-2.1-turbo --sampling-method euler --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  lfm2.5-8b-a1b-compiti:
+    name: "💧 LFM2.5 8B-A1B · tasks"
+    description: "Writes chat titles, tags, follow-ups and search queries for Open WebUI, without thinking (not a chat model)"
+    capacities:
+      ram: 7
+      piccoli: 1
+    evict_cost: 2
+    unlisted: true
+    cmd: >
+      ${ik} ${c16} --reasoning-budget 0 --temp 0.2 --repeat-penalty 1.05
+      -m ${llm}/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf
+  hy-mt2-7b:
+    name: "🌍 Hy-MT2 7B translator"
+    description: "Translations only (Tencent, 33 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~13? tokens/s."
+    capacities:
+      ram: 6
+      piccoli: 1
+    evict_cost: 2
+    cmd: >
+      ${lc} -c 8192 --temp 0.7 --top-p 0.6 --top-k 20 --repeat-penalty 1.05
+      -m ${llm}/hy-mt2/Hy-MT2-7B-UD-Q4_K_XL.gguf
+  embeddinggemma-2:
+    name: "🧮 EmbeddingGemma 2"
+    description: "Embeddings for Open WebUI's Knowledge and document search (llama.cpp, not a chat model)"
+    capacities:
+      ram: 1
+    evict_cost: 1
+    unlisted: true
+    cmd: >
+      ${lc} --embedding -c 8192 -b 8192 -ub 8192
+      -m ${llm}/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf
+  img-sfondo:
+    name: "✂️ Remove background (BiRefNet lite)"
+    description: "Cuts out the subject and makes the background transparent; called by remove_background of the Retouch tool"
+    capacities:
+      ram: 3
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /health
+    cmd: >
+      nice -n 19 /home/user/venv-tts/bin/python /home/user/servizi/sfondo_server.py
+      --port ${PORT} --model ${img}/sfondo/BiRefNet_lite.onnx
+  img-seedvr2:
+    name: "🔬 Fine upscale x2 (SeedVR2 3B)"
+    description: "Upscales x2 redrawing fine detail (skin, hair, textures), several minutes; called by upscale_image (quality fine) of the Retouch tool"
+    capacities:
+      ram: 27
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: ${sd}
+  qwen4-35b-a3b:
+    name: "🐉 Qwen4 35B-A3B"
+    description: "Qwen4 (35B with 3B active): code, agents, analysis, long texts. Reads images. Thinks before answering (Reasoning selector). ~25 tokens/s, 32k context."
+    capacities:
+      ram: 29
+      chat: 1
+    evict_cost: 10
+    cmd: >
+      ${ik} ${c32} -np 1 -dple --spec-type mtp:n_max=1,p_min=0.0
+      --temp 0.7 --top-p 0.95 --top-k 20
+      -m ${llm}/qwen4-35b-a3b/Qwen4-35B-A3B-ik_llama-IQ4_KS.gguf
+      --mmproj ${llm}/qwen4-35b-a3b/mmproj-F16.gguf
+  qwen3.6-35b-a3b:
+    name: "🦉 Qwen3.6 35B-A3B"
+    description: "The most thorough: code, analysis, tools, long texts. Thinks at length before answering (no limit by default, Reasoning selector), reads images. ~33 tokens/s, 32k context."
+    capacities:
+      ram: 27
+      chat: 1
+    evict_cost: 10
+    cmd: >
+      ${ik} ${c32} --temp 1.0 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
+      --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
+  qwen3.6-35b-a3b-abliterated:
+    name: "🔓 Qwen3.6 35B-A3B uncensored"
+    description: "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~38 tokens/s, 32k context."
+    capacities:
+      ram: 26
+      chat: 1
+    evict_cost: 10
+    cmd: >
+      ${ik} ${c32} --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf
+      --mmproj ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf
+  qwen3.6-35b-a3b-documenti:
+    name: "📄 Qwen3.6 35B-A3B documents 128k"
+    aliases:
+      - "📄 Qwen3.6 35B-A3B · documents 128k"
+    description: "For long documents, up to about 100 pages: reading them takes minutes, then ~33 tokens/s. Reads images."
+    capacities:
+      ram: 35
+      chat: 1
+    evict_cost: 10
+    cmd: >
+      ${ik} ${c128} --temp 1.0 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
+      --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
+
+  img-flux2-klein-4b:
+    name: "FLUX.2 klein 4B"
+    aliases:
+      - "⭐ FLUX.2 klein 4B · everyday, edits · 20s"
+      - "🖌 Acquerello · dipinto leggero · 30s"
+      - "📷 Ritratto in studio · pelle realistica · 35s"
+      - "⭐ FLUX.2 klein 4B - everyday, edits · 20s"
+      - "⭐ FLUX.2 klein 4B ✅ - everyday, edits · 20s"
+      - "🖌 Acquerello · 30s"
+      - "🖌 Ritratto in studio · 35s"
+    description: "Images, fast and good for edits too: ~20s at 768 px"
+    capacities:
+      ram: 10
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+      --lora-model-dir ${img}/lora
+  img-flux2-klein-4b-tae:
+    name: "FLUX.2 klein 4B · fast decode (TAE)"
+    aliases:
+      - "⭐ FLUX.2 klein 4B TAE · fast decode · 15s"
+    description: "Like klein 4B with fast decoding: ~15s at 768 px"
+    capacities:
+      ram: 10
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
+      --tae ${tae}/taef2/taef2.safetensors
+      --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-z-image-turbo:
+    name: "Z-Image Turbo"
+    aliases:
+      - "📷 Z-Image · best photos · 50s"
+      - "📷 Foto realistica · foto di tutti i giorni · 1m05"
+      - "🎞 Film Technicolor · film d'epoca a colori · 1m05"
+      - "🏞 Foto su pellicola 35mm · paesaggi, natura · 1m05"
+      - "🎬 Scena da film · fotogramma · 1m05"
+      - "🗯 Fumetto americano vintage · anni 50-60 · 1m05"
+      - "🗯 Fumetto alla Manara · Milo Manara · 1m10"
+      - "🖌 Fumetto alla Pratt · Corto Maltese · 1m05"
+      - "🧸 Animazione 3D · stile Pixar · 1m10"
+      - "📷 Z-Image - best photos · 50s"
+      - "📷 Z-Image ✅ - best photos · 50s"
+      - "🖌 Foto realistica · 1m05"
+      - "🖌 Film Technicolor · 1m05"
+      - "🖌 Foto su pellicola 35mm · 1m05"
+      - "🖌 Scena da film · 1m05"
+      - "🖌 Fumetto americano vintage · 1m05"
+      - "🖌 Fumetto americano vintage ✅ · 1m05"
+      - "🖌 Fumetto alla Manara · 1m10"
+      - "🖌 Fumetto alla Pratt · 1m05"
+      - "🖌 Animazione 3D · 1m10"
+      - "🖌 Animazione 3D ✅ · 1m10"
+    description: "Photorealistic images: ~50s at 768 px"
+    capacities:
+      ram: 13
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q8_0.gguf
+      --vae ${img}/z-image-turbo/ae.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+      --lora-model-dir ${img}/lora
+  img-z-image-turbo-tae:
+    name: "Z-Image Turbo · fast decode (TAE)"
+    aliases:
+      - "📷 Z-Image TAE · fast decode · 45s"
+    description: "Like Z-Image Turbo with fast decoding: ~45s at 768 px"
+    capacities:
+      ram: 13
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q8_0.gguf
+      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-z-image-turbo-nsfw:
+    name: "Z-Image Turbo NSFW v2"
+    aliases:
+      - "🔞 Z-Image NSFW · explicit, follows the prompt · 55s"
+      - "🔞 Z-Image NSFW - explicit, follows the prompt · 55s"
+      - "🔞 Z-Image NSFW ✅ - explicit, follows the prompt · 55s"
+    description: "Uncensored images (community version by lesliemore): ~55s at 768 px"
+    capacities:
+      ram: 13
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q8_0.gguf
+      --vae ${img}/z-image-turbo/ae.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-z-image-turbo-nsfw-tae:
+    name: "Z-Image Turbo NSFW v2 · fast decode (TAE)"
+    aliases:
+      - "🔞 Z-Image NSFW TAE · fast decode · 45s"
+    description: "Like Z-Image NSFW with fast decoding: ~45s at 768 px"
+    capacities:
+      ram: 13
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q8_0.gguf
+      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-flux2-klein-9b:
+    name: "FLUX.2 klein 9B"
+    aliases:
+      - "🎨 FLUX.2 klein 9B · high quality · 40s"
+      - "🐉 Illustrazione fantasy · fantasy, concept art · 50s"
+      - "🗯 Fumetto belga alla Tintin · linea chiara · 50s"
+      - "🗯 Fumetto francese · alla Giubbe Blu · 50s"
+      - "🎨 FLUX.2 klein 9B - high quality · 40s"
+      - "🖌 Illustrazione fantasy · 50s"
+      - "🖌 Fumetto belga alla Tintin · 50s"
+      - "🖌 Fumetto francese · 50s"
+    description: "Images, quality on par with Z-Image: ~40s at 768 px (non-commercial license)"
+    capacities:
+      ram: 20
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+      --lora-model-dir ${img}/lora
+  img-flux2-klein-9b-tae:
+    name: "FLUX.2 klein 9B · fast decode (TAE)"
+    aliases:
+      - "🎨 FLUX.2 klein 9B TAE · fast decode · 30s"
+    description: "Like klein 9B with fast decoding: ~30s at 768 px"
+    capacities:
+      ram: 20
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf
+      --tae ${tae}/taef2/taef2.safetensors
+      --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-mage-flow-turbo:
+    name: "Mage-Flow Turbo"
+    aliases:
+      - "🔤 Mage-Flow · lettering, follows the prompt · 10s"
+      - "🔤 Mage-Flow - lettering, follows the prompt · 10s"
+    description: "Images with good prompt adherence and lettering: ~10s at 768 px"
+    capacities:
+      ram: 10
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf
+      --vae ${img}/mage-flow-turbo/mage_flow_vae_bf16.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-qwen-image-2.1-turbo:
+    name: "Qwen-Image 2.1 Turbo"
+    aliases:
+      - "🏆 Qwen-Image 2.1 · top quality, text · 1m"
+      - "🏆 Qwen-Image 2.1 - top quality, text · 1m"
+      - "🏆 Qwen-Image 2.1 ✅ - top quality, text · 1m"
+    description: "Images, the best open model (lettering, transparent background): ~1m at 768 px (non-commercial)"
+    capacities:
+      ram: 19
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
+      --vae ${img}/qwen-image-2.1-turbo/qwen_image_2.1_vae_bf16.safetensors
+      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
+      --sigmas qwen-image-2.1-turbo --sampling-method euler
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-qwen-image-2.1-turbo-tae:
+    name: "Qwen-Image 2.1 Turbo · fast decode (TAE)"
+    aliases:
+      - "🏆 Qwen-Image 2.1 TAE · fast decode · 50s"
+    description: "Like Qwen-Image 2.1 with fast decoding: ~50s at 768 px (non-commercial)"
+    capacities:
+      ram: 19
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
+      --tae ${tae}/taeqi2_1/taeqi2_1.safetensors
+      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
+      --sigmas qwen-image-2.1-turbo --sampling-method euler
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-lustify-endgame:
+    name: "LUSTIFY ENDGAME DMD2 (SDXL)"
+    aliases:
+      - "🔞 LUSTIFY · explicit photos, quick · 30s"
+      - "🔞 LUSTIFY - explicit photos, quick · 30s"
+    description: "Uncensored photorealistic images, 8 steps, always 768x768: ~30s"
+    capacities:
+      ram: 11
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
+      --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
+  img-lustify-endgame-tae:
+    name: "LUSTIFY ENDGAME DMD2 (SDXL) · fast decode (TAE)"
+    aliases:
+      - "🔞 LUSTIFY TAE · fast decode · 20s"
+    description: "Like LUSTIFY with fast decoding, always 768x768: ~20s"
+    capacities:
+      ram: 11
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
+      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
+      --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
+  img-realvisxl-v5-lightning:
+    name: "RealVisXL V5 Lightning (SDXL)"
+    aliases:
+      - "📷 RealVisXL · quick photos · 25s"
+      - "📷 RealVisXL - quick photos · 25s"
+    description: "Photorealistic images, light censorship, 6 steps, always 768x768: ~25s"
+    capacities:
+      ram: 11
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors
+      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
+  img-realvisxl-v5-lightning-tae:
+    name: "RealVisXL V5 Lightning (SDXL) · fast decode (TAE)"
+    aliases:
+      - "📷 RealVisXL TAE · fast decode · 15s"
+    description: "Like RealVisXL with fast decoding, always 768x768: ~15s"
+    capacities:
+      ram: 11
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors
+      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
+      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
+
+  img-minimax-h3-image:
+    name: "MiniMax-H3-Image"
+    aliases:
+      - "🧩 MiniMax-H3-Image · up to 16 references · 30s"
+      - "🧩 MiniMax-H3-Image - up to 16 references · 30s"
+    description: "Images and edits with up to 16 references, 20B distilled to 6 steps. MiniMax H3-Image license (excludes the EU); ~30s at 768 px"
+    capacities:
+      ram: 22
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
+      --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors
+      --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --sampling-method euler --sigmas minimax-h3-image --cfg-scale 1.0 --steps 6 --rng cpu
+      -W 768 -H 768
+  img-mage-flow-edit:
+    name: "Mage-Flow Edit Turbo"
+    aliases:
+      - "🪄 Mage-Flow Edit · edits · 1m10?"
+    description: "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo; ~1m10? at 512 px"
+    capacities:
+      ram: 10
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sd} --diffusion-model ${img}/mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf
+      --vae ${img}/mage-flow-turbo/mage_flow_vae_bf16.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --llm_vision ${img}/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf
+      --cfg-scale 1.0 --steps 4 -W 512 -H 512
+  img-anima-turbo:
+    name: "Anima Turbo 1.1"
+    aliases:
+      - "🌸 Anima Turbo · anime, older · 25s"
+      - "🌸 Anima Turbo - anime, older · 25s"
+    description: "Anime-style illustrations, 10 steps; CircleStone non-commercial license; ~25s at 768 px"
+    capacities:
+      ram: 8
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.1-Q8_0.gguf
+      --vae ${img}/anima/qwen_image_vae.safetensors
+      --llm ${img}/anima/qwen_3_06b_base.safetensors
+      --sampling-method euler --cfg-scale 1.0 --steps 10 -W 768 -H 768
+  img-ernie-image-turbo:
+    name: "ERNIE-Image Turbo"
+    aliases:
+      - "📰 ERNIE-Image Turbo · long text, posters · 1m05"
+      - "📰 ERNIE-Image Turbo - long text, posters · 1m05"
+    description: "Images with long text, posters and comics (Baidu, 8B), 8 steps; Apache 2.0; ~1m05 at 768 px"
+    capacities:
+      ram: 14
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/ernie-image-turbo/ernie-image-turbo-Q8_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  img-iris-3b-turbo:
+    name: "Iris-3B Turbo"
+    aliases:
+      - "🔬 Iris-3B Turbo · always 1024 px · 50s"
+      - "🔬 Iris-3B Turbo - always 1024 px · 50s"
+    description: "Images always at 1024x1024 (3B, no VAE), 4 steps; Apache 2.0; ~50s"
+    capacities:
+      ram: 11
+      immagini: 1
+    evict_cost: 5
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "1024x1024"
+    cmd: >
+      ${sd} --diffusion-model ${img}/iris/iris-3b-turbo.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --sampling-method euler --sigmas 1.0,0.938,0.833,0.625,0.0 --cfg-scale 1.0 --steps 4
+      -W 1024 -H 1024
+
+  img-upscale:
+    name: "🔍 Upscale x4 (MoSR/ESRGAN)"
+    description: "Enlarges an image without redrawing it; called by upscale_image of the Retouch tool"
+    capacities:
+      ram: 3
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      nice -n 19 /home/user/src/stable-diffusion.cpp/build-1106/bin/sd-server
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 24
+      --hires-upscalers-dir ${upscaler}
+
+  audio-sa3-music:
+    name: "🎹 Stable Audio 3 small · music"
+    description: "Instrumental tracks and loops without vocals, up to 120 s (Sounds tool)"
+    capacities:
+      ram: 3
+      suoni: 1
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "SA3_MAX_DURATION=120"
+    cmd: ${sa3} --model small-music --encoding q4_k_m --ae-encoding q4_k_m
+  audio-sa3-sfx:
+    name: "💥 Stable Audio 3 small · effects"
+    description: "Sound effects and ambiences, up to 120 s (Sounds tool)"
+    capacities:
+      ram: 3
+      suoni: 1
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "SA3_MAX_DURATION=120"
+    cmd: ${sa3} --model small-sfx --encoding q4_k_m --ae-encoding q4_k_m
+
+  audio-sa3-medium:
+    name: "🎹 Stable Audio 3 medium · music"
+    description: "Instrumental music (1.5B, better than small, slower), up to 120 s (Sounds tool)"
+    capacities:
+      ram: 6
+      suoni: 1
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "SA3_MAX_DURATION=120"
+    cmd: ${sa3} --model medium --encoding q4_k_m --ae-encoding q4_k_m
+  audio-magenta-rt2:
+    name: "🎷 Magenta RealTime 2 · music"
+    description: "Instrumental music 48 kHz stereo from a style description (Google DeepMind, CC-BY 4.0) (Sounds tool)"
+    capacities:
+      ram: 6
+      suoni: 1
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /health
+    cmd: ${acpp} --task gen --family magenta_realtime_2 --model-id magenta --model ${mus}/magenta-rt2/magenta-rt2-base-q8_0.gguf
+  audio-moss-sfx:
+    name: "💥 MOSS-SoundEffect v2 · effects"
+    description: "Sound effects 48 kHz mono, up to 30 s, English prompts (OpenMOSS, Apache 2.0) (Sounds tool)"
+    capacities:
+      ram: 6
+      suoni: 1
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /health
+    cmd: ${acpp} --task gen --family moss_soundeffect --model-id moss --model ${mus}/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf
+  audio-midasheng:
+    name: "🎬 MiDashengLM-Gen · audio scenes"
+    description: "Audio scenes that mix speech, music, effects and ambience, 16 kHz mono (Xiaomi, Apache 2.0) (Sounds tool)"
+    capacities:
+      ram: 6
+      suoni: 1
+    evict_cost: 1
+    unlisted: true
+    checkEndpoint: /health
+    cmd: ${acpp} --task gen --family midashenglm_gen --model-id midasheng --model ${mus}/midashenglm-gen/midashenglm-gen-q8_0.gguf

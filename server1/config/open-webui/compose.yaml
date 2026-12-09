@@ -1,0 +1,58 @@
+# Open WebUI stack (server1). Secrets come from .env: LLAMA_API_KEY, TERMINAL_API_KEY
+name: open-webui
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5
+    container_name: open-webui
+    restart: always
+    ports:
+      - 3000:8080
+    volumes:
+      - /srv/open-webui/data:/app/backend/data
+      - /srv/open-webui/custom.css:/app/build/static/custom.css:ro
+      - /srv/open-webui/loader.js:/app/build/static/loader.js:ro
+    environment:
+      TZ: <TIMEZONE>
+      ENABLE_OLLAMA_API: "false"
+      OPENAI_API_BASE_URLS: http://ai-host:8080/v1
+      OPENAI_API_KEYS: ${LLAMA_API_KEY}
+      ENABLE_IMAGE_GENERATION: "true"
+      IMAGE_GENERATION_ENGINE: openai
+      IMAGES_OPENAI_API_BASE_URL: http://ai-host:8080/v1
+      IMAGES_OPENAI_API_KEY: ${LLAMA_API_KEY}
+      IMAGE_GENERATION_MODEL: img-qwen-image-2.1-turbo
+      IMAGE_SIZE: 512x512
+      DEFAULT_LOCALE: en-US
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+      SCARF_NO_ANALYTICS: "true"
+
+  open-terminal:
+    image: localhost/open-terminal-custom:0.18.9-2
+    pull_policy: never
+    container_name: open-terminal
+    restart: always
+    entrypoint: ["/usr/bin/tini", "--", "sh", "-c", "umask 0000; exec /app/entrypoint.sh \"$$@\"", "sh"]
+    command: ["run"]
+    environment:
+      TZ: <TIMEZONE>
+      OPEN_TERMINAL_API_KEY: ${TERMINAL_API_KEY}
+      OPEN_TERMINAL_ENABLE_DESKTOP: "false"
+      OPEN_TERMINAL_ENABLE_BROWSER: "false"
+      OPEN_TERMINAL_ENABLE_AGENTS: "false"
+    volumes:
+      - /srv/open-terminal/home:/home/user
+    mem_limit: 4g
+    cpus: 4
+
+  searxng:
+    image: docker.io/searxng/searxng:2026.12.6-410179429
+    container_name: searxng
+    restart: always
+    environment:
+      TZ: <TIMEZONE>
+    volumes:
+      - /srv/searxng/config:/etc/searxng
+      - /srv/searxng/cache:/var/cache/searxng
+    mem_limit: 1g

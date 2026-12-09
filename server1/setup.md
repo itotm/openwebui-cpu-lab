@@ -1,0 +1,175 @@
+# server1 — how to replicate
+
+Steps to rebuild this configuration on a Debian 13 machine. Versions are in [software.md](software.md), the layout in
+[architecture.md](architecture.md). Paths are the ones used by the configuration files: the AI services run as the
+user `user` (home `/home/user`), models are in `/srv/modelli`, the Open WebUI stack keeps its data under `/srv`.
+In every file, `ai-host` is the address of the machine that runs llama-swap, as seen from the Open WebUI containers.
+
+## 1. Base packages
+
+```sh
+sudo apt install build-essential cmake git curl ffmpeg python3-venv python3-dev libopenblas-dev
+```
+
+## 2. Inference engines
+
+Each engine goes in its own folder under `~/src`, named as in the llama-swap macros.
+
+```sh
+mkdir -p ~/src && cd ~/src
+J=$(nproc)
+
+# ik_llama.cpp (chat models)
+git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-c1ff7dc1
+( cd ik_llama.cpp-c1ff7dc1 && git checkout c1ff7dc1 \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON \
+  && cmake --build build -j $J --target llama-server )
+
+# llama.cpp
+git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.cpp-v1.1.1
+( cd llama.cpp-v1.1.1 \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DLLAMA_CURL=OFF \
+  && cmake --build build -j $J --target llama-server )
+
+# stable-diffusion.cpp (leejet): master-1203 for the image and video entries, master-1187 for the upscaler and the face service
+for B in 1203:da1c031 1187:5fdf590; do N=${B%%:*}; C=${B##*:}
+  git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-$N
+  ( cd stable-diffusion.cpp-$N && git checkout $C && git submodule update --init --recursive \
+    && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=ON \
+    && cmake --build build -j $J )
+done
+
+# stable-diffusion.cpp, Unsloth build (prebuilt)
+T=master-982-0518b34-ucfeb012; Z=sd-$T-bin-Linux-Ubuntu-22.04-x86_64.zip
+mkdir -p sd-unsloth/$T && cd sd-unsloth/$T
+curl -fLO "https://github.com/unslothai/stable-diffusion.cpp/releases/download/$T/$Z"
+echo "4d1bbea190598b36880ebc90870e08740c01ba826e29eb7ff511aa4ba7e49e33  $Z" | sha256sum -c
+python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" $Z ${Z%.zip}
+chmod +x ${Z%.zip}/sd-*      # sd-server must end up in ${Z%.zip}/sd-server
+cd ~/src
+
+# sa3.cpp
+git clone --recursive https://github.com/betweentwomidnights/sa3.cpp.git sa3.cpp-0.2.8
+( cd sa3.cpp-0.2.8 && git checkout v0.2.8 && git submodule update --init --recursive \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DSA3_BUILD_TOOLS=ON -DSA3_BUILD_SAT=ON \
+  && cmake --build build -j $J )
+
+# audio.cpp
+git clone --recursive --branch v0.9.7 https://github.com/0xShug0/audio.cpp audio.cpp-0.9.7
+( cd audio.cpp-0.9.7 \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DAUDIOCPP_DEPLOYMENT_BUILD=ON \
+       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=v0.9.7 \
+  && cmake --build build -j $J )
+
+# acestep.cpp (ace-server)
+git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp
+( cd acestep.cpp && git checkout 973517b && git submodule update --init --recursive \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DGGML_BLAS=OFF \
+  && cmake --build build -j $J )
+```
+
+Janas: download the v2026.12.01 Linux release from its [repository](https://github.com/prabanta-dev/janas) and unpack
+it in `~/src/janas-2026.12.01`, so that `bin/x86_64-linux/janas-server` exists.
+
+llama-swap: download the v280 Linux amd64 binary from its
+[releases](https://github.com/mostlygeek/llama-swap/releases), check it against the published sha256 and install it as
+`/usr/local/bin/llama-swap`.
+
+## 3. Models
+
+Create `/srv/modelli` (readable by `user`) and download every file listed in [models.tsv](models.tsv) to
+`/srv/modelli/<path>` from the origin in the fourth column. Then check them:
+
+```sh
+awk -F'\t' 'NR > 1 && $3 != "" {print $3 "  /srv/modelli/" $1}' models.tsv | sha256sum -c --quiet
+```
+
+The few files made locally (Q4_0 image models, one corrected LoRA, the renamed ACE-Step sliders) are
+described at the top of [models.md](models.md).
+
+## 4. Python services
+
+```sh
+python3 -m venv ~/venv-tts    && ~/venv-tts/bin/pip install kokoro==0.7.16 piper-tts==1.8.0 \
+    torch==2.15.0+cpu --extra-index-url https://download.pytorch.org/whl/cpu transformers==5.24.1 onnxruntime==1.32.0 soundfile==0.14.0
+python3 -m venv ~/venv-volti  && ~/venv-volti/bin/pip install insightface==0.7.3 onnxruntime==1.32.0 pillow==13.0.0
+python3 -m venv ~/venv-sfondo && ~/venv-sfondo/bin/pip install rembg==2.0.88 onnxruntime==1.32.0
+python3 -m venv ~/venv-stems  && ~/venv-stems/bin/pip install demucs==4.1.0 \
+    torch==2.15.0+cpu torchaudio==2.11.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu
+
+mkdir -p ~/voci ~/servizio-volti ~/servizio-utilita
+cp services/voices/voci_server.py services/voices/audiocpp.json ~/voci/
+cp services/faces/servizio_volti.py ~/servizio-volti/
+cp services/utilities/servizio_utilita.py ~/servizio-utilita/
+```
+
+## 5. llama-swap and the services (systemd)
+
+```sh
+sudo install -d /etc/llama-swap /etc/llama
+sudo cp config/llama-swap/config.yaml /etc/llama-swap/config.yaml
+echo "LLAMA_API_KEY=$(openssl rand -hex 32)" | sudo tee /etc/llama/llama-swap.env > /dev/null
+sudo chmod 600 /etc/llama/llama-swap.env
+sudo cp config/systemd/*.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now llama-swap ace-server voci
+curl -s -H "Authorization: Bearer <llama-swap key>" http://localhost:8080/v1/models | head
+```
+
+The first start loads the preloaded chat model (`gemma-4-26b-a4b`).
+
+## 6. Open WebUI stack
+
+```sh
+sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
+cp config/open-webui/compose.yaml /srv/open-webui/stack/
+cp config/open-webui/custom.css config/open-webui/loader.js /srv/open-webui/
+cp config/open-webui/searxng/settings.yml /srv/searxng/config/     # then set server.secret_key
+sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time zone
+
+# the same LLAMA_API_KEY as llama-swap, and a new key for Open Terminal
+printf 'LLAMA_API_KEY=%s\nTERMINAL_API_KEY=%s\n' "<llama-swap key>" "$(openssl rand -hex 32)" > /srv/open-webui/stack/.env
+chmod 600 /srv/open-webui/stack/.env
+
+docker build -t localhost/open-terminal-custom:0.18.9-2 config/open-webui/open-terminal
+cd /srv/open-webui/stack && docker compose up -d
+```
+
+Replace `ai-host` in `compose.yaml` with the real address before the first start. Open `http://<server>:3000` and
+create the admin account.
+
+## 7. Open WebUI configuration (through the API)
+
+1. In *Admin Panel → Settings → General* enable API keys; in *Settings → Account* create an API key and save it in
+   `~/.owui-chiave` (mode 600) on the machine that runs the scripts.
+2. The user that runs the scripts needs read access to the stack `.env` and permission to run `docker exec`.
+3. Copy the scripts and the tools into one folder, `~/owui`, and adapt [sito.py](openwebui/admin/sito.py) (stack
+   `.env` path, Open Terminal home on the host):
+
+   ```sh
+   mkdir -p ~/owui/filtri && cp openwebui/admin/* openwebui/tools/*.py ~/owui/ && cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml
+   cp openwebui/functions/tempi_risposta.py openwebui/admin/installa_tempi.py ~/owui/filtri/
+   ```
+
+   [immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py) and [ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)
+   are the same code with different methods private, written by [ritocchi.py](openwebui/admin/ritocchi.py) from the
+   full Images file: change both, or keep one full file and run `python3 ritocchi.py <file>` after each change.
+
+4. Run, in this order, from `~/owui`:
+
+   | Script | What it sets |
+   |---|---|
+   | `python3 owui.py backup` | a copy of the database and the current settings, before any change |
+   | `python3 strumenti.py` | the eight tools, with their valves |
+   | `python3 funzioni.py` | Images filter (always on), 🪄 Retouch switch, current-time filter, "Export files" action |
+   | `python3 filtri/installa_tempi.py` | the ⏱ Timings filter |
+   | `python3 modelli.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector |
+   | `python3 immagini_conn.py` | the image connection: model list and default |
+   | `python3 immagini_gruppi.py config-attuale.yaml` | the image-model menu split into groups by use |
+   | `python3 compiti.py` | task model (LFM2.5 8B-A1B) and embedding model (EmbeddingGemma 2) |
+   | `python3 voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
+
+5. Optional: [guida_strumenti.py](openwebui/admin/guida_strumenti.py) writes the in-app tool guide from the tools'
+   valves; it runs inside the open-webui container and its output is pasted into a Note.
+
+Every script can be run again: it updates what already exists.

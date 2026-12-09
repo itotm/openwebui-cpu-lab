@@ -1,0 +1,92 @@
+"""
+title: Export files
+description: Saves the code blocks of this message as files (Mermaid and Graphviz as SVG, PNG and source; charts as HTML, SVG, PNG; SVG, HTML, code) plus the message as Markdown and PDF, with a download panel.
+version: 0.1.0
+icon_url: @ICONA@
+"""
+
+# Azione di Open WebUI 0.13.5 (pulsante sotto ogni risposta).
+# Non costa token: lavora sul testo del messaggio già scritto. Il lavoro lo fa /opt/documenti/converti.py
+# (tipo "export") nel container `strumenti`, attraverso l'API di Open Terminal, come lo strumento 📄 Documents;
+# il pannello dei download (embed HTML, evento "embeds") è lo stesso. GENERATO da owui/funzioni.py: la parte comune
+# (ICONE, _slug, _dimensione, pannello) viene da owui/documenti.py.
+
+import base64
+import html
+import json
+import re
+import time
+
+import aiohttp
+from pydantic import BaseModel, Field
+
+@COMUNE@
+
+class Action:
+    class Valves(BaseModel):
+        terminal_url: str = Field("http://strumenti:8000", title="🔌 Indirizzo di Open Terminal")
+        terminal_key: str = Field("", title="🔑 Chiave di Open Terminal")
+        cartella: str = Field("/home/user/documenti", title="📁 Cartella dei lavori (nel container)")
+        pdf: bool = Field(True, title="📕 Anche il PDF del messaggio")
+        dove: str = Field("Sul PC", title="🏷️ Etichetta della cartella nel pannello (vuoto = non mostrarla)")
+        home_host: str = Field("~/AI/terminale", title="🏠 Dove si vede /home/user del terminale sul server")
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def action(self, body: dict, __user__=None, __event_emitter__=None, __metadata__=None, __chat_id__=None):
+        async def stato(testo, finito=False):
+            if __event_emitter__:
+                await __event_emitter__({"type": "status", "data": {"description": testo, "done": finito, "hidden": False}})
+
+        messaggi = body.get("messages") or []
+        mid = body.get("id")
+        messaggio = next((m for m in messaggi if m.get("id") == mid), None) or \
+            next((m for m in reversed(messaggi) if m.get("role") == "assistant"), None)
+        testo = (messaggio or {}).get("content") or ""
+        if isinstance(testo, list):
+            testo = "\n".join(p.get("text", "") for p in testo if isinstance(p, dict))
+        testo = re.sub(r"<details type=\"(reasoning|tool_calls)\".*?</details>\s*", "", testo, flags=re.S).strip()
+        if not testo:
+            await stato("📥 Nessun testo da esportare", True)
+            return
+        titolo = "messaggio"
+        try:
+            from open_webui.models.chats import Chats
+            chat = await Chats.get_chat_by_id(__chat_id__ or body.get("chat_id"))
+            titolo = (chat.title if chat else "") or titolo
+        except Exception:
+            pass
+        cartella = f"{self.valves.cartella.rstrip('/')}/{time.strftime('%Y%m%d-%H%M%S')}-esporta-{_slug(titolo, 'messaggio')}"
+        await stato("📥 Esporto i file del messaggio…")
+        try:
+            intestazioni = {"Authorization": f"Bearer {self.valves.terminal_key}"}
+            async with aiohttp.ClientSession(headers=intestazioni, timeout=aiohttp.ClientTimeout(total=300)) as s:
+                base = self.valves.terminal_url.rstrip("/")
+                lavoro = {"kind": "export", "title": titolo, "markdown": testo, "pdf": self.valves.pdf}
+                async with s.post(f"{base}/files/write", json={"path": f"{cartella}/lavoro.json",
+                                                               "content": json.dumps(lavoro, ensure_ascii=False)}) as r:
+                    if r.status != 200:
+                        raise RuntimeError(f"scrittura non riuscita (HTTP {r.status})")
+                async with s.post(f"{base}/execute", params={"wait": "240"},
+                                  json={"command": f"python3 /opt/documenti/converti.py '{cartella}'"}) as r:
+                    esito = await r.json()
+                uscita = "".join(e.get("data", "") for e in esito.get("output", []) if isinstance(e, dict))
+                righe = [x for x in uscita.splitlines() if x.startswith("RISULTATO ")]
+                if not righe:
+                    raise RuntimeError(f"conversione non terminata: {uscita[-200:]}")
+                risultato = json.loads(righe[-1][10:])
+                if risultato.get("error"):
+                    raise RuntimeError(risultato["error"])
+                file = []
+                for f in risultato["files"]:
+                    async with s.get(f"{base}/files/view", params={"path": f["path"]}) as r:
+                        file.append({**f, "data": await r.read() if f["size"] <= 3 * 1048576 else None})
+        except Exception as e:
+            await stato(f"❌ Esportazione non riuscita: {str(e)[:150]}", True)
+            return
+        nota = "; ".join(risultato.get("warnings") or [])[:300]
+        pagina = pannello(f"📥 File del messaggio ({len(file)})", file, None, cartella, nota, self.valves.dove, self.valves.home_host)
+        if __event_emitter__:
+            await __event_emitter__({"type": "embeds", "data": {"embeds": [pagina]}})
+        await stato(f"📥 {len(file)} file pronti", True)

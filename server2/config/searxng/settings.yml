@@ -1,0 +1,60 @@
+use_default_settings:
+  engines:
+    keep_only:
+      - bing
+      - duckduckgo
+      - metacrawler
+      - ayo
+      - xprivo
+      - mojeek
+      - wikipedia
+      - bing news
+      - wikinews
+      - currency
+
+general:
+  instance_name: "SearXNG"
+  debug: false
+  enable_metrics: true
+  privacypolicy_url: false
+  donation_url: false
+
+server:
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+  default_http_headers:
+    X-Content-Type-Options: nosniff
+    X-Download-Options: noopen
+    X-Robots-Tag: noindex, nofollow
+    Referrer-Policy: no-referrer
+
+search:
+  safe_search: 1
+  autocomplete: ""
+  favicon_resolver: ""
+  default_lang: "auto"
+  formats:
+    - html
+    - json
+
+outgoing:
+  request_timeout: 4.0
+  max_request_timeout: 8.0
+  enable_http2: true
+
+engines:
+  - name: mojeek
+    inactive: false
+    weight: 0.5
+  - name: metacrawler
+    disabled: false
+    inactive: false
+  - name: ayo
+    inactive: false
+  - name: xprivo
+    disabled: false
+    inactive: false
+  - name: bing
+    disabled: false

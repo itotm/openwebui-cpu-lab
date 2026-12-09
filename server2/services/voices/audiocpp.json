@@ -1,0 +1,47 @@
+{
+  "_comment": "Kokoro and Kitten voices for voci_server.py. audiocpp_server listens only on 127.0.0.1:8087; it loads the models at the first request and unloads them after 15 minutes idle.",
+  "host": "127.0.0.1",
+  "port": 8087,
+  "backend": "cpu",
+  "threads": 12,
+  "lazy_load": true,
+  "max_loaded_models": 0,
+  "idle_unload_ms": 900000,
+  "ui": false,
+  "models": [
+    {
+      "id": "kokoro",
+      "family": "kokoro_tts",
+      "path": "/srv/modelli/voce/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf",
+      "task": "tts",
+      "mode": "offline",
+      "default_request_options": {"language": "it"},
+      "default_voice_preset": {"voice_id": "if_sara"},
+      "voice_presets": {
+        "if_sara": {"voice_id": "if_sara"},
+        "im_nicola": {"voice_id": "im_nicola"},
+        "af_heart-it": {"voice_id": "if_sara(0)+af_heart(1)"},
+        "bf_emma-it": {"voice_id": "if_sara(0)+bf_emma(1)"},
+        "ff_siwis-it": {"voice_id": "if_sara(0)+ff_siwis(1)"},
+        "am_michael-it": {"voice_id": "im_nicola(0)+am_michael(1)"},
+        "sara+heart": {"voice_id": "if_sara(1)+af_heart(1)"},
+        "sara+emma": {"voice_id": "if_sara(2)+bf_emma(1)"}
+      }
+    },
+    {
+      "id": "kitten",
+      "family": "kitten_tts",
+      "path": "/srv/modelli/voce/KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf",
+      "task": "tts",
+      "mode": "offline",
+      "default_request_options": {"language": "it"},
+      "default_voice_preset": {"voice_id": "Giulia"},
+      "voice_presets": {
+        "Giulia": {"voice_id": "Giulia"},
+        "Chiara": {"voice_id": "Chiara"},
+        "Marco": {"voice_id": "Marco"},
+        "Luca": {"voice_id": "Luca"}
+      }
+    }
+  ]
+}

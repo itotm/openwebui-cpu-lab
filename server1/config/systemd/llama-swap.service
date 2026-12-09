@@ -1,0 +1,16 @@
+[Unit]
+Description=llama-swap (ik_llama.cpp, un modello alla volta; config /etc/llama-swap/config.yaml)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=user
+Group=user
+EnvironmentFile=/etc/llama/llama-swap.env
+ExecStart=/usr/local/bin/llama-swap --config /etc/llama-swap/config.yaml --listen 0.0.0.0:8080 -watch-config
+Restart=on-failure
+RestartSec=5
+OOMScoreAdjust=800
+
+[Install]
+WantedBy=multi-user.target
