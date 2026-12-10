@@ -35,7 +35,7 @@ STRUMENTI_TOLTI = ["grafici"]
 INTERRUTTORI = {
     "attiva_immagini": ("🎨", "Images", "Image tools in every chat (sd.cpp); model from the Image menu, else picked by the tool",
                         ["immagini_sd_cpp"], None, "", "sempre"),
-    "attiva_ritocchi": ("🪄", "Retouch", "Upscale images and remove backgrounds (sd.cpp)", ["ritocchi_sd_cpp"], None, ""),
+    "attiva_ritocchi": ("🪄", "Retouch", "Upscale images, remove backgrounds, repair faces in photos, convert to SVG", ["ritocchi_sd_cpp"], None, ""),
 }
 FUNZIONI_TOLTE = ["strumento_musica", "strumento_suoni", "strumento_video", "strumento_visi", "strumento_documenti",
                   "strumento_grafici", "immagini_ponte"]

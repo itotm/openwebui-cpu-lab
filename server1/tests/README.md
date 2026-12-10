@@ -26,36 +26,36 @@ together, without the model names. Differences below about 0.3 are within the no
 30 questions in Italian (technical, reasoning, writing, languages, facts), one answer per model, temperature 0.7 as in
 the configuration. Speed and time per answer are medians over the same 30 answers; the time includes thinking, which
 was not capped. Inkling 2 Mini is not in this test. Speeds were measured with the memory at 3200 MT/s: at the 3333 MT/s
-of [hardware.md](../hardware.md) chat generation is 2–4 % faster ([memory bandwidth](#memory-bandwidth)). Qwen4 (file
-UD-Q3_K_XL, `ik20` macro) was graded in a separate run on the same 30 questions with thinking capped at 2048 tokens,
-together with three of the models above as anchors, and its grade brought to this scale (the anchors differed by 0.03);
-its speed and time per answer come from the six questions of the speed set in that run, at 3333 MT/s.
+of [hardware.md](../hardware.md) chat generation is 2–4 % faster ([memory bandwidth](#memory-bandwidth)). Qwen4
+(Janas, `qwen4-35b-a3b-gq4km.jns`) was graded in a separate run on the same 30 questions with thinking capped at 2048
+tokens, together with Gemma 4, Qwen3.6 on Janas and Qwen4 on ik_llama.cpp as anchors, and its grades were brought to this
+scale by adding 0.18; its speed and time per answer are means over those 30 answers, at 3333 MT/s.
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Blind grade, 30 questions"
-    x-axis ["Gemma 4 26B-A4B", "Qwen4 35B-A3B", "Qwen3.6 35B-A3B Janas", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 abliterated"]
+    x-axis ["Gemma 4 26B-A4B", "Qwen3.6 35B-A3B Janas", "Qwen4 35B-A3B Janas", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 abliterated"]
     y-axis "grade (0-10)" 0 --> 10
-    bar [8.15, 7.82, 7.77, 7.18, 6.53, 6.2]
+    bar [8.15, 7.77, 7.73, 7.18, 6.53, 6.2]
 ```
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Generation speed"
-    x-axis ["Qwen3.6 35B-A3B Janas", "Qwen3.6 abliterated", "Gemma 4 26B-A4B", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking", "Qwen4 35B-A3B"]
+    x-axis ["Qwen3.6 35B-A3B Janas", "Qwen3.6 abliterated", "Gemma 4 26B-A4B", "Qwen4 35B-A3B Janas", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking"]
     y-axis "tokens/s" 0 --> 30
-    bar [28.3, 21, 20.4, 18, 15.6, 14.5]
+    bar [28.3, 21, 20.4, 19.5, 18, 15.6]
 ```
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Time per answer (median, thinking included)"
-    x-axis ["Qwen3.6 35B-A3B Janas", "Gemma 4 26B-A4B", "Qwen4 35B-A3B", "Qwen3.6 UD-Q4_K_XL", "Qwen3.6 abliterated", "Qwen3-VL 30B-A3B Thinking"]
+    x-axis ["Qwen3.6 35B-A3B Janas", "Qwen4 35B-A3B Janas", "Gemma 4 26B-A4B", "Qwen3.6 UD-Q4_K_XL", "Qwen3.6 abliterated", "Qwen3-VL 30B-A3B Thinking"]
     y-axis "seconds" 0 --> 250
-    bar [75, 88, 141, 149, 164, 213]
+    bar [75, 87, 88, 149, 164, 213]
 ```
 
 ```mermaid
@@ -65,8 +65,8 @@ quadrantChart
     x-axis Slower --> Faster
     y-axis Lower grade --> Higher grade
     Gemma 4: [0.52, 0.88]
-    Qwen4: [0.23, 0.77]
     Qwen3.6 Janas: [0.90, 0.76]
+    Qwen4 Janas: [0.47, 0.74]
     Qwen3.6 UD-Q4_K_XL: [0.40, 0.56]
     Qwen3-VL Thinking: [0.28, 0.34]
     Qwen3.6 abliterated: [0.55, 0.23]
@@ -77,8 +77,8 @@ Speed axis: 10 to 30 tokens/s; grade axis: 5.5 to 8.5.
 | Model | Engine | Grade | Technical | Reasoning | Writing | Languages | Facts | Answers < 6 | Non-Latin characters | Tokens/s | s per answer |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Gemma 4 26B-A4B | ik_llama.cpp, MTP | **8.15** | 8.07 | 9.75 | 8.0 | 8.2 | 6.12 | 2 | 0 | 20.4 | 88 |
-| Qwen4 35B-A3B | ik_llama.cpp, MTP | **7.82** | 8.29 | 8.33 | 7.62 | 7.8 | 6.38 | – | – | 14.5 | 141 |
 | Qwen3.6 35B-A3B Janas | Janas | **7.77** | 7.5 | 8.58 | 8.5 | 7.8 | 5.5 | 5 | 0 | 28.3 | 75 |
+| Qwen4 35B-A3B Janas | Janas, MTP | **7.73** | 7.54 | 8.35 | 7.74 | 7.78 | 7.06 | 2 | – | 19.5 | 87 |
 | Qwen3.6 UD-Q4_K_XL | ik_llama.cpp, MTP | **7.18** | 7.43 | 7.75 | 8.38 | 7.5 | 3.12 | 7 | 0 | 18.0 | 149 |
 | Qwen3-VL 30B-A3B Thinking | ik_llama.cpp | **6.53** | 6.07 | 8.67 | 6.62 | 6.8 | 3.62 | 11 | 0 | 15.6 | 213 |
 | Qwen3.6 abliterated | ik_llama.cpp | **6.20** | 5.36 | 6.75 | 7.75 | 7.9 | 1.62 | 10 | 0 | 21.0 | 164 |
@@ -86,21 +86,20 @@ Speed axis: 10 to 30 tokens/s; grade axis: 5.5 to 8.5.
 - Areas: technical (Linux, Python, debugging, SQL, Bash, JSON), reasoning (logic, arithmetic, probability, clock angles),
   writing (e-mails, stories, summaries, explanations), languages (translations it↔en, it→cs, Italian grammar), facts
   (literary prizes, a book that does not exist).
-- Facts are the weak point of every model: the best average in that area is 6.38. For facts the Web
+- Facts are the weak point of every model: the best average in that area is 7.06. For facts the Web
   tool is needed.
-- Non-Latin characters and answers below 6 were not counted for Qwen4.
+- Non-Latin characters were not counted for Qwen4.
 - Gemma 4 was measured with MTP `n_max=2`; with the configuration's `n_max=3, p_min=0.6` it generates 20.9 tokens/s on
   the speed set below.
-- Qwen4 UD-Q3_K_XL generates 14.5 tokens/s with `-t 20`, 12.3 with `-t 10` and 10.9 without MTP drafts; by hand in a
-  chat, 13.3 tokens/s over 1,200 tokens without thinking. Tools 8 out of 8.
+- Qwen4 on Janas generates 17.5 tokens/s on the speed set below, with 101 s per answer. Tools 8 out of 8.
 - Qwen3.6 UD-Q4_K_XL on ik_llama.cpp is the file and engine of the 📄 documents entry (there with a 128k context).
 
 **Conversation** (5 turns, planning a school trip, blind grade): Gemma 4 7.5, Qwen4 (UD-Q4_K_XL file) 6, Qwen3.6
 on Janas 5.
 
-**Images in the chat**: Qwen4 and Inkling 2 Mini read images on ik_llama.cpp with the projector in their own entry.
-Qwen4 UD-Q3_K_XL, thinking off, 768×768 pictures: 611–619 prompt tokens read at about 28 tokens/s, a correct one-sentence
-description in 27–28 s; with the projector loaded it still writes about 13 tokens/s.
+**Images in the chat**: Gemma 4, Inkling 2 Mini and the other ik_llama.cpp entries with a projector read images; Qwen4
+does not (Janas loads no projector for it). One picture and one question, thinking on: Gemma 4 45 s (290 prompt tokens),
+Inkling 2 Mini 61 s (433 prompt tokens), both correct.
 
 **Tools and long context**: Gemma 4 and Qwen3.6 on Janas call the right tool with the right parameters 8 times out of 8
 and use the tool result in the next turn; both find 4 out of 4 facts hidden in documents of 11k and 25k tokens.
@@ -115,6 +114,31 @@ otherwise idle:
 
 Both find the 4 hidden facts; Gemma 4 gets one real question wrong. With a 128k context Gemma 4 takes about 20 GiB more
 memory, also for short chats, at the same speed: the documents entry stays on Qwen3.6.
+
+### Translation
+
+24 texts in 7 languages, half into Italian and half from Italian, graded blind by one LLM (Claude), so with a wider margin
+than the chat grades; Hy-MT3 gets its official prompt, the chat models think before answering:
+
+| Model | Grade | Into Italian | From Italian | s per text | Tokens/s | Grades < 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B-A4B | **8.50** | 8.54 | 8.46 | 62 | 25.8 | 1 |
+| Hy-MT3 30B-A3B (translator entry) | **8.33** | 8.21 | 8.46 | 11 | 11.8 | 3 |
+| Qwen3.6 35B-A3B Janas | **8.29** | 8.54 | 8.04 | 67 | 32.4 | 1 |
+| Hy-MT3 7B | **7.94** | 8.00 | 7.88 | 15 | 7.4 | 5 |
+| Hy-MT2 7B | **7.48** | 7.17 | 7.79 | 15 | 7.8 | 6 |
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Seconds per translated text"
+    x-axis ["Hy-MT3 30B-A3B", "Hy-MT3 7B", "Hy-MT2 7B", "Gemma 4 26B-A4B", "Qwen3.6 35B-A3B Janas"]
+    y-axis "seconds" 0 --> 80
+    bar [11, 15, 15, 62, 67]
+```
+
+Hy-MT3 30B translates as well as the chat models in a sixth of the time. It runs on llama.cpp: on ik_llama.cpp the
+speed is the same (11.6 tokens/s).
 
 ## Inference engines on the CPU
 
@@ -168,11 +192,21 @@ xychart-beta horizontal
 ```
 
 Janas is 10–20 % faster than ik_llama.cpp on the same model. In the blind test the Janas conversions graded lower than
-the ik_llama.cpp versions: 7.72 against 8.15 for Gemma 4, 6.37 against 6.60 for Ornith (temperature 1.0). Qwen4 on Janas
-(v2026.12.07, Q4 `.jns` with MTP) generates 15.9 tokens/s with 63 s per answer over the 30 questions, against 13.2 tokens/s
-on ik_llama.cpp, and grades 7.62 against 7.65: no gain in quality, and that Janas release is 5 % slower on Qwen3.6
-([engine versions](#engine-versions)). In the configuration Qwen3.6 runs on Janas (and on ik_llama.cpp for the 128k
-documents entry and the uncensored variant); Gemma 4 and Qwen4 on ik_llama.cpp.
+the ik_llama.cpp versions: 7.72 against 8.15 for Gemma 4, 6.37 against 6.60 for Ornith (temperature 1.0). Qwen4 grades the
+same on both engines, 7.55 on Janas and 7.52 on ik_llama.cpp in the same blind run, and Janas is 21 % faster with a shorter
+wait:
+
+| Qwen4 35B-A3B | Tokens/s | s per answer | Available RAM (GiB) | Reads images |
+| --- | --- | --- | --- | --- |
+| Janas v2026.12.09, gq4km `.jns` + MTP | **17.5** | **101** | 73.0 | no |
+| ik_llama.cpp 0af42f7cc, UD-Q3_K_XL + MTP, `-t 20` | 14.4 | 161 | 97.7 | yes |
+| the same with DFlash2 drafts, `n_max` 2 | 10.1 | 241 | 96.2 | yes |
+| the same with DFlash2 drafts, `n_max` 4 | 9.2 | 266 | 96.1 | yes |
+
+Available RAM is what is left with the model loaded; ik_llama.cpp maps the file, and the disk cache counts as available.
+
+In the configuration Qwen4 and Qwen3.6 run on Janas (Qwen3.6 also on ik_llama.cpp for the 128k documents entry and the
+uncensored variant), Gemma 4 on ik_llama.cpp.
 
 ### Engine versions
 
@@ -181,15 +215,24 @@ Same entries and parameters on two builds of each engine: chat with 6 questions 
 
 | Entry | Builds compared | Tokens/s | Prompt reading (tokens/s) |
 | --- | --- | --- | --- |
-| Gemma 4 26B-A4B | ik_llama.cpp 24152da2 → c1ff7dc1 | 20.8 → 20.7 | 124 → 123 |
-| Qwen3.6 35B-A3B UD-Q4_K_XL | ik_llama.cpp 24152da2 → c1ff7dc1 | 17.5 → 17.3 | 101 → 100 |
-| Qwen4 35B-A3B UD-Q4_K_XL | ik_llama.cpp PR 3083 (c2583089) → main c1ff7dc1 | 11.1 → **13.2** | 55 → **77** |
-| Qwen3.6 35B-A3B (Janas) | Janas v2026.12.01 → v2026.12.07 | **27.5** → 26.1 | – |
+| Gemma 4 26B-A4B (mean of two runs) | ik_llama.cpp c1ff7dc1 → 0af42f7cc | 22.9 → 22.3 | 123 → 124 |
+| Qwen3.6 abliterated | ik_llama.cpp c1ff7dc1 → 0af42f7cc | 22.7 → 22.8 | 101 → 106 |
+| Qwen4 35B-A3B UD-Q3_K_XL | ik_llama.cpp c1ff7dc1 → 0af42f7cc | 13.0 → **14.4** | 59 → **79** |
+| Qwen3.6 35B-A3B (Janas) | Janas v2026.12.01 → v2026.12.09 | 28.7 → 27.8 | – |
 
-Images were identical byte for byte, in the same time, on stable-diffusion.cpp master-1187 and master-1203 (MiniMax-H3,
-RealArchvis: 178 s and 146 s) and on the Unsloth builds ue027360 and ucfeb012 (Z-Image Turbo 90–92 s, FLUX.2 klein 4B
-46 s). The configuration uses the faster or equal build of each engine: ik_llama.cpp c1ff7dc1, Janas v2026.12.01,
-stable-diffusion.cpp master-1203 (master-1187 for the upscaler and the face service), Unsloth ucfeb012.
+The answers of Gemma 4 and Qwen4 are identical on the two ik_llama.cpp builds. The same request repeated on the same build
+moves Gemma 4 between 21.6 and 22.9 tokens/s, so the 3 % on Janas, from one run, is within the noise.
+
+Images and sounds are identical byte for byte on the two builds of each engine:
+
+| Engine | Builds compared | Entry: seconds |
+| --- | --- | --- |
+| stable-diffusion.cpp | master-1203 → master-1213 | MiniMax-H3 162 → 164, RealArchvis 118 → 118 |
+| stable-diffusion.cpp, Unsloth | ucfeb012 → u1cffa3d | Z-Image Turbo 90 → 90, FLUX.2 klein 4B 46 → 46 |
+| audio.cpp | v0.9.7 → main efef6322 | MOSS-SoundEffect 181 → **162**, MiDashengLM-Gen 26 → 26 |
+
+The configuration uses the second build of each pair (stable-diffusion.cpp master-1187 for the upscaler and the face
+service).
 
 ### Threads
 
@@ -226,8 +269,8 @@ xychart-beta horizontal
     bar [116.8, 107.7, 99.2, 94.8, 85.4, 60.2]
 ```
 
-Qwen4 is the exception: UD-Q3_K_XL generates 14.5 tokens/s with `-t 20` and 12.3 with `-t 10`, so its entry uses the
-`ik20` macro (`-t 20 -tb 20`). Janas with Qwen3.6: 19.0 tokens/s with 10 threads, 17.6 with 20.
+Qwen4 on ik_llama.cpp is the exception: UD-Q3_K_XL generates 14.5 tokens/s with `-t 20` and 12.3 with `-t 10`. Janas
+sets its own threads (with Qwen3.6: 19.0 tokens/s with 10 threads, 17.6 with 20).
 
 ### Memory bandwidth
 
@@ -253,10 +296,11 @@ questions of the speed set, temperature 0.7):
 
 ### Quantization (Qwen4 35B-A3B)
 
-The configuration uses UD-Q3_K_XL (19.4 GB plus the same second part as the Q4 file). In a run with thinking capped at
-2048 tokens it graded like UD-Q4_K_XL and better on technical questions, with 5 GB less memory:
+GGUF files on ik_llama.cpp (the configuration uses the Janas file, see [above](#ik_llamacpp-and-janas)). In a run with
+thinking capped at 2048 tokens UD-Q3_K_XL (19.4 GB plus the same second part as the Q4 file) graded like UD-Q4_K_XL and
+better on technical questions, with 5 GB less memory:
 
-| File and threads | Tokens/s | s per answer | Blind grade | Technical | Facts | RAM (GiB) |
+| File and threads | Tokens/s | s per answer | Blind grade | Technical | Facts | Available RAM (GiB) |
 | --- | --- | --- | --- | --- | --- | --- |
 | **UD-Q3_K_XL, `-t 20`** | **14.5** | 141 | **7.78** | **8.29** | 6.38 | 98.5 |
 | UD-Q3_K_XL, `-t 10` | 12.3 | 167 | – | – | – | 98.5 |
@@ -317,6 +361,19 @@ The Unsloth build (AVX2 int8 kernels) cuts the time by 40–46 % at Q8_0; Q4_0 o
 most models (not on Qwen-Image, and Mage-Flow breaks), while Q4_0 is slower than Q8_0 on the leejet build. SDXL models
 (LUSTIFY, RealVisXL) are quantized at load time: 58–70 s at F16 on the leejet build, 44–56 s at Q4 on the Unsloth build.
 
+A converted SDXL checkpoint needs a look at its VAE. `sd-cli -M convert --type q4_0` on RealVisXL V5 Lightning turned 52 of
+the 248 VAE tensors into q4_0, and dark scenes come out with black specks and washed-out blacks (night portrait, 768×768,
+6 steps, same seed). `--type q4_0` on the original file leaves the VAE at F16:
+
+| RealVisXL V5 Lightning | Seconds | VAE tensors | Black specks |
+| --- | --- | --- | --- |
+| converted Q4_0 GGUF | 42 | 196 F16, 52 q4_0 | yes |
+| converted Q4_0 GGUF + `--vae` with the extracted VAE | 42 | 248 F16 | no |
+| original safetensors with `--type q4_0` | 48 | 248 F16 | no |
+
+The VAE file holds the `first_stage_model.*` tensors of the original checkpoint with that prefix removed (167 MB).
+Passing the whole checkpoint to `--vae` changes nothing. The server log shows the types in the line `VAE weight type stat`.
+
 ## Images
 
 Two prompts written by an LLM (a car with flames and a rainbow at 1344×768; a fantasy creature at 1024×1024), fixed
@@ -327,18 +384,18 @@ them, so they do better in normal use.
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Blind grade, mean of two prompts"
-    x-axis ["Iris-3B Turbo", "Mage-Flow Turbo", "MOSS-Image", "Z-Image Turbo", "ERNIE-Image Turbo", "BEYOND REALITY 3.0", "Z-Image Turbo NSFW", "Qwen-Image 2.1 Turbo", "Ming-Image 0.2", "FLUX.2 klein 4B", "FLUX.2 klein 9B", "Anima Turbo 1.2b", "Anima Turbo 1.2", "MiniMax-H3 2-step", "MiniMax-H3-Image", "One Obsession v2.2", "WAI-Illustrious v17", "Nova Comic XL", "RealVisXL V5 Lightning", "LUSTIFY ENDGAME", "RealArchvis XL v3"]
+    x-axis ["Iris-3B Turbo", "Mage-Flow Turbo", "MOSS-Image", "Z-Image Turbo", "ERNIE-Image Turbo", "BEYOND REALITY 3.0", "Z-Image Turbo NSFW", "Qwen-Image 2.1 Turbo", "Ming-Image 0.2", "FLUX.2 klein 4B", "FLUX.2 klein 9B", "Anima Turbo 1.2b", "Anima Turbo 1.2", "MiniMax-H3 2-step", "MiniMax-H3-Image", "One Obsession v2.2", "WAI-Illustrious v17", "RealVisXL V5 Lightning", "LUSTIFY ENDGAME", "RealArchvis XL v3"]
     y-axis "grade (0-10)" 0 --> 10
-    bar [9, 8.5, 8.5, 8.5, 8.5, 8.5, 8, 8, 8, 7.5, 7.5, 7, 7, 6, 6, 5, 5, 5, 4.5, 4, 3.5]
+    bar [9, 8.5, 8.5, 8.5, 8.5, 8.5, 8, 8, 8, 7.5, 7.5, 7, 7, 6, 6, 5, 5, 4.5, 4, 3.5]
 ```
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Seconds per image at 1344x768"
-    x-axis ["Mage-Flow Turbo", "RealVisXL V5 Lightning", "LUSTIFY ENDGAME", "One Obsession v2.2", "WAI-Illustrious v17", "MiniMax-H3 2-step", "FLUX.2 klein 4B", "Iris-3B Turbo", "Nova Comic XL", "Anima Turbo 1.2b", "Anima Turbo 1.2", "RealArchvis XL v3", "FLUX.2 klein 9B", "MOSS-Image", "MiniMax-H3-Image", "Z-Image Turbo NSFW", "Z-Image Turbo", "ERNIE-Image Turbo", "Qwen-Image 2.1 Turbo", "BEYOND REALITY 3.0", "Ming-Image 0.2"]
+    x-axis ["Mage-Flow Turbo", "RealVisXL V5 Lightning", "LUSTIFY ENDGAME", "One Obsession v2.2", "WAI-Illustrious v17", "MiniMax-H3 2-step", "FLUX.2 klein 4B", "Iris-3B Turbo", "Anima Turbo 1.2b", "Anima Turbo 1.2", "RealArchvis XL v3", "FLUX.2 klein 9B", "MOSS-Image", "MiniMax-H3-Image", "Z-Image Turbo NSFW", "Z-Image Turbo", "ERNIE-Image Turbo", "Qwen-Image 2.1 Turbo", "BEYOND REALITY 3.0", "Ming-Image 0.2"]
     y-axis "seconds" 0 --> 800
-    bar [76.8, 78.5, 102.8, 126.5, 126.9, 144.5, 154.4, 163.7, 165.6, 196.6, 197.1, 262.2, 292.7, 316.6, 342.6, 421.8, 424.7, 598.9, 622.9, 635.2, 763.9]
+    bar [76.8, 78.5, 102.8, 126.5, 126.9, 144.5, 154.4, 163.7, 196.6, 197.1, 262.2, 292.7, 316.6, 342.6, 421.8, 424.7, 598.9, 622.9, 635.2, 763.9]
 ```
 
 | Model | s (1344×768) | s (1024×1024) | Grade |
@@ -360,7 +417,6 @@ xychart-beta horizontal
 | MiniMax-H3-Image | 342.6 | 345.2 | 6.0 |
 | One Obsession v2.2 | 126.5 | 123.1 | 5.0 |
 | WAI-Illustrious v17 | 126.9 | 123.1 | 5.0 |
-| Nova Comic XL | 165.6 | 168.1 | 5.0 |
 | RealVisXL V5 Lightning | 78.5 | 78.1 | 4.5 |
 | LUSTIFY ENDGAME | 102.8 | 96.1 | 4.0 |
 | RealArchvis XL v3 | 262.2 | 264.2 | 3.5 |
@@ -399,6 +455,54 @@ FLUX.2 klein 9B with the Franco-Belgian comic style.
 | image with 1 reference (768²) | MiniMax-H3-Image | 747 | works |
 | image with 2 references | MiniMax-H3-Image | 1426 | works |
 | image with 4 references | MiniMax-H3-Image | 3142 | works |
+
+### Ideogram 4.6
+
+Ideogram 4.6 dev needs stable-diffusion.cpp master-1218 or later; the Unsloth build does not know the model. Text encoder
+Qwen3-VL 8B Q8_0, VAE of FLUX.2, 20 threads:
+
+| File | Size | Steps | Seconds | Seconds per step |
+| --- | --- | --- | --- | --- |
+| Q8_0 | 512×512 | 12 | 341 | 27.4 |
+| Q4_K_M + TurboTime LoRA | 768×768 | 4 | 220 | 50 |
+| Q4_K_M + TurboTime LoRA, edit of one image | 768×768 | 4 | 285 | 65 |
+
+With TurboTime at 768×768 two posters out of two had every word right (title, date and place); at 512×512 the title was
+right and the small lines were wrong, so the Images tool always starts from 768×768. In the edit the small line to change
+stayed as it was and a number appeared elsewhere. 10 threads take 7 % longer than 20.
+
+### Face and hand repair
+
+YOLOv8n finds faces and hands, an SDXL model redraws each area (RealVisXL V5 Lightning, 12 steps, for photos;
+WAI-Illustrious v17, 20 steps, for drawings), as one DGL job on stable-diffusion.cpp. 768×768 images; the side is the size
+at which each area is redrawn. `fix_faces` of the Retouch tool does this with a side of 512, for photos only:
+
+| Image | Parts | Side 512 (s) | Side 768 (s) | Result at 512 |
+| --- | --- | --- | --- | --- |
+| photo, one face | faces | 38 | 88 | sharper face, the glasses disappear |
+| photo, several people | faces and hands | 185 | 515 | small background faces become readable |
+| ligne claire comic | faces | 274 | 631 | clean, no real gain |
+| comic portrait | faces and hands | 91 | 211 | younger face, expression lost |
+| no recognizable face | any | 2–3 | 2–3 | image unchanged |
+
+A side of 768 is two to three times slower and not better. Photos need the unquantized VAE (see
+[Image engines and quantization](#image-engines-and-quantization)); the times at 768 were taken before that fix.
+
+### Image to SVG
+
+Unlimited-SVG, two GGUF conversions: Xylolabs on its patched llama.cpp, markldn on the official build. `image_to_svg` of
+the Retouch tool uses the Xylolabs one:
+
+| Image | Xylolabs (s) | Tokens | markldn (s) | Tokens  | Result |
+| --- | --- | --- | --- | --- | --- |
+| icon | 42 | 785 | 35 | 775 | both almost identical to the original |
+| bar chart | 45 | 908 | 31 | 933 | right with Xylolabs, wrong values and labels with markldn |
+| diagram | 40 | 709 | 29 | 825 | Xylolabs: two misplaced arrowheads; markldn: shifted boxes |
+| photo | 385 | 11104 | 485 | 13626 | good with both |
+| comic | 739 | 17465 | 592 | 15565 | close with Xylolabs, main character lost with markldn |
+
+Both comics came out as invalid XML and needed `xmllint --recover`. Speed is about 50 token/s on simple images and
+25–31 on complex ones.
 
 ## Video
 
@@ -467,18 +571,17 @@ xychart-beta
 | Stable Audio 3 small · music | instrumental of 30 s | 30 s | 8 |
 | Stable Audio 3 small · music | drum loop, 8 bars at 90 bpm | 21.3 s | 6 |
 | Stable Audio 3 medium · music | instrumental of 20 s | 20 s | 28 |
-| Magenta RealTime 2 | instrumental of 20 s | 20 s | 83 |
+| Magenta RealTime 3 | instrumental of 20 s | 20 s | 77 |
 | MiDashengLM-Gen | audio scene of 10 s | 3.7 s | 61 |
-| MOSS-SoundEffect v2 | effect of 5 s, 10 steps | 5 s | 257 |
-| MOSS-SoundEffect v2 | effect of 5 s, 25 steps | 5 s | 504 |
+| MOSS-SoundEffect v2 | effect of 5 s, 10 steps | 5 s | 162 |
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Seconds of compute per second of audio"
-    x-axis ["SA3 small effects", "SA3 small music", "SA3 medium", "Magenta RT2", "MiDashengLM-Gen", "MOSS-SoundEffect 10 steps"]
+    x-axis ["SA3 small effects", "SA3 small music", "SA3 medium", "Magenta RT3", "MiDashengLM-Gen", "MOSS-SoundEffect 10 steps"]
     y-axis "s per s of audio" 0 --> 55
-    bar [0.4, 0.27, 1.4, 4.15, 16.5, 51.4]
+    bar [0.4, 0.27, 1.4, 3.85, 16.5, 32.4]
 ```
 
 ## Voices

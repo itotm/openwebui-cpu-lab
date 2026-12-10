@@ -63,7 +63,7 @@ Generation is limited by memory bandwidth on both machines, but not in the same 
 
 - server2: from 4 to 12 threads generation changes by less than 2–3 % on every entry, Qwen4 included; every
   ik_llama.cpp entry uses `-t 6`.
-- server1: Qwen4 needs 10 threads (`-t 10`); the other entries use 6.
+- server1: Qwen4 on ik_llama.cpp is faster with more threads (`-t 10` or `-t 20`); the other entries use 6.
 
 ## Gemma 4 options
 
@@ -112,8 +112,9 @@ ik_llama.cpp:
 
 ## Janas versions
 
-Janas v2026.12.01 → v2026.12.07: on server1 the new version is 5 % slower on Qwen3.6; on server2 it is on average 2.3 %
-faster (Qwen3.6 −1 %, Gemma 4 +4 %, Ornith +3 %). server1 keeps v2026.12.01; server2 has no Janas entry.
+Janas v2026.12.01 → v2026.12.07: on server1 the newer version is 5 % slower on Qwen3.6; on server2 it is on average 2.3 %
+faster (Qwen3.6 −1 %, Gemma 4 +4 %, Ornith +3 %). On server1 v2026.12.09 is within 3 % of v2026.12.01, as much as one run
+varies. server1 uses v2026.12.10; server2 has no Janas entry.
 
 ## Chat quality
 
@@ -133,17 +134,17 @@ together. The order and the differences within one machine can be compared:
 | Setting | server2 | server1 |
 | --- | --- | --- |
 | Containers | Docker, everything in containers (supervisord in the `ai` container) | engines and services as systemd units on the host, Open WebUI stack in containers |
-| ik_llama.cpp threads and batch | `-t 6 -tb 12 -b 2048 -ub 2048` for every ik entry | `-t 6 -tb 20` (Qwen4 `-t 20`), default batch |
+| ik_llama.cpp threads and batch | `-t 6 -tb 12 -b 2048 -ub 2048` for every ik entry | `-t 6 -tb 20`, default batch |
 | llama.cpp threads | 12 | 10 generate, 20 read the prompt |
 | llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools | `group` router |
 | Preloaded chat model | none (chat models load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | `gemma-4-26b-a4b`, never unloaded |
 | Gemma 4 MTP | `n_max=2,p_min=0` | `n_max=3,p_min=0.6` |
-| Qwen4 file | IQ4_KS | UD-Q3_K_XL, reads images |
+| Qwen4 | IQ4_KS on ik_llama.cpp | gq4km `.jns` on Janas, text only |
 | Inkling 2 Mini file | IQ4_NL, reads images | UD-Q4_K_XL, reads images |
-| Janas | not used | v2026.12.01, Qwen3.6 |
+| Janas | not used | v2026.12.10, Qwen3.6 and Qwen4 |
 | ⚡ fast card (chat without thinking) | ⚡ Gemma 4 26B-A4B fast | none: the reasoning selector set to Off |
-| Upscale and background removal | 🪄 Retouch tool, same source as Images | 🪄 Retouch tool, same source as Images |
+| Upscale and background removal | 🪄 Retouch tool, same source as Images | 🪄 Retouch tool, same source as Images; also face repair and image to SVG |
 | Temperature | 0.7, but 1.0 for Qwen3.6 and the documents entry | 0.7 for every chat entry |
-| Reasoning selector, Max | 32768 tokens (with −1 Gemma 4 on ik_llama.cpp thinks until the limit and gives no answer) | −1 (no cap) |
+| Reasoning selector, Max | 32768 tokens (with −1 Gemma 4 on ik_llama.cpp thinks until the limit and gives no answer) | 32768 tokens |
 | sd.cpp threads | Unsloth build 12, leejet build 24 | Unsloth build 20, leejet build 10 |
 | Video, faces | not offered | offered |

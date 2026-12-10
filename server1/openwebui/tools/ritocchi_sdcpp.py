@@ -1,7 +1,7 @@
 """
 title: 🪄 Retouch (sd.cpp)
-description: Upscales images and removes their background (stable-diffusion.cpp sd-server and BiRefNet via llama-swap), with progress and timings in the chat. Generated from the Images tool by ~/owui/ritocchi.py.
-version: 0.9.5
+description: Upscales images, removes their background, repairs faces in photos and converts icons, charts and diagrams to SVG (stable-diffusion.cpp sd-server, BiRefNet and Unlimited-SVG via llama-swap), with progress and timings in the chat. Generated from the Images tool by ~/owui/ritocchi.py.
+version: 0.9.8
 """
 
 # Tool per Open WebUI (scritto sulla 0.13.4, chiamata degli strumenti "Native").
@@ -167,6 +167,105 @@ class _Segnaposto:
             return False
 
 
+_DGL_RITOCCO = """var {
+    weights = @PESI@
+    negative_prompt = @NEGATIVO@
+    seed = 42
+    settings = {
+        size = [@LATO@, @LATO@],
+        steps = @PASSI@,
+        strength = @FORZA@,
+        cfg_scale = @CFG@,
+        method = @METODO@,
+        scheduler = @SCHEDULER@,
+        mask_blur = 4
+    }
+}
+
+fn latent_mask(mask, like) {
+    shape = tensor::shape(like)
+    w = shape[0]
+    h = shape[1]
+    batch = shape[3]
+    resized = tensor::interpolate(image::to_f32(mask), size = [w, h], mode = "nearest")
+    return tensor::broadcast_to(resized, [w, h, 1, batch])
+}
+
+fn slice_sigmas_by_strength(sigmas, strength) {
+    steps = tensor::numel(sigmas) - 1
+    retained = math::floor(steps * strength)
+    return sigmas[steps - retained:]
+}
+
+fn dilate(mask) {
+    return tensor::max_pool2d(mask, kernel = [4, 4], axes = [1, 2], padding_before = [2, 2], padding_after = [1, 1], pad_value = 0)
+}
+
+fn inpaint_patch(image, mask, unet, text, vae, prompt, negative_prompt, seed, settings) {
+    pixels = image::to_f32(image)
+    encode_rng = make_rng("cuda", seed = seed)
+    base = vae_to_unet_latents(vae, vae_encode(vae, pixels, rng = encode_rng))
+    latent_region = latent_mask(mask, like = base)
+    rng = make_rng("cuda", seed = seed)
+    pos = predictor(unet, encode_prompt(text, prompt), prediction = "eps")
+    neg = predictor(unet, encode_prompt(text, negative_prompt), prediction = "eps")
+    guided = cfg(pos, neg, scale = settings.cfg_scale)
+    sigmas = slice_sigmas_by_strength(make_sigmas(guided, latent = base, scheduler = settings.scheduler, steps = settings.steps), strength = settings.strength)
+    start = add_noise(guided, base, tensor::randn_like(base, rng = rng), sigma = sigmas[0])
+    denoise_mask = tensor::max_pool2d(latent_region, kernel = [3, 3], padding_before = [1, 1])
+    latent = sample(start, sigmas, predict = guided, method = settings.method, base = base, denoise_mask = denoise_mask, rng = rng)
+    return vae_decode(vae, unet_to_vae_latents(vae, latent))
+}
+
+fn paste_region(canvas, patch, feather, origin, extent) {
+    background = tensor::crop(canvas, axes = [1, 2], start = origin, size = extent)
+    foreground = tensor::interpolate(patch, size = extent, axes = [1, 2], mode = "bilinear")
+    mask = tensor::crop(feather, axes = [1, 2], start = origin, size = extent)
+    weight = tensor::affine(tensor::cast(mask, "f32"), scale = 0.00392156862745098)
+    blended = tensor::lerp(background, foreground, weight)
+    y = origin[1]
+    rows = tensor::crop(canvas, axes = [2], start = [y], size = [extent[1]])
+    band = tensor::replace_slice(rows, blended, axis = 1, start = origin[0])
+    return tensor::replace_slice(canvas, band, axis = 2, start = y)
+}
+
+fn refine_region(canvas, region, unet, text, vae, prompt, negative_prompt, seed, settings) {
+    origin = region.box[:2]
+    extent = region.box[2:4]
+    channels = tensor::shape(canvas)[0]
+    last = channels - 1
+    rgb = tensor::index_select(canvas, axis = 0, indices = [0, math::min(1, last), math::min(2, last)])
+    image_crop = tensor::crop(rgb, axes = [1, 2], start = origin, size = extent)
+    mask_crop = tensor::crop(region.mask, axes = [1, 2], start = origin, size = extent)
+    image = tensor::interpolate(image_crop, size = settings.size, axes = [1, 2], mode = "bilinear")
+    mask = tensor::interpolate(mask_crop, size = settings.size, axes = [1, 2], mode = "nearest_exact")
+    patch = inpaint_patch(image, mask, unet, text, vae, prompt, negative_prompt, seed + region.index, settings)
+    radius = math::ceil(settings.mask_blur * 2.5)
+    feather = tensor::gaussian_blur(region.mask, sigma = settings.mask_blur, radius = radius, axes = [1, 2])
+    refined = paste_region(rgb, patch, feather, origin, extent)
+    alpha = canvas[math::min(3, channels):]
+    return tensor::concat([refined, alpha], axis = 0)
+}
+
+fn repair(image, detector, prompt, unet, text, vae, negative_prompt, seed, settings) {
+    detections = detections::detect(detector, image, confidence = 0.3)
+    selected = detections::filter(image, detections, top_k = 6)
+    masks = map(detections::box_masks(image, selected), process = dilate)
+    regions = regions::plan_mask_crops(masks, aspect = settings.size, padding = 32)
+    return fold(regions, image, process = refine_region, unet = unet, text = text, vae = vae,
+                prompt = prompt, negative_prompt = negative_prompt, seed = seed, settings = settings)
+}
+
+fn main() {
+    unet = load_unet(weights)
+    text = load_text_encoder(weights)
+    vae = load_vae(@VAE@)
+    image0 = @IMMAGINE@
+@PASSAGGI@
+    return image::encode(image@N@, format = "png")
+}
+"""
+
 class ErroreImmagine(Exception):
     pass
 
@@ -287,7 +386,7 @@ _NOMI_PREDEFINITI = (
     "MiniMax-H3=img-minimax-h3-image; MiniMax-H3 2-step=img-minimax-h3-2passi; Anima Turbo 1.2=img-anima-turbo; "
     "Anima 1.2b=img-anima-turbo-12b; ERNIE-Image=img-ernie-image-turbo; Iris=img-iris-3b-turbo; MOSS-Image=img-moss-image; "
     "WAI=img-wai-illustrious; One Obsession=img-one-obsession; Nova Comic=img-nova-comic; RealArchvis=img-realarchvis; "
-    "Ming-Image=img-ming-image; BEYOND REALITY=img-beyond-reality")
+    "Ming-Image=img-ming-image; BEYOND REALITY=img-beyond-reality; Ideogram 4.6=img-ideogram-4.6")
 _OPZIONI_STILE = [_NESSUNO_STILE] + [s[0] for s in _STILI]
 _OPZIONI_FORMATO = [
     _PREDEFINITO,
@@ -484,6 +583,85 @@ def _scegli_stile(richiesto, voci: list, alias: str = ""):
     return None
 
 
+def _quadro_svg(immagine, lato: int = 2048) -> bytes:
+    """PNG lato×lato con l'immagine intera al centro su grigio 127: la vista unica che Unlimited-SVG si aspetta."""
+    from PIL import Image
+
+    if immagine.mode != "RGB":
+        immagine = immagine.convert("RGBA")
+        immagine = Image.alpha_composite(Image.new("RGBA", immagine.size, (255, 255, 255, 255)), immagine).convert("RGB")
+    scala = lato / max(immagine.size)
+    immagine = immagine.resize((max(1, round(immagine.width * scala)), max(1, round(immagine.height * scala))), Image.LANCZOS)
+    quadro = Image.new("RGB", (lato, lato), (127, 127, 127))
+    quadro.paste(immagine, ((lato - immagine.width) // 2, (lato - immagine.height) // 2))
+    uscita = io.BytesIO()
+    quadro.save(uscita, "PNG", compress_level=1)
+    return uscita.getvalue()
+
+
+def _in_ciclo(testo: str) -> bool:
+    """Vero se il modello ripete lo stesso pezzo di codice."""
+    return len(testo) > 8000 and testo[-8000:].count(testo[-160:]) >= 12
+
+
+def _estrai_svg(testo: str, larghezza: int, altezza: int) -> bytes:
+    """L'SVG nella risposta del modello: XML riparato se non è valido (o chiuso se incompleto), senza script né collegamenti
+    esterni, ritagliato sulle proporzioni dell'immagine (la tela del modello è quadrata, con bordi grigi)."""
+    from lxml import etree
+
+    inizio, fine = testo.find("<svg"), testo.rfind("</svg>")
+    if inizio < 0:
+        raise ErroreImmagine("il modello non ha scritto un SVG.")
+    fine = fine + 6 if fine > inizio else testo.rfind(">") + 1
+    codice = re.sub(r"&(?!#?\w+;)", "&amp;", testo[inizio:fine])
+    if "xmlns=" not in codice[:codice.find(">")]:
+        codice = codice.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+    radice = etree.fromstring(codice.encode("utf-8"), etree.XMLParser(recover=True, resolve_entities=False, no_network=True))
+    if radice is None or not len(radice):
+        raise ErroreImmagine("l'SVG scritto dal modello è illeggibile.")
+    for nodo in list(radice.iter()):
+        if not isinstance(nodo.tag, str):
+            continue
+        if etree.QName(nodo).localname.lower() in ("script", "foreignobject"):
+            if nodo.getparent() is not None:
+                nodo.getparent().remove(nodo)
+            continue
+        for nome, valore in list(nodo.attrib.items()):
+            locale = etree.QName(nome).localname.lower()
+            interno = valore.strip().lower().startswith(("#", "data:image/png", "data:image/jpeg", "data:image/webp"))
+            if locale.startswith("on") or (locale == "href" and not interno):
+                del nodo.attrib[nome]
+    numeri = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", radice.get("viewBox") or "")]
+    if len(numeri) != 4:
+        lati = [re.match(r"\d+(?:\.\d+)?", radice.get(k) or "") for k in ("width", "height")]
+        numeri = [0.0, 0.0, *(float(m.group(0)) if m else 1024.0 for m in lati)]
+    x, y, w, h = numeri
+    if w > 0 and abs(w - h) < 0.01 * w:
+        nw, nh = (w, w * altezza / larghezza) if larghezza >= altezza else (h * larghezza / altezza, h)
+        x, y, w, h = x + (w - nw) / 2, y + (h - nh) / 2, nw, nh
+        radice.set("viewBox", " ".join(f"{n:.6g}" for n in (x, y, w, h)))
+        radice.set("width", f"{w:.0f}")
+        radice.set("height", f"{h:.0f}")
+    return etree.tostring(radice, encoding="utf-8")
+
+
+def _pannello_svg(svg: bytes) -> str:
+    """Embed con l'anteprima e il pulsante di download (stesso aspetto del pannello di Documents)."""
+    uri = "data:image/svg+xml;base64," + base64.b64encode(svg).decode("ascii")
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{{color-scheme:light dark;--b:#d0d7de;--f:#f6f8fa;--t:#1f2328;--m:#59636e}}
+@media (prefers-color-scheme:dark){{:root{{--b:#3d444d;--f:#151b23;--t:#e6edf3;--m:#9198a1}}}}
+body{{margin:0;font:13px/1.4 system-ui,sans-serif;color:var(--t);background:transparent}}
+.c{{border:1px solid var(--b);border-radius:12px;padding:10px 12px}}
+img{{display:block;max-width:100%;max-height:520px;margin:0 auto 10px;background:#fff;border-radius:8px}}
+.p{{display:inline-flex;gap:6px;align-items:center;padding:5px 10px;border:1px solid var(--b);border-radius:999px;
+background:var(--f);color:var(--t);text-decoration:none}} .p:hover{{border-color:#0969da}} small{{color:var(--m)}}
+</style></head><body><div class="c"><img alt="" src="{uri}">
+<a class="p" download="image.svg" href="{uri}">📐 image.svg <small>{max(1, round(len(svg) / 1024))} KB</small></a></div>
+<script>(function(){{function h(){{parent.postMessage({{type:'iframe:height',height:Math.ceil(document.body.getBoundingClientRect().height)+4}},'*')}}
+window.addEventListener('load',h);new ResizeObserver(h).observe(document.body);h()}})();</script></body></html>"""
+
+
 class Tools:
     class Valves(BaseModel):
         anteprima: str = Field(title="👀 Anteprima", 
@@ -495,7 +673,7 @@ class Tools:
             description="Larghezza in pixel a cui ingrandire l'anteprima mostrata nella chat (0 = come arriva da sd-server).",
         )
         dimensioni_fisse: str = Field(title="📐 Modelli a dimensione fissa", 
-            default="LUSTIFY=768x768, RealVisXL=768x768, Iris=1024x1024, WAI v17=768x768, img-wai-illustrious=768x768, One Obsession=768x768, img-one-obsession=768x768, Nova Comic=768x768, img-nova-comic=768x768, RealArchvis=768x768, img-realarchvis=768x768",
+            default="LUSTIFY=768x768, RealVisXL=768x768, Iris=1024x1024, WAI v17=768x768, img-wai-illustrious=768x768, One Obsession=768x768, img-one-obsession=768x768, Nova Comic=768x768, img-nova-comic=768x768, RealArchvis=768x768, img-realarchvis=768x768, Ideogram 4.6=768x768, img-ideogram-4.6=768x768",
             description="Modelli con area fissa (gli SDXL rendono male sotto i 768 px, Iris è distillato intorno a 1 megapixel): 'parte del nome=LARGxALT', separati da virgole. Senza proporzioni chieste si usa quella dimensione; con proporzioni chieste si tiene la sua area.",
         )
         avviso_megapixel: float = Field(title="🚧 Avviso oltre questi megapixel", 
@@ -524,7 +702,7 @@ class Tools:
         # sd-server applica una LoRA solo se la richiesta la nomina (campo "lora"): non c'è un'opzione di avvio.
         # Il file va nella cartella data alla voce con --lora-model-dir (qui /srv/modelli/immagini/lora).
         lora_modelli: str = Field(title="🧬 LoRA per modello", 
-            default="WAI v17=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-wai-illustrious=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, One Obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-one-obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, Nova Comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-nova-comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, MOSS-Image=moss_sft_4step_v2.safetensors:1.0, img-moss-image=moss_sft_4step_v2.safetensors:1.0, MiniMax-H3 2-step=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0, img-minimax-h3-2passi=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0",
+            default="WAI v17=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-wai-illustrious=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, One Obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-one-obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, Nova Comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-nova-comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, MOSS-Image=moss_sft_4step_v2.safetensors:1.0, img-moss-image=moss_sft_4step_v2.safetensors:1.0, MiniMax-H3 2-step=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0, img-minimax-h3-2passi=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0, Ideogram 4.6=ideogram_4_turbotime_v1.safetensors:1.0, img-ideogram-4.6=ideogram_4_turbotime_v1.safetensors:1.0",
             description="LoRA da applicare a certi modelli: 'parte del nome=file[:forza]', più LoRA dello stesso modello unite da '+', voci separate da virgole. Vale anche per le modifiche.",
         )
         stili: str = Field(title="🖌 Stili",
@@ -559,6 +737,34 @@ class Tools:
         megapixel_ingrandimento: float = Field(title="📐 Megapixel massimi da ingrandire", 
             default=1.1,
             description="Oltre questa dimensione (in megapixel) un'immagine non viene ingrandita: il lavoro cresce con l'area (1.1 lascia passare 1024x1024, che a x4 diventa 4096x4096). 0 = nessun limite.",
+        )
+        ritocco_foto: str = Field(title="🩹 Ritocco di visi e mani: modello per le foto",
+            default="/srv/modelli/immagini/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16-Q4_0.gguf",
+            description="Checkpoint SDXL (percorso visto dallo sd-server dell'ingrandimento) per fix_faces.",
+        )
+        ritocco_vae_foto: str = Field(title="🩹 Ritocco di visi e mani: VAE per le foto",
+            default="/srv/modelli/immagini/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors",
+            description="Checkpoint SDXL non quantizzato da cui prendere il VAE: quello dentro il GGUF Q4_0 di RealVisXL è in parte in q4_0 e lascia macchie nere. Vuoto = quello del checkpoint.",
+        )
+        ritocco_rilevatori: str = Field(title="🩹 Ritocco di visi e mani: cartella dei rilevatori",
+            default="/srv/modelli/immagini/detectors",
+            description="Cartella con face_yolov8n.safetensors e hand_yolov8n.safetensors (YOLOv8 convertiti per sd.cpp).",
+        )
+        ritocco_lato: int = Field(title="🩹 Ritocco di visi e mani: lato della zona ridisegnata",
+            default=512,
+            description="Ogni viso o mano trovato viene ridisegnato a questo lato (pixel) e rimesso al suo posto: 768 è due o tre volte più lento e nelle prove non è migliore.",
+        )
+        ritocco_megapixel: float = Field(title="🩹 Ritocco di visi e mani: megapixel massimi",
+            default=2.5,
+            description="Oltre questa dimensione (in megapixel) un'immagine non viene ritoccata. 0 = nessun limite.",
+        )
+        modello_svg: str = Field(title="📐 Voce che converte in SVG",
+            default="svg-unlimited",
+            description="Voce di llama-swap con Unlimited-SVG (llama-server con proiettore) usata da image_to_svg.",
+        )
+        svg_token: int = Field(title="📐 SVG: token massimi",
+            default=8000,
+            description="Icone, grafici e schemi ne usano meno di 1000; foto e fumetti oltre 10000 (6-12 minuti), perciò qui si fermano.",
         )
         modello_sfondo: str = Field(title="✂️ Voce che toglie lo sfondo",
             default="img-sfondo",
@@ -622,6 +828,7 @@ class Tools:
         __chat_id__=None,
         __message_id__=None,
         __metadata__=None,
+        __messages__=None,
     ) -> str:
         """Make a new image (1-6 min on CPU); it appears in the chat. Call once per image.
 
@@ -631,6 +838,12 @@ class Tools:
         :param shape: Only if asked: e.g. "16:9", "portrait", "large", "1536x1024".
         :param model: Only if the user names an image model.
         """
+        nominato = self._modello_nel_messaggio(__messages__)
+        model = str(model or "").strip() or nominato
+        if nominato and self._stile_non_chiesto(style, self._modello_da_nome(model), __messages__):
+            style = ""
+        if style and (self._modello_chiesto(__metadata__) or self._stile(_valvola_utente(__user__, "stile"))) and not self._stile_scritto(style, __messages__):
+            style = ""
         return await self._crea(
             False, prompt, shape, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
             shape, shape, style, kind, model,
@@ -649,7 +862,7 @@ class Tools:
         __message_id__=None,
         __metadata__=None,
     ) -> str:
-        """Change or combine images of the chat (add, remove, restyle). Several minutes: call once per edit.
+        """Change or combine images of the chat (add, remove). Several minutes: call once per edit. To redo a generated image in another style use generate_image.
 
         :param prompt: The change, in English.
         :param image_urls: Image urls copied from the chat; [] = the latest image.
@@ -821,6 +1034,213 @@ class Tools:
             messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
 
         await stato(f"Immagine non ingrandita ({nome_modello}): {messaggio}", finito=True)
+        return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
+
+    async def fix_faces(
+        self,
+        image_url: str = "",
+        parts: str = "faces",
+        prompt: str = "",
+        __request__=None,
+        __user__=None,
+        __event_emitter__=None,
+        __chat_id__=None,
+        __message_id__=None,
+        __metadata__=None,
+    ) -> str:
+        """Repair faces and/or hands in a photo of the chat (not drawings). Only when the user explicitly asks for it.
+
+        :param image_url: Image url from the chat; empty = the latest.
+        :param parts: "faces", "hands" or "both".
+        :param prompt: Optional short English description of the person.
+        """
+        v = self.valves
+        inizio = time.monotonic()
+        nome_modello = "ritocco"
+        stato, mostra_file = self._emettitori(__event_emitter__)
+
+        try:
+            utente = self._utente(__user__)
+            base, chiave, alias, _ = await self._risolvi_modello(__request__, utente, __metadata__)
+            alias = str(v.modello_ingrandimento or "").strip() or alias
+            nome_modello = alias
+            intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
+            radice = f"{base}/upstream/{quote(alias, safe='')}"
+
+            p = str(parts or "").strip().lower()
+            mani = any(x in p for x in ("hand", "man", "dit", "finger"))
+            visi = any(x in p for x in ("fac", "vis", "volt")) or not mani
+            if any(x in p for x in ("both", "entramb", "tutt", "all")):
+                visi = mani = True
+            descrizione = str(prompt or "").strip()
+            pesi, vae, impost = str(v.ritocco_foto), str(v.ritocco_vae_foto or "").strip(), {"PASSI": 12, "FORZA": 0.45, "CFG": 1.5, "METODO": "dpm++2m", "SCHEDULER": "karras"}
+            negativo = "deformed, blurry, bad anatomy, extra fingers, missing fingers, cartoon, painting"
+            frasi = {"face": "detailed photo of a face, natural skin texture, sharp eyes",
+                     "hand": "detailed photo of a hand, five fingers, natural pose"}
+            cartella = str(v.ritocco_rilevatori).rstrip("/")
+            passaggi = []
+            for parte, attiva in (("face", visi), ("hand", mani)):
+                if attiva:
+                    testo = f"{descrizione}, {frasi[parte]}" if descrizione else frasi[parte]
+                    passaggi.append(f"    {parte}_detector = load_detector({json.dumps(f'{cartella}/{parte}_yolov8n.safetensors')})\n"
+                                    f"    image{len(passaggi) + 1} = repair(image{len(passaggi)}, {parte}_detector, "
+                                    f"{json.dumps(testo)}, unet, text, vae, negative_prompt, seed, settings)")
+            programma = _DGL_RITOCCO.replace("@PESI@", json.dumps(pesi)).replace("@VAE@", json.dumps(vae or pesi)).replace("@NEGATIVO@", json.dumps(negativo)) \
+                .replace("@LATO@", str(max(256, int(v.ritocco_lato) // 64 * 64))).replace("@PASSAGGI@", "\n".join(passaggi)) \
+                .replace("@N@", str(len(passaggi)))
+            for k, valore in impost.items():
+                programma = programma.replace(f"@{k}@", json.dumps(valore))
+            cosa = " e ".join(n for n, a in (("visi", visi), ("mani", mani)) if a)
+            nome_ritocco = cosa
+
+            sorgenti, nota_immagini = await self._immagini_di_partenza(
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "ritoccare"
+            )
+            sorgente = sorgenti[0]
+            larghezza0, altezza0 = sorgente.size
+            limite = float(v.ritocco_megapixel or 0) * 1_000_000
+            if limite > 0 and larghezza0 * altezza0 > limite:
+                raise ErroreImmagine(
+                    f"l'immagine è {larghezza0}×{altezza0}: troppo grande per il ritocco su questo server "
+                    f"(limite {v.ritocco_megapixel:g} megapixel, valvola ritocco_megapixel)"
+                )
+            png_partenza, _, _ = await asyncio.to_thread(_png, sorgente, None, True)
+
+            scadenza = inizio + max(60, int(v.timeout))
+            tempi_http = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=60)
+            async with aiohttp.ClientSession(timeout=tempi_http, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
+                _, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, "Ritocco", segnaposto)
+                risposta, secondi = await self._ingrandisci_dgl(
+                    sessione, base, radice, "", png_partenza, f"{larghezza0}×{altezza0}", inizio, scadenza, stato,
+                    ritocco={"nome": nome_ritocco, "programma": programma},
+                )
+            png = base64.b64decode((((risposta.get("images") or [{}])[0]) or {}).get("b64_json") or "")
+            if not png:
+                raise ErroreImmagine("sd-server ha finito il ritocco ma non ha restituito l'immagine.")
+            # nessuna zona trovata: l'immagine torna identica, inutile mostrarla di nuovo
+            if await asyncio.to_thread(lambda: _apri_immagine(png).convert("RGB").tobytes() == _apri_immagine(png_partenza).convert("RGB").tobytes()):
+                await stato(f"Ritocco: nessun viso o mano da ritoccare ({cosa}) · {_durata(time.monotonic() - inizio)}", finito=True)
+                return json.dumps({"status": "nothing_found", "message": f"No {'faces or hands' if visi and mani else 'faces' if visi else 'hands'} "
+                                   "detected: image unchanged. Tell the user in one short sentence."}, ensure_ascii=False)
+            immagini, files = await self._salva(
+                __request__, utente, png, {"prompt": f"ritocco di {cosa} di un'immagine {larghezza0}×{altezza0}",
+                                           "width": larghezza0, "height": altezza0}, alias, __chat_id__, __message_id__
+            )
+            await mostra_file(files)
+            totale = time.monotonic() - inizio
+            parti = [nome_ritocco, "sd-server già avviato" if caricamento is None else f"avvio di sd-server {_durata(caricamento)}",
+                     f"calcolo {_durata(secondi)}"]
+            await stato(f"Immagine ritoccata in {_durata(totale)} · " + " · ".join(parti), finito=True)
+            return json.dumps(
+                {
+                    "status": "success",
+                    "message": ("Retouched image shown in chat. "
+                                "Reply in one short sentence, no links or markdown images."),
+                    "images": immagini,
+                    "parts": cosa,
+                    **({"note": nota_immagini} if nota_immagini else {}),
+                    "times_seconds": {"total": round(totale, 1), "model_load": round(caricamento or 0.0, 1), "retouch": round(secondi, 1)},
+                },
+                ensure_ascii=False,
+            )
+
+        except ErroreImmagine as errore:
+            messaggio = str(errore)
+        except asyncio.CancelledError:
+            await stato(f"Ritocco interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            raise
+        except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
+            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
+
+        await stato(f"Immagine non ritoccata ({nome_modello}): {messaggio}", finito=True)
+        return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
+
+    async def image_to_svg(
+        self,
+        image_url: str = "",
+        __request__=None,
+        __user__=None,
+        __event_emitter__=None,
+        __chat_id__=None,
+        __message_id__=None,
+        __metadata__=None,
+    ):
+        """Convert an icon, logo, chart or diagram of the chat to SVG (~1 min). Not for photos or comics.
+
+        :param image_url: Image url from the chat; empty = the latest.
+        """
+        from fastapi.responses import HTMLResponse
+
+        v = self.valves
+        inizio = time.monotonic()
+        voce = str(v.modello_svg or "svg-unlimited").strip()
+        stato, _ = self._emettitori(__event_emitter__)
+        try:
+            utente = self._utente(__user__)
+            base, chiave, _, _ = await self._risolvi_modello(__request__, utente, __metadata__)
+            sorgenti, nota_immagini = await self._immagini_di_partenza(
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "convertire in SVG"
+            )
+            quadro = await asyncio.to_thread(_quadro_svg, sorgenti[0])
+            corpo = {
+                "model": voce, "stream": True, "temperature": 0, "top_p": 1, "top_k": 0, "min_p": 0, "repeat_penalty": 1,
+                "max_tokens": max(500, int(v.svg_token)),
+                "messages": [{"role": "user", "content": [
+                    {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(quadro).decode("ascii")}},
+                    {"type": "text", "text": "SVG:"}]}],
+            }
+            intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
+            testo, token, motivo = [], 0, ""
+
+            async def leggi():
+                nonlocal token, motivo
+                tempi = aiohttp.ClientTimeout(total=max(60, int(v.timeout)), sock_connect=10)
+                async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione:
+                    async with sessione.post(f"{base}/v1/chat/completions", json=corpo) as risposta:
+                        if risposta.status != 200:
+                            raise ErroreImmagine(f"la voce «{voce}» di llama-swap ha risposto {risposta.status}: {(await risposta.text())[:200]}")
+                        async for riga in risposta.content:
+                            riga = riga.decode("utf-8", "replace").strip()
+                            if not riga.startswith("data:") or riga == "data: [DONE]":
+                                continue
+                            scelte = json.loads(riga[5:]).get("choices") or []
+                            if scelte:
+                                motivo = scelte[0].get("finish_reason") or motivo
+                                pezzo = (scelte[0].get("delta") or {}).get("content")
+                                if pezzo:
+                                    testo.append(pezzo)
+                                    token += 1
+                                    if token % 50 == 0 and _in_ciclo("".join(testo[-8000:])):
+                                        motivo = "ripetizione"
+                                        return
+
+            lavoro = asyncio.ensure_future(leggi())
+            try:
+                while not lavoro.done():
+                    fase = f"disegno, {token} token" if token else "lettura dell'immagine"
+                    await stato(f"SVG · {fase} · {_durata(time.monotonic() - inizio)}")
+                    await asyncio.wait({lavoro}, timeout=max(1.0, float(v.status_interval) / 2))
+                lavoro.result()
+            finally:
+                lavoro.cancel()
+            incompleto = motivo in ("length", "ripetizione")
+            svg = await asyncio.to_thread(_estrai_svg, "".join(testo), *sorgenti[0].size)
+            totale = time.monotonic() - inizio
+            await stato(f"SVG pronto in {_durata(totale)} · {token} token" + (" · ⚠ incompleto: immagine troppo complessa" if incompleto else ""), finito=True)
+            contesto = {"status": "success", "message": "SVG preview and download button shown in chat. Reply in one short sentence: no links, no SVG code.",
+                        **({"incomplete": "image too complex, drawing cut short"} if incompleto else {}),
+                        **({"note": nota_immagini} if nota_immagini else {}), "seconds": round(totale, 1)}
+            return HTMLResponse(content=_pannello_svg(svg), headers={"Content-Disposition": "inline"}), json.dumps(contesto, ensure_ascii=False)
+        except ErroreImmagine as errore:
+            messaggio = str(errore)
+        except asyncio.CancelledError:
+            await stato(f"SVG interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            raise
+        except asyncio.TimeoutError:
+            messaggio = f"tempo massimo di {_durata(max(60, int(v.timeout)))} superato"
+        except Exception as errore:
+            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
+        await stato(f"SVG non riuscito: {messaggio}", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     async def remove_background(
@@ -1496,6 +1916,38 @@ class Tools:
         simili = [v for n, v in coppie if r in norma(n)]
         return simili[0] if simili else ""
 
+    @staticmethod
+    def _ultimo_messaggio(messaggi) -> str:
+        """Il testo dell'ultimo messaggio dell'utente."""
+        for m in reversed(messaggi or []):
+            if isinstance(m, dict) and m.get("role") == "user":
+                testo = m.get("content")
+                if isinstance(testo, list):
+                    testo = " ".join(str(x.get("text") or "") for x in testo if isinstance(x, dict) and x.get("type") == "text")
+                return str(testo or "")
+        return ""
+
+    def _stile_non_chiesto(self, style, alias, messaggi) -> bool:
+        """Vero se lo stile l'ha aggiunto il modello di chat (non è nel messaggio) e farebbe cambiare il modello nominato."""
+        stile = self._stile(style, alias)
+        if not stile or stile["voce"] == alias or any(_piatto(p) in _piatto(alias) for p in stile["famiglia"]):
+            return False
+        return not self._stile_scritto(style, messaggi)
+
+    def _stile_scritto(self, style, messaggi) -> bool:
+        """Vero se l'ultimo messaggio dell'utente contiene il nome o un sinonimo dello stile."""
+        stile = self._stile(style)
+        testo = f" {_piatto(self._ultimo_messaggio(messaggi))} "
+        return bool(stile) and any(f" {_piatto(f)} " in testo for f in [stile["nome"], *stile["sinonimi"]] if _piatto(f))
+
+    def _modello_nel_messaggio(self, messaggi) -> str:
+        """Il modello (valvola nomi) scritto per intero nell'ultimo messaggio dell'utente, il nome più lungo; '' se nessuno."""
+        piatto = lambda x: " ".join(re.sub(r"[^a-z0-9.]+", " ", str(x or "").lower()).split())
+        testo = piatto(self._ultimo_messaggio(messaggi))
+        trovati = [n for n, _ in self._coppie(self.valves.nomi) if len(piatto(n)) >= 5
+                   and re.search(r"(?<![a-z0-9.])" + re.escape(piatto(n)) + r"(?![a-z0-9]|\.[0-9])", testo)]
+        return max(trovati, key=len, default="")
+
     def _nome_di(self, voce: str) -> str:
         """Il nome leggibile di una voce di llama-swap (valvola nomi), per la riga di stato."""
         for nome, v in self._coppie(self.valves.nomi):
@@ -1653,11 +2105,14 @@ class Tools:
         return larghezza, altezza, nota
 
     async def _ingrandisci_dgl(self, sessione, base: str, radice: str, upscaler: str, png_partenza: bytes, etichetta: str,
-                               inizio: float, scadenza: float, stato, seedvr2_fattore: int = 0):
+                               inizio: float, scadenza: float, stato, seedvr2_fattore: int = 0, ritocco=None):
         """Ingrandimento con un lavoro DGL (sd.cpp master-1172 e successivi, senza /sdcpp/v1/upscale).
         Restituisce (risposta nella forma di /sdcpp/v1/upscale, secondi). Tempo scaduto, errore o "Stop": lavoro annullato."""
         v = self.valves
-        if seedvr2_fattore:
+        titolo = "Ritocco" if ritocco else "Ingrandimento"
+        if ritocco:
+            scelto = {"name": ritocco["nome"], "scale": 1}
+        elif seedvr2_fattore:
             scelto = {"name": "SeedVR2 3B", "scale": seedvr2_fattore}
         else:
             # File del modello: lo sd-server lo dice in /sdapi/v1/upscalers (DGL legge solo da --hires-upscalers-dir)
@@ -1678,7 +2133,9 @@ class Tools:
 
         (larghezza, altezza), dati = await asyncio.to_thread(pixel)
         # Tensore U8 [canali, larghezza, altezza] (asse più basso per primo) = byte RGB riga per riga come li dà Pillow
-        if seedvr2_fattore:
+        if ritocco:
+            sorgente = ritocco["programma"].replace("@IMMAGINE@", f'tensor::literal("u8", [3, {larghezza}, {altezza}], "{dati}")')
+        elif seedvr2_fattore:
             sorgente = (
                 _DGL_SEEDVR2.replace("@DIT@", json.dumps(str(v.seedvr2_dit))).replace("@VAE@", json.dumps(str(v.seedvr2_vae)))
                 .replace("@FATTORE@", str(int(seedvr2_fattore)))
@@ -1733,7 +2190,7 @@ class Tools:
                         fase = "in coda"
                     else:
                         fase = "calcolo" + (f" {percentuale['valore']}%" if percentuale["valore"] is not None else "")
-                    await stato(f"Ingrandimento ({etichetta}, {upscaler}) · {fase} · {_durata(adesso - inizio)}")
+                    await stato(f"{titolo} ({etichetta}, {upscaler}) · {fase} · {_durata(adesso - inizio)}")
                     prossimo_stato = adesso + max(1.0, float(v.status_interval) / 2)
                 await asyncio.sleep(pausa)
         except (ErroreImmagine, asyncio.CancelledError):

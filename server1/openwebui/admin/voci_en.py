@@ -9,12 +9,12 @@ Mage-Flow Edit, MiniMax-H3-Image and "TAE" for the TAE entries."""
 CHAT = {
     "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B", "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~21 tokens/s, 32k context.", True, None),
     "janas-qwen3.6-35b-a3b": ("🏎️ Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~27 tokens/s, 32k context.", False, None),
-    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4: code, analysis, tools, translations, long texts. Thinks before answering. Reads images. ~14 tokens/s, 32k context.", True, None),
+    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~17 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~18 tokens/s, 32k context.", True, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", "For long documents, up to about 100 pages (128k context): reading takes minutes (about 35 min for 90k tokens), then ~8 tokens/s. Thinks, reads images.", True, None),
     "inkling-2-mini": ("💻 Inkling 2 Mini 26B-A5B", "Thinking Machines, for code. Reads images. ~7 tokens/s, 32k context.", True, None),
     "qwen3-vl-30b-a3b-thinking": ("👁️ Qwen3-VL 30B-A3B Thinking", "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~15 tokens/s, 32k context.", True, None),
-    "hy-mt2-7b": ("🌍 Hy-MT2 7B translator", "Tencent translator (33 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. 8k context.", False, None),
+    "hy-mt3-30b": ("🌍 Hy-MT3 30B translator", "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~12 tokens/s, 8k context.", False, None),
 }
 
 IMMAGINI = {
@@ -41,10 +41,11 @@ IMMAGINI = {
     "img-moss-image": ("MOSS-Image SFT + 4-step LoRA", "Images with excellent lettering and layouts (posters), also photos, anime and 3D; 4-step distilled LoRA (added by the Images tool); ~2 min 45 s at 768 px", "🔤 MOSS-Image · text, posters, styles · 2m45"),
     "img-wai-illustrious": ("WAI-Illustrious v17 + DMD2 (SDXL)", "Anime illustrations on SDXL (the most popular Illustrious fine-tune) with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 10 s", "🌸 WAI v17 · anime, popular · 1m10"),
     "img-one-obsession": ("One Obsession v2.2 + DMD2 (SDXL)", "Anime illustrations on SDXL with the DMD2 LoRA at 8 steps, always 768x768; base of the One Obsession Retro style (1990s anime); ~1 min 10 s", "🌸 One Obsession · anime, retro · 1m10"),
-    "img-nova-comic": ("Nova Comic XL + DMD2 (SDXL)", "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 35 s", "🗯 Nova Comic XL · western comics · 1m35"),
+    "img-nova-comic": ("Nova Comic XL v2 + DMD2 (SDXL)", "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 35 s", "🗯 Nova Comic XL · western comics · 1m35"),
     "img-minimax-h3-2passi": ("MiniMax-H3-Image · 2-step pDMD", "MiniMax-H3-Image with the pDMD LoRA at 2 steps (added by the Images tool): about 3 times faster than the 6-step entry. MiniMax H3-Image license (excludes the EU); ~45 s at 768 px (estimate)", "🧩 MiniMax-H3 2-step · references, quick · 45s"),
     "img-realarchvis": ("RealArchvis XL v3 Lightning (SDXL)", "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, always 768x768; images not for sale (license); ~2 min (estimate)", "🏛 RealArchvis XL · architecture, interiors · 2m"),
     "img-ming-image": ("Ming-Image 0.2 Design", "Graphic design: posters, logos, stickers, also with transparent background (Ant Group, Q8_0 + Ling-Mini Q3_K_M), 12 steps; ~4 min 30 s at 768 px (estimate)", "🪧 Ming-Image Design · posters, transparent bg · 4m30"),
+    "img-ideogram-4.6": ("Ideogram 4.6 dev + TurboTime", "Posters, titles and logos with large lettering (Ideogram 4.6 dev, December 2026), 4 steps with the TurboTime LoRA (added by the Images tool); Ideogram non-commercial license; ~3 min 40 s at 768 px", "🔤 Ideogram 4.6 · posters, titles · 3m40"),
     "img-beyond-reality": ("BEYOND REALITY 3.0 (Z-Image Turbo)", "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~5 min 30 s at 768 px", "📷 BEYOND REALITY · very real photos · 5m30"),
     # solo modifiche: non va nell'elenco della connessione immagini di Open WebUI
     "img-mage-flow-edit": ("Mage-Flow Edit Turbo", "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo; ~40 s at 512 px", "🪄 Mage-Flow Edit · edits · 40s"),
@@ -74,7 +75,7 @@ LIVELLI = {
     "low": ("Low", {"thinking_budget_tokens": 768}),
     "medium": ("Medium", {"thinking_budget_tokens": 1536}),
     "high": ("High", {"thinking_budget_tokens": 4096}),
-    "max": ("Max", {"thinking_budget_tokens": -1}),
+    "max": ("Max", {"thinking_budget_tokens": 32768}),
 }
 RAGIONAMENTO = {
     "gemma-4-26b-a4b": "medium",

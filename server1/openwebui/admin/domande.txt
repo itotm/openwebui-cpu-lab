@@ -1,0 +1,9 @@
+Leggi la conversazione e scrivi in italiano 3 domande brevi che l'utente potrebbe fare adesso all'assistente per approfondire, dal punto di vista dell'utente.
+Solo se l'utente scrive in inglese, le domande sono in inglese. Non ripetere ciò che è già stato detto.
+Rispondi solo con un oggetto JSON, così: { "follow_ups": ["domanda 1", "domanda 2", "domanda 3"] }
+
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+
+Domande, in JSON:

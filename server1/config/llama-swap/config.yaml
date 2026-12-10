@@ -12,24 +12,20 @@ apiKeys:
 
 macros:
   ik: >
-    /home/user/src/ik_llama.cpp-c1ff7dc1/build/bin/llama-server
+    /home/user/src/ik_llama.cpp-0af42f7cc/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT}
     -t 6 -tb 20 --jinja
-  ik20: >
-    /home/user/src/ik_llama.cpp-c1ff7dc1/build/bin/llama-server
-    --host 127.0.0.1 --port ${PORT}
-    -t 20 -tb 20 --jinja
   c16: -c 16384
   c32: -c 32768
   c128: -c 131072
   mtp: --spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks
   llm: /srv/modelli/llm
   sd: >
-    nice -n 19 /home/user/src/stable-diffusion.cpp-1203/build/bin/sd-server
+    nice -n 19 /home/user/src/stable-diffusion.cpp-1213/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
     --model-dir /srv/modelli/immagini -t 10
   sdu: >
-    nice -n 19 /home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64/sd-server
+    nice -n 19 /home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
     --model-dir /srv/modelli/immagini -t 20
   img: /srv/modelli/immagini
@@ -40,7 +36,7 @@ macros:
     --host 127.0.0.1 --port ${PORT}
     --models-dir /srv/modelli/musica/sa3 --threads 10
   sdv: >
-    nice -n 19 /home/user/src/stable-diffusion.cpp-1203/build/bin/sd-server
+    nice -n 19 /home/user/src/stable-diffusion.cpp-1213/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
     --model-dir /srv/modelli/video -t 10
   vid: /srv/modelli/video
@@ -51,9 +47,9 @@ macros:
   lc: >
     env -u LLAMA_API_KEY /home/user/src/llama.cpp-v1.1.1/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT} -t 10 -tb 20 --jinja
-  janas: /home/user/src/janas-2026.12.01/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT}
+  janas: /home/user/src/janas-2026.12.10/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT}
   acpp: >
-    nice -n 19 /home/user/src/audio.cpp-0.9.7/build/bin/audiocpp_server
+    nice -n 19 /home/user/src/audio.cpp-990bb95e/build/bin/audiocpp_server
     --host 127.0.0.1 --port ${PORT} --backend cpu --threads 10
   mus: /srv/modelli/musica
 
@@ -105,13 +101,14 @@ routing:
             - img-minimax-h3-2passi
             - img-realarchvis
             - img-ming-image
+            - img-ideogram-4.6
             - img-beyond-reality
         piccoli:
           swap: false
           exclusive: false
           members:
             - lfm2.5-8b-a1b
-            - hy-mt2-7b
+            - hy-mt3-30b
             - embeddinggemma-2
         ingrandimento:
           swap: false
@@ -125,7 +122,7 @@ routing:
             - audio-sa3-music
             - audio-sa3-sfx
             - audio-sa3-medium
-            - audio-magenta-rt2
+            - audio-magenta-rt3
             - audio-moss-sfx
             - audio-midasheng
         video:
@@ -147,17 +144,17 @@ routing:
           members:
             - img-sfondo
             - audio-tracce
+            - svg-unlimited
 
 models:
   qwen4-35b-a3b:
     disableKeepAlives: true
     name: "🐉 Qwen4 35B-A3B"
-    description: "Qwen4: code, analysis, tools, translations, long texts. Thinks before answering. Reads images. ~14 tokens/s, 32k context."
+    description: "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~17 tokens/s, 32k context."
     checkEndpoint: /health
-    cmd: >
-      ${ik20} ${c32} -np 1 -dple --spec-type mtp:n_max=1,p_min=0.0 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0
-      -m ${llm}/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf
-      --mmproj ${llm}/qwen4-35b-a3b/mmproj-F16.gguf
+    env:
+      - "JANAS_EXPERT_IO=buffered"
+    cmd: ${janas} --name qwen4-35b-a3b --ctx 32768 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen4-35b-a3b-gq4km.jns
   qwen3-vl-30b-a3b-thinking:
     disableKeepAlives: true
     name: "👁️ Qwen3-VL 30B-A3B Thinking"
@@ -211,15 +208,14 @@ models:
     disableKeepAlives: true
     name: "💧 LFM2.5 8B-A1B"
     description: "Small and very quick (Liquid AI, 1.5B active): writes the chat titles, tags and search queries of Open WebUI. Answers without thinking, text only. 16k context."
-    unlisted: true
     cmd: >
       ${ik} ${c16} --reasoning-budget 0 --temp 0.2 --repeat-penalty 1.05 -m ${llm}/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf
-  hy-mt2-7b:
+  hy-mt3-30b:
     disableKeepAlives: true
-    name: "🌍 Hy-MT2 7B translator"
-    description: "Tencent translator (33 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. 8k context."
+    name: "🌍 Hy-MT3 30B translator"
+    description: "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~12 tokens/s, 8k context."
     cmd: >
-      ${lc} -c 8192 --temp 0.7 --top-p 0.6 --top-k 20 --repeat-penalty 1.05 -m ${llm}/hy-mt2/Hy-MT2-7B-UD-Q4_K_XL.gguf
+      ${lc} -c 8192 --temp 0.7 --top-p 1.0 --top-k 0 --repeat-penalty 1.0 -m ${llm}/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf
   embeddinggemma-2:
     disableKeepAlives: true
     name: "🧮 EmbeddingGemma 2"
@@ -250,7 +246,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -270,7 +266,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
       --tae ${tae}/taef2/taef2.safetensors
@@ -299,7 +295,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q4_0.gguf
       --vae ${img}/z-image-turbo/ae.safetensors
@@ -319,7 +315,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q4_0.gguf
       --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
@@ -339,7 +335,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q4_0.gguf
       --vae ${img}/z-image-turbo/ae.safetensors
@@ -358,7 +354,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q4_0.gguf
       --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
@@ -383,7 +379,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -403,7 +399,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf
       --tae ${tae}/taef2/taef2.safetensors
@@ -423,7 +419,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf
       --vae ${img}/mage-flow-turbo/mage_flow_vae_bf16.safetensors
@@ -443,7 +439,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
       --vae ${img}/qwen-image-2.1-turbo/qwen_image_2.1_vae_bf16.safetensors
@@ -463,7 +459,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
       --tae ${tae}/taeqi2_1/taeqi2_1.safetensors
@@ -486,7 +482,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
       --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
@@ -507,7 +503,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
       --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
@@ -530,9 +526,10 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16-Q4_0.gguf
+      --vae ${img}/realvisxl-v5-lightning/realvisxl-vae.safetensors
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
   img-realvisxl-v5-lightning-tae:
     disableKeepAlives: true
@@ -551,7 +548,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16-Q4_0.gguf
       --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
@@ -591,7 +588,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf
       --vae ${img}/mage-flow-turbo/mage_flow_vae_bf16.safetensors
@@ -614,7 +611,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2-Q8_0.gguf
       --vae ${img}/anima/qwen_image_vae.safetensors
@@ -634,7 +631,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/ernie-image-turbo/ernie-image-turbo-Q4_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -659,7 +656,7 @@ models:
       setParams:
         size: "1024x1024"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/iris/iris-3b-turbo-Q8_0.gguf
       --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
@@ -685,7 +682,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2b-Q8_0.gguf
       --vae ${img}/anima/qwen_image_vae.safetensors --llm ${img}/anima/qwen_3_06b_base.safetensors
@@ -707,7 +704,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/moss-image/MOSS-Image-SFT-Q8_0.gguf --llm ${img}/moss-image/Qwen3.5-9B-Q8_0.gguf
       --tokenizer ${img}/moss-image/tokenizer.json --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -723,7 +720,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     filters:
       setParams:
         size: 768x768
@@ -744,7 +741,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     filters:
       setParams:
         size: 768x768
@@ -754,7 +751,7 @@ models:
       --lora-model-dir ${img}/lora
   img-nova-comic:
     disableKeepAlives: true
-    name: "Nova Comic XL + DMD2 (SDXL)"
+    name: "Nova Comic XL v2 + DMD2 (SDXL)"
     aliases:
       - "🗯 Nova Comic XL - western comics (1m35)"
       - "🗯 Nova Comic XL · western comics · 1m35"
@@ -766,8 +763,7 @@ models:
       setParams:
         size: 768x768
     cmd: >
-      ${sd} --diffusion-model ${img}/sdxl/nova-comic/unet.safetensors --clip_l ${img}/sdxl/nova-comic/clip_l.safetensors
-      --clip_g ${img}/sdxl/nova-comic/clip_g.safetensors --vae ${img}/sdxl/nova-comic/vae.safetensors --type q8_0
+      ${sd} -m ${img}/sdxl/nova-comic-v2/NovaComicILV2.safetensors --type q8_0
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
       --lora-model-dir ${img}/lora
   img-minimax-h3-2passi:
@@ -800,6 +796,20 @@ models:
     cmd: >
       ${sd} -m ${img}/realarchvis-xl/RealArchvisXL_v3_Lightning.safetensors --type q8_0
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.5 --steps 8 -W 768 -H 768
+  img-ideogram-4.6:
+    disableKeepAlives: true
+    name: "Ideogram 4.6 dev + TurboTime"
+    aliases:
+      - "🔤 Ideogram 4.6 - posters, titles (3m40)"
+    description: "Posters, titles and logos with large lettering (Ideogram 4.6 dev, December 2026), 4 steps with the TurboTime LoRA (added by the Images tool); Ideogram non-commercial license; ~3 min 40 s at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    cmd: >
+      nice -n 19 /home/user/src/stable-diffusion.cpp-1218/build/bin/sd-server
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --diffusion-model ${img}/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors --cfg-scale 1.0 --steps 4 -W 768 -H 768 --lora-model-dir ${img}/lora
   img-ming-image:
     disableKeepAlives: true
     name: "Ming-Image 0.2 Design"
@@ -811,7 +821,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/ming-image/Ming-Image-0.2-Design-Q8_0.gguf --llm ${img}/ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf
       --vae ${img}/ming-image/ming_image_vae_bf16.safetensors --tokenizer ${img}/ming-image/tokenizer.json
@@ -827,7 +837,7 @@ models:
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ucfeb012/sd-master-982-0518b34-ucfeb012-bin-Linux-Ubuntu-22.04-x86_64"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors --type q8_0
       --vae ${img}/z-image-turbo/ae.safetensors --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
@@ -871,13 +881,13 @@ models:
     env:
       - "SA3_MAX_DURATION=120"
     cmd: ${sa3} --model medium --encoding f16
-  audio-magenta-rt2:
+  audio-magenta-rt3:
     disableKeepAlives: true
-    name: "Magenta RealTime 2 · music"
+    name: "Magenta RealTime 3 · music"
     description: "Instrumental music 48 kHz stereo from a style description (Google DeepMind, CC-BY 4.0) (Sounds tool)"
     unlisted: true
     checkEndpoint: /health
-    cmd: ${acpp} --task gen --family magenta_realtime_2 --model-id magenta --model ${mus}/magenta-rt2/magenta-rt2-base-q8_0.gguf
+    cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q8_0.gguf
   audio-moss-sfx:
     disableKeepAlives: true
     name: "MOSS-SoundEffect v2 · effects"
@@ -965,6 +975,16 @@ models:
     cmd: >
       nice -n 19 /home/user/venv-sfondo/bin/python /home/user/servizio-utilita/servizio_utilita.py
       --modo sfondo --port ${PORT} --threads 10
+  svg-unlimited:
+    disableKeepAlives: true
+    name: "Image to SVG (Unlimited-SVG)"
+    description: "SVG code of an icon, logo, chart or diagram; called by image_to_svg of the Retouch tool"
+    unlisted: true
+    ttl: 600
+    cmd: >
+      env -u LLAMA_API_KEY nice -n 19 /home/user/src/llama.cpp-v1.1.1-svg/build/bin/llama-server
+      --host 127.0.0.1 --port ${PORT} -t 10 -tb 20 --jinja -np 1 -c 16384 -m ${llm}/unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf
+      --mmproj ${llm}/unlimited-svg/xylolabs/mmproj-Unlimited-SVG-BF16.gguf
   audio-tracce:
     disableKeepAlives: true
     name: "Separate tracks (Demucs)"

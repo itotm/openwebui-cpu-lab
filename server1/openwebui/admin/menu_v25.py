@@ -18,7 +18,7 @@ GRUPPI = [
     ("immagini-fumetti", "🗯 Comics", ["s:Vintage American comic!", "img-nova-comic", "s:Franco-Belgian comic",
         "s:Ligne claire comic", "s:Pratt-style watercolor comic", "s:Black and white manga", "img-ernie-image-turbo"]),
     ("immagini-scritte", "🔤 Text, posters, logos", ["img-moss-image!", "img-mage-flow-turbo", "img-ernie-image-turbo",
-        "img-ming-image", "img-qwen-image-2.1-turbo"]),
+        "img-ideogram-4.6", "img-ming-image", "img-qwen-image-2.1-turbo"]),
     ("immagini-pixel", "🕹 Pixel art & icons", ["s:Pixel art game icon!", "s:Pixel art sprite"]),
     ("immagini-modifiche", "✏️ Edits & references", ["img-flux2-klein-4b!", "img-minimax-h3-image",
         "img-minimax-h3-2passi", "img-qwen-image-2.1-turbo"]),

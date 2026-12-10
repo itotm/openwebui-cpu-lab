@@ -2,7 +2,7 @@
 name: open-webui
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.13.5
+    image: ghcr.io/open-webui/open-webui:v0.14.0
     container_name: open-webui
     restart: always
     ports:
@@ -29,7 +29,7 @@ services:
       SCARF_NO_ANALYTICS: "true"
 
   open-terminal:
-    image: localhost/open-terminal-custom:0.18.9-2
+    image: localhost/open-terminal-custom:0.19.0-1
     pull_policy: never
     container_name: open-terminal
     restart: always

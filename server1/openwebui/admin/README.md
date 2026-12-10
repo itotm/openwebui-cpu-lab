@@ -9,6 +9,7 @@ Scripts that configure Open WebUI through its API (run them in the order given i
 | Name | Content |
 | --- | --- |
 | [compiti.py](compiti.py) | Open WebUI task model and embedding model |
+| [domande.txt](domande.txt) |  |
 | [esporta.py](esporta.py) | Saves the code blocks of this message as files (Mermaid and Graphviz as SVG, PNG and source; charts as HTML, SVG, PNG; SVG, HTML, code) plus the message as Markdown and PDF, with a download panel. |
 | [esporta.py.modello](esporta.py.modello) | template of the Export files action, completed by funzioni.py with the shared part of the Documents tool |
 | [funzioni.py](funzioni.py) | Open WebUI functions (filters and action) |
@@ -23,5 +24,6 @@ Scripts that configure Open WebUI through its API (run them in the order given i
 | [ritocchi.py](ritocchi.py) | Writes the two Open WebUI image tools from the full Images source (immagini_sd_cpp-<version>.py, all methods public), so the code stays one |
 | [sito.py](sito.py) | Site-specific values for strumenti.py and funzioni.py |
 | [strumenti.py](strumenti.py) | Creates or updates the Open WebUI tools from the files in ~/owui |
+| [titolo.txt](titolo.txt) |  |
 | [voci_en.py](voci_en.py) | English names, aliases and descriptions of the llama-swap entries, used by modelli.py (Open WebUI model menu) and to write the aliases in the llama-swap configuration |
 | [voci_owui.py](voci_owui.py) | Open WebUI text-to-speech settings |

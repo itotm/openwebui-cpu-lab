@@ -20,8 +20,8 @@ mkdir -p ~/src && cd ~/src
 J=$(nproc)
 
 # ik_llama.cpp (chat models)
-git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-c1ff7dc1
-( cd ik_llama.cpp-c1ff7dc1 && git checkout c1ff7dc1 \
+git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-0af42f7cc
+( cd ik_llama.cpp-0af42f7cc && git checkout 0af42f7cc \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON \
   && cmake --build build -j $J --target llama-server )
 
@@ -31,8 +31,13 @@ git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DLLAMA_CURL=OFF \
   && cmake --build build -j $J --target llama-server )
 
-# stable-diffusion.cpp (leejet): master-1203 for the image and video entries, master-1187 for the upscaler and the face service
-for B in 1203:da1c031 1187:5fdf590; do N=${B%%:*}; C=${B##*:}
+# llama.cpp with the Unlimited-SVG patch published next to the model (/srv/modelli must already hold it)
+git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.cpp-v1.1.1-svg
+( cd llama.cpp-v1.1.1-svg && git apply /srv/modelli/llm/unlimited-svg/xylolabs/llama.cpp-unlimited-svg.patch \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON && cmake --build build -j $J --target llama-server )
+
+# stable-diffusion.cpp (leejet): master-1213 for the image and video entries, master-1218 for Ideogram 4.6, master-1187 for the upscaler and the face service
+for B in 1213:4e1f8e1 1218:1f84309 1187:5fdf590; do N=${B%%:*}; C=${B##*:}
   git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-$N
   ( cd stable-diffusion.cpp-$N && git checkout $C && git submodule update --init --recursive \
     && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=ON \
@@ -40,10 +45,10 @@ for B in 1203:da1c031 1187:5fdf590; do N=${B%%:*}; C=${B##*:}
 done
 
 # stable-diffusion.cpp, Unsloth build (prebuilt)
-T=master-982-0518b34-ucfeb012; Z=sd-$T-bin-Linux-Ubuntu-22.04-x86_64.zip
+T=master-982-0518b34-u1cffa3d; Z=sd-$T-bin-Linux-Ubuntu-22.04-x86_64.zip
 mkdir -p sd-unsloth/$T && cd sd-unsloth/$T
 curl -fLO "https://github.com/unslothai/stable-diffusion.cpp/releases/download/$T/$Z"
-echo "4d1bbea190598b36880ebc90870e08740c01ba826e29eb7ff511aa4ba7e49e33  $Z" | sha256sum -c
+echo "b9e032c42e26480d3a97654a1a1a05159f5197c4054717f5fed5076c505e11fd  $Z" | sha256sum -c
 python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" $Z ${Z%.zip}
 chmod +x ${Z%.zip}/sd-*      # sd-server must end up in ${Z%.zip}/sd-server
 cd ~/src
@@ -54,11 +59,11 @@ git clone --recursive https://github.com/betweentwomidnights/sa3.cpp.git sa3.cpp
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DSA3_BUILD_TOOLS=ON -DSA3_BUILD_SAT=ON \
   && cmake --build build -j $J )
 
-# audio.cpp
-git clone --recursive --branch v0.9.7 https://github.com/0xShug0/audio.cpp audio.cpp-0.9.7
-( cd audio.cpp-0.9.7 \
+# audio.cpp, for the sound entries and the voice service
+git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-990bb95e
+( cd audio.cpp-990bb95e && git checkout 990bb95e && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DAUDIOCPP_DEPLOYMENT_BUILD=ON \
-       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=v0.9.7 \
+       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=main-990bb95e \
   && cmake --build build -j $J )
 
 # acestep.cpp (ace-server)
@@ -68,8 +73,8 @@ git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp
   && cmake --build build -j $J )
 ```
 
-Janas: download the v2026.12.01 Linux release from its [repository](https://github.com/prabanta-dev/janas) and unpack
-it in `~/src/janas-2026.12.01`, so that `bin/x86_64-linux/janas-server` exists.
+Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.10`, check out `v2026.12.10`
+and run `./build.sh release build`, so that `bin/x86_64-linux/janas-server` exists.
 
 llama-swap: download the v280 Linux amd64 binary from its
 [releases](https://github.com/mostlygeek/llama-swap/releases), check it against the published sha256 and install it as
@@ -131,7 +136,7 @@ sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time
 printf 'LLAMA_API_KEY=%s\nTERMINAL_API_KEY=%s\n' "<llama-swap key>" "$(openssl rand -hex 32)" > /srv/open-webui/stack/.env
 chmod 600 /srv/open-webui/stack/.env
 
-docker build -t localhost/open-terminal-custom:0.18.9-2 config/open-webui/open-terminal
+docker build -t localhost/open-terminal-custom:0.19.0-1 config/open-webui/open-terminal
 cd /srv/open-webui/stack && docker compose up -d
 ```
 
@@ -147,7 +152,7 @@ create the admin account.
    `.env` path, Open Terminal home on the host):
 
    ```sh
-   mkdir -p ~/owui/filtri && cp openwebui/admin/* openwebui/tools/*.py ~/owui/ && cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml
+   mkdir -p ~/owui/filtri && cp openwebui/admin/* openwebui/tools/*.py openwebui/functions/filtro_traduzione.py ~/owui/ && cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml
    cp openwebui/functions/tempi_risposta.py openwebui/admin/installa_tempi.py ~/owui/filtri/
    ```
 
@@ -161,12 +166,12 @@ create the admin account.
    |---|---|
    | `python3 owui.py backup` | a copy of the database and the current settings, before any change |
    | `python3 strumenti.py` | the eight tools, with their valves |
-   | `python3 funzioni.py` | Images filter (always on), 🪄 Retouch switch, current-time filter, "Export files" action |
+   | `python3 funzioni.py` | Images filter (always on), 🪄 Retouch switch, current-time filter, Translator filter, "Export files" action |
    | `python3 filtri/installa_tempi.py` | the ⏱ Timings filter |
-   | `python3 modelli.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector |
+   | `python3 modelli.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector; hidden card of the task model |
    | `python3 immagini_conn.py` | the image connection: model list and default |
    | `python3 immagini_gruppi.py config-attuale.yaml` | the image-model menu split into groups by use |
-   | `python3 compiti.py` | task model (LFM2.5 8B-A1B) and embedding model (EmbeddingGemma 2) |
+   | `python3 compiti.py` | task model (LFM2.5 8B-A1B) with its title and follow-up prompts, embedding model (EmbeddingGemma 2) |
    | `python3 voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
 
 5. Optional: [guida_strumenti.py](openwebui/admin/guida_strumenti.py) writes the in-app tool guide from the tools'

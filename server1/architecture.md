@@ -39,7 +39,7 @@ reach the host).
 
 ## llama-swap
 
-[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 53 entries (chat, vision, embeddings, translation,
+[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 56 entries (chat, vision, embeddings, translation,
 images, upscaling, video, faces, sounds, utilities). Every model is an entry with its own command line; llama-swap
 starts the right server on demand and stops it after `globalTTL` (30 min).
 
@@ -49,17 +49,17 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | --- | --- | --- |
 | `chat` | yes | large chat and vision models: one loaded at a time |
 | `immagini` | yes | image models: one at a time |
-| `piccoli` | no | LFM2.5 8B-A1B (task model), Hy-MT2 7B (translator), EmbeddingGemma 2: stay loaded beside the chat model |
+| `piccoli` | no | LFM2.5 8B-A1B (task model), Hy-MT3 30B (translator), EmbeddingGemma 2: stay loaded beside the chat model |
 | `ingrandimento` | no | upscaler, beside an image model |
 | `suoni`, `video`, `volti` | yes | sound, video and PhotoMaker entries |
 | `utilita` | no | background removal, track separation |
 
 - The default chat model `gemma-4-26b-a4b` is preloaded at start (`hooks.on_startup.preload`) and has `ttl: 0`.
-- Qwen4 and Inkling 2 Mini read images on ik_llama.cpp with the projector (`--mmproj`) in their own entry; llama.cpp
-  runs only Hy-MT2 and EmbeddingGemma 2.
+- Qwen4 and Qwen3.6 run on Janas, text only. Inkling 2 Mini reads images on ik_llama.cpp with the projector (`--mmproj`)
+  in its own entry; llama.cpp runs only Hy-MT3 and EmbeddingGemma 2.
 - Chat entries run at temperature 0.7. Inkling 2 Mini (1536 tokens) and Qwen3-VL (4096) have a fixed thinking cap on
   the command line (`--reasoning-budget`); Janas has 2048 as its default and follows the cap sent with each request;
-  Gemma 4, Qwen4 and the Qwen3.6 entries on ik_llama.cpp get the cap only from the reasoning selector of Open WebUI
+  Gemma 4 and the Qwen3.6 entries on ik_llama.cpp get the cap only from the reasoning selector of Open WebUI
   (see below).
 - Every entry has `disableKeepAlives: true`.
 - With `-watch-config`, saving the configuration reloads it and stops every loaded model.
@@ -69,7 +69,6 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | Macro | Expands to |
 | --- | --- |
 | `ik` | ik_llama.cpp `llama-server`, `-t 6 -tb 20 --jinja` (6 threads generate: generation is limited by memory bandwidth; 20 read the prompt) |
-| `ik20` | same with `-t 20`, for Qwen4 (UD-Q3_K_XL), which is faster with 20 threads |
 | `c16`, `c32`, `c128` | context 16k / 32k / 128k |
 | `mtp` | speculative decoding with the model's MTP head (`--spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks`) |
 | `lc` | llama.cpp `llama-server`, `-t 10 -tb 20 --jinja`, without `LLAMA_API_KEY` in its environment |
@@ -108,34 +107,43 @@ Two small services are started by llama-swap like any other entry: the face serv
 - **Configured through the API.** The scripts in [openwebui/admin/](openwebui/admin/README.md) install tools and functions and
   write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
   the values of the installation. The order is in [setup.md](setup.md).
-- **Chats start with no tools except Images.** Built-in tools are off; 🪄 Retouch (upscale, remove background) has
+- **Chats start with no tools except Images.** Built-in tools are off; 🪄 Retouch (upscale, background, faces, SVG) has
   its own switch in the *+* menu; Music, Sounds, Video, Faces, Documents and Web are switched on per chat from
   *+ → Tools*, and Open Terminal is chosen as a *Machine* from the same menu. The system prompt tells the model to say
   so in one sentence (naming Retouch or the Tools entry) instead of faking a song, a document, an upscale or a search. With nothing
   switched on a "hello" costs under 800 prompt tokens on Gemma 4 (system prompt and the Images tool).
 - **Images are always available**: a global filter adds the Images tool to every chat request (not to task requests or
   to the translator), and the *Image* button is on by default. The tool takes the model from a name in the message, the
-  menu pick, the requested kind, or the default (FLUX.2 klein 9B). Image entries appear in the image-model menu grouped
+  menu pick, the requested kind, or the default (FLUX.2 klein 9B). If the chat model does not pass the name, the tool finds
+  it in the last user message; a style that the user did not write never replaces a named model. Image entries appear in the image-model menu grouped
   by use, with the recommended entry of each group marked and approximate times in the names; the 20 styles (LoRA and
   prompt words) are named by genre ("Franco-Belgian comic", "Black and white manga") and have Italian and English
   synonyms ("fumetto francese", "Corto Maltese"), so a request in plain words finds them: the tool compares normalised
   text (no case, accents or punctuation), first an exact name or synonym, then the most specific one contained in the
   request; generic words alone ("photo", "painting") choose no style.
 - **Images and Retouch share one source**: [ritocchi.py](openwebui/admin/ritocchi.py) writes both tools from the full
-  Images file, making `upscale_image` and `remove_background` private in Images and `generate_image` and `edit_image`
-  private in Retouch. Open WebUI shows the model only public methods, so the about 240 tokens of the two Retouch
+  Images file, making `upscale_image`, `remove_background`, `fix_faces` and `image_to_svg` private in Images and `generate_image` and `edit_image`
+  private in Retouch. Open WebUI shows the model only public methods, so the Retouch
   descriptions are sent only when Retouch is on, and the code stays one.
+- **Image to SVG**: Unlimited-SVG draws on a square canvas, so the tool crops the drawing to the proportions of the image.
+  It stops the model when it repeats the same code and closes an unfinished drawing instead of failing.
 - **Reasoning selector**: on Gemma 4, Qwen3.6 (Janas, documents, uncensored) and Qwen4 the chat offers Off, Low (768
-  tokens of thinking), Medium (1536, the default), High (4096) and Max (no cap). Off sends `enable_thinking: false`;
+  tokens of thinking), Medium (1536, the default), High (4096) and Max (32768, as much as
+  the whole context of most entries). Off sends `enable_thinking: false`;
   the others send `thinking_budget_tokens`, which ik_llama.cpp honours only when its command line has no
   `--reasoning-budget`.
 - **⏱ Timings**: a global filter writes above each answer how long it took from send to the end, split into model
   loading (from the llama-swap loading message), waiting, prompt reading (new and cached tokens, from the llama.cpp
   timings), thinking, tools and answer, with tokens and tokens/s. The model does not see it.
+- **Translator**: Hy-MT3 has no chat and no system prompt, and follows only its own request format. A global filter that
+  acts on that entry alone keeps the last message, finds the target language and writes the official prompt around the
+  text; the filters that add the time and the Images tool skip it.
 - **Date and time**: the system prompt contains only the date (`{{CURRENT_WEEKDAY}} {{CURRENT_DATE}}`); the time is
   appended by a filter at the end of the last user message, so the beginning of the prompt stays the same and
   llama-server reuses its prompt cache.
-- **Task model** (chat titles, search queries): LFM2.5 8B-A1B. **Embeddings**: EmbeddingGemma 2, both through
+- **Task model** (chat titles, follow-up questions, search queries): LFM2.5 8B-A1B. Open WebUI uses it only if it is in
+  its own model list, otherwise it falls back to the chat model without saying so: the llama-swap entry is therefore not
+  `unlisted`, and a hidden model card keeps it out of the menu. The title and follow-up prompts are in Italian. **Embeddings**: EmbeddingGemma 2, both through
   llama-swap.
 - **Open Terminal** is used by the Documents tool (converter in `/opt/documenti`) and is offered to the models as a
   "Machine" (🖥️ Terminal) chosen from the + menu of the chat. Its home is `/srv/open-terminal/home`.

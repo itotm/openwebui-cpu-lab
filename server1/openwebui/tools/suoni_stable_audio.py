@@ -1,7 +1,7 @@
 """
 title: 🔊 Sounds (Stable Audio, Magenta, MOSS, MiDashengLM)
-description: Instrumental music, exact loops, sound effects and mixed audio scenes (no singing) from an English prompt: Stable Audio 3 small/medium (sa3.cpp), Magenta RealTime 2, MOSS-SoundEffect v2 and MiDashengLM-Gen (audio.cpp), all via llama-swap, played in the chat.
-version: 0.6.1
+description: Instrumental music, exact loops, sound effects and mixed audio scenes (no singing) from an English prompt: Stable Audio 3 small/medium (sa3.cpp), Magenta RealTime 3, MOSS-SoundEffect v2 and MiDashengLM-Gen (audio.cpp), all via llama-swap, played in the chat.
+version: 0.6.2
 """
 
 # Tool per Open WebUI (scritto per la 0.13.4, chiamata degli strumenti "Native").
@@ -69,8 +69,8 @@ _MOTORI = {
               "massimo": 120, "stima": None},
     "medium": {"motore": "sa3", "variante": "medium", "valvola": "modello_medium", "nome": "Stable Audio 3 medium",
                "tipi": ("strumentale", "loop"), "massimo": 120, "stima": (1.5, 0.95)},
-    "magenta": {"motore": "acpp", "id": "magenta", "valvola": "modello_magenta", "nome": "Magenta RealTime 2",
-                "tipi": ("strumentale",), "massimo": 120, "stima": (5.0, 3.4)},
+    "magenta": {"motore": "acpp", "id": "magenta", "valvola": "modello_magenta", "nome": "Magenta RealTime 3",
+                "tipi": ("strumentale",), "massimo": 120, "stima": (0.5, 3.75)},
     "moss": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (veloce, 10 passi)",
              "tipi": ("effetto",), "massimo": 30, "stima": (90.0, 16.5), "passi": 10},
     "moss-media": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (media, 25 passi)",
@@ -83,7 +83,7 @@ _MOTORI = {
 _SINONIMI_MODELLO = {
     "stable audio": "small", "stable-audio": "small", "sa3": "small", "small-music": "small", "small-sfx": "small",
     "stable audio medium": "medium", "sa3 medium": "medium", "stable-audio-medium": "medium",
-    "magenta realtime": "magenta", "magenta rt": "magenta", "magenta-rt2": "magenta", "magenta realtime 2": "magenta",
+    "magenta realtime": "magenta", "magenta rt": "magenta", "magenta-rt3": "magenta", "magenta realtime 3": "magenta",
     "moss-soundeffect": "moss", "moss soundeffect": "moss", "moss-sfx": "moss", "moss veloce": "moss", "moss-veloce": "moss",
     "moss fast": "moss", "moss media": "moss-media", "moss normale": "moss-media", "moss medium": "moss-media",
     "moss-medium": "moss-media", "moss alta": "moss-alta", "moss high": "moss-alta", "moss-high": "moss-alta",
@@ -132,7 +132,7 @@ _OPZIONI_MUSICA = [
     _PREDEFINITO,
     "⭐ small · Stable Audio 3 small: il più rapido, 30 s in circa 7 s",
     "medium · Stable Audio 3 medium: più ricco e vario, 30 s in circa 30 s",
-    "magenta · Magenta RealTime 2 (Google): 48 kHz stereo, buono per groove e strumenti acustici, 30 s in circa 1:45; niente loop esatti",
+    "magenta · Magenta RealTime 3 (Google): 48 kHz stereo, buono per groove e strumenti acustici, 30 s in circa 1:50; niente loop esatti",
 ]
 _OPZIONI_EFFETTI = [
     _PREDEFINITO,
@@ -590,7 +590,7 @@ class Tools:
             description="Voce di llama-swap che avvia sa3-server con --model small-sfx (effetti sonori).",
         )
         modello_medium: str = Field(title="🎹 Voce: Stable Audio medium", default="audio-sa3-medium", description="Voce di llama-swap che avvia sa3-server con --model medium.")
-        modello_magenta: str = Field(title="🎷 Voce: Magenta RealTime 2", default="audio-magenta-rt2", description="Voce di llama-swap con audiocpp_server e Magenta RealTime 2 (id «magenta»).")
+        modello_magenta: str = Field(title="🎷 Voce: Magenta RealTime 3", default="audio-magenta-rt3", description="Voce di llama-swap con audiocpp_server e Magenta RealTime 3 (id «magenta»).")
         modello_moss: str = Field(title="💥 Voce: MOSS-SoundEffect", default="audio-moss-sfx", description="Voce di llama-swap con audiocpp_server e MOSS-SoundEffect v2 (id «moss»).")
         modello_scena: str = Field(title="🎬 Voce: MiDashengLM (scene)", default="audio-midasheng", description="Voce di llama-swap con audiocpp_server e MiDashengLM-Gen (id «midasheng»).")
         musica_predefinita: str = Field(title="🎹 Musica: modello predefinito", default="small", description="Modello per la musica quando né la richiesta né l'utente ne scelgono uno: small, medium o magenta.")

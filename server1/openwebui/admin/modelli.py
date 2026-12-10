@@ -5,7 +5,8 @@ projector exists), tags, context length, default model, menu order and defaults 
   built-in tools off; the Image button on by default (the Images tool picks the model when none is chosen); attachment
   text passed to the model (file_context); system prompt with the date only (the time is added by a filter).
 - Reasoning selector in the chat (Open WebUI params.model_controls) on the entries of voci_en.RAGIONAMENTO, with the
-  levels of voci_en.LIVELLI: Off (enable_thinking false), Low / Medium / High (thinking_budget_tokens), Max (no cap).
+  levels of voci_en.LIVELLI: Off (enable_thinking false), Low / Medium / High (thinking_budget_tokens), Max (32768).
+- Hidden card for the task model: Open WebUI uses a task model only if it is in its own model list.
 - Optional "⚡ fast" cards from voci_en.VARIANTI (empty here: the reasoning selector set to Off does the same): Open WebUI
   models based on an existing llama-swap entry (base_model_id) with thinking switched off in custom_params, so no extra
   process is started; placed after their base entry in the menu.
@@ -23,10 +24,10 @@ INTEGRATI = {c: False for c in ("automations", "calendar", "channels", "chats", 
 PREDEFINITO = "gemma-4-26b-a4b"
 SISTEMA = ("Today is {{CURRENT_WEEKDAY}}, {{CURRENT_DATE}}. The user is {{USER_NAME}}, in <COUNTRY> (<TIMEZONE>). "
            "Always answer in Italian, unless asked for another language.\n"
-           "Images are always available. Upscaling, background removal, songs, music, sounds, videos, face pictures, "
+           "Images are always available. Upscaling, background removal, face repair, SVG conversion, songs, music, sounds, videos, face pictures, "
            "document files, charts and web search work only through their function. If that function is not in this "
            "request, do not write lyrics, a description or a fake result: answer only, in one sentence, that they can "
-           "switch it on from + (Retouch for upscaling and backgrounds; Tools → Music, Sounds, Video, Faces, Documents, "
+           "switch it on from + (Retouch for upscaling, backgrounds, face repair and SVG; Tools → Music, Sounds, Video, Faces, Documents, "
            "Web) and resend the request.")
 conf = open("/home/user/owui/config-attuale.yaml").read()
 
@@ -44,7 +45,7 @@ cfg = api("GET", "/api/v1/configs/models")
 base = dict(cfg.get("DEFAULT_MODEL_METADATA") or {})
 cap_base = dict(base.get("capabilities") or {})
 cap_base.update({"builtin_tools": False, "file_context": True, "web_search": False, "image_generation": True})
-TRADUTTORI = ("hy-mt2", "traduzioni")
+TRADUTTORI = ("hy-mt", "traduzioni")
 base.update({"capabilities": cap_base, "toolIds": STRUMENTI, "builtinTools": dict(INTEGRATI), "defaultFeatureIds": ["image_generation"],
              "defaultFilterIds": []})
 
@@ -66,12 +67,12 @@ for mid, (nome, descr, vede, _) in v.CHAT.items():
     if contesto(mid):
         meta["n_ctx"] = contesto(mid)
     params = dict(info.get("params") or {})
-    # Hy-MT2 ignora il prompt di sistema e lo tradurrebbe: niente sistema (il filtro traduzione_hy_mt2 prepara la richiesta)
-    params["system"] = "" if mid.startswith("hy-mt2") else SISTEMA
+    # Hy-MT ignora il prompt di sistema e lo tradurrebbe: niente sistema (il filtro traduzione_hy_mt di funzioni.py prepara la richiesta)
+    params["system"] = "" if mid.startswith("hy-mt") else SISTEMA
     if mid in v.RAGIONAMENTO:
         params["model_controls"] = {"reasoning": {
             "label": "Reasoning", "default": v.RAGIONAMENTO[mid],
-            "description": "How long the model thinks before answering: Off answers at once, Low ~750 tokens, Medium ~1500, High ~4000, Max has no limit.",
+            "description": "How long the model thinks before answering: Off answers at once, Low ~750 tokens, Medium ~1500, High ~4000, Max ~32000.",
             "options": {k: {"label": nome_l, "params": prm} for k, (nome_l, prm) in v.LIVELLI.items()}}}
     else:
         params.pop("model_controls", None)
@@ -107,12 +108,28 @@ for vid, (nome, descr, base_id, vede, extra) in v.VARIANTI.items():
     print(f"{vid}: {azione} · {nome} · base {base_id} · visione {vede} · custom_params {extra}")
 
 for vecchia in ("qwen3.6-35b-a3b-veloce", "qwen3.6-35b-a3b", "ornith-1.5-35b-a3b", "qwen3.6-35b-a3b-bartowski", "nemotron-3.5-bolt", "nemotron-3.5-bolt-immagini",
-                "qwen4-35b-a3b-immagini", "inkling-2-mini-immagini", "lfm2.5-24b-a2b", "janas-qwen3.6-35b-a3b-fast", "gemma-4-26b-a4b-fast"):
+                "qwen4-35b-a3b-immagini", "inkling-2-mini-immagini", "lfm2.5-24b-a2b", "janas-qwen3.6-35b-a3b-fast", "gemma-4-26b-a4b-fast", "hy-mt2-7b"):
     try:
         api("POST", "/api/v1/models/model/delete", {"id": vecchia})
         print(f"{vecchia}: scheda cancellata")
     except SystemExit:
         print(f"{vecchia}: nessuna scheda da cancellare")
+
+# modello dei compiti (compiti.py): se non è fra i modelli di Open WebUI, titoli e ricerche li scrive il modello della chat
+COMPITI = "lfm2.5-8b-a1b"
+if COMPITI in elenco:
+    meta = dict((elenco[COMPITI].get("info") or {}).get("meta") or {})
+    meta.update({"hidden": True, "description": "Writes chat titles and search queries (hidden, not a chat model)", "toolIds": [], "tags": [],
+                 "defaultFeatureIds": [], "defaultFilterIds": [], "capabilities": {**cap_base, "vision": False, "image_generation": False}})
+    form = {"id": COMPITI, "base_model_id": None, "name": "💧 LFM2.5 8B-A1B · tasks", "meta": meta, "params": {"system": ""},
+            "is_active": True, "access_grants": []}
+    try:
+        api("POST", "/api/v1/models/model/update", form)
+    except SystemExit:
+        api("POST", "/api/v1/models/create", form)
+    print(f"{COMPITI}: scheda nascosta dei compiti")
+else:
+    print(f"ATTENZIONE: {COMPITI} non è fra i modelli di Open WebUI: i titoli li scriverà il modello della chat")
 
 ordine = []
 for mid in v.CHAT:

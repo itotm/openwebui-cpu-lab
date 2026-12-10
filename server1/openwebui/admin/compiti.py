@@ -3,6 +3,9 @@
 
 - Tasks (chat titles, queries for web and document search): LFM2.5 8B-A1B through llama-swap (~50 tokens/s, 7 GiB,
   group "piccoli", so it neither evicts the chat model nor spoils its prompt cache).
+- The entry must not be "unlisted" in llama-swap, otherwise Open WebUI silently uses the chat model; modelli.py hides it.
+- Title and follow-up prompts in Italian (titolo.txt, domande.txt): with the built-in English prompts this model writes
+  English titles for Italian chats. Translate them for another language.
 - Embeddings (Knowledge and attached documents): EmbeddingGemma 2 through llama-swap (hidden entry embeddinggemma-2,
   mainline llama.cpp, 1 GiB) instead of the built-in all-MiniLM-L6-v2 (English only), with the model's query/document
   prefixes. Changing the embedding model requires re-indexing existing Knowledge.
@@ -20,10 +23,12 @@ LLAMA_SWAP = "http://ai-host:8080/v1"          # visto dal container open-webui
 PREFISSO_DOMANDA = "task: search result | query: "  # scheda di EmbeddingGemma
 PREFISSO_TESTO = "title: none | text: "
 
-t = api("GET", "/api/v1/tasks/config")
-t.update({"TASK_MODEL": COMPITI, "TASK_MODEL_EXTERNAL": COMPITI})
-r = api("POST", "/api/v1/tasks/config/update", t)
-print("compiti:", r.get("TASK_MODEL_EXTERNAL"), "· titoli", r.get("ENABLE_TITLE_GENERATION"),
+# Open WebUI 0.14.0: «Task Model» si chiama «System Model» (/api/v1/system_model, prima /api/v1/tasks)
+t = api("GET", "/api/v1/system_model/config")
+t.update({"SYSTEM_MODEL": COMPITI, "SYSTEM_MODEL_EXTERNAL": COMPITI})
+t.update({"TITLE_GENERATION_PROMPT_TEMPLATE": open(f"{sito.OWUI}/titolo.txt").read(), "FOLLOW_UP_GENERATION_PROMPT_TEMPLATE": open(f"{sito.OWUI}/domande.txt").read()})
+r = api("POST", "/api/v1/system_model/config/update", t)
+print("compiti:", r.get("SYSTEM_MODEL_EXTERNAL"), "· titoli", r.get("ENABLE_TITLE_GENERATION"),
       "· domande ricerca", r.get("ENABLE_SEARCH_QUERY_GENERATION"), "· domande documenti", r.get("ENABLE_RETRIEVAL_QUERY_GENERATION"))
 
 e = api("GET", "/api/v1/retrieval/embedding")

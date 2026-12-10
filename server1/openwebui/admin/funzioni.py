@@ -8,6 +8,8 @@
 - The **current time** filter (global, always on, invisible): appends the current time at the end of the last user
   message. The date is in the system prompt ({{CURRENT_DATE}}, changes once a day); the time is not, because it would
   change the beginning of the prompt at every message and llama-server would re-read the whole conversation.
+- The **Translator** filter (filtro_traduzione.py, global, only for the hy-mt* entries): sends only the last message, inside
+  the official Hy-MT3 prompt. The Images and current-time filters skip those entries.
 - The **Export files** action (button under every answer): generates esporta.py from esporta.py.modello with the
   shared part of documenti.py, then installs it.
 The ⏱ Timings filter is installed separately by installa_tempi.py.
@@ -60,7 +62,7 @@ MACCHINA = {macchina!r}
 RIGA = {riga!r}
 NATIVO = {nativo!r}
 SEMPRE = NATIVO == "sempre"
-ESCLUSI = ("hy-mt2", "traduzioni")
+ESCLUSI = ("hy-mt", "traduzioni")
 
 
 class Filter:
@@ -113,6 +115,8 @@ class Filter:
         self.valves = self.Valves()
 
     async def inlet(self, body: dict) -> dict:
+        if str(body.get("model") or "").startswith(("hy-mt", "traduzioni")):
+            return body
         messaggi = body.get("messages") or []
         ultimo = next((m for m in reversed(messaggi) if m.get("role") == "user"), None)
         if ultimo is None:
@@ -164,6 +168,8 @@ for f in api("GET", "/api/v1/functions/list"):
         print(f"{f['id']}: cancellata")
 
 installa("ora_corrente", "Current time", ORA, "Adds the current time to the user's last message")
+installa("traduzione_hy_mt", "Translator", open(f"{QUI}/filtro_traduzione.py").read(),
+         "Prepares the request for the Hy-MT translator (target language from the first words, else Italian or English)")
 
 documenti = open(f"{QUI}/documenti.py").read()
 comune = documenti[documenti.index("ICONE = {"):documenti.index("class Tools:")]
