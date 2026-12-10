@@ -19,7 +19,7 @@ Each engine is built in its own versioned directory under `~/src`; the llama-swa
 | --- | --- | --- | --- | --- |
 | [llama-swap](https://github.com/mostlygeek/llama-swap) | v280 (acb9e0b), official Linux binary | `/usr/local/bin/llama-swap` | single OpenAI-compatible endpoint on `:8080` for every model | run with `-watch-config` |
 | [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) | 3fb19c50 | `ik_llama.cpp-3fb19c50` | most chat models, also reading images for Gemma 4 and Inkling 2 Mini (macro `ik`) | `-DGGML_NATIVE=ON` |
-| [Janas](https://github.com/prabanta-dev/janas) | v2026.12.10, built from source (`./build.sh release build`) | `janas-2026.12.10` | Qwen3.6 35B-A3B and Qwen4 35B-A3B in Janas format (`.jns`), text only | env `JANAS_EXPERT_IO=buffered` |
+| [Janas](https://github.com/prabanta-dev/janas) | v2026.12.10, built from source (`./build.sh release build`) | `janas-2026.12.10` | Qwen3.6 35B-A3B, its uncensored variant and Qwen4 35B-A3B in Janas format (`.jns`), text only | env `JANAS_EXPERT_IO=buffered` |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | v1.1.1 | `llama.cpp-v1.1.1` | Hy-MT3 30B, EmbeddingGemma 2 (macro `lc`) | `-DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DLLAMA_CURL=OFF`; started with `env -u LLAMA_API_KEY` |
 | [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) | master-1218-1f84309 | `stable-diffusion.cpp-1218` | MiniMax-H3, Nova Comic, RealArchvis, video (macros `sd`, `sdv`), Ideogram 4.6, upscaling (`img-upscale`), face service (PhotoMaker) | `-DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=ON`; 10 threads (Ideogram 4.6: 20) |
 | stable-diffusion.cpp, [Unsloth build](https://github.com/unslothai/stable-diffusion.cpp) | master-982-0518b34-u1cffa3d, prebuilt Linux x86-64 zip | `sd-unsloth/master-982-0518b34-u1cffa3d` | most image models (macro `sdu`) | 20 threads; `LD_LIBRARY_PATH` set to its folder |
@@ -54,8 +54,8 @@ Source in [openwebui/tools/](openwebui/tools/README.md):
 
 | Tool | Version | What it does |
 | --- | --- | --- |
-| 🎨 Images ([immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py)) | 0.9.10 | generate and edit; model chosen by name in the message (read from the message itself if the chat model does not pass it), menu pick, kind, or default; 20 styles named by genre (LoRA + prompt) with Italian and English synonyms |
-| 🪄 Retouch ([ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)) | 0.9.10 | upscale, remove background, repair faces in photos, convert icons, logos, charts and diagrams to SVG; same code as Images, written by [ritocchi.py](openwebui/admin/ritocchi.py) with the other two methods private |
+| 🎨 Images ([immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py)) | 0.9.13 | generate and edit; model chosen by name in the message (read from the message itself if the chat model does not pass it), menu pick, kind, or default; 20 styles named by genre (LoRA + prompt) with Italian and English synonyms |
+| 🪄 Retouch ([ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)) | 0.9.13 | upscale, remove background, repair faces in photos, convert icons, logos, charts and diagrams to SVG; same code as Images, written by [ritocchi.py](openwebui/admin/ritocchi.py) with the other two methods private |
 | Music ([musica_acestep.py](openwebui/tools/musica_acestep.py)) | 0.9.1 | songs with ACE-Step (variants, LoRA styles, remix, cover, repaint, extend), track separation |
 | Sounds ([suoni_stable_audio.py](openwebui/tools/suoni_stable_audio.py)) | 0.6.2 | sound effects and short music (Stable Audio 3, MOSS-SoundEffect, Magenta RT3, MiDashengLM-Gen) |
 | Video ([video_sdcpp.py](openwebui/tools/video_sdcpp.py)) | 0.3.1 | short clips (MiniMax-H3, LTX-2.3), audio added for mute models |

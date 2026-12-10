@@ -1,7 +1,7 @@
 """
 title: 🎨 Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale, background removal, face repair, SVG: 🪄 Retouch).
-version: 0.9.10
+version: 0.9.13
 """
 
 # Tool per Open WebUI (scritto sulla 0.13.4, chiamata degli strumenti "Native").
@@ -36,9 +36,11 @@ version: 0.9.10
 
 import asyncio
 import base64
+import hashlib
 import io
 import json
 import math
+import random
 import re
 import time
 import unicodedata
@@ -82,7 +84,7 @@ _TESTI = {
         "interrotta": "Immagine interrotta",
         "fallita": "Immagine non generata",
         "messaggio": (
-            "Image shown in chat. Reply in one short sentence, no links or markdown images."
+            "Image shown in chat. Request complete: do not call again unless the user asked for several images. Reply in one short sentence, no links or markdown images."
         ),
     },
     True: {
@@ -92,7 +94,7 @@ _TESTI = {
         "interrotta": "Modifica interrotta",
         "fallita": "Immagine non modificata",
         "messaggio": (
-            "Edited image shown in chat. Reply in one short sentence, no links or markdown images."
+            "Edited image shown in chat. Request complete: do not call again unless the user asked for several images. Reply in one short sentence, no links or markdown images."
         ),
     },
 }
@@ -605,6 +607,9 @@ def _scegli_stile(richiesto, voci: list, alias: str = ""):
     return None
 
 
+_SVG_FATTI = {}  # id della risposta -> impronte delle immagini già convertite: una conversione per immagine a ogni richiesta
+
+
 def _quadro_svg(immagine, lato: int = 2048) -> bytes:
     """PNG lato×lato con l'immagine intera al centro su grigio 127: la vista unica che Unlimited-SVG si aspetta."""
     from PIL import Image
@@ -626,6 +631,21 @@ def _in_ciclo(testo: str) -> bool:
     return len(testo) > 8000 and testo[-8000:].count(testo[-160:]) >= 12
 
 
+def _attributi_unici(codice: str) -> str:
+    """Tiene solo il primo di ogni attributo ripetuto nello stesso elemento (codice già riscritto da lxml: virgolette doppie)."""
+    def elemento(m):
+        visti = set()
+
+        def attributo(a):
+            doppio = a.group(1) in visti
+            visti.add(a.group(1))
+            return "" if doppio else a.group(0)
+
+        return re.sub(r'\s+([\w:.-]+)="[^"]*"', attributo, m.group(0))
+
+    return re.sub(r'<[A-Za-z][^\s<>/]*(?:\s+[\w:.-]+="[^"]*")+', elemento, codice)
+
+
 def _estrai_svg(testo: str, larghezza: int, altezza: int) -> bytes:
     """L'SVG nella risposta del modello: XML riparato se non è valido (o chiuso se incompleto), senza script né collegamenti
     esterni, ritagliato sulle proporzioni dell'immagine (la tela del modello è quadrata, con bordi grigi)."""
@@ -638,9 +658,16 @@ def _estrai_svg(testo: str, larghezza: int, altezza: int) -> bytes:
     codice = re.sub(r"&(?!#?\w+;)", "&amp;", testo[inizio:fine])
     if "xmlns=" not in codice[:codice.find(">")]:
         codice = codice.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+    if "xlink:" in codice and "xmlns:xlink=" not in codice:
+        codice = codice.replace("<svg", '<svg xmlns:xlink="http://www.w3.org/1999/xlink"', 1)
     radice = etree.fromstring(codice.encode("utf-8"), etree.XMLParser(recover=True, resolve_entities=False, no_network=True))
     if radice is None or not len(radice):
         raise ErroreImmagine("l'SVG scritto dal modello è illeggibile.")
+    try:  # da qui in poi solo XML valido: i browser rifiutano tutto il disegno per un solo errore
+        radice = etree.fromstring(_attributi_unici(etree.tostring(radice, encoding="unicode")).encode("utf-8"),
+                                  etree.XMLParser(resolve_entities=False, no_network=True))
+    except etree.XMLSyntaxError as errore:
+        raise ErroreImmagine(f"l'SVG scritto dal modello non è valido ({errore}).")
     for nodo in list(radice.iter()):
         if not isinstance(nodo.tag, str):
             continue
@@ -884,7 +911,7 @@ class Tools:
         __message_id__=None,
         __metadata__=None,
     ) -> str:
-        """Change or combine images of the chat (add, remove). Several minutes: call once per edit. To redo a generated image in another style use generate_image.
+        """To redo a generated image in another style use generate_image, not this. Change or combine images of the chat (add, remove). Several minutes: call once per edit.
 
         :param prompt: The change, in English.
         :param image_urls: Image urls copied from the chat; [] = the latest image.
@@ -1180,6 +1207,7 @@ class Tools:
     async def _image_to_svg(
         self,
         image_url: str = "",
+        other_version: bool = False,
         __request__=None,
         __user__=None,
         __event_emitter__=None,
@@ -1190,6 +1218,7 @@ class Tools:
         """Convert an icon, logo, chart or diagram of the chat to SVG (~1 min). Not for photos or comics.
 
         :param image_url: Image url from the chat; empty = the latest.
+        :param other_version: true only if the user wants a different drawing of an image already converted.
         """
         from fastapi.responses import HTMLResponse
 
@@ -1203,9 +1232,14 @@ class Tools:
             sorgenti, nota_immagini = await self._immagini_di_partenza(
                 image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "convertire in SVG"
             )
+            impronta = hashlib.sha256(sorgenti[0].tobytes()).hexdigest()
+            fatte = _SVG_FATTI.setdefault(__message_id__, set()) if __message_id__ else set()
+            if impronta in fatte:
+                return json.dumps({"status": "already_done", "message": "The requested drawing is now in the chat. Say so in one short sentence; call no more tools."})
+            seme = random.randrange(1, 2**31) if other_version else 0
             quadro = await asyncio.to_thread(_quadro_svg, sorgenti[0])
             corpo = {
-                "model": voce, "stream": True, "temperature": 0, "top_p": 1, "top_k": 0, "min_p": 0, "repeat_penalty": 1,
+                "model": voce, "stream": True, "cache_prompt": False, "seed": seme, "temperature": 0.3 if other_version else 0, "top_p": 1, "top_k": 0, "min_p": 0, "repeat_penalty": 1,
                 "max_tokens": max(500, int(v.svg_token)),
                 "messages": [{"role": "user", "content": [
                     {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(quadro).decode("ascii")}},
@@ -1248,8 +1282,11 @@ class Tools:
             incompleto = motivo in ("length", "ripetizione")
             svg = await asyncio.to_thread(_estrai_svg, "".join(testo), *sorgenti[0].size)
             totale = time.monotonic() - inizio
-            await stato(f"SVG pronto in {_durata(totale)} · {token} token" + (" · ⚠ incompleto: immagine troppo complessa" if incompleto else ""), finito=True)
-            contesto = {"status": "success", "message": "SVG preview and download button shown in chat. Reply in one short sentence: no links, no SVG code.",
+            await stato(f"SVG pronto in {_durata(totale)} · {token} token" + (f" · altra versione (seme {seme})" if other_version else "") + (" · ⚠ incompleto: immagine troppo complessa" if incompleto else ""), finito=True)
+            fatte.add(impronta)
+            while len(_SVG_FATTI) > 200:
+                _SVG_FATTI.pop(next(iter(_SVG_FATTI)))
+            contesto = {"status": "success", "message": "SVG preview and download button shown in chat. Request complete: do not call again. Reply in one short sentence: no links, no SVG code.",
                         **({"incomplete": "image too complex, drawing cut short"} if incompleto else {}),
                         **({"note": nota_immagini} if nota_immagini else {}), "seconds": round(totale, 1)}
             return HTMLResponse(content=_pannello_svg(svg), headers={"Content-Disposition": "inline"}), json.dumps(contesto, ensure_ascii=False)

@@ -150,7 +150,7 @@ models:
   qwen4-35b-a3b:
     disableKeepAlives: true
     name: "🐉 Qwen4 35B-A3B"
-    description: "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~17 tokens/s, 32k context."
+    description: "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~18 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
@@ -158,7 +158,7 @@ models:
   qwen3-vl-30b-a3b-thinking:
     disableKeepAlives: true
     name: "👁️ Qwen3-VL 30B-A3B Thinking"
-    description: "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~15 tokens/s, 32k context."
+    description: "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~16 tokens/s, 32k context."
     cmd: >
       ${ik} ${c32} --reasoning-budget 4096 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0
       -m ${llm}/qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf
@@ -166,14 +166,15 @@ models:
   qwen3.6-35b-a3b-abliterated:
     disableKeepAlives: true
     name: "🔓 Qwen3.6 35B-A3B uncensored"
-    description: "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~18 tokens/s, 32k context."
-    cmd: >
-      ${ik} ${c32} --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf
-      --mmproj ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf
+    description: "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~28 tokens/s, 32k context."
+    checkEndpoint: /health
+    env:
+      - "JANAS_EXPERT_IO=buffered"
+    cmd: ${janas} --name qwen3.6-35b-a3b-abliterated --ctx 32768 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns
   gemma-4-26b-a4b:
     disableKeepAlives: true
     name: "💎 Gemma 4 26B-A4B"
-    description: "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~21 tokens/s, 32k context."
+    description: "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~22 tokens/s, 32k context."
     ttl: 0
     checkEndpoint: /health
     cmd: >
@@ -183,7 +184,7 @@ models:
   janas-qwen3.6-35b-a3b:
     disableKeepAlives: true
     name: "🏎️ Qwen3.6 35B-A3B"
-    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~27 tokens/s, 32k context."
+    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
@@ -200,7 +201,7 @@ models:
   inkling-2-mini:
     disableKeepAlives: true
     name: "💻 Inkling 2 Mini 26B-A5B"
-    description: "Thinking Machines, for code. Reads images. ~7 tokens/s, 32k context."
+    description: "Thinking Machines, for code. Reads images. ~8 tokens/s, 32k context."
     cmd: >
       ${ik} ${c32} --temp 0.7 --reasoning-budget 1536 -m ${llm}/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf
       --mmproj ${llm}/inkling-2-mini/mmproj-F16.gguf

@@ -205,8 +205,17 @@ wait:
 
 Available RAM is what is left with the model loaded; ik_llama.cpp maps the file, and the disk cache counts as available.
 
-In the configuration Qwen4 and Qwen3.6 run on Janas (Qwen3.6 also on ik_llama.cpp for the 128k documents entry and the
-uncensored variant), Gemma 4 on ik_llama.cpp.
+The abliterated Qwen3.6 (uncensored entry) on the two engines, same Q4_K weights, two questions of the speed set (mean).
+Part of the shorter wait comes from the thinking cap, which the ik_llama.cpp run did not have:
+
+| Entry | Tokens/s | s per answer | Tokens per answer | Reads images |
+| --- | --- | --- | --- | --- |
+| Qwen3.6 abliterated, Janas v2026.12.10, thinking capped at 2048 | **31.5** | **72** | 2220 | no |
+| Qwen3.6 abliterated, ik_llama.cpp 0af42f7cc, no cap | 22.9 | 173 | 3940 | yes |
+| Qwen3.6 35B-A3B, Janas, same two questions | 30.8 | 60 | 1816 | no |
+
+In the configuration Qwen4 and Qwen3.6 run on Janas (Qwen3.6 also on ik_llama.cpp for the 128k documents entry), Gemma 4 on
+ik_llama.cpp.
 
 ### Engine versions
 
@@ -501,8 +510,23 @@ the Retouch tool uses the Xylolabs one:
 | photo | 385 | 11104 | 485 | 13626 | good with both |
 | comic | 739 | 17465 | 592 | 15565 | close with Xylolabs, main character lost with markldn |
 
-Both comics came out as invalid XML and needed `xmllint --recover`. Speed is about 50 token/s on simple images and
-25–31 on complex ones.
+Both comics came out as invalid XML; the tool repairs it (repeated attributes, missing `xlink` declaration, unfinished
+drawings) and checks the result again. Speed is about 50 token/s on simple images and 25–31 on complex ones.
+
+Two small pixel drawings (64×64 and 128×128), judged by eye, one conversion per row unless noted:
+
+| Resize filter | Temperature | Other | Good drawings |
+| --- | --- | --- | --- |
+| Lanczos | 0 | prompt cache off (the tool's setting) | 3 of 3, identical; second image also good |
+| Lanczos | 0 | same image again with the prompt cache on | 0 of 1: a different, much worse drawing |
+| Lanczos | 0 | flash attention off | 0 of 1 |
+| Lanczos | 0.3 | three seeds | 2 of 3 |
+| Lanczos | 0.6 | three seeds | 1 of 3 |
+| bicubic | 0 | flash attention on and off | 0 of 2 |
+| bicubic | 0.3 | three seeds | 0 of 3 |
+
+Reusing the cached prompt changes the numbers slightly, and at temperature 0 that is enough for another drawing: the tool
+sends `cache_prompt: false`. Another version, on request, uses temperature 0.3 and a random seed.
 
 ## Video
 

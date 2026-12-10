@@ -7,13 +7,13 @@ Image aliases must contain the parts the Images tool looks for: LUSTIFY, RealVis
 Mage-Flow Edit, MiniMax-H3-Image and "TAE" for the TAE entries."""
 
 CHAT = {
-    "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B", "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~21 tokens/s, 32k context.", True, None),
-    "janas-qwen3.6-35b-a3b": ("🏎️ Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~27 tokens/s, 32k context.", False, None),
-    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~17 tokens/s, 32k context.", False, None),
-    "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~18 tokens/s, 32k context.", True, None),
+    "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B", "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~22 tokens/s, 32k context.", True, None),
+    "janas-qwen3.6-35b-a3b": ("🏎️ Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context.", False, None),
+    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~18 tokens/s, 32k context.", False, None),
+    "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~28 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", "For long documents, up to about 100 pages (128k context): reading takes minutes (about 35 min for 90k tokens), then ~8 tokens/s. Thinks, reads images.", True, None),
-    "inkling-2-mini": ("💻 Inkling 2 Mini 26B-A5B", "Thinking Machines, for code. Reads images. ~7 tokens/s, 32k context.", True, None),
-    "qwen3-vl-30b-a3b-thinking": ("👁️ Qwen3-VL 30B-A3B Thinking", "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~15 tokens/s, 32k context.", True, None),
+    "inkling-2-mini": ("💻 Inkling 2 Mini 26B-A5B", "Thinking Machines, for code. Reads images. ~8 tokens/s, 32k context.", True, None),
+    "qwen3-vl-30b-a3b-thinking": ("👁️ Qwen3-VL 30B-A3B Thinking", "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~16 tokens/s, 32k context.", True, None),
     "hy-mt3-30b": ("🌍 Hy-MT3 30B translator", "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~12 tokens/s, 8k context.", False, None),
 }
 

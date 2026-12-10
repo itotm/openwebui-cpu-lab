@@ -59,7 +59,7 @@ browser ─ Open WebUI ─┬─ llama-swap ─┬─ ik_llama.cpp / llama.cpp  
                       └─ SearXNG                                                web search
 ```
 
-server1 adds video (stable-diffusion.cpp), faces (PhotoMaker), stem separation and one chat entry on the Janas engine.
+server1 adds video (stable-diffusion.cpp), faces (PhotoMaker), stem separation and three chat entries on the Janas engine.
 
 ## Conventions
 

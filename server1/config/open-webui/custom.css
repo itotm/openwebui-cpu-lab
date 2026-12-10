@@ -21,3 +21,71 @@
   border-top: 0;
   margin-top: 0;
 }
+/* Le righe di stato (tempi ⏱, fasi degli strumenti) vanno a capo invece di essere tagliate alla prima riga
+   (StatusItem di Open WebUI 0.14.0 ha line-clamp-1). */
+.status-description .line-clamp-1 {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
+/* Aspetto generale e tooltip, solo tema chiaro. Classi viste in Open WebUI 0.14.0: se un aggiornamento le cambia, le
+   regole smettono di valere. Per l'aspetto di serie basta togliere tutto da questo commento in poi. */
+/* Base comune: Inter (già dentro Open WebUI) con i pesi veri, grigi leggibili, testi piccoli più grandi. Solo tema chiaro. */
+@font-face { font-family: "Inter OWUI"; src: url(/assets/fonts/Inter-Variable.ttf); font-weight: 100 900; font-display: swap; }
+html:root:not(.dark) {
+  --app-font-family: "Inter OWUI";
+  --font-weight-normal: 430; --font-weight-medium: 600;
+  --app-base-0: #fff; --app-base-50: #f5f5f6; --app-base-100: #e9e9ec; --app-base-200: #d5d5da; --app-base-300: #a3a3ab;
+  --app-base-400: #6d6d76; --app-base-500: #5c5c65; --app-base-600: #45454d; --app-base-700: #2b2b31; --app-base-800: #1f1f24;
+  --app-base-850: #1a1a1e; --app-base-900: #121215; --app-base-950: #0b0b0d; --app-base-1000: #000;
+}
+html:not(.dark) body { font-weight: 430; }
+html:not(.dark) #sidebar, html:not(.dark) #sidebar .text-\[0\.8125rem\] { font-size: .875rem; }
+html:not(.dark) #sidebar h3, html:not(.dark) #sidebar h2 button { font-size: .8125rem; font-weight: 600; }
+html:not(.dark) #sidebar .text-\[0\.625rem\] { font-size: .75rem; }
+html:not(.dark) [role="option"], html:not(.dark) [role^="menuitem"] { font-size: .875rem; }
+html:not(.dark) .markdown-prose, html:not(.dark) .markdown-prose :is(p, li) { color: var(--app-base-800); font-size: .96875rem; line-height: 1.65; }
+html:not(.dark) .markdown-prose :is(h1, h2, h3, h4, strong) { color: #000; font-weight: 650; }
+html:not(.dark) .markdown-prose a { color: #1559b7; text-underline-offset: 3px; }
+html:not(.dark) .markdown-prose :is(th, td) { font-size: .875rem; line-height: 1.45; }
+html:not(.dark) .markdown-prose th { text-transform: none; font-weight: 650; box-shadow: inset 0 -2px var(--app-base-300); }
+html:not(.dark) .markdown-prose tr:not(:last-child) td { box-shadow: inset 0 -1px var(--app-base-200); }
+html:not(.dark) .markdown-prose blockquote, html:not(.dark) .markdown-prose blockquote p { color: var(--app-base-700); font-size: .9375rem; }
+html:not(.dark) .markdown-prose .codespan { color: #111; font-size: .875em; }
+html:not(.dark) .status-description div div { font-size: .875rem; }
+html:not(.dark) #response-message-model-name { font-weight: 600; }
+html:not(.dark) #response-content-container .rounded-2xl.border { border-color: var(--app-base-200); }
+html:not(.dark) .cm-activeLine, html:not(.dark) .cm-activeLineGutter { background: transparent !important; }
+html:not(.dark) #message-input-container { border-color: var(--app-base-300); background: #fff; }
+html:not(.dark) #message-input-container:focus-within { border-color: var(--app-base-500); }
+html:not(.dark) .app-dropdown-menu { border-color: var(--app-base-200); }
+html:not(.dark) div:has(> #model-selector-list), html:not(.dark) div:has(> div > #model-selector-list) { min-width: min(26rem, calc(100vw - 1.5rem)); }
+/* Blu e grigi freddi, angoli più squadrati, tabelle a griglia */
+html:root:not(.dark) {
+  --app-base-50: #eff2f5; --app-base-100: #e1e6eb; --app-base-200: #cbd3db; --app-base-300: #98a3ae; --app-base-400: #626d78;
+  --app-base-500: #535e69; --app-base-600: #3d4751; --app-base-700: #27303a; --app-base-800: #1c232b; --app-base-900: #10161c;
+}
+html:not(.dark) #sidebar { border-right: 1px solid #cbd3db; }
+html:not(.dark) #sidebar-chat-item, html:not(.dark) #sidebar a, html:not(.dark) #sidebar button { border-radius: 6px; }
+html:not(.dark) #sidebar-chat-item.selected { background: #cfe3f8; box-shadow: inset 0 0 0 1px #86b6e6; color: #0b2c50; font-weight: 550; }
+html:not(.dark) .chat-user .rounded-3xl { background: #dcebfa; border: 1px solid #b5d2ef; border-radius: 10px; }
+html:not(.dark) .chat-user .markdown-prose p { color: #0d2238; }
+html:not(.dark) .markdown-prose .overflow-x-auto:has(> table) { border: 1px solid #cbd3db; border-radius: 6px; }
+html:not(.dark) .markdown-prose th { background: #eff2f5; box-shadow: inset 0 -1px #98a3ae; }
+html:not(.dark) .markdown-prose :is(th, td):not(:last-child) { border-right: 1px solid #dfe4e9 !important; }
+html:not(.dark) .markdown-prose blockquote { border-left: 4px solid #3b87d4; background: #f1f6fb; padding: .5rem 1rem; }
+html:not(.dark) .markdown-prose .codespan { background: #e6edf4; }
+html:not(.dark) #response-content-container .rounded-2xl { border-radius: 8px; }
+html:not(.dark) #message-input-container { border-radius: 12px; }
+html:not(.dark) #message-input-container:focus-within { border-color: #3b87d4; box-shadow: 0 0 0 3px rgb(59 135 212 / .2); }
+html:not(.dark) .app-dropdown-menu { border-radius: 8px !important; border-color: #b4bec8; }
+html:not(.dark) [role="option"], html:not(.dark) [role^="menuitem"] { border-radius: 5px; }
+html:not(.dark) :is([role="option"], [role^="menuitem"]):hover { background: #dcebfa; }
+/* Tooltip: nero su bianco, 14px */
+html:not(.dark) .tippy-box[data-theme~="dark"], html:not(.dark) .owx-tip.owx-tip {
+  background: #fff; color: #000; border: 1.5px solid #7aa9de; border-radius: 6px;
+  box-shadow: 0 4px 12px -2px rgb(20 50 100 / .25); font-size: 14px; line-height: 1.5; font-weight: 500;
+}
+html:not(.dark) .tippy-box[data-theme~="dark"] > .tippy-content { padding: 7px 11px; }

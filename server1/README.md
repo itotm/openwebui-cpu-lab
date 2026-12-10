@@ -25,6 +25,7 @@ Intel Core i9-10900 with 128 GB of DDR4, no GPU.
 | [openwebui/tools/](openwebui/tools/README.md) | Open WebUI tools: Images, Retouch, Music, Sounds, Video, Faces, Documents, Web |
 | [openwebui/functions/](openwebui/functions/README.md) | the ⏱ Timings filter (time of each answer, split into loading, prompt reading, thinking, tools and answer) and the Translator filter (request for the Hy-MT3 translator) |
 | [openwebui/admin/](openwebui/admin/README.md) | scripts that configure Open WebUI through its API ([sito.py](openwebui/admin/sito.py) holds the values of the installation) |
+| [scripts/](scripts/README.md) | [router_f32.py](scripts/router_f32.py), used to convert the uncensored Qwen3.6 to the Janas format |
 | [services/](services/README.md) | [voice service](services/voices/README.md) (text-to-speech, OpenAI API), [face service](services/faces/README.md) (PhotoMaker), [utility service](services/utilities/README.md) (background removal, track separation) |
 
 ## Still to add

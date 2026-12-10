@@ -20,7 +20,8 @@ COME = {
         "«Ingrandisci con la massima qualità / con i dettagli fini» (upscale_image fine: SeedVR2 3B ×2 ridisegna pori, ciglia e trame; meglio sulle foto, 5–15 minuti, immagini fino a circa 768×768)",
         "«Togli lo sfondo» (remove_background, PNG trasparente in circa 6 s con BiRefNet lite): su un'immagine fatta prima nella chat, oppure su una foto allegata scegliendo un modello di chat che vede le immagini (💎 Gemma 4, 👁️ … · images); funziona su un soggetto staccato, non su una scena intera",
         "«Sistema i visi» (fix_faces, circa 45 s a viso): ridisegna i visi piccoli o rovinati; solo foto, non disegni",
-        "«Trasforma in SVG» (image_to_svg, circa 1 minuto): icone, loghi, grafici e schemi semplici; l'SVG appare nella chat e si scarica. Non va bene per le foto"]),
+        "«Trasforma in SVG» (image_to_svg, circa 1 minuto): icone, loghi, grafici e schemi semplici; l'SVG appare nella chat e si scarica. Non va bene per le foto",
+        "«Fanne un'altra versione» (image_to_svg, circa 1 minuto): la stessa immagine dà sempre lo stesso SVG; così se ne ha uno diverso, uno per richiesta"]),
     "musica_acestep": ("🎵 Music", [
         "«Fai una canzone pop italiana su una mattina in città, voce femminile, chitarra acustica»",
         "«…variante bozza» per sentire prima un'idea, «…variante massima» per la versione da tenere",

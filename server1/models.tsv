@@ -94,12 +94,11 @@ llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf	251939328	7272d97595f0d
 llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf	19502694048	6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea	hf:tencent/Hy-MT3-30B-A3B-GGUF	hy-mt3-30b
 llm/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf	17629760736	e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3	hf:unsloth/Inkling-2-Mini-GGUF	inkling-2-mini
 llm/inkling-2-mini/mmproj-F16.gguf	639348160	3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f	hf:unsloth/Inkling-2-Mini-GGUF	inkling-2-mini
+llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns	21714087936		local: converted from huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF	qwen3.6-35b-a3b-abliterated
 llm/janas/qwen3.6-35b-a3b-q4km.jns	22285709312		hf:prabanta-dev/Qwen3.6-35B-A3B-JNS	janas-qwen3.6-35b-a3b
 llm/janas/qwen4-35b-a3b-gq4km.jns	32898633728	c59db03ae920a349ddc801af5176e737d44d96e6f3659ad63fab181b886a20dc	hf:prabanta-dev/Qwen4-35B-A3B-JNS	qwen4-35b-a3b
 llm/janas/qwen4-35b-a3b-gq4km-mtp-q8.jns	926146560	03a192fc68b4f222f50a3fe57b1835b94953f7fe51978946a4d3dcb16b55bf11	hf:prabanta-dev/Qwen4-35B-A3B-JNS	qwen4-35b-a3b
 llm/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf	5351583328	ee7c5e925a04cd672868959e48d199b66d6dcb9f90afe64f219856189e83b27e	hf:unsloth/LFM2.5-8B-A1B-GGUF	lfm2.5-8b-a1b
-llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf	21712409824	63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81	hf:huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF	qwen3.6-35b-a3b-abliterated
-llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf	899283616	284a01871fea0abae77672967576d53717cf7fa465ba3eb9d6deb98521f943a6	hf:huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF	qwen3.6-35b-a3b-abliterated
 llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
 llm/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf	22853663008	55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
 llm/qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf	1083500224	7c5d39a9dc4645fc49a39a1c5a96157825af4d1c6e0961bed5d667a65b4b9572	hf:unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF	qwen3-vl-30b-a3b-thinking

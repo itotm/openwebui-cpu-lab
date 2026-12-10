@@ -55,11 +55,11 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | `utilita` | no | background removal, track separation |
 
 - The default chat model `gemma-4-26b-a4b` is preloaded at start (`hooks.on_startup.preload`) and has `ttl: 0`.
-- Qwen4 and Qwen3.6 run on Janas, text only. Inkling 2 Mini reads images on ik_llama.cpp with the projector (`--mmproj`)
-  in its own entry; llama.cpp runs only Hy-MT3 and EmbeddingGemma 2.
+- Qwen4, Qwen3.6 and the uncensored Qwen3.6 run on Janas, text only: they can call the image tools but do not read
+  pictures. Inkling 2 Mini reads images on ik_llama.cpp with the projector (`--mmproj`) in its own entry; llama.cpp runs only Hy-MT3 and EmbeddingGemma 2.
 - Chat entries run at temperature 0.7. Inkling 2 Mini (1536 tokens) and Qwen3-VL (4096) have a fixed thinking cap on
   the command line (`--reasoning-budget`); Janas has 2048 as its default and follows the cap sent with each request;
-  Gemma 4 and the Qwen3.6 entries on ik_llama.cpp get the cap only from the reasoning selector of Open WebUI
+  Gemma 4 and the Qwen3.6 documents entry on ik_llama.cpp get the cap only from the reasoning selector of Open WebUI
   (see below).
 - Every entry has `disableKeepAlives: true`.
 - With `-watch-config`, saving the configuration reloads it and stops every loaded model.
@@ -103,7 +103,9 @@ Two small services are started by llama-swap like any other entry: the face serv
   ([settings.yml](config/open-webui/searxng/settings.yml)). Secrets come from the stack `.env`: `LLAMA_API_KEY`,
   `TERMINAL_API_KEY`.
 - [custom.css](config/open-webui/custom.css) and [loader.js](config/open-webui/loader.js) are mounted into the
-  container: a wider image-model menu with a description (ⓘ) for each entry and style.
+  container: a wider image-model menu with a description (ⓘ) for each entry and style, status lines shown whole, and, in
+  the light theme only, darker and larger small text, tables with a grid and black-on-white tooltips. Open WebUI serves a copy of
+  `custom.css` made when it starts: restart the container after a change.
 - **Configured through the API.** The scripts in [openwebui/admin/](openwebui/admin/README.md) install tools and functions and
   write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
   the values of the installation. The order is in [setup.md](setup.md).
@@ -126,7 +128,11 @@ Two small services are started by llama-swap like any other entry: the face serv
   private in Retouch. Open WebUI shows the model only public methods, so the Retouch
   descriptions are sent only when Retouch is on, and the code stays one.
 - **Image to SVG**: Unlimited-SVG draws on a square canvas, so the tool crops the drawing to the proportions of the image.
-  It stops the model when it repeats the same code and closes an unfinished drawing instead of failing.
+  It stops the model when it repeats the same code, closes an unfinished drawing instead of failing and delivers only valid
+  XML (a browser shows nothing for a single repeated attribute). The request switches the prompt cache off, so the same image
+  always gives the same drawing; another version is drawn only on request.
+- **One job per request**: chat models tend to repeat a tool call that has already succeeded. The success message of Images
+  says that the request is complete, and `image_to_svg` refuses a second conversion of the same image in the same answer.
 - **Reasoning selector**: on Gemma 4, Qwen3.6 (Janas, documents, uncensored) and Qwen4 the chat offers Off, Low (768
   tokens of thinking), Medium (1536, the default), High (4096) and Max (32768, as much as
   the whole context of most entries). Off sends `enable_thinking: false`;

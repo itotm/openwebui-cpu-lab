@@ -21,10 +21,11 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `immagini/*/*-Q4_0.gguf` (FLUX.2 klein 9B, Z-Image Turbo and NSFW, ERNIE-Image Turbo, RealVisXL) | the published safetensors or Q8 GGUF | `sd-cli -M convert --type q4_0` (Q4_0 is used with the Unsloth sd-server build); for SDXL checkpoints this also quantizes part of the VAE, see [the tests](tests/README.md#image-engines-and-quantization) |
 | `immagini/realvisxl-v5-lightning/realvisxl-vae.safetensors` | the published RealVisXL V5 Lightning checkpoint | the `first_stage_model.*` tensors saved alone, with that prefix removed |
 | LUSTIFY, WAI-Illustrious, One Obsession, Nova Comic, RealArchvis (SDXL), BEYOND REALITY | the published safetensors | no file: quantized at load time with `--type q4_0` / `--type q8_0` in the llama-swap entry |
+| `llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns` | `Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf` of `huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF` (sha256 `63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81`) | [router_f32.py](scripts/router_f32.py) on a copy, then `gguf2jns copy.gguf flat.jns`, `jns_planes flat.jns result.jns` and `jns_check result.jns --verify` of Janas |
 | `immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | safetensors metadata corrected: sd-server aborts on the published header |
 | `musica/adapters/cursore-*.safetensors` | ACE-Step XL concept sliders | renamed and placed at the top level of `adapters/`: ace-server scans only the top level |
 
-<!-- generated; files: 367, total 537 GB, unknown origin: 32 -->
+<!-- generated; files: 366, total 536 GB, unknown origin: 32 -->
 
 ## Chat and language models
 
@@ -37,14 +38,13 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `hy-mt3-30b` |
 | `inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf` | 17.63 | HF `unsloth/Inkling-2-Mini-GGUF` | e64276656f07… | `inkling-2-mini` |
 | `inkling-2-mini/mmproj-F16.gguf` | 0.64 | HF `unsloth/Inkling-2-Mini-GGUF` | 3bff75ffeb2d… | `inkling-2-mini` |
+| `janas/qwen3.6-35b-a3b-abliterated-q4k.jns` | 21.71 | local: converted from huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF |  | `qwen3.6-35b-a3b-abliterated` |
 | `janas/qwen3.6-35b-a3b-q4km.jns` | 22.29 | HF `prabanta-dev/Qwen3.6-35B-A3B-JNS` |  | `janas-qwen3.6-35b-a3b` |
 | `janas/qwen4-35b-a3b-gq4km-mtp-q8.jns` | 0.93 | HF `prabanta-dev/Qwen4-35B-A3B-JNS` | 03a192fc68b4… | `qwen4-35b-a3b` |
 | `janas/qwen4-35b-a3b-gq4km.jns` | 32.90 | HF `prabanta-dev/Qwen4-35B-A3B-JNS` | c59db03ae920… | `qwen4-35b-a3b` |
 | `lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf` | 5.35 | HF `unsloth/LFM2.5-8B-A1B-GGUF` | ee7c5e925a04… | `lfm2.5-8b-a1b` |
 | `qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf` | 17.72 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | c2e4ae9c8589… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf` | 1.08 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | 7c5d39a9dc46… | `qwen3-vl-30b-a3b-thinking` |
-| `qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf` | 21.71 | HF `huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF` | 63b75afb4b68… | `qwen3.6-35b-a3b-abliterated` |
-| `qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf` | 0.90 | HF `huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF` | 284a01871fea… | `qwen3.6-35b-a3b-abliterated` |
 | `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documenti` |
 | `unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf` | 3.13 | HF `Xylolabs/Unlimited-SVG-GGUF` | a47f8708d3c2… | `svg-unlimited` |

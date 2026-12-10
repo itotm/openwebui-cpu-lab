@@ -72,7 +72,8 @@ git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp
 ```
 
 Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.10`, check out `v2026.12.10`
-and run `./build.sh release build`, so that `bin/x86_64-linux/janas-server` exists.
+and run `./build.sh release build`, so that `bin/x86_64-linux/janas-server` exists. The same
+folder has `gguf2jns`, `jns_planes` and `jns_check`, used to convert the uncensored Qwen3.6 ([models.md](models.md#converted-quantized-or-modified-locally)).
 
 llama-swap: download the v280 Linux amd64 binary from its
 [releases](https://github.com/mostlygeek/llama-swap/releases), check it against the published sha256 and install it as
