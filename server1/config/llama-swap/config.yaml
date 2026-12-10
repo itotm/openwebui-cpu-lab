@@ -12,7 +12,7 @@ apiKeys:
 
 macros:
   ik: >
-    /home/user/src/ik_llama.cpp-0af42f7cc/build/bin/llama-server
+    /home/user/src/ik_llama.cpp-3fb19c50/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT}
     -t 6 -tb 20 --jinja
   c16: -c 16384
@@ -21,7 +21,7 @@ macros:
   mtp: --spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks
   llm: /srv/modelli/llm
   sd: >
-    nice -n 19 /home/user/src/stable-diffusion.cpp-1213/build/bin/sd-server
+    nice -n 19 /home/user/src/stable-diffusion.cpp-1218/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
     --model-dir /srv/modelli/immagini -t 10
   sdu: >
@@ -36,7 +36,7 @@ macros:
     --host 127.0.0.1 --port ${PORT}
     --models-dir /srv/modelli/musica/sa3 --threads 10
   sdv: >
-    nice -n 19 /home/user/src/stable-diffusion.cpp-1213/build/bin/sd-server
+    nice -n 19 /home/user/src/stable-diffusion.cpp-1218/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
     --model-dir /srv/modelli/video -t 10
   vid: /srv/modelli/video
@@ -849,7 +849,7 @@ models:
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
-      nice -n 19 /home/user/src/stable-diffusion.cpp-1187/build/bin/sd-server
+      nice -n 19 /home/user/src/stable-diffusion.cpp-1218/build/bin/sd-server
       --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
       --hires-upscalers-dir ${upscaler}
 
@@ -957,7 +957,7 @@ models:
     cmd: >
       /home/user/venv-volti/bin/python /home/user/servizio-volti/servizio_volti.py
       --port ${PORT}
-      --sd-server /home/user/src/stable-diffusion.cpp-1187/build/bin/sd-server
+      --sd-server /home/user/src/stable-diffusion.cpp-1218/build/bin/sd-server
       --model-dir /srv/modelli/immagini -t 10
       --base ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors
       --pm-v1 ${img}/photomaker/photomaker-v1.safetensors

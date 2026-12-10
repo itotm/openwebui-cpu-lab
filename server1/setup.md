@@ -20,8 +20,8 @@ mkdir -p ~/src && cd ~/src
 J=$(nproc)
 
 # ik_llama.cpp (chat models)
-git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-0af42f7cc
-( cd ik_llama.cpp-0af42f7cc && git checkout 0af42f7cc \
+git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-3fb19c50
+( cd ik_llama.cpp-3fb19c50 && git checkout 3fb19c50 \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON \
   && cmake --build build -j $J --target llama-server )
 
@@ -36,13 +36,11 @@ git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.
 ( cd llama.cpp-v1.1.1-svg && git apply /srv/modelli/llm/unlimited-svg/xylolabs/llama.cpp-unlimited-svg.patch \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON && cmake --build build -j $J --target llama-server )
 
-# stable-diffusion.cpp (leejet): master-1213 for the image and video entries, master-1218 for Ideogram 4.6, master-1187 for the upscaler and the face service
-for B in 1213:4e1f8e1 1218:1f84309 1187:5fdf590; do N=${B%%:*}; C=${B##*:}
-  git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-$N
-  ( cd stable-diffusion.cpp-$N && git checkout $C && git submodule update --init --recursive \
-    && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=ON \
-    && cmake --build build -j $J )
-done
+# stable-diffusion.cpp (leejet)
+git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-1218
+( cd stable-diffusion.cpp-1218 && git checkout 1f84309 && git submodule update --init --recursive \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=ON \
+  && cmake --build build -j $J )
 
 # stable-diffusion.cpp, Unsloth build (prebuilt)
 T=master-982-0518b34-u1cffa3d; Z=sd-$T-bin-Linux-Ubuntu-22.04-x86_64.zip
