@@ -1,7 +1,7 @@
 """
 title: 🎨 Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale, background removal, face repair, SVG: 🪄 Retouch).
-version: 0.9.8
+version: 0.9.9
 """
 
 # Tool per Open WebUI (scritto sulla 0.13.4, chiamata degli strumenti "Native").
@@ -513,6 +513,25 @@ def _dimensioni_riferimento(larghezza: int, altezza: int, area_risultato: int):
     area = min(1024 * 1024, area_risultato)
     lato = math.sqrt(area * larghezza / altezza)
     return (max(16, math.floor(lato / 16 + 0.5) * 16), max(16, math.floor(lato * altezza / larghezza / 16 + 0.5) * 16))
+
+
+def _senza_dgl(png: bytes) -> bytes:
+    """Il PNG senza i blocchi di testo con chiave «dgl»; gli altri blocchi restano identici. Se non è un PNG integro, com'è."""
+    firma = b"\x89PNG\r\n\x1a\n"
+    if not png.startswith(firma):
+        return png
+    pezzi, i = [firma], len(firma)
+    while i + 12 <= len(png):
+        fine = i + 12 + int.from_bytes(png[i:i + 4], "big")
+        if fine > len(png):
+            return png
+        tipo = png[i + 4:i + 8]
+        if not (tipo in (b"tEXt", b"zTXt", b"iTXt") and png[i + 8:fine - 4].split(b"\0", 1)[0] == b"dgl"):
+            pezzi.append(png[i:fine])
+        i = fine
+        if tipo == b"IEND":
+            return b"".join(pezzi)
+    return png
 
 
 def _png(immagine, esatte=None, senza_alfa: bool = False):
@@ -1633,7 +1652,7 @@ class Tools:
         from open_webui.routers.images import upload_image
 
         _, immagine = await upload_image(
-            request, png, "image/png", {"model": alias, "prompt": corpo["prompt"], "size": f"{corpo['width']}x{corpo['height']}"}, utente
+            request, _senza_dgl(png), "image/png", {"model": alias, "prompt": corpo["prompt"], "size": f"{corpo['width']}x{corpo['height']}"}, utente
         )
         immagini = [immagine]
         files = [{"type": "image", **immagine}]

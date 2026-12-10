@@ -11,6 +11,8 @@ COME = {
     "immagini_sdcpp": ("🎨 Images", [
         "«Fammi un'immagine di una volpe nel bosco all'alba, verticale 9:16» (generate_image)",
         "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax)",
+        "stile scelto nel menu Image (voci 🖌) o in 🖌 Stile: vale finché nel messaggio non ne scrivi un altro",
+        "«rifallo in stile foto 35mm»: immagine nuova con lo stesso soggetto, posa e inquadratura cambiano",
         "«…come un fumetto francese» (stile Franco-Belgian comic), «…ad acquerello» (Watercolor), «…in stile manga» (Black and white manga), «…come un dipinto fantasy epico» (Epic fantasy painting), «…come Corto Maltese» (Pratt-style watercolor comic), «…alla Tintin» (Ligne claire comic), «…foto su pellicola» (35mm film photo), «…scena da film» (Cinematic movie still), «…Technicolor» (Technicolor film look), «…foto realistica» (Everyday realistic photo) (oppure il menu «🖌 Stile», che vale per tutte le immagini finché non lo cambi, oppure una voce 🖌 nei gruppi del menu delle immagini: Photos, Art & painting, Anime & manga, Comics, Pixel art & icons). Ogni stile funziona su una famiglia di modelli: se nel menu hai scelto un modello della stessa famiglia (per esempio Vintage American comic con BEYOND REALITY, Retro PC-98 anime con Anima 1.2) si usa quello, altrimenti si passa al modello dello stile e la riga di stato lo dice",
         "«…fallo con RealVisXL» (rapido, 35 s), «…con Qwen-Image 2.1» (la qualità migliore, 5m40), «…con Mage-Flow» (scritte, rapido), «…con Ideogram 4.6» (manifesti e titoli grandi, sempre da 768 px, 3m50): vale più del menu; i nomi sono quelli del menu"]),
     "ritocchi_sdcpp": ("🪄 Retouch", [
