@@ -1,7 +1,7 @@
 """
 title: 🪄 Retouch (sd.cpp)
 description: Upscales images, removes their background, repairs faces in photos and converts icons, charts and diagrams to SVG (stable-diffusion.cpp sd-server, BiRefNet and Unlimited-SVG via llama-swap), with progress and timings in the chat. Generated from the Images tool by ~/owui/ritocchi.py.
-version: 0.9.9
+version: 0.9.10
 """
 
 # Tool per Open WebUI (scritto sulla 0.13.4, chiamata degli strumenti "Native").
@@ -556,6 +556,9 @@ _VUOTE = {"stile", "style", "di", "da", "del", "della", "in", "a", "al", "alla",
 _GENERICHE = {"foto", "photo", "fotografia", "photography", "pittura", "painting", "dipinto", "disegno", "illustrazione",
               "illustration", "realistico", "realistic", "arte", "art", "nessuno", "none", "no", "default"}
 
+_SOLO_CON_STILE = {"fumetto", "fumetti", "comic", "comics", "comic book", "manga", "anime", "fantasy", "olio", "quadro", "ritratto", "portrait",
+                   "primo piano", "icona", "sprite", "pellicola", "analogico", "tempera", "rinascimento", "fotogramma", "supereroi", "bd"}
+
 
 def _piatto(testo) -> str:
     """Minuscole, senza accenti, punteggiatura → spazi: «Bande dessinée» → "bande dessinee"."""
@@ -861,8 +864,8 @@ class Tools:
         model = str(model or "").strip() or nominato
         if nominato and self._stile_non_chiesto(style, self._modello_da_nome(model), __messages__):
             style = ""
-        if style and (self._modello_chiesto(__metadata__) or self._stile(_valvola_utente(__user__, "stile"))) and not self._stile_scritto(style, __messages__):
-            style = ""
+        if self._modello_chiesto(__metadata__) or self._stile(_valvola_utente(__user__, "stile")):
+            style = self._stile_esplicito(__messages__)
         return await self._crea(
             False, prompt, shape, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
             shape, shape, style, kind, model,
@@ -1952,6 +1955,28 @@ class Tools:
         if not stile or stile["voce"] == alias or any(_piatto(p) in _piatto(alias) for p in stile["famiglia"]):
             return False
         return not self._stile_scritto(style, messaggi)
+
+    def _stile_esplicito(self, messaggi) -> str:
+        """Lo stile che l'ultimo messaggio dell'utente chiede in modo esplicito, come testo per _stile; '' se nessuno.
+        Prima «stile X» (nome o sinonimo, o le prime due o più parole di un nome) e «X style»; poi un nome o sinonimo non generico."""
+        testo = self._ultimo_messaggio(messaggi)
+        forme = {_piatto(f) for voce in str(self.valves.stili or "").split(";") if "=" in voce
+                 for f in [voce.split("=", 1)[0], *(voce.split("|") + [""] * 5)[4].split(",")] if _piatto(f)}
+        for m in re.finditer(r"(?i)\b(?:stile|style)\b", testo):
+            dopo = _piatto(re.split(r"[,;.!?\n]", testo[m.end():], maxsplit=1)[0]).split()
+            while dopo and dopo[0] in _VUOTE:
+                dopo.pop(0)
+            inizi = [" ".join(dopo[:n]) for n in range(min(6, len(dopo)), 0, -1)]
+            prima = _piatto(re.split(r"[,;.!?\n]", testo[:m.start()])[-1]).split() if m.group(0).lower() == "style" else []
+            fini = [" ".join(prima[-n:]) for n in range(min(6, len(prima)), 0, -1)]
+            for k in inizi + fini:
+                if k in forme:
+                    return k
+            for k in inizi:
+                if " " in k and any(f.startswith(k + " ") for f in forme):
+                    return k
+        piatto = f" {_piatto(testo)} "
+        return max((f for f in forme - _SOLO_CON_STILE if f" {f} " in piatto), key=len, default="")
 
     def _stile_scritto(self, style, messaggi) -> bool:
         """Vero se l'ultimo messaggio dell'utente contiene il nome o un sinonimo dello stile."""
