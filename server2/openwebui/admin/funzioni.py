@@ -3,12 +3,14 @@
 
 - The **Images** filter (sito.INTERRUTTORI, global and active, not a toggle): when the Image button of the chat is on
   (features.image_generation, on by default in new chats, see modelli.py) it adds the Images tool to the request
-  (body["tool_ids"]). The other tools have no filter: they are switched on from the Tools submenu, the terminal from
-  the Machine entry. Filters removed from sito.INTERRUTTORI are deleted from Open WebUI.
+  (body["tool_ids"]).
+- The **Retouch** toggle (first level of the "+" menu, off by default) adds the Retouch tool. The other tools have no
+  filter: they are switched on from the Tools submenu, the terminal from the Machine entry. Filters missing from
+  sito.INTERRUTTORI are deleted from Open WebUI.
 - The **current time** filter (global, always on, invisible): appends the current time at the end of the last user
   message. The date is in the system prompt ({{CURRENT_DATE}}, changes once a day); the time is not, because it would
   change the beginning of the prompt at every message and llama-server would re-read the whole conversation.
-- The **traduzione_hy_mt2** filter (global, acts only on the hy-mt2 entries): keeps the last message, drops the
+- The **traduzione_hy_mt** filter (global, acts only on the hy-mt entries): keeps the last message, drops the
   system prompt and wraps the text in the translation request the model was trained on (into Italian, into English if
   the text is Italian, or into the language written at the start).
 - The **Export files** action (button under every answer): generates esporta.py from esporta.py.modello with the
@@ -100,14 +102,14 @@ description: Adds the current time at the end of the user's last message (the da
 version: 0.3.0
 """
 
-# Generato da owui/funzioni.py (non tocca i traduttori Hy-MT2). Globale e sempre attivo. L'ora va in fondo all'ultimo
+# Generato da owui/funzioni.py (non tocca i traduttori Hy-MT3). Globale e sempre attivo. L'ora va in fondo all'ultimo
 # messaggio e non nel prompt di sistema, così l'inizio del prompt resta uguale e la cache di llama-server vale.
 
 from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-SENZA_ORA = ("hy-mt2",)
+SENZA_ORA = ("hy-mt",)
 
 
 class Filter:
@@ -140,15 +142,15 @@ class Filter:
 '''
 
 
-# Hy-MT2 (Tencent) traduce bene solo con il suo modello di richiesta nel messaggio dell'utente: il prompt di sistema
+# Hy-MT3 (Tencent) traduce bene solo con il suo modello di richiesta nel messaggio dell'utente: il prompt di sistema
 # lo ignora (con «traduci in italiano» nel sistema restituisce l'inglese tale e quale).
 TRADUZIONE = '''\"\"\"
-title: Hy-MT2 translation prompt
-description: For the Hy-MT2 translators: turns the last message into Hy-MT2's own translation request (Italian by default, English if the text is Italian, or the language named at the start, e.g. "in English:").
+title: Hy-MT3 translation prompt
+description: For the Hy-MT3 translators: turns the last message into Hy-MT3's own translation request (Italian by default, English if the text is Italian, or the language named at the start, e.g. "in English:").
 version: 0.1.0
 \"\"\"
 
-# Generato da owui/funzioni.py. Globale, ma agisce solo sulle voci hy-mt2-*: tiene solo
+# Generato da owui/funzioni.py. Globale, ma agisce solo sulle voci hy-mt*: tiene solo
 # l'ultimo messaggio dell'utente (ogni traduzione è a sé) e toglie il prompt di sistema.
 
 import re
@@ -161,7 +163,14 @@ LINGUE = {"italiano": "Italian", "inglese": "English", "francese": "French", "te
           "greco": "Greek", "ucraino": "Ukrainian", "rumeno": "Romanian", "ceco": "Czech", "svedese": "Swedish",
           "danese": "Danish", "norvegese": "Norwegian", "finlandese": "Finnish", "ungherese": "Hungarian",
           "ebraico": "Hebrew", "hindi": "Hindi", "vietnamita": "Vietnamese", "thailandese": "Thai",
-          "indonesiano": "Indonesian", "malese": "Malay", "persiano": "Persian", "catalano": "Catalan"}
+          "indonesiano": "Indonesian", "malese": "Malay", "persiano": "Persian", "catalano": "Catalan",
+          # altre lingue di Hy-MT3 (quelle che mancano si possono scrivere in inglese: "in Basque:")
+          "bulgaro": "Bulgarian", "serbo": "Serbian", "croato": "Croatian", "slovacco": "Slovak", "sloveno": "Slovenian",
+          "albanese": "Albanian", "macedone": "Macedonian", "bielorusso": "Belarusian", "lituano": "Lithuanian",
+          "lettone": "Latvian", "estone": "Estonian", "islandese": "Icelandic", "irlandese": "Irish", "gallese": "Welsh",
+          "galiziano": "Galician", "basco": "Basque", "maltese": "Maltese", "lussemburghese": "Luxembourgish",
+          "armeno": "Armenian", "georgiano": "Georgian", "azero": "Azerbaijani", "swahili": "Swahili", "curdo": "Kurdish",
+          "esperanto": "Esperanto", "bengalese": "Bengali", "urdu": "Urdu", "tamil": "Tamil", "filippino": "Filipino"}
 PREFISSO = re.compile(r"^\\s*(?:traduci\\s+)?(?:in|into|to|en|auf)\\s+([A-Za-zÀ-ÿ]+)\\s*[:\\-–]\\s*", re.I)
 ITALIANO = set("il lo la gli le di che è e per non un una con sono del della nel alla anche questo ma più come".split())
 INGLESE = set("the of and to is in that it for you with are this be on not have was as but".split())
@@ -175,7 +184,7 @@ class Filter:
         self.valves = self.Valves()
 
     async def inlet(self, body: dict) -> dict:
-        if not str(body.get("model") or "").startswith("hy-mt2"):
+        if not str(body.get("model") or "").startswith("hy-mt"):
             return body
         messaggi = body.get("messages") or []
         ultimo = next((m for m in reversed(messaggi) if m.get("role") == "user"), None)
@@ -197,7 +206,8 @@ class Filter:
         if lingua == "Chinese":
             richiesta = f"将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\\n\\n{testo}"
         else:
-            richiesta = f"Translate the following segment into {lingua}, without additional explanation.\\n\\n{testo}"
+            richiesta = (f"Translate the following text into {lingua}. Note that you should only output the translated result "
+                         f"without any additional explanation:\\n\\n{testo}")
         body["messages"] = [{"role": "user", "content": richiesta}]
         return body
 '''
@@ -229,14 +239,14 @@ for fid, (emoji, nome, descr, strumenti, macchina, riga, *resto) in INTERRUTTORI
                            strumenti=strumenti, macchina=macchina, riga=riga, nativo=nativo)
     installa(fid, nome, codice, descr)
 
-# interruttori tolti da sito.INTERRUTTORI: si cancellano anche da Open WebUI
+# interruttori che non sono in sito.INTERRUTTORI: si cancellano anche da Open WebUI
 for f in api("GET", "/api/v1/functions/list"):
     if f["id"].startswith("attiva_") and f["id"] not in INTERRUTTORI:
         api("DELETE", f"/api/v1/functions/id/{f['id']}/delete")
         print(f"{f['id']}: cancellata")
 
 installa("ora_corrente", "Current time", ORA, "Adds the current time to the user's last message")
-installa("traduzione_hy_mt2", "Hy-MT2 translation prompt", TRADUZIONE, "Hy-MT2 translators only: wraps the message in Hy-MT2's translation request")
+installa("traduzione_hy_mt", "Hy-MT3 translation prompt", TRADUZIONE, "Hy-MT3 translators only: wraps the message in Hy-MT3's translation request")
 
 documenti = open(f"{QUI}/documenti.py").read()
 comune = documenti[documenti.index("ICONE = {"):documenti.index("class Tools:")]

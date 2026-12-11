@@ -6,7 +6,7 @@ As a module (import owui; owui.api("GET", "/api/v1/tools/")) or from the command
   owui.py get /path         prints the JSON (careful: the config contains keys)"""
 import json, os, sqlite3, sys, time, urllib.request
 
-BASE = "http://127.0.0.1:3000"
+BASE = os.environ.get("OWUI_BASE") or "http://127.0.0.1:3000"   # OWUI_BASE: un'altra istanza
 CHIAVE = open(os.path.expanduser("~/.local/share/ai/.owui-chiave")).read().strip()
 DB = os.path.expanduser("~/.local/share/ai/open-webui/data/webui.db")
 

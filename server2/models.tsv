@@ -10,16 +10,16 @@ immagini/ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf	3651679520	920
 immagini/ernie-image-turbo/ernie-image-turbo-Q8_0.gguf	8694907584	c90af9c9a2cf6f7d0404c3fb17e84391c59b240362284f702168f8d71cfeba5d	hf:unsloth/ERNIE-Image-Turbo-GGUF	img-ernie-image-turbo
 immagini/flux2-klein-4b/Qwen3-4B-Q8_0.gguf	4280405792	eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d	hf:unsloth/Qwen3-4B-GGUF	img-flux2-klein-4b,img-flux2-klein-4b-tae
 immagini/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf	2460394048	d7d4c306c1ad9568a26d33cfd32a35aefdb180ca134e76e40d7acdf04b7e62f5	hf:unsloth/FLUX.2-klein-4B-GGUF	img-flux2-klein-4b,img-flux2-klein-4b-tae
-immagini/flux2-klein-4b/flux2-vae.safetensors	336211292	868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3	hf:Comfy-Org/Flux-2-Klein-4B	img-ernie-image-turbo,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4
+immagini/flux2-klein-4b/flux2-vae.safetensors	336211292	868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3	hf:Comfy-Org/Flux-2-Klein-4B	img-ernie-image-turbo,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6
 immagini/flux2-klein-9b/Qwen3-8B-Q8_0.gguf	8709519168	0cfbf745760f07a76ddeb358dd025a27f2e11d1ca9c9a4169a373d52990fe86e	hf:unsloth/Qwen3-8B-GGUF	img-flux2-klein-9b,img-flux2-klein-9b-tae
 immagini/flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf	9978284192	67ca777c7aa2d6a0d63d4a7564f823c63af88e9688643df727e1867789062982	hf:leejet/FLUX.2-klein-9B-GGUF	img-flux2-klein-9b,img-flux2-klein-9b-tae
-immagini/ideogram-4/ideogram4-Q4_0.gguf	5643820832	08431d93824e56513cccc84a4d10d327df992cff5b5a0dcfdc739f4d50c2cc9e	hf:leejet/ideogram-4-GGUF	img-ideogram-4
+immagini/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf	5808999520	9eab2ae11245f83db74bae76af1a6fae24d68f5de6fdcfb90ff8bd84a4323f0e	hf:leejet/Ideogram-4.6-dev-GGUF	img-ideogram-4.6
 immagini/iris/iris-3b-turbo.safetensors	5975089200	7148dbba3117567e34c86fadaae6e10325feb2c0ff3f43fe4938c15c75b356e1	hf:speridlabs/iris-3b	img-iris-3b-turbo
 immagini/lora/anima-greg-rutkowski-style.safetensors	138662176	3251ae0bf2771d7957b3aad251827dc5de716fd3c5911444d981045af5c82e11	hf:circlestone-labs/Anima-Official-LoRAs	img-anima-turbo-12b (Dipinto fantasy epico)
 immagini/lora/anima_painterly_v2.safetensors		4cf69120fe0a6fbeff2c331f3d46ea8a0d6b5aa8144df8fd8b97e5571b6bcdb1	civitai:modelVersion 2955844	img-anima-turbo-12b (Pittura a olio)
 immagini/lora/anima_urasawa_manga.safetensors		b9b696306262ff9ee3ad75c471cce3cfc303d257d4d40d6719faad4b6b36ee8c	civitai:modelVersion 3445857	img-anima-turbo-12b (Manga in bianco e nero)
 immagini/lora/dmd2_sdxl_4step_lora_fp16.safetensors	393854592	b3d9173815a4b595991c3a7a0e0e63ad821080f314a0b2a3cc31ecd7fcf2cbb8	hf:tianweiy/DMD2	img-wai-illustrious,img-wai-illustrious (Cartone animato classico),img-wai-illustrious (Pixel art)
-immagini/lora/ideogram_4_turbotime_v1.safetensors	846778576	e44a95e54b417d90492538f0bdfdb73be4f2234399035a10fa53f534399672ef	hf:ostris/ideogram_4_turbotime_lora	img-ideogram-4
+immagini/lora/ideogram_4_turbotime_v1.safetensors	846778576	e44a95e54b417d90492538f0bdfdb73be4f2234399035a10fa53f534399672ef	hf:ostris/ideogram_4_turbotime_lora	img-ideogram-4.6
 immagini/lora/il_disney_animation.safetensors		2764b11c4e03e23c2c70422a00741000ffc77ea446b0afeff69d948341d9d3b2	civitai:modelVersion 1416874	img-wai-illustrious (Cartone animato classico)
 immagini/lora/il_pixel_art.safetensors		b568a22e427b2073459b27d88706e6ecc6f7cb5295a27f867f4938871860bbcd	civitai:modelVersion 1352325	img-wai-illustrious (Pixel art)
 immagini/lora/klein4b_anatomy_fixer.safetensors		e035a00e66790d203f93eb714fa57f768847f316fa5810758dc563fd093a4eb9	civitai:modelVersion 2617474	img-flux2-klein-4b (Ritratto in studio)
@@ -56,7 +56,7 @@ immagini/moss-image/MOSS-Image-SFT-Q8_0.gguf	5482213536	f18beeb8c6101a3edaff379a
 immagini/moss-image/Qwen3.5-9B-Q4_K_M.gguf	5680522464	03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8	hf:unsloth/Qwen3.5-9B-GGUF	img-moss-image
 immagini/moss-image/flux2-vae-small.safetensors	249521372	c3bdf94dc67ec69b30ea9fe1fa8340085679cae64d019f7c7e4a9921f1a7f17a	hf:unsloth/MOSS-Image-SFT-FP8	img-moss-image
 immagini/moss-image/tokenizer.json	19989325	06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523	hf:unsloth/MOSS-Image-SFT-FP8	img-moss-image
-immagini/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf	8709519456	0d264b3941185d00a74f75c4245521dae088ff1efc90ab8d1754e83f5844adb0	hf:Qwen/Qwen3-VL-8B-Instruct-GGUF	img-ideogram-4,img-qwen-image-2.1-texfix,img-qwen-image-2.1-turbo,img-qwen-image-2.1-turbo-tae
+immagini/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf	8709519456	0d264b3941185d00a74f75c4245521dae088ff1efc90ab8d1754e83f5844adb0	hf:Qwen/Qwen3-VL-8B-Instruct-GGUF	img-ideogram-4.6,img-qwen-image-2.1-texfix,img-qwen-image-2.1-turbo,img-qwen-image-2.1-turbo-tae
 immagini/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf			local: converted or derived	img-qwen-image-2.1-texfix,img-qwen-image-2.1-turbo,img-qwen-image-2.1-turbo-tae
 immagini/qwen-image-2.1-turbo/qwen_image_2.1_turbo_bf16.safetensors	14230280616	8b74237a7f505773e2c66726fa696444b4c704585c93a347cff9044937f7914a	hf:Comfy-Org/Qwen-Image-2.1	(source of a local conversion)
 immagini/qwen-image-2.1-turbo/qwen_image_2.1_vae_bf16.safetensors	675509688	bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9	hf:Comfy-Org/Qwen-Image-2.1	img-qwen-image-2.1-turbo
@@ -81,7 +81,7 @@ llm/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf	309855520	6f1bd4ac6c5df7444f9cca
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf	14249047104	a7c5bc715f5ff8e99a3e8901ce7d2b42b402c669bf24f7c5250747633d0f5891	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
 llm/gemma-4-26b-a4b-qat/mmproj-F16.gguf	1193058784	d00f211a7d4f7fb19bd9b75d8e9342eccffb5920b08fd9562167560fdfcc5dd1	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
 llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf	251939328	7272d97595f0d4c74bd7b623492b7dbdaafd8b7c72f329a8270ba4eca68f768a	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
-llm/hy-mt2/Hy-MT2-7B-UD-Q4_K_XL.gguf	4782001952	623ad21017d46b3920a65655abb385fea0ec267b0ef7857783b116469b1dab22	hf:unsloth/Hy-MT2-7B-GGUF	hy-mt2-7b
+llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf	19502694048	6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea	hf:tencent/Hy-MT3-30B-A3B-GGUF	hy-mt3-30b-a3b
 llm/inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf	17627940768	cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4	hf:ggml-org/Inkling-2-Mini-GGUF	inkling-2-mini
 llm/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf	345910944	233287272ec5ac39b4168677aba54a4c024f202410f5629fac1830e1059f8abb	hf:ggml-org/Inkling-2-Mini-GGUF	inkling-2-mini
 llm/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf	5351583328	ee7c5e925a04cd672868959e48d199b66d6dcb9f90afe64f219856189e83b27e	hf:unsloth/LFM2.5-8B-A1B-GGUF	lfm2.5-8b-a1b-compiti
@@ -89,24 +89,23 @@ llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-mode
 llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf	899283616	284a01871fea0abae77672967576d53717cf7fa465ba3eb9d6deb98521f943a6	hf:mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-GGUF	qwen3.6-35b-a3b-abliterated
 llm/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf	22853663008	55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b,qwen3.6-35b-a3b-documenti
 llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b,qwen3.6-35b-a3b-documenti
+llm/qwen4-35b-a3b-gsq/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf	15537914144	6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033	hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b-gsq
+llm/qwen4-35b-a3b-gsq/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf	21760487616	537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e	hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b-gsq
 llm/qwen4-35b-a3b/Qwen4-35B-A3B-ik_llama-IQ4_KS.gguf	43005071648	bec987b852e37a34c97f41f03146da07014440b8d6680a5260d36a11560e6077	hf:ji-farthing/Qwen4-35B-A3B-ik-llama-GGUF	qwen4-35b-a3b
-llm/qwen4-35b-a3b/mmproj-F16.gguf	899283200	3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6	hf:unsloth/Qwen4-35B-A3B-GGUF	qwen4-35b-a3b
+llm/qwen4-35b-a3b/mmproj-F16.gguf	899283200	3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6	hf:unsloth/Qwen4-35B-A3B-GGUF	qwen4-35b-a3b,qwen4-35b-a3b-gsq
+llm/unlimited-svg/Unlimited-SVG-Q8_0.gguf	3125988640	a47f8708d3c2c3a1f66a028143d87d03d3a0a518e0c79516fe7ed31e66553843	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
+llm/unlimited-svg/mmproj-Unlimited-SVG-BF16.gguf	867582080	b2dbddb377e0da59512e471fa47851b0da8a4e684be088a2079146b2527831d8	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
 musica/acestep/Qwen3-Embedding-0.6B-Q8_0.gguf	784144960	972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf	1975837568	726f99a82f050b32ebc5c5e36acaa9d7acd06bfe5e579a62b00e0d0d6d0b7ec6	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-5Hz-lm-4B-Q6_K.gguf	3442713504	d39b8b5070fa617a0f57dcc26e710f8096a293c21721c5f714318bab7b40cfdb	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-base-Q4_K_M.gguf	1445710208	942ec6a7bc11a40809af5f337063f2af2acc63e4fcd4a92b0cb42dc2bc7c41e8	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-sft-Q4_K_M.gguf	1445710208	2531bb61b9e5017fbc8875446e02f54b052eeec41ba3200dd72c6061b59b33d0	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/acestep-v15-sft-Q8_0.gguf	2549527936	17f1984e48aaab27b3eb8ccbf0b754a6656e677884c60ea7003845cfc0059b70	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-sftturbo50-Q8_0.gguf	2549527936	3fab14cf0d8efa249edf49b6fd0392bac54f1a80514567a5ae4164853339ecb3	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-turbo-Q4_K_M.gguf	1445710272	55b4d8514850f3d0f82536f37e99673aaf48df802b5ae5b153eea32a2e2daa5e	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/acestep-v15-turbo-Q8_0.gguf	2549528000	288f708a61cfc241013a98a62f98ba331f83fe34d0d3559acdd9b0f6a2f7cd6b	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-base-Q4_K_M.gguf	2989922656	13b08ac84e0cdca8ac770d6bc12842046113c9479ddcedd2672ac87ac458ff78	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-sft-Q4_K_M.gguf	2989922656	fa144d3ea8a892a11a43753070e40bb2105c5bfddb57c99d542fda22297bb1b5	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/acestep-v15-xl-sft-Q8_0.gguf	5305828704	d7b06fadab214375ef5ebcfa44bf4a10489ea364b119f5b9ecbcd870408bdab9	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-sftturbo50-Q4_K_M.gguf	2989922720	7f7619d78037f9cfbe7b7816f758dc99f2841f48010da12eed732a8faef2eb0d	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/acestep-v15-xl-sftturbo50-Q8_0.gguf	5305828768	ec6bef50f2aec3176aafa4836401394913f567ceb7a4d53a459948a8b5294e51	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-turbo-Q4_K_M.gguf	2989922688	475e60e8644b1f91eebc0cd25f24c060bed06e64a862b4e60ffafe634c740478	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/acestep-v15-xl-turbo-Q8_0.gguf	5305828736	4f1044fb646374fb5730e10f64325766883eb2fc02a643c1b403f2d61f39dc19	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/vae-BF16.gguf	337420928	0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/adapters/ace-step_1-5_xl_age_slider.safetensors	39941032	43f14ae8b1f8302928603e14ce04ab8613cdb48f6c12de1e01906f66940e8076	hf:Xanthius/Ace-Step-1.5-XL-Concept-Sliders	(ace-server)
 musica/adapters/ace-step_1-5_xl_aggressive-gentle_slider.safetensors	39941056	78b2a02d1cd15d9f9ab748a9127b0e87f948815d5ce62eaaa6a61145ecb5679c	hf:Xanthius/Ace-Step-1.5-XL-Concept-Sliders	(ace-server)
@@ -203,19 +202,13 @@ musica/magenta-rt2/magenta-rt2-base-q8_0.gguf	3665006528	4b4068b02a2cabd31a3731f
 musica/midashenglm-gen/midashenglm-gen-q8_0.gguf	3381370752	1b0ec63a3e1c1711ee7ed26b6ea7ee2b1f013b61d751420c8c88d1d377e34677	hf:audio-cpp/audio.cpp-gguf	audio-midasheng
 musica/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf	4001175520	99feab80176e5fdd178aa005fa5e4079f8f6a8c45e576b8c4b48f26981ce63a1	hf:audio-cpp/audio.cpp-gguf	audio-moss-sfx
 musica/sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf	793184	8482cc42559f665db517fd469e0dd073de36071ebbdbe0ef4d38b5392fe6c724	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
-musica/sa3/stable-audio-3-medium-dit-1.5B-v1.0-F16.gguf	2908081472	3f49edcbc724815339166323ca58a85bdb21215c5dee0237e396231b1c3ee50f	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-medium-dit-1.5B-v1.0-Q4_K_M.gguf	1009175872	eb91cce41996c38b7271ec05adf4d3d4f047dead45fd18ec7901a48b819cbfc4	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
-musica/sa3/stable-audio-3-medium-same-l-v1.0-F32.gguf	3408533248	b539b988d722f85bbb81e2ce415281c5c514349240d08d259286bdbf39d22bc9	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-medium-same-l-v1.0-Q4_K_M.gguf	597579520	b2a39c6113aeeaef36490a33a21ed213863ba86bc5f9b3c4d58a6e2fe74918b6	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-small-music-conditioner-v1.0-F32.gguf	793184	b9c24f2617a9b9a6ef28970b6d70cd6d97f39440c7c8f85720a6ecf8f0703862	hf:thepatch/stable-audio-3-small-music-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
-musica/sa3/stable-audio-3-small-music-dit-0.5B-v1.0-F16.gguf	919265984	d00baebc5ed850701ff19904d750dd98c03fdadc7c24a8ab0abcad8efba36cb4	hf:thepatch/stable-audio-3-small-music-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-small-music-dit-0.5B-v1.0-Q4_K_M.gguf	326722240	0efe300deccccfd4402988b910c8f3515e1b93f2013535480df9ce680fa615cf	hf:thepatch/stable-audio-3-small-music-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
-musica/sa3/stable-audio-3-small-music-same-s-v1.0-F32.gguf	432990528	1a770d1648ab66b0e6a3400534d47c7c4a0c858c1d3bdaa33e85a3dde8fe0801	hf:thepatch/stable-audio-3-small-music-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-small-music-same-s-v1.0-Q4_K_M.gguf	75876672	9f4a9da93c0c44f1efdaa1f93b4fb86dbf511084d5687f41eefd10381f8e50f7	hf:thepatch/stable-audio-3-small-music-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-small-sfx-conditioner-v1.0-F32.gguf	793184	c4f253c47d8feadb236619b2fe72a5df9c6a99751382738ed4b96be7ad1bc517	hf:thepatch/stable-audio-3-small-sfx-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
-musica/sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-F16.gguf	919265984	5927385381d7d675839f27923705bb536638d45c95e344309136d88a93b30436	hf:thepatch/stable-audio-3-small-sfx-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-Q4_K_M.gguf	316195520	09eaa89a98d2b483dafb1b0ec26dadccd7a0a38a2c0839582915f910c6040a13	hf:thepatch/stable-audio-3-small-sfx-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
-musica/sa3/stable-audio-3-small-sfx-same-s-v1.0-F32.gguf	432990496	6868bc2b7c4e893490d505511b1a2473d13add58f7f186828b4c620d804920b7	hf:thepatch/stable-audio-3-small-sfx-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-small-sfx-same-s-v1.0-Q4_K_M.gguf	75876640	b1f75f7726572ec4ab74cf9affe600b7dbea3758801d390b4a6bec985172a32b	hf:thepatch/stable-audio-3-small-sfx-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/t5gemma-b-b-ul2-encoder-0.3B-v1.0-F16.gguf	563243808	26d7da5bdbe78b1bd11ac5e4b9b7a20ed43295bdd9eb3c1159b2cee004d9de43	hf:thepatch/t5gemma-b-b-ul2-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/t5gemma-b-b-ul2-v1.0-vocab.gguf	13838496	d58ef75568789d5d394a67231c853803bd24778d136aa0d1990210bcdd485d32	hf:thepatch/t5gemma-b-b-ul2-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx

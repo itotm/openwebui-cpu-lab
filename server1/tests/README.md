@@ -517,7 +517,7 @@ Two small pixel drawings (64×64 and 128×128), judged by eye, one conversion pe
 
 | Resize filter | Temperature | Other | Good drawings |
 | --- | --- | --- | --- |
-| Lanczos | 0 | prompt cache off (the tool's setting) | 3 of 3, identical; second image also good |
+| Lanczos | 0 | prompt cache off | 3 of 3, identical; second image also good |
 | Lanczos | 0 | same image again with the prompt cache on | 0 of 1: a different, much worse drawing |
 | Lanczos | 0 | flash attention off | 0 of 1 |
 | Lanczos | 0.3 | three seeds | 2 of 3 |
@@ -527,6 +527,10 @@ Two small pixel drawings (64×64 and 128×128), judged by eye, one conversion pe
 
 Reusing the cached prompt changes the numbers slightly, and at temperature 0 that is enough for another drawing: the tool
 sends `cache_prompt: false`. Another version, on request, uses temperature 0.3 and a random seed.
+
+On two real icons rendered at 64×64 (temperature 0, one conversion each) bicubic is better: a cassette keeps its colours
+and lower panel with bicubic and turns dark grey with Lanczos; a flat two-colour logo is the same with both. The tool uses
+bicubic, the filter of the model's authors.
 
 ## Video
 

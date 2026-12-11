@@ -14,10 +14,11 @@ The repo folders map onto `~/.local/share/ai` as follows:
 
 ```sh
 A=~/.local/share/ai
-mkdir -p $A/{immagine/voci,config/llama-swap,owui/filtri,servizi,bin,strumenti/home,searxng,modelli,open-webui/data}
+mkdir -p $A/{immagine/{voci,patch},config/llama-swap,owui/filtri,servizi,bin,strumenti/home,searxng,modelli,open-webui/data}
 
 cp config/compose.yaml                         $A/
 cp config/ai-image/Dockerfile config/ai-image/supervisord.conf $A/immagine/
+cp config/ai-image/patch/*.patch               $A/immagine/patch/
 cp services/voices/*                           $A/immagine/voci/
 cp config/llama-swap/config.yaml               $A/config/llama-swap/
 cp config/tempi.json scripts/manifest-modelli.tsv $A/config/
@@ -40,7 +41,7 @@ The result:
 ├── compose.yaml      the four containers
 ├── .env              secrets (step 2)
 ├── .owui-chiave      Open WebUI admin API key for the scripts (step 6)
-├── immagine/         Dockerfile and supervisord.conf of the ai image, voci/ = the voice service
+├── immagine/         Dockerfile and supervisord.conf of the ai image, patch/ = engine patches, voci/ = the voice service
 ├── config/           llama-swap/config.yaml (mounted as /etc/llama-swap), tempi.json, manifest-modelli.tsv
 ├── owui/             admin scripts, tools, custom.css, loader.js; filtri/ = the ⏱ Timings filter
 ├── servizi/          background removal service (mounted read-only as /home/user/servizi)
@@ -70,12 +71,14 @@ cd ~/.local/share/ai
 python3 bin/scarica-manifest.py --anche-incerti config/manifest-modelli.tsv
 ```
 
-[scarica-manifest.py](scripts/scarica-manifest.py) downloads the 228 files of [manifest-modelli.tsv](scripts/manifest-modelli.tsv)
-(about 406 GB) into `modelli/`, resumes interrupted files and checks each one against its sha256. `--anche-incerti` also
-fetches the bf16 sources of the image models that are converted locally in step 4. A group name after the manifest
-(first column) downloads only that group. Re-running skips the files already verified. When a single connection is
-slow, `bin/scarica-gruppo-parallelo.sh config/manifest-modelli.tsv GROUP [N]` downloads a group with N parallel
-connections per file ([scarica-parallelo.sh](scripts/scarica-parallelo.sh)) and checks the sha256 the same way.
+[scarica-manifest.py](scripts/scarica-manifest.py) downloads the 221 files of
+[manifest-modelli.tsv](scripts/manifest-modelli.tsv) (about 432 GB, without the 19 Civitai files whose size the list
+does not give) into `modelli/`, resumes interrupted files and checks each one against its sha256. `--anche-incerti`
+also fetches the bf16 sources of the image models that are converted locally in step 4. A group name after the
+manifest (first column) downloads only that group. Re-running skips the files already verified. When a single
+connection is slow, `bin/scarica-gruppo-parallelo.sh config/manifest-modelli.tsv GROUP [N]` downloads a group with N
+parallel connections per file ([scarica-parallelo.sh](scripts/scarica-parallelo.sh)) and checks the sha256 the same
+way.
 
 ## 4. Images and start
 
@@ -115,11 +118,11 @@ installation. Run them on the host, in this order:
 | --- | --- |
 | `python3 owui/owui.py backup` | a copy of the database and the current settings, before any change |
 | `python3 owui/strumenti.py` | the tools 🎨 Images, 🪄 Retouch, 🎵 Music, 🔊 Sounds, 📄 Documents and 🌐 Web, with their valves (styles and LoRA only for the files present), and the Machine connection to Open Terminal |
-| `python3 owui/funzioni.py` | the Images filter (follows the Image button), the current-time filter, the translator filter, the 📥 Export files action; switches off Code Interpreter |
+| `python3 owui/funzioni.py` | the Images filter (follows the Image button), the Retouch toggle, the current-time filter, the translator filter, the 📥 Export files action; switches off Code Interpreter |
 | `python3 owui/filtri/installa_tempi.py` | the global ⏱ Timings filter |
-| `python3 owui/modelli.py` | the chat model cards: names, descriptions, capabilities, context, tags, system prompt, Image button on by default, default model, reasoning selector, ⚡ fast card, menu order |
+| `python3 owui/modelli.py` | the chat model cards: names, descriptions, capabilities, context, tags, system prompt, Image button on by default, default model, reasoning selector, hidden card of the task model, menu order |
 | `python3 owui/immagini_conn.py` | the image connections, one per group, with model names, style aliases and default model |
-| `python3 owui/compiti.py` | task model (LFM2.5 8B-A1B) and embedding model (EmbeddingGemma 2) |
+| `python3 owui/compiti.py` | task model (LFM2.5 8B-A1B, "System Model" in Open WebUI) and embedding model (EmbeddingGemma 2) |
 | `python3 owui/voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
 | `python3 owui/guida.py` | the two in-app notes 📘 Guida ai modelli and 🧰 Guida agli strumenti |
 

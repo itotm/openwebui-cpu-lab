@@ -21,10 +21,11 @@ LLAMA_SWAP = "http://10.0.0.30:8080/v1"          # visto dal container open-webu
 PREFISSO_DOMANDA = "task: search result | query: "  # scheda di EmbeddingGemma
 PREFISSO_TESTO = "title: none | text: "
 
-t = api("GET", "/api/v1/tasks/config")
-t.update({"TASK_MODEL": COMPITI, "TASK_MODEL_EXTERNAL": COMPITI})
-r = api("POST", "/api/v1/tasks/config/update", t)
-print("compiti:", r.get("TASK_MODEL_EXTERNAL"), "· titoli", r.get("ENABLE_TITLE_GENERATION"),
+# in Open WebUI il modello dei compiti si chiama «System Model»
+t = api("GET", "/api/v1/system_model/config")
+t.update({"SYSTEM_MODEL": COMPITI, "SYSTEM_MODEL_EXTERNAL": COMPITI})
+r = api("POST", "/api/v1/system_model/config/update", t)
+print("compiti:", r.get("SYSTEM_MODEL_EXTERNAL"), "· titoli", r.get("ENABLE_TITLE_GENERATION"),
       "· domande ricerca", r.get("ENABLE_SEARCH_QUERY_GENERATION"), "· domande documenti", r.get("ENABLE_RETRIEVAL_QUERY_GENERATION"))
 
 e = api("GET", "/api/v1/retrieval/embedding")

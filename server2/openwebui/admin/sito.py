@@ -50,8 +50,8 @@ STRUMENTI = [
 
 # Interruttori di funzioni.py: id funzione -> (emoji, nome nel menu, descrizione, strumenti, machine, riga per il
 # prompt di sistema[, pulsante di Open WebUI da seguire invece di avere un interruttore proprio]). L'icona si genera da sola dall'emoji.
-# Resta solo Images, al primo livello del menu «+» e acceso di serie (defaultFeatureIds
-# in modelli.py): Music, Sounds, Documents e Web si accendono dal sottomenu «Tools» di Open WebUI (sono strumenti
+# Al primo livello del menu «+» ci sono solo Images, acceso di serie (defaultFeatureIds in modelli.py), e
+# Retouch, spento di serie. Music, Sounds, Documents e Web si accendono dal sottomenu «Tools» di Open WebUI (sono strumenti
 # installati, li elenca da solo), il terminale dalla voce Machine nativa del menu «+». funzioni.py cancella gli
 # interruttori tolti da qui. Niente riga nel prompt di sistema: bastano le descrizioni dello strumento.
 INTERRUTTORI = {
@@ -59,4 +59,7 @@ INTERRUTTORI = {
     # modello di immagini scelto nella chat; così nel menu c'è una voce sola.
     "attiva_immagini": ("🎨", "Images (Image button)", "Image tools when the Image button is on (sd.cpp)",
                         ["immagini_sd_cpp"], None, None, "image_generation"),
+    # Retouch: al primo livello del menu «+», sopra Image, spento di serie
+    "attiva_ritocchi": ("🪄", "Retouch", "Remove the background of an image, upscale it or turn it into an SVG",
+                        ["ritocchi_sd_cpp"], None, None),
 }

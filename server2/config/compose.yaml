@@ -26,7 +26,7 @@ services:
     oom_score_adj: 800
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.13.5
+    image: ghcr.io/open-webui/open-webui:v0.14.0
     container_name: open-webui
     restart: unless-stopped
     depends_on:

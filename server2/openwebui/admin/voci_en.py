@@ -1,7 +1,7 @@
 """English names, aliases and descriptions (with an icon) of the llama-swap entries, used by modelli.py and
 immagini_conn.py (Open WebUI menus) and to write names and aliases in the llama-swap configuration.
 CHAT: id -> (name, description, reads images, alias or None). IMMAGINI and ALTRE: id -> (name, description, alias or None).
-VARIANTI: Open WebUI cards based on a chat entry without thinking (⚡ fast). LIVELLI and RAGIONAMENTO: levels of the
+VARIANTI: optional Open WebUI cards based on a chat entry with fixed parameters (none). LIVELLI and RAGIONAMENTO: levels of the
 reasoning selector and the default level of each entry that offers it. STILI, SINONIMI_STILI, FAMIGLIE_STILI, GRUPPI,
 TIPI: image styles (LoRA + prompt words, named in Italian), the other names a style can be asked by, the models each
 style applies to, the image-menu groups and the model for each kind of image. STILI_MUSICA: the LoRA of the Music tool.
@@ -28,27 +28,25 @@ CHAT = {
         f"The default: general purpose, writing, analysis, everyday questions. Reads images (photos, screenshots, scanned pages). Thinks before answering (Reasoning selector). ~{v('gemma-4-26b-a4b', '21')} tokens/s, 32k context.", True, None),
     "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B",
         f"Qwen4 (35B with 3B active): code, agents, analysis, long texts. Reads images. Thinks before answering (Reasoning selector). ~{v('qwen4-35b-a3b', '?')} tokens/s, 32k context.", True, None),
+    "qwen4-35b-a3b-gsq": ("🐲 Qwen4 35B-A3B GSQ",
+        f"The same Qwen4 in a smaller quantization (GSQ, 3 bits): faster and lighter, slightly less accurate. Reads images. Thinks before answering (Reasoning selector). ~{v('qwen4-35b-a3b-gsq', '?')} tokens/s, 32k context.", True, None),
     "qwen3.6-35b-a3b": ("🦉 Qwen3.6 35B-A3B",
         f"The most thorough: code, analysis, tools, long texts. Thinks at length before answering (no limit by default, Reasoning selector), reads images. ~{v('qwen3.6-35b-a3b', '18')} tokens/s, 32k context.", True, None),
     "inkling-2-mini": ("🦑 Inkling 2 Mini",
         f"Thinking Machines' model, strong at code and agents. Thinks (at most ~1500 tokens), reads images; less polished in Italian. ~{v('inkling-2-mini', '13')} tokens/s, 32k context.", True, None),
-    "hy-mt2-7b": ("🌍 Hy-MT2 7B translator",
-        f"Translations only (Tencent, 33 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~{v('hy-mt2-7b', '13')} tokens/s.", False, None),
+    "hy-mt3-30b-a3b": ("🌍 Hy-MT3 30B-A3B translator",
+        f"Translations only (Tencent, 102 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~{v('hy-mt3-30b-a3b', '?')} tokens/s.", False, None),
     "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored",
         f"No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~{v('qwen3.6-35b-a3b-abliterated', '18')} tokens/s, 32k context.", True, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B documents 128k",
         f"For long documents, up to about 100 pages: reading them takes minutes, then ~{v('qwen3.6-35b-a3b', '18')} tokens/s. Reads images.", True, "📄 Qwen3.6 35B-A3B · documents 128k"),
 }
 
-# ---- schede ⚡ fast e selettore del ragionamento ----
-# Schede ⚡ fast di Open WebUI: stessa voce di llama-swap (base_model_id, stesso processo), ragionamento spento nella
+# ---- schede con parametri fissi e selettore del ragionamento ----
+# Schede di Open WebUI sopra una voce di llama-swap (base_model_id, stesso processo), con parametri fissi nella
 # richiesta. id -> (nome, descrizione, voce di base, legge le immagini, parametri della richiesta)
 SENZA_RAGIONAMENTO = {"chat_template_kwargs": {"enable_thinking": False}}
-VARIANTI = {
-    "gemma-4-26b-a4b-fast": ("⚡ Gemma 4 26B-A4B fast",
-        "Gemma 4 answering right away, without thinking: simple questions and conversation. Reads images. Same model as 💎 Gemma 4, 32k context.",
-        "gemma-4-26b-a4b", True, SENZA_RAGIONAMENTO),
-}
+VARIANTI = {}   # nessuna: una risposta senza ragionamento si ha con Reasoning su Off
 # Selettore «Reasoning» nella chat (params.model_controls di Open WebUI): Off = enable_thinking false; Low/Medium/High =
 # tetto in token (thinking_budget_tokens: ik_llama lo rispetta solo se il comando non ha --reasoning-budget, Janas
 # sempre); Max = 32768 token, più del contesto: in pratica senza tetto.
@@ -63,6 +61,7 @@ LIVELLI = {
 RAGIONAMENTO = {
     "gemma-4-26b-a4b": "medium",
     "qwen4-35b-a3b": "medium",
+    "qwen4-35b-a3b-gsq": "medium",
     "qwen3.6-35b-a3b": "max",
     "qwen3.6-35b-a3b-documenti": "max",
     "qwen3.6-35b-a3b-abliterated": "max",
@@ -107,7 +106,7 @@ IMMAGINI.update({
     "img-one-obsession-anima": _img("img-one-obsession-anima", "🌸", "One obsession Anima", "25s", "anime fine-tune", "One obsession Anima v5", "Community Anima fine-tune, already turbo; non-commercial; ~{t} at 768 px"),
     "img-moss-image": _img("img-moss-image", "🔤", "MOSS-Image", "25s", "text, layouts, styles", "MOSS-Image SFT + 4-step LoRA", "Images with correct lettering, layouts and many styles (photo, watercolor, anime, 3D), OpenMOSS 5B with the 4-step LoRA; Apache 2.0; ~{t} at 768 px"),
     "img-ming-image": _img("img-ming-image", "🪧", "Ming-Image Design", "1m15", "posters, graphic design", "Ming-Image 0.2 Design", "A top open model for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT; ~{t} at 768 px"),
-    "img-ideogram-4": _img("img-ideogram-4", "🔤", "Ideogram 4", "45s", "typography, logos", "Ideogram 4 + TurboTime", "Typography and lettering (Ideogram 4 with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~{t} at 768 px"),
+    "img-ideogram-4.6": _img("img-ideogram-4.6", "🔤", "Ideogram 4.6", "45s", "typography, logos, newest", "Ideogram 4.6 dev + TurboTime", "Typography, logos and posters (Ideogram 4.6 dev, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~{t} at 768 px"),
     "img-minimax-h3-2passi": _img("img-minimax-h3-2passi", "🧩", "MiniMax-H3 2-step", "15s", "references, quick", "MiniMax-H3-Image · 2-step pDMD", "Like MiniMax-H3-Image in 2 steps with the pDMD LoRA (experimental); MiniMax H3-Image license (excludes the EU); ~{t} at 768 px"),
     "img-qwen-image-2.1-texfix": _img("img-qwen-image-2.1-texfix", "🏆", "Qwen-Image 2.1 texture-fix", "1m", "cleaner textures", "Qwen-Image 2.1 Turbo · texture-fix VAE", "Like Qwen-Image 2.1 with the community VAE that removes the grid artifacts (non-commercial); ~{t} at 768 px"),
     "img-zenith": _img("img-zenith", "📷", "Zenith", "55s", "people, portraits", "Zenith (Z-Image Turbo fine-tune)", "Photorealistic people and portraits, the most liked Z-Image Turbo fine-tune; Apache 2.0; ~{t} at 768 px"),
@@ -144,7 +143,8 @@ STILI = [
 # Sinonimi degli stili: altri nomi con cui il modello di chat può chiedere lo stile nel parametro style
 # (nome inglese, varianti italiane,
 # riferimenti). Finiscono nel 5° campo della valvola stili; lo strumento (Images 0.8.3) li confronta senza maiuscole,
-# accenti e punteggiatura. Un sinonimo non deve stare in due stili.
+# accenti e punteggiatura. Un sinonimo non deve stare in due stili. Se è generico o può essere il soggetto dell'immagine
+# («fumetto», «Raffaello») va anche in _GENERICI di owui/originali/openwebui-tool-immagini_sdcpp.py.
 SINONIMI_STILI = {
     "Pittura a olio": "Oil painting, olio, dipinto a olio, quadro a olio, impressionismo, chiaroscuro, dipinto classico, Raffaello, rinascimento, rinascimentale, pittura classica",
     "Dipinto fantasy epico": "Epic fantasy painting, Greg Rutkowski, Rutkowski, pittura fantasy, fantasy epico",
@@ -180,7 +180,7 @@ FAMIGLIE_STILI = {
 # LoRA fisse delle voci nuove (chiave = parte dell'alias della voce).
 LORA_VOCI = {
     "img-moss-image": "moss_sft_4step_rank_64_lora.safetensors:1.0",
-    "img-ideogram-4": "ideogram_4_turbotime_v1.safetensors:1.0",
+    "img-ideogram-4.6": "ideogram_4_turbotime_v1.safetensors:1.0",
     "img-minimax-h3-2passi": "minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0",
     "img-wai-illustrious": "dmd2_sdxl_4step_lora_fp16.safetensors:1.0",
 }
@@ -209,7 +209,7 @@ GRUPPI = [
     ("immagini-fumetti", "🗯 Comics", ["Fumetto americano vintage!", "Manga in bianco e nero", "Fumetto belga alla Tintin",
         "Fumetto francese", "Fumetto alla Manara", "Fumetto alla Pratt", "img-ernie-image-turbo"]),
     ("immagini-cartoni", "🧸 Cartoons & 3D", ["Animazione 3D!", "Cartone animato classico"]),
-    ("immagini-scritte", "🔤 Text, posters, logos", ["img-moss-image!", "img-mage-flow-turbo", "img-ideogram-4",
+    ("immagini-scritte", "🔤 Text, posters, logos", ["img-moss-image!", "img-mage-flow-turbo", "img-ideogram-4.6",
         "img-ming-image", "img-ernie-image-turbo", "img-qwen-image-2.1-turbo"]),
     ("immagini-pixel", "🕹 Pixel art & icons", ["Pixel art!"]),
     ("immagini-modifiche", "✏️ Edits & references", ["img-flux2-klein-4b!", "img-minimax-h3-2passi", "img-minimax-h3-image",
@@ -420,6 +420,7 @@ ALTRE = {
     "embeddinggemma-2": ("🧮 EmbeddingGemma 2", "Embeddings for Open WebUI's Knowledge and document search (llama.cpp, not a chat model)", None),
     "img-upscale": ("🔍 Upscale x4 (MoSR/ESRGAN)", "Enlarges an image without redrawing it; called by upscale_image of the Retouch tool", None),
     "img-sfondo": ("✂️ Remove background (BiRefNet lite)", "Cuts out the subject and makes the background transparent; called by remove_background of the Retouch tool", None),
+    "svg-unlimited": ("📐 Unlimited-SVG", "Turns an image (logo, icon, diagram, chart) into SVG code (Baidu, MIT); called by image_to_svg of the Retouch tool", None),
     "img-seedvr2": ("🔬 Fine upscale x2 (SeedVR2 3B)", "Upscales x2 redrawing fine detail (skin, hair, textures), several minutes; called by upscale_image (quality fine) of the Retouch tool", None),
     "audio-sa3-music": ("🎹 Stable Audio 3 small · music", "Instrumental tracks and loops without vocals, up to 120 s (Sounds tool)", None),
     "audio-sa3-sfx": ("💥 Stable Audio 3 small · effects", "Sound effects and ambiences, up to 120 s (Sounds tool)", None),

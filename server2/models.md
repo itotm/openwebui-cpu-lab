@@ -31,7 +31,7 @@ bin/converti-q8.sh                                                           # t
 | `immagini/iris/iris-3b-turbo.safetensors` | the file published by speridlabs | renamed only |
 | LUSTIFY, RealVisXL, WAI-Illustrious, RealArchvis (SDXL) | the published safetensors | no file: used as published (16 bit) |
 
-<!-- generated; files: 233, total 406 GB -->
+<!-- generated; files: 226, total 432 GB -->
 
 ## Chat and language models
 
@@ -41,7 +41,7 @@ bin/converti-q8.sh                                                           # t
 | `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf` | 14.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | a7c5bc715f5f… | `gemma-4-26b-a4b` |
 | `gemma-4-26b-a4b-qat/mmproj-F16.gguf` | 1.19 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | d00f211a7d4f… | `gemma-4-26b-a4b` |
 | `gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf` | 0.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | 7272d97595f0… | `gemma-4-26b-a4b` |
-| `hy-mt2/Hy-MT2-7B-UD-Q4_K_XL.gguf` | 4.78 | HF `unsloth/Hy-MT2-7B-GGUF` | 623ad21017d4… | `hy-mt2-7b` |
+| `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `hy-mt3-30b-a3b` |
 | `inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf` | 17.63 | HF `ggml-org/Inkling-2-Mini-GGUF` | cbdf3fa9dc50… | `inkling-2-mini` |
 | `inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf` | 0.35 | HF `ggml-org/Inkling-2-Mini-GGUF` | 233287272ec5… | `inkling-2-mini` |
 | `lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf` | 5.35 | HF `unsloth/LFM2.5-8B-A1B-GGUF` | ee7c5e925a04… | `lfm2.5-8b-a1b-compiti` |
@@ -49,8 +49,12 @@ bin/converti-q8.sh                                                           # t
 | `qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf` | 0.90 | HF `mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-GGUF` | 284a01871fea… | `qwen3.6-35b-a3b-abliterated` |
 | `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b`, `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b`, `qwen3.6-35b-a3b-documenti` |
+| `qwen4-35b-a3b-gsq/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 15.54 | HF `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` | 6c9edd5ee791… | `qwen4-35b-a3b-gsq` |
+| `qwen4-35b-a3b-gsq/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf` | 21.76 | HF `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` | 537fac733dd3… | `qwen4-35b-a3b-gsq` |
 | `qwen4-35b-a3b/Qwen4-35B-A3B-ik_llama-IQ4_KS.gguf` | 43.01 | HF `ji-farthing/Qwen4-35B-A3B-ik-llama-GGUF` | bec987b852e3… | `qwen4-35b-a3b` |
-| `qwen4-35b-a3b/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen4-35B-A3B-GGUF` | 3805de49141d… | `qwen4-35b-a3b` |
+| `qwen4-35b-a3b/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen4-35B-A3B-GGUF` | 3805de49141d… | `qwen4-35b-a3b`, `qwen4-35b-a3b-gsq` |
+| `unlimited-svg/Unlimited-SVG-Q8_0.gguf` | 3.13 | HF `Xylolabs/Unlimited-SVG-GGUF` | a47f8708d3c2… | `svg-unlimited` |
+| `unlimited-svg/mmproj-Unlimited-SVG-BF16.gguf` | 0.87 | HF `Xylolabs/Unlimited-SVG-GGUF` | b2dbddb377e0… | `svg-unlimited` |
 
 ## Images
 
@@ -67,16 +71,16 @@ bin/converti-q8.sh                                                           # t
 | `ernie-image-turbo/ernie-image-turbo-Q8_0.gguf` | 8.69 | HF `unsloth/ERNIE-Image-Turbo-GGUF` | c90af9c9a2cf… | `img-ernie-image-turbo` |
 | `flux2-klein-4b/Qwen3-4B-Q8_0.gguf` | 4.28 | HF `unsloth/Qwen3-4B-GGUF` | eed555233267… | `img-flux2-klein-4b`, `img-flux2-klein-4b-tae` |
 | `flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf` | 2.46 | HF `unsloth/FLUX.2-klein-4B-GGUF` | d7d4c306c1ad… | `img-flux2-klein-4b`, `img-flux2-klein-4b-tae` |
-| `flux2-klein-4b/flux2-vae.safetensors` | 0.34 | HF `Comfy-Org/Flux-2-Klein-4B` | 868fe7b343cc… | `img-ernie-image-turbo`, `img-flux2-klein-4b`, `img-flux2-klein-9b`, `img-ideogram-4` |
+| `flux2-klein-4b/flux2-vae.safetensors` | 0.34 | HF `Comfy-Org/Flux-2-Klein-4B` | 868fe7b343cc… | `img-ernie-image-turbo`, `img-flux2-klein-4b`, `img-flux2-klein-9b`, `img-ideogram-4.6` |
 | `flux2-klein-9b/Qwen3-8B-Q8_0.gguf` | 8.71 | HF `unsloth/Qwen3-8B-GGUF` | 0cfbf745760f… | `img-flux2-klein-9b`, `img-flux2-klein-9b-tae` |
 | `flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf` | 9.98 | HF `leejet/FLUX.2-klein-9B-GGUF` | 67ca777c7aa2… | `img-flux2-klein-9b`, `img-flux2-klein-9b-tae` |
-| `ideogram-4/ideogram4-Q4_0.gguf` | 5.64 | HF `leejet/ideogram-4-GGUF` | 08431d93824e… | `img-ideogram-4` |
+| `ideogram-4.6/ideogram_4.6-Q4_K_M.gguf` | 5.81 | HF `leejet/Ideogram-4.6-dev-GGUF` | 9eab2ae11245… | `img-ideogram-4.6` |
 | `iris/iris-3b-turbo.safetensors` | 5.98 | HF `speridlabs/iris-3b` | 7148dbba3117… | `img-iris-3b-turbo` |
 | `lora/anima-greg-rutkowski-style.safetensors` | 0.14 | HF `circlestone-labs/Anima-Official-LoRAs` | 3251ae0bf277… | `img-anima-turbo-12b` (Dipinto fantasy epico) |
 | `lora/anima_painterly_v2.safetensors` |  | Civitai modelVersion 2955844 | 4cf69120fe0a… | `img-anima-turbo-12b` (Pittura a olio) |
 | `lora/anima_urasawa_manga.safetensors` |  | Civitai modelVersion 3445857 | b9b696306262… | `img-anima-turbo-12b` (Manga in bianco e nero) |
 | `lora/dmd2_sdxl_4step_lora_fp16.safetensors` | 0.39 | HF `tianweiy/DMD2` | b3d9173815a4… | `img-wai-illustrious`, `img-wai-illustrious` (Cartone animato classico), `img-wai-illustrious` (Pixel art) |
-| `lora/ideogram_4_turbotime_v1.safetensors` | 0.85 | HF `ostris/ideogram_4_turbotime_lora` | e44a95e54b41… | `img-ideogram-4` |
+| `lora/ideogram_4_turbotime_v1.safetensors` | 0.85 | HF `ostris/ideogram_4_turbotime_lora` | e44a95e54b41… | `img-ideogram-4.6` |
 | `lora/il_disney_animation.safetensors` |  | Civitai modelVersion 1416874 | 2764b11c4e03… | `img-wai-illustrious` (Cartone animato classico) |
 | `lora/il_pixel_art.safetensors` |  | Civitai modelVersion 1352325 | b568a22e427b… | `img-wai-illustrious` (Pixel art) |
 | `lora/klein4b_anatomy_fixer.safetensors` |  | Civitai modelVersion 2617474 | e035a00e6679… | `img-flux2-klein-4b` (Ritratto in studio) |
@@ -113,7 +117,7 @@ bin/converti-q8.sh                                                           # t
 | `moss-image/Qwen3.5-9B-Q4_K_M.gguf` | 5.68 | HF `unsloth/Qwen3.5-9B-GGUF` | 03b74727a860… | `img-moss-image` |
 | `moss-image/flux2-vae-small.safetensors` | 0.25 | HF `unsloth/MOSS-Image-SFT-FP8` | c3bdf94dc67e… | `img-moss-image` |
 | `moss-image/tokenizer.json` | 0.02 | HF `unsloth/MOSS-Image-SFT-FP8` | 06b9509352d2… | `img-moss-image` |
-| `qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf` | 8.71 | HF `Qwen/Qwen3-VL-8B-Instruct-GGUF` | 0d264b394118… | `img-ideogram-4`, `img-qwen-image-2.1-texfix`, `img-qwen-image-2.1-turbo`, `img-qwen-image-2.1-turbo-tae` |
+| `qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf` | 8.71 | HF `Qwen/Qwen3-VL-8B-Instruct-GGUF` | 0d264b394118… | `img-ideogram-4.6`, `img-qwen-image-2.1-texfix`, `img-qwen-image-2.1-turbo`, `img-qwen-image-2.1-turbo-tae` |
 | `qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf` |  | local: converted or derived |  | `img-qwen-image-2.1-texfix`, `img-qwen-image-2.1-turbo`, `img-qwen-image-2.1-turbo-tae` |
 | `qwen-image-2.1-turbo/qwen_image_2.1_turbo_bf16.safetensors` | 14.23 | HF `Comfy-Org/Qwen-Image-2.1` | 8b74237a7f50… | `(source of a local conversion)` |
 | `qwen-image-2.1-turbo/qwen_image_2.1_vae_bf16.safetensors` | 0.68 | HF `Comfy-Org/Qwen-Image-2.1` | bb21f7473051… | `img-qwen-image-2.1-turbo` |
@@ -150,17 +154,12 @@ bin/converti-q8.sh                                                           # t
 | `acestep/acestep-5Hz-lm-4B-Q6_K.gguf` | 3.44 | HF `Serveurperso/ACE-Step-1.5-GGUF` | d39b8b5070fa… | `(ace-server)` |
 | `acestep/acestep-v15-base-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 942ec6a7bc11… | `(ace-server)` |
 | `acestep/acestep-v15-sft-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 2531bb61b9e5… | `(ace-server)` |
-| `acestep/acestep-v15-sft-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 17f1984e48aa… | `(ace-server)` |
 | `acestep/acestep-v15-sftturbo50-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 3fab14cf0d8e… | `(ace-server)` |
 | `acestep/acestep-v15-turbo-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 55b4d8514850… | `(ace-server)` |
-| `acestep/acestep-v15-turbo-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 288f708a61cf… | `(ace-server)` |
 | `acestep/acestep-v15-xl-base-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 13b08ac84e0c… | `(ace-server)` |
 | `acestep/acestep-v15-xl-sft-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | fa144d3ea8a8… | `(ace-server)` |
-| `acestep/acestep-v15-xl-sft-Q8_0.gguf` | 5.31 | HF `Serveurperso/ACE-Step-1.5-GGUF` | d7b06fadab21… | `(ace-server)` |
 | `acestep/acestep-v15-xl-sftturbo50-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 7f7619d78037… | `(ace-server)` |
-| `acestep/acestep-v15-xl-sftturbo50-Q8_0.gguf` | 5.31 | HF `Serveurperso/ACE-Step-1.5-GGUF` | ec6bef50f2ae… | `(ace-server)` |
 | `acestep/acestep-v15-xl-turbo-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 475e60e8644b… | `(ace-server)` |
-| `acestep/acestep-v15-xl-turbo-Q8_0.gguf` | 5.31 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 4f1044fb6463… | `(ace-server)` |
 | `acestep/vae-BF16.gguf` | 0.34 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 0599862ac5d1… | `(ace-server)` |
 | `adapters/` (XL concept sliders) | 0.74 | HF `Xanthius/Ace-Step-1.5-XL-Concept-Sliders` | 19 files | `(ace-server)` |
 | `adapters/` (genre LoRA) | 3.07 | 24 HF repositories (see models.tsv) | 72 files | `(ace-server)` |
@@ -168,19 +167,13 @@ bin/converti-q8.sh                                                           # t
 | `midashenglm-gen/midashenglm-gen-q8_0.gguf` | 3.38 | HF `audio-cpp/audio.cpp-gguf` | 1b0ec63a3e1c… | `audio-midasheng` |
 | `moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf` | 4.00 | HF `audio-cpp/audio.cpp-gguf` | 99feab80176e… | `audio-moss-sfx` |
 | `sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-medium-GGUF` | 8482cc42559f… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-medium-dit-1.5B-v1.0-F16.gguf` | 2.91 | HF `thepatch/stable-audio-3-medium-GGUF` | 3f49edcbc724… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-medium-dit-1.5B-v1.0-Q4_K_M.gguf` | 1.01 | HF `thepatch/stable-audio-3-medium-GGUF` | eb91cce41996… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-medium-same-l-v1.0-F32.gguf` | 3.41 | HF `thepatch/stable-audio-3-medium-GGUF` | b539b988d722… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-medium-same-l-v1.0-Q4_K_M.gguf` | 0.60 | HF `thepatch/stable-audio-3-medium-GGUF` | b2a39c6113ae… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-small-music-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-small-music-GGUF` | b9c24f2617a9… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-music-dit-0.5B-v1.0-F16.gguf` | 0.92 | HF `thepatch/stable-audio-3-small-music-GGUF` | d00baebc5ed8… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-small-music-dit-0.5B-v1.0-Q4_K_M.gguf` | 0.33 | HF `thepatch/stable-audio-3-small-music-GGUF` | 0efe300deccc… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-music-same-s-v1.0-F32.gguf` | 0.43 | HF `thepatch/stable-audio-3-small-music-GGUF` | 1a770d1648ab… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-small-music-same-s-v1.0-Q4_K_M.gguf` | 0.08 | HF `thepatch/stable-audio-3-small-music-GGUF` | 9f4a9da93c0c… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-small-sfx-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | c4f253c47d8f… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-F16.gguf` | 0.92 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | 5927385381d7… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-Q4_K_M.gguf` | 0.32 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | 09eaa89a98d2… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-sfx-same-s-v1.0-F32.gguf` | 0.43 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | 6868bc2b7c4e… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-small-sfx-same-s-v1.0-Q4_K_M.gguf` | 0.08 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | b1f75f772657… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/t5gemma-b-b-ul2-encoder-0.3B-v1.0-F16.gguf` | 0.56 | HF `thepatch/t5gemma-b-b-ul2-GGUF` | 26d7da5bdbe7… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/t5gemma-b-b-ul2-v1.0-vocab.gguf` | 0.01 | HF `thepatch/t5gemma-b-b-ul2-GGUF` | d58ef7556878… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |

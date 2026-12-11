@@ -54,8 +54,8 @@ Source in [openwebui/tools/](openwebui/tools/README.md):
 
 | Tool | Version | What it does |
 | --- | --- | --- |
-| 🎨 Images ([immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py)) | 0.9.13 | generate and edit; model chosen by name in the message (read from the message itself if the chat model does not pass it), menu pick, kind, or default; 20 styles named by genre (LoRA + prompt) with Italian and English synonyms |
-| 🪄 Retouch ([ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)) | 0.9.13 | upscale, remove background, repair faces in photos, convert icons, logos, charts and diagrams to SVG; same code as Images, written by [ritocchi.py](openwebui/admin/ritocchi.py) with the other two methods private |
+| 🎨 Images ([immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py)) | 0.9.14 | generate and edit; model chosen by name in the message (read from the message itself if the chat model does not pass it), menu pick, kind, or default; 20 styles named by genre (LoRA + prompt) with Italian and English synonyms; a style or model picked by the user changes only on an explicit request |
+| 🪄 Retouch ([ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)) | 0.9.14 | upscale, remove background, repair faces in photos, convert icons, logos, charts and diagrams to SVG; same code as Images, written by [ritocchi.py](openwebui/admin/ritocchi.py) with the other two methods private |
 | Music ([musica_acestep.py](openwebui/tools/musica_acestep.py)) | 0.9.1 | songs with ACE-Step (variants, LoRA styles, remix, cover, repaint, extend), track separation |
 | Sounds ([suoni_stable_audio.py](openwebui/tools/suoni_stable_audio.py)) | 0.6.2 | sound effects and short music (Stable Audio 3, MOSS-SoundEffect, Magenta RT3, MiDashengLM-Gen) |
 | Video ([video_sdcpp.py](openwebui/tools/video_sdcpp.py)) | 0.3.1 | short clips (MiniMax-H3, LTX-2.3), audio added for mute models |

@@ -1,7 +1,7 @@
 """
 title: 🎨 Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool).
-version: 0.8.3
+version: 0.8.8
 """
 
 # Tool per Open WebUI (scritto sulla 0.13.4, chiamata degli strumenti "Native").
@@ -32,9 +32,9 @@ version: 0.8.3
 #   3. GET  /sdcpp/v1/jobs/{id}     -> progress.stage / completed / total + anteprima, fino a "completed"
 #   4. il PNG viene salvato nei file di Open WebUI e allegato al messaggio come fa lo strumento di serie
 #
-# Ingrandimento: POST /sdcpp/v1/upscale, che è sincrona (risponde a lavoro finito, senza lavoro da
-# seguire e senza annullamento); l'avanzamento è il tempo trascorso più, se sd-server le scrive nel
-# log, la percentuale dei tasselli elaborati.
+# Ingrandimento x4: lavoro DGL (POST /sdcpp/v1/dgl/jobs, load_upscaler + upscale) seguito come una
+# generazione, con i tasselli nella riga di stato e l'annullamento; il percorso del modello viene da
+# /sdapi/v1/upscalers.
 #
 # Le immagini di partenza si trovano come fa edit_image di serie (tools/builtin.py e
 # routers/images.py load_url_image): URL "/api/v1/files/<id>/content", id di un file, data URL,
@@ -47,6 +47,7 @@ version: 0.8.3
 
 import asyncio
 import base64
+import hashlib
 import io
 import json
 import math
@@ -68,6 +69,8 @@ _FASI = {
     "vae_encode": "codifica",
     "vae_decode": "decodifica dell'immagine",
     "upscaling": "ingrandimento",
+    "loading": "caricamento del modello",
+    "tiling": "tasselli",
     "adetailer": "ritocco",
     "encoding": "salvataggio del PNG",
 }
@@ -87,6 +90,14 @@ _MAX_ERRORI_POLLING = 5
 # Menu «🖌 Stile» dell'utente: l'elenco lo scrive owui/icone.py dagli stili di voci_en.py (solo quelli con i file LoRA).
 _NESSUNO_STILE = "nessuno · lo stile del modello scelto"
 _OPZIONI_STILE = [_NESSUNO_STILE] + ['Pittura a olio · impressionismo', 'Dipinto fantasy epico · pittura fantasy', 'Manga in bianco e nero · retini, Urasawa', 'Acquerello · dipinto leggero', 'Ritratto in studio · pelle realistica', 'Illustrazione fantasy · fantasy, concept art', 'Fumetto belga alla Tintin · linea chiara', 'Fumetto francese · alla Giubbe Blu', 'Foto realistica · foto di tutti i giorni', "Film Technicolor · film d'epoca a colori", 'Foto su pellicola 35mm · paesaggi, natura', 'Scena da film · fotogramma', 'Fumetto americano vintage · anni 50-60', 'Fumetto alla Manara · Milo Manara', 'Fumetto alla Pratt · Corto Maltese', 'Animazione 3D · stile Pixar', 'Cartone animato classico · Disney 2D', 'Pixel art · videogioco retrò']
+# Ingrandimento x4: programma DGL per i modelli ESRGAN e MoSR (dgl-templates/esrgan). L'immagine arriva in "upload".
+_DGL_INGRANDIMENTO = """# version: 0.0.0
+fn main(upload) {
+    out = upscale(load_upscaler(@MODELLO@), image::decode(upload, channels = 3))
+    return image::encode(out, format = "png", metadata = "")
+}
+"""
+
 # Ingrandimento fine: programma DGL di SeedVR2 3B per sd-server (docs/dgl/seedvr2/seedvr2-3b-image-upscale.dgl ridotto a
 # un fotogramma senza finestre; controllato con sd-cli -M dgl --check). L'immagine arriva come PNG in "upload"
 # (input con nome, PR #2508); l'uscita è un PNG senza metadati (altrimenti dentro ci finirebbe tutto il programma).
@@ -132,6 +143,7 @@ _TESTI = {
         "fallita": "Immagine non generata",
         "messaggio": (
             "The image is already visible in chat, with the generation times in the status line above it. "
+            "Request complete: do not call again unless the user asked for several images. "
             "Reply briefly; do not create links or markdown images."
         ),
     },
@@ -143,6 +155,7 @@ _TESTI = {
         "fallita": "Immagine non modificata",
         "messaggio": (
             "The edited image is already visible in chat, with the editing times in the status line above it. "
+            "Request complete: do not call again unless the user asked for several images. "
             "Reply briefly; do not create links or markdown images."
         ),
     },
@@ -406,6 +419,117 @@ def _ritaglia(immagine, maschera: bytes):
     return uscita.getvalue(), quota
 
 
+def _tela_svg(immagine) -> bytes:
+    """PNG 2048×2048 come lo vuole Unlimited-SVG: trasparenza su bianco, proporzioni tenute, bordi grigi (127)."""
+    from PIL import Image, ImageOps
+
+    rgba = immagine.convert("RGBA")
+    bianca = Image.new("RGB", rgba.size, (255, 255, 255))
+    bianca.paste(rgba, mask=rgba.getchannel("A"))
+    uscita = io.BytesIO()
+    ImageOps.pad(bianca, (2048, 2048), method=Image.Resampling.BICUBIC, color=(127, 127, 127)).save(uscita, format="PNG")
+    return uscita.getvalue()
+
+
+def _in_ciclo(testo: str) -> bool:
+    """Vero se il modello sta ripetendo lo stesso pezzo di codice (gli ultimi 160 caratteri 12 volte negli ultimi 8000)."""
+    return len(testo) > 8000 and testo[-8000:].count(testo[-160:]) >= 12
+
+
+_SVG_FATTI = {}  # id della risposta -> impronte delle immagini già convertite: una conversione per immagine a ogni richiesta
+
+
+def _attributi_unici(codice: str) -> str:
+    """Tiene solo il primo di ogni attributo ripetuto nello stesso elemento: in XML è un errore che annulla tutto il disegno."""
+    def elemento(m):
+        visti = set()
+
+        def attributo(a):
+            doppio = a.group(1) in visti
+            visti.add(a.group(1))
+            return "" if doppio else a.group(0)
+
+        return re.sub(r"""\s+([\w:.-]+)\s*=\s*("[^"]*"|'[^']*')""", attributo, m.group(0))
+
+    return re.sub(r"""<[A-Za-z][^\s<>/]*(?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))+""", elemento, codice)
+
+
+def _svg_pulito(testo: str, larghezza: int, altezza: int):
+    """(codice SVG, completo, numero di elementi) dalla risposta di Unlimited-SVG, ritagliato sulle proporzioni dell'immagine.
+    Un codice interrotto si chiude all'ultimo elemento finito. Niente script, HTML dentro l'SVG né collegamenti esterni."""
+    import xml.etree.ElementTree as ET
+
+    inizio = testo.find("<svg")
+    if inizio < 0:
+        raise ErroreImmagine("il modello non ha scritto codice SVG per questa immagine.")
+    fine = testo.rfind("</svg>")
+    completo = fine > inizio
+    codice = testo[inizio : fine + 6] if completo else testo[inizio : testo.rfind(">") + 1]
+    codice = re.sub(r"&(?!#?\w+;)", "&amp;", codice)
+    if re.search(r"<!(DOCTYPE|ENTITY)", codice, re.I):
+        raise ErroreImmagine("il codice SVG contiene dichiarazioni non ammesse.")
+    apertura = codice[: codice.find(">") + 1]
+    if "xmlns=" not in apertura:
+        codice = codice.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+    if "xlink:" in codice and "xmlns:xlink" not in apertura:
+        codice = codice.replace("<svg", '<svg xmlns:xlink="http://www.w3.org/1999/xlink"', 1)
+    if not completo:
+        aperti = []
+        for chiude, nome, vuoto in re.findall(r"<(/?)([A-Za-z][\w:.-]*)[^<>]*?(/?)>", codice):
+            if chiude:
+                while aperti and aperti.pop() != nome:
+                    pass
+            elif not vuoto:
+                aperti.append(nome)
+        codice += "".join(f"</{nome}>" for nome in reversed(aperti))
+    try:
+        radice = ET.fromstring(_attributi_unici(codice))
+    except ET.ParseError as errore:
+        raise ErroreImmagine(f"il codice SVG scritto dal modello non è valido ({errore}).") from None
+    vietati = {"script", "foreignObject", "iframe", "object", "embed"}
+    for padre in list(radice.iter()):
+        for figlio in list(padre):
+            if str(figlio.tag).rsplit("}", 1)[-1] in vietati:
+                padre.remove(figlio)
+        for attributo in list(padre.attrib):
+            nome, valore = attributo.rsplit("}", 1)[-1].lower(), padre.attrib[attributo].strip().lower()
+            if nome.startswith("on") or (nome == "href" and not valore.startswith(("#", "data:image/"))):
+                del padre.attrib[attributo]
+    # la tela è quadrata: si tiene solo la fascia con l'immagine
+    numeri = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", radice.get("viewBox") or "")]
+    if len(numeri) != 4:
+        lati = [float(m.group(0)) if (m := re.match(r"\d+(?:\.\d+)?", radice.get(k) or "")) else 1024.0 for k in ("width", "height")]
+        numeri = [0.0, 0.0, *lati]
+    x, y, w, h = numeri
+    if w > 0 and abs(w - h) < 0.01 * w:
+        nuova_w, nuova_h = (w, w * altezza / larghezza) if larghezza >= altezza else (h * larghezza / altezza, h)
+        x, y, w, h = x + (w - nuova_w) / 2, y + (h - nuova_h) / 2, nuova_w, nuova_h
+    radice.set("viewBox", " ".join(f"{n:g}" for n in (round(x, 2), round(y, 2), round(w, 2), round(h, 2))))
+    radice.set("width", f"{w:.0f}")
+    radice.set("height", f"{h:.0f}")
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+    elementi = sum(1 for _ in radice.iter()) - 1
+    if elementi < 1:
+        raise ErroreImmagine("il modello ha scritto un SVG vuoto.")
+    return ET.tostring(radice, encoding="unicode"), completo, elementi
+
+
+def _pannello_svg(codice: str, nome: str) -> str:
+    """Pagina dell'embed: anteprima (come immagine, quindi senza script) e pulsante per scaricare il file."""
+    dati = base64.b64encode(codice.encode("utf-8")).decode("ascii")
+    peso = max(1, round(len(codice.encode("utf-8")) / 1024))
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{{color-scheme:light dark}}body{{margin:0;padding:10px;font:14px system-ui,sans-serif;background:transparent}}
+img{{display:block;max-width:100%;max-height:520px;margin:0 0 10px;border-radius:8px;background:
+repeating-conic-gradient(#8883 0 25%,#fff3 0 50%) 0 0/16px 16px}}
+a{{display:inline-block;padding:6px 12px;border:1px solid #8886;border-radius:8px;text-decoration:none;color:inherit}}
+small{{opacity:.65}}</style></head><body><img alt="{nome}" src="data:image/svg+xml;base64,{dati}">
+<a download="{nome}" href="data:image/svg+xml;base64,{dati}">🖼️ {nome} <small>{peso} KB</small></a>
+<script>const m=()=>parent.postMessage({{type:"iframe:height",height:Math.ceil(document.body.getBoundingClientRect().height)+4}},"*");
+addEventListener("load",m);new ResizeObserver(m).observe(document.body)</script></body></html>"""
+
+
 class Tools:
     class Valves(BaseModel):
         anteprima: str = Field(title="👀 Anteprima", 
@@ -498,6 +622,14 @@ class Tools:
             default=0.6,
             description="Area massima (in megapixel) dell'immagine da ingrandire con SeedVR2: oltre, prima la si riduce. SeedVR2 lavora all'area d'uscita (×2 per lato, 4 volte i pixel): 0.6 ≈ 775×775 → 1550×1550. 0 = nessun limite.",
         )
+        modello_svg: str = Field(title="📐 Voce che crea gli SVG", 
+            default="svg-unlimited",
+            description="Voce di llama-swap che trasforma un'immagine in SVG (Unlimited-SVG: llama-server, immagine e testo ' SVG:').",
+        )
+        token_svg: int = Field(title="📏 Lunghezza massima di un SVG (token)", 
+            default=12000,
+            description="Lunghezza massima del codice SVG in token (al massimo circa 30000): oltre, il disegno si chiude all'ultimo elemento finito. I disegni complessi ne usano molti e il tempo cresce con i token.",
+        )
         poll_interval: float = Field(title="🔁 Intervallo di controllo", default=1.0, description="Ogni quanti secondi chiedere a sd-server lo stato del lavoro.")
         status_interval: float = Field(title="📣 Intervallo della riga di stato", default=5.0, description="Ogni quanti secondi aggiornare la riga di stato anche se la fase non cambia.")
         timeout: int = Field(title="⏳ Tempo massimo", default=3600, description="Tempo massimo in secondi per un'immagine (caricamento compreso); oltre, il lavoro viene annullato.")
@@ -541,6 +673,7 @@ class Tools:
         __chat_id__=None,
         __message_id__=None,
         __metadata__=None,
+        __messages__=None,
     ) -> str:
         """Create an image (CPU, about a minute; call once per image).
 
@@ -548,11 +681,21 @@ class Tools:
         :param size: Only if asked: "16:9", "portrait", "large", "1536x1024"...
         :param kind: Only if asked: photo, anime, architecture, text (posters), sticker, explicit.
         :param style: Only if a look is asked: the closest name among Pittura a olio, Dipinto fantasy epico, Manga in bianco e nero, Acquerello, Ritratto in studio, Illustrazione fantasy, Fumetto belga alla Tintin, Fumetto francese, Foto realistica, Film Technicolor, Foto su pellicola 35mm, Scena da film, Fumetto americano vintage, Fumetto alla Manara, Fumetto alla Pratt, Animazione 3D, Cartone animato classico, Pixel art.
-        :param model: Only if the user names an image model.
+        :param model: The image model if the user names one, as written: "Ideogram 4.6", "Z-Image"... (installed here).
         """
+        model = str(model or "").strip() or await self._modello_nel_messaggio(__messages__)
+        messaggio = None
+        if self._modello_chiesto(__metadata__) or self._stile_preferito(__user__):
+            # l'utente ha scelto: vale «stile X» del messaggio, o lo stile del modello di chat se è scritto anche lì
+            messaggio = self._ultimo_messaggio(__messages__)
+            esplicito = self._stile_esplicito(messaggio)
+            if esplicito:
+                style = esplicito[0]
+            elif not self._stile_scritto(self._stile_per_nome(style), messaggio):
+                style = ""
         return await self._crea(
             False, prompt, size, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-            size, size, kind, model, style,
+            size, size, kind, model, style, messaggio,
         )
 
     async def edit_image(
@@ -567,7 +710,7 @@ class Tools:
         __message_id__=None,
         __metadata__=None,
     ) -> str:
-        """Edit images of the chat with a text prompt: add, remove, restyle, combine (call once per edit).
+        """Edit images of the chat with a text prompt: add, remove, combine (call once per edit). To redo a generated image in another style use generate_image.
 
         :param prompt: The change to make.
         :param image_urls: Image "url"s exactly as in the chat; [] = the latest image.
@@ -633,33 +776,28 @@ class Tools:
             async with aiohttp.ClientSession(timeout=tempi_http, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
                 # 1. Avvio di sd-server (llama-swap lo avvia alla prima richiesta)
                 try:
-                    capacita, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, "Ingrandimento", segnaposto)
+                    _, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, "Ingrandimento", segnaposto)
                 except ErroreImmagine as errore:
                     if dalla_valvola:
                         raise ErroreImmagine(
                             f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_ingrandimento)"
                         ) from None
                     raise
-                upscaler = self._scegli_upscaler(capacita, alias)
+                upscaler, percorso = self._scegli_upscaler(await self._json(sessione, "GET", f"{radice}/sdapi/v1/upscalers"), alias)
 
-                # 2. Ingrandimento (una sola richiesta, che risponde a lavoro finito)
+                # 2. Ingrandimento (lavoro DGL)
                 corpo = {
-                    "image": base64.b64encode(png_partenza).decode("ascii"),
-                    "repeats": 1,
-                    "output_format": "png",
+                    "source": _DGL_INGRANDIMENTO.replace("@MODELLO@", json.dumps(percorso, ensure_ascii=False)),
+                    "inputs": {"upload": {"type": "bytes", "value": base64.b64encode(png_partenza).decode("ascii")}},
                 }
-                if upscaler:
-                    corpo["upscaler"] = upscaler
-                etichetta = f"{alias}, {larghezza0}×{altezza0}"
-                risposta, secondi = await self._ingrandisci(sessione, base, radice, corpo, etichetta, inizio, scadenza, stato)
+                png, fasi = await self._lavoro_dgl(
+                    sessione, radice, corpo, alias, f"{larghezza0}×{altezza0}", inizio, scadenza, stato, "Ingrandimento"
+                )
+                secondi = sum(fasi.values())
 
-            png = base64.b64decode((((risposta.get("images") or [{}])[0]) or {}).get("b64_json") or "")
-            if not png:
-                raise ErroreImmagine("sd-server ha finito l'ingrandimento ma non ha restituito l'immagine.")
-            upscaler = str(risposta.get("upscaler") or upscaler or "")
             ingrandita = await asyncio.to_thread(_apri_immagine, png)
             larghezza, altezza = ingrandita.size
-            fattore = float(risposta.get("scale") or 0) or round(larghezza / larghezza0, 2)
+            fattore = round(larghezza / larghezza0, 2)
             nota_fattore = ""
 
             # 3. Fattore chiesto più piccolo di quello del modello: si riduce il risultato
@@ -820,6 +958,146 @@ class Tools:
         await stato(f"Sfondo non tolto ({alias}): {messaggio}", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
+    async def _image_to_svg(
+        self,
+        image_url: str = "",
+        photo: bool = False,
+        other_version: bool = False,
+        __request__=None,
+        __user__=None,
+        __event_emitter__=None,
+        __chat_id__=None,
+        __message_id__=None,
+        __metadata__=None,
+    ):
+        """Convert an image (logo, icon, diagram, chart) into an SVG vector file.
+
+        :param image_url: Image "url" from the chat; empty = the latest.
+        :param photo: true only for photos and paintings.
+        :param other_version: true only if the user wants a different drawing of an image already converted.
+        """
+        v = self.valves
+        inizio = time.monotonic()
+        alias = str(v.modello_svg or "").strip() or "svg-unlimited"
+        stato, _ = self._emettitori(__event_emitter__)
+        try:
+            utente = self._utente(__user__)
+            base, chiave, _, _ = await self._risolvi_modello(__request__, utente, __metadata__)
+            intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
+            radice = f"{base}/upstream/{quote(alias, safe='')}"
+            sorgenti, nota_immagini = await self._immagini_di_partenza(
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "trasformare in SVG"
+            )
+            larghezza, altezza = sorgenti[0].size
+            impronta = hashlib.sha256(sorgenti[0].tobytes()).hexdigest()
+            fatte = _SVG_FATTI.setdefault(__message_id__, set()) if __message_id__ else set()
+            if impronta in fatte:
+                return json.dumps({"status": "already_done", "message": "The requested drawing is now in the chat. Say so in one short sentence; call no more tools."})
+            tela = await asyncio.to_thread(_tela_svg, sorgenti[0])
+            corpo = {
+                "messages": [{"role": "user", "content": [
+                    {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(tela).decode("ascii")}},
+                    {"type": "text", "text": " SVG:"},
+                ]}],
+                "temperature": 0.6 if photo else 0.3 if other_version else 0.0,
+                "cache_prompt": False,
+                "max_tokens": max(500, min(30000, int(v.token_svg))),
+                "stream": True,
+            }
+            codice, token, lettura, fermato = "", 0, None, ""
+            tempi_http = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.timeout_caricamento)))
+            async with aiohttp.ClientSession(timeout=tempi_http, headers=intestazioni) as sessione:
+                avvio = time.monotonic()
+                richiesta = asyncio.ensure_future(self._json(sessione, "GET", f"{radice}/health"))
+                caricamento = None
+                done, _ = await asyncio.wait({richiesta}, timeout=1.5)
+                while richiesta not in done:
+                    await stato(f"SVG ({alias}) · caricamento del modello · {_durata(time.monotonic() - avvio)}")
+                    done, _ = await asyncio.wait({richiesta}, timeout=2)
+                    caricamento = time.monotonic() - avvio
+                try:
+                    richiesta.result()
+                except ErroreImmagine as errore:
+                    raise ErroreImmagine(f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_svg)") from None
+                calcolo = time.monotonic()
+
+                async def attesa():
+                    while True:
+                        if not token:
+                            await stato(f"SVG ({larghezza}×{altezza}) · lettura dell'immagine · {_durata(time.monotonic() - calcolo)}")
+                        else:
+                            await stato(f"SVG ({larghezza}×{altezza}) · scrittura del codice · {token} token · {_durata(time.monotonic() - calcolo)}")
+                        await asyncio.sleep(max(1.0, float(v.status_interval) / 2))
+
+                avviso = asyncio.ensure_future(attesa())
+                try:
+                    async with sessione.post(f"{radice}/v1/chat/completions", json=corpo) as risposta:
+                        if risposta.status >= 400:
+                            raise ErroreImmagine(f"llama-server ha risposto HTTP {risposta.status}: {(await risposta.text())[:200]}")
+                        async for riga in risposta.content:
+                            riga = riga.decode("utf-8", "replace").strip()
+                            if not riga.startswith("data:") or riga == "data: [DONE]":
+                                continue
+                            dati = json.loads(riga[5:])
+                            if dati.get("error"):
+                                raise ErroreImmagine(f"llama-server: {str(dati['error'])[:200]}")
+                            pezzo = (((dati.get("choices") or [{}])[0].get("delta")) or {}).get("content") or ""
+                            if not pezzo:
+                                continue
+                            if lettura is None:
+                                lettura = time.monotonic() - calcolo
+                            codice += pezzo
+                            token += 1
+                            if "</svg>" in codice[-60:]:
+                                break
+                            if token % 50 == 0 and _in_ciclo(codice):
+                                fermato = "the model started repeating itself, the drawing was closed there"
+                                break
+                            if time.monotonic() - inizio > max(60, int(v.timeout)):
+                                fermato = "time limit reached, the drawing was closed there"
+                                break
+                except aiohttp.ClientError as errore:
+                    raise ErroreImmagine(f"llama-swap non raggiungibile ({type(errore).__name__}: {errore})") from None
+                finally:
+                    avviso.cancel()
+                secondi = time.monotonic() - calcolo
+            svg, completo, elementi = await asyncio.to_thread(_svg_pulito, codice, larghezza, altezza)
+            if not completo and not fermato:
+                fermato = f"the code reached the limit of {corpo['max_tokens']} tokens, the drawing was closed there"
+            nome = time.strftime("disegno-%Y%m%d-%H%M%S.svg")
+            totale = time.monotonic() - inizio
+            parti = [
+                f"{elementi} elementi, {token} token",
+                "modello già caricato" if caricamento is None else f"caricamento {_durata(caricamento)}",
+                f"lettura dell'immagine {_durata(lettura or 0)}",
+                f"scrittura {_durata(secondi - (lettura or 0))}",
+            ]
+            await stato(f"SVG pronto in {_durata(totale)} · " + " · ".join(parti) + ("" if completo else " · ⚠ incompleto"), finito=True)
+            fatte.add(impronta)
+            while len(_SVG_FATTI) > 200:
+                _SVG_FATTI.pop(next(iter(_SVG_FATTI)))
+            note = [n for n in (nota_immagini, fermato) if n]
+            contesto = {
+                "status": "success",
+                "message": "The SVG preview with its download button is already visible in chat. Request complete: do not call again. Reply briefly; do not write the SVG code.",
+                "file": nome,
+                "elements": elementi,
+                **({"note": "; ".join(note)} if note else {}),
+                "times_seconds": {"total": round(totale, 1), "model_load": round(caricamento or 0.0, 1)},
+            }
+            from fastapi.responses import HTMLResponse
+
+            return HTMLResponse(content=_pannello_svg(svg, nome), headers={"Content-Disposition": "inline"}), json.dumps(contesto, ensure_ascii=False)
+        except ErroreImmagine as errore:
+            messaggio = str(errore)
+        except asyncio.CancelledError:
+            await stato(f"SVG interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            raise
+        except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
+            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
+        await stato(f"SVG non creato ({alias}): {messaggio}", finito=True)
+        return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
+
     async def _ingrandimento_fine(self, image_url, scale, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__) -> str:
         """upscale_image(quality="fine"): ×2 con SeedVR2 3B, lavoro DGL su sd-server seguito come una generazione."""
         v = self.valves
@@ -865,17 +1143,7 @@ class Tools:
                     _, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, "Ingrandimento fine", segnaposto)
                 except ErroreImmagine as errore:
                     raise ErroreImmagine(f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_fine)") from None
-                lavoro = await self._json(sessione, "POST", f"{radice}/sdcpp/v1/dgl/jobs", corpo)
-                id_lavoro = str(lavoro.get("id") or "")
-                if not id_lavoro:
-                    raise ErroreImmagine(f"sd-server non ha accettato il lavoro DGL: {json.dumps(lavoro)[:300]}")
-                finale, fasi, _ = await self._segui(
-                    sessione, radice, id_lavoro, alias, etichetta, inizio, scadenza, stato, None, "Ingrandimento fine"
-                )
-            media = ((finale.get("result") or {}).get("media") or [{}])[0] or {}
-            png = base64.b64decode(media.get("b64_json") or "")
-            if not png:
-                raise ErroreImmagine("sd-server ha finito il lavoro DGL ma non ha restituito l'immagine.")
+                png, fasi = await self._lavoro_dgl(sessione, radice, corpo, alias, etichetta, inizio, scadenza, stato, "Ingrandimento fine")
             ingrandita = await asyncio.to_thread(_apri_immagine, png)
             larghezza, altezza = ingrandita.size
             immagini, files = await self._salva(
@@ -922,7 +1190,7 @@ class Tools:
     # ------------------------------------------------------------------
     async def _crea(
         self, modifica: bool, prompt, size, image_urls, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-        aspect_ratio="", resolution="", kind="", model="", style="",
+        aspect_ratio="", resolution="", kind="", model="", style="", messaggio=None,
     ) -> str:
         v = self.valves
         testi = _TESTI[bool(modifica)]
@@ -948,7 +1216,7 @@ class Tools:
                 # stile chiesto per nome (nel prompt o nel menu «🖌 Stile»): può cambiare il modello
                 stile = self._stile_per_nome(style) if str(style or "").strip() else None
                 if not stile:
-                    stile, prompt = self._stile_chiesto(prompt, __user__)
+                    stile, prompt = self._stile_chiesto(prompt, __user__, messaggio)
                 if stile:
                     alias, nota_stile = self._alias_con_stile(stile, alias, bool(self._modello_chiesto(__metadata__)))
             if modifica:
@@ -1211,9 +1479,9 @@ class Tools:
             url = f"/api/v1/files/{scritto_male.group(1)}/content"
         if url.startswith("/") and not url.startswith("/api/v1/files/"):
             # Percorso di un file nel terminale collegato alla chat (tools/builtin.py, edit_image)
-            from open_webui.utils.terminals import get_terminal_file
+            from open_webui.utils.machines import get_machine_file
 
-            dati = await get_terminal_file(request, utente, metadata or {}, url, max_bytes=50 * 1024 * 1024)
+            dati = await get_machine_file(request, utente, metadata or {}, url, max_bytes=50 * 1024 * 1024)
         else:
             # Data URL, URL web (con i controlli di Open WebUI), "/api/v1/files/<id>/content" o id del file:
             # load_url_image (routers/images.py) restituisce un data URL, oppure il testo com'era se non trova nulla
@@ -1445,12 +1713,54 @@ class Tools:
                 return next(s for s in stili if s[0] == primi[0])
         return None
 
-    def _stile_chiesto(self, prompt: str, __user__):
+    # Sinonimi generici, o che possono essere il soggetto dell'immagine: senza la parola «stile» non cambiano la scelta
+    # dell'utente. Nella forma di _piatto; da rivedere quando si aggiungono sinonimi (voci_en.SINONIMI_STILI).
+    _GENERICI = {
+        "fumetto", "comic", "comics", "comic book", "supereroi", "manga", "cartoon", "cartoni animati", "olio", "quadro",
+        "ritratto", "portrait", "pixel", "pellicola", "fotogramma", "cinematic", "concept art", "rinascimento",
+        "rinascimentale", "raffaello", "tintin", "corto maltese", "impressionismo", "chiaroscuro", "foto vera",
+    }
+
+    def _forme(self, stile) -> list:
+        """Nome e sinonimi dello stile, nella forma di _piatto."""
+        return [f for f in (self._piatto(x) for x in [stile[0]] + self._sinonimi.get(stile[0], [])) if f]
+
+    def _stile_scritto(self, stile, messaggio: str) -> bool:
+        """Vero se il nome dello stile o un suo sinonimo non generico è nel messaggio dell'utente, a parole intere."""
+        testo = f" {self._piatto(messaggio)} "
+        return bool(stile) and any(f not in self._GENERICI and f" {f} " in testo for f in self._forme(stile))
+
+    def _stile_esplicito(self, messaggio: str):
+        """Lo stile chiesto nel messaggio con «stile X», «nello stile di X» o «X style» (X anche generico), o None.
+        Vince la forma più lunga: «stile fumetto francese» batte «stile fumetto»."""
+        testo = self._piatto(messaggio)
+        trovati = []
+        for stile in self._stili():
+            for f in self._forme(stile):
+                x = re.escape(f)
+                if re.search(
+                    r"(?<!\bnon )(?<!\bnon in )(?<!\bnon nello )(?<!\bsenza )\b(?:stile|style) "
+                    r"(?:(?:di|da|del|della|dei|un|uno|una|il|lo|la|the|of|a|alla|foto) )*" + x + r"(?= |$)"
+                    r"|(?:^| )" + x + r" style\b", testo
+                ):
+                    trovati.append((len(f), stile))
+        return max(trovati, key=lambda t: t[0])[1] if trovati else None
+
+    def _stile_preferito(self, __user__):
+        """Lo stile scelto nella preferenza «🖌 Stile» dell'utente, o None."""
+        scelta = _valvola_utente(__user__, "stile").split(" · ")[0].strip().lower()
+        return next((s for s in self._stili() if s[0].lower() == scelta), None)
+
+    def _stile_chiesto(self, prompt: str, __user__, messaggio=None):
         """(stile o None, prompt). Prima «stile Nome» / «style Nome» (anche senza la prima parola: «stile Watercolor»)
-        o il nome intero nel prompt, che poi si toglie dal prompt; altrimenti il menu «🖌 Stile» dell'utente."""
+        o il nome intero nel prompt, che poi si toglie dal prompt; altrimenti il menu «🖌 Stile» dell'utente.
+        Il prompt lo scrive il modello di chat: con `messaggio` (l'utente ha già scelto un modello o uno stile) contano
+        solo gli stili scritti anche lì."""
         stili = self._stili()
         testo = str(prompt or "")
         for stile in sorted(stili, key=lambda s: -len(s[0])):
+            if messaggio is not None and not self._stile_scritto(stile, messaggio):
+                continue
             nome = stile[0]
             forme = [nome] + ([nome.split(" ", 1)[1]] if " " in nome else [])
             for forma in forme:
@@ -1460,12 +1770,7 @@ class Tools:
                 if m:
                     pulito = (testo[: m.start()] + testo[m.end():]).strip(" ,;")
                     return stile, pulito or testo
-        scelta = _valvola_utente(__user__, "stile").split(" · ")[0].strip().lower()
-        if scelta and not scelta.startswith("nessuno"):
-            for stile in stili:
-                if stile[0].lower() == scelta:
-                    return stile, prompt
-        return None, prompt
+        return self._stile_preferito(__user__), prompt
 
     def _alias_con_stile(self, stile, alias_chat: str, scelto: bool):
         """(alias da usare, nota). Il modello della chat se è della famiglia dello stile (o è già lo stile), altrimenti
@@ -1504,6 +1809,31 @@ class Tools:
                     for m in ((c.get("config") or {}).get("model_ids") or [])]
         except Exception:
             return []
+
+    @staticmethod
+    def _ultimo_messaggio(messaggi) -> str:
+        """Il testo dell'ultimo messaggio dell'utente ('' se non c'è)."""
+        for m in reversed(messaggi or []):
+            if isinstance(m, dict) and m.get("role") == "user":
+                contenuto = m.get("content")
+                if isinstance(contenuto, list):
+                    contenuto = " ".join(str(x.get("text") or "") for x in contenuto if isinstance(x, dict) and x.get("type") == "text")
+                return str(contenuto or "")
+        return ""
+
+    async def _modello_nel_messaggio(self, messaggi) -> str:
+        """Nome di un modello del menu «Image» scritto per intero nell'ultimo messaggio dell'utente ('' se non c'è): serve
+        quando il modello di chat non riempie il parametro model. Gli stili (🖌) hanno già il loro parametro."""
+        piatto = lambda s: " ".join(re.sub(r"[^a-z0-9.]+", " ", s.lower()).split())
+        testo = piatto(self._ultimo_messaggio(messaggi))
+        trovati = set()
+        for voce in await self._nomi_del_menu():
+            if "🖌" in voce:
+                continue
+            nome = piatto(voce.split(" - ")[0].split(" · ")[0])
+            if len(nome) >= 5 and re.search(r"(?<![a-z0-9.])" + re.escape(nome) + r"(?![a-z0-9]|\.[0-9])", testo):
+                trovati.add(nome)
+        return max(trovati, key=len, default="")
 
     async def _scelta_automatica(self, alias: str, kind: str, model: str, metadata):
         """(alias, nota per la riga di stato). Ordine: nome nel messaggio, voce del menu, tipo, predefinito."""
@@ -1570,52 +1900,35 @@ class Tools:
                 return alias_chat
         return voci[0]
 
-    def _scegli_upscaler(self, capacita: dict, alias: str) -> str:
-        """Nome del modello di ingrandimento da chiedere a sd-server ('' = decide lui), dall'elenco di /capabilities."""
-        elenco = capacita.get("upscalers")
-        adatti = [str(u.get("name")) for u in (elenco or []) if isinstance(u, dict) and u.get("image_upscale") and u.get("name")]
-        voluto = re.sub(r"\.(pth|pt|safetensors|sft|gguf|ckpt|bin)$", "", str(self.valves.upscaler or "").strip(), flags=re.I)
-        if voluto:
-            for nome in adatti:
-                if nome.lower() == voluto.lower():
-                    return nome
-            if adatti:
-                raise ErroreImmagine(
-                    f"il modello di ingrandimento «{voluto}» (valvola upscaler) non c'è su sd-server; ci sono: {', '.join(adatti)}"
-                )
-        if adatti:
-            return adatti[0]
-        if isinstance(elenco, list) or capacita.get("upscale") is False:
+    def _scegli_upscaler(self, elenco, alias: str) -> tuple:
+        """(nome, percorso) del modello di ingrandimento, dall'elenco di /sdapi/v1/upscalers (Lanczos e Nearest non hanno percorso)."""
+        adatti = {str(u["name"]): str(u["model_path"]) for u in (elenco if isinstance(elenco, list) else [])
+                  if isinstance(u, dict) and u.get("name") and u.get("model_path")}
+        if not adatti:
             raise ErroreImmagine(
                 f"lo sd-server di «{alias}» non ha modelli per ingrandire: va avviato con --hires-upscalers-dir "
                 "e nella cartella deve esserci un file ESRGAN o MoSR"
             )
-        return voluto  # sd-server senza elenco nelle capabilities: si prova lo stesso
+        voluto = re.sub(r"\.(pth|pt|safetensors|sft|gguf|ckpt|bin)$", "", str(self.valves.upscaler or "").strip(), flags=re.I)
+        if not voluto:
+            return next(iter(adatti.items()))
+        for nome, percorso in adatti.items():
+            if nome.lower() == voluto.lower():
+                return nome, percorso
+        raise ErroreImmagine(f"il modello di ingrandimento «{voluto}» (valvola upscaler) non c'è su sd-server; ci sono: {', '.join(adatti)}")
 
-    async def _ingrandisci(self, sessione, base: str, radice: str, corpo: dict, etichetta: str, inizio: float, scadenza: float, stato):
-        """POST /sdcpp/v1/upscale. Restituisce (risposta, secondi). Intanto mostra il tempo e la percentuale dei tasselli letta dal log."""
-        v = self.valves
-        avvio = time.monotonic()
-        richiesta = asyncio.ensure_future(
-            self._json(sessione, "POST", f"{radice}/sdcpp/v1/upscale", corpo, lettura=max(60.0, scadenza - avvio))
-        )
-        percentuale = {"valore": None}
-        lettore = asyncio.ensure_future(self._leggi_barre(sessione, base, percentuale))
-        try:
-            while True:
-                rimasto = scadenza - time.monotonic()
-                if rimasto <= 0:
-                    # sd-server non sa interrompere un ingrandimento: qui si smette solo di aspettarlo
-                    raise ErroreImmagine(f"tempo massimo di {_durata(scadenza - inizio)} superato")
-                quanto = f" {percentuale['valore']}%" if percentuale["valore"] is not None else ""
-                await stato(f"Ingrandimento ({etichetta}) · calcolo{quanto} · {_durata(time.monotonic() - inizio)}")
-                done, _ = await asyncio.wait({richiesta}, timeout=min(rimasto, max(1.0, float(v.status_interval) / 2)))
-                if richiesta in done:
-                    return richiesta.result(), time.monotonic() - avvio
-        finally:
-            lettore.cancel()
-            if not richiesta.done():
-                richiesta.cancel()
+    async def _lavoro_dgl(self, sessione, radice: str, corpo: dict, alias: str, etichetta: str, inizio: float, scadenza: float, stato, titolo: str):
+        """Manda un programma DGL a sd-server e lo segue. Restituisce (PNG, {fase: secondi})."""
+        lavoro = await self._json(sessione, "POST", f"{radice}/sdcpp/v1/dgl/jobs", corpo)
+        id_lavoro = str(lavoro.get("id") or "")
+        if not id_lavoro:
+            raise ErroreImmagine(f"sd-server non ha accettato il lavoro DGL: {json.dumps(lavoro)[:300]}")
+        finale, fasi, _ = await self._segui(sessione, radice, id_lavoro, alias, etichetta, inizio, scadenza, stato, None, titolo)
+        media = ((finale.get("result") or {}).get("media") or [{}])[0] or {}
+        png = base64.b64decode(media.get("b64_json") or "")
+        if not png:
+            raise ErroreImmagine("sd-server ha finito il lavoro DGL ma non ha restituito l'immagine.")
+        return png, fasi
 
     def _calcola_dimensioni(self, size: str, alias: str, predefinita: str, capacita: dict, proporzione=None, livello=None):
         """(larghezza, altezza, nota). size esplicita > proporzione/livello > dimensione predefinita della connessione.
@@ -1757,6 +2070,8 @@ class Tools:
                     if fatti > 0 and fine_ultimo_passo is not None and fatti == passo_visto:
                         al_passo = (fine_ultimo_passo - inizio_questa) / fatti
                         descrizione += f" ({_durata(al_passo)} a passo)"
+                elif fase == "tiling" and p.get("total"):
+                    descrizione += f" · {int(p.get('completed') or 0)} di {p['total']}"
                 elif fase == "queued" and lavoro.get("queue_position"):
                     descrizione += f" (posizione {lavoro['queue_position']})"
                 testo = f"{titolo} ({nome}, {dimensione}) · {descrizione} · {_durata(time.monotonic() - inizio)}"

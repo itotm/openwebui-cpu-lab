@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Creates or updates the Open WebUI tools from the files in this folder (Images, Retouch, Music, Sounds, Documents,
 Web) and the Machine connection to the Open Terminal container `strumenti`.
-Tools are not bound to models: Images follows the Image button of the chat (funzioni.py), the others are switched on
-per chat from the Tools submenu, the terminal from the Machine entry of the "+" menu.
+Tools are not bound to models: Images follows the Image button of the chat and Retouch its own toggle (funzioni.py),
+the others are switched on per chat from the Tools submenu, the terminal from the Machine entry of the "+" menu.
 Name and description come from each file's frontmatter; addresses, keys and valves from sito.py (which reads the .env)."""
 import os
 import re

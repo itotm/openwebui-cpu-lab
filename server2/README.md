@@ -21,10 +21,10 @@ other work: one container with the inference engines, Open WebUI, SearXNG and an
 | Path | Content |
 | --- | --- |
 | [config/compose.yaml](config/compose.yaml) | the four containers: `ai` (llama-swap, ace-server, voice service), Open WebUI, SearXNG, Open Terminal (`strumenti`) |
-| [config/ai-image/](config/ai-image/README.md) | [Dockerfile](config/ai-image/Dockerfile) of the `ai` image (every engine built for this CPU) and [supervisord.conf](config/ai-image/supervisord.conf) |
-| [config/llama-swap/config.yaml](config/llama-swap/config.yaml) | the llama-swap configuration (47 entries: chat, vision, embeddings, translation, images, upscaling, background removal, sounds) |
+| [config/ai-image/](config/ai-image/README.md) | [Dockerfile](config/ai-image/Dockerfile) of the `ai` image (every engine built for this CPU), [supervisord.conf](config/ai-image/supervisord.conf) and the two [engine patches](config/ai-image/patch/README.md) |
+| [config/llama-swap/config.yaml](config/llama-swap/config.yaml) | the llama-swap configuration (49 entries: chat, vision, embeddings, translation, images, upscaling, background removal, image to SVG, sounds) |
 | [config/tempi.json](config/tempi.json) | speeds and image times measured on this server, written into the menu names and descriptions by [voci_en.py](openwebui/admin/voci_en.py) |
-| [config/open-webui/](config/open-webui/README.md) | [custom.css](config/open-webui/custom.css) and [loader.js](config/open-webui/loader.js) for the image-model menu |
+| [config/open-webui/](config/open-webui/README.md) | [custom.css](config/open-webui/custom.css) (look of the interface) and [loader.js](config/open-webui/loader.js) (image-model menu) |
 | [config/open-terminal/](config/open-terminal/README.md) | [Open Terminal image](config/open-terminal/Dockerfile) with the [document converter](config/open-terminal/documenti/README.md) |
 | [config/searxng/](config/searxng/README.md) | [settings.yml](config/searxng/settings.yml) and [limiter.toml](config/searxng/limiter.toml) |
 | [openwebui/tools/](openwebui/tools/README.md) | Open WebUI tools: Images, Retouch, Music, Sounds, Documents, Web |
@@ -37,9 +37,9 @@ other work: one container with the inference engines, Open WebUI, SearXNG and an
 
 | | |
 | --- | --- |
-| Chat | 💎 Gemma 4 26B-A4B (default, also as ⚡ fast without thinking), 🐉 Qwen4 35B-A3B, 🦉 Qwen3.6 35B-A3B, 🦑 Inkling 2 Mini, 🔓 Qwen3.6 uncensored, 📄 Qwen3.6 documents 128k, 🌍 Hy-MT2 7B translator; all on ik_llama.cpp except the translator (llama.cpp); every entry except the translator reads images |
-| Hidden models | LFM2.5 8B-A1B (task model: titles, search queries), EmbeddingGemma 2 (embeddings) |
-| Images | 23 image entries plus 6 fast-decode (TAE) variants: FLUX.2 klein 4B and 9B, Z-Image, Qwen-Image 2.1, MiniMax-H3, Anima, SDXL models, MOSS-Image, Ming-Image, Ideogram 4, ERNIE-Image, Iris, Mage-Flow; 18 styles named by genre in Italian, with synonyms; edits, upscaling x4, fine upscaling x2 (SeedVR2), background removal |
+| Chat | 💎 Gemma 4 26B-A4B (default), 🐉 Qwen4 35B-A3B, 🐲 Qwen4 35B-A3B GSQ (3 bits, lighter and faster), 🦉 Qwen3.6 35B-A3B, 🦑 Inkling 2 Mini, 🔓 Qwen3.6 uncensored, 📄 Qwen3.6 documents 128k, 🌍 Hy-MT3 30B-A3B translator; all on ik_llama.cpp except the translator (llama.cpp); every entry except the translator reads images |
+| Hidden models | LFM2.5 8B-A1B (task model: titles, search queries), EmbeddingGemma 2 (embeddings), Unlimited-SVG (image to SVG) |
+| Images | 22 image entries plus 7 fast-decode (TAE) variants: FLUX.2 klein 4B and 9B, Z-Image, Qwen-Image 2.1, MiniMax-H3, Anima, SDXL models, MOSS-Image, Ming-Image, Ideogram 4.6, ERNIE-Image, Iris, Mage-Flow; 18 styles named by genre in Italian, with synonyms; edits, upscaling x4, fine upscaling x2 (SeedVR2), background removal, image to SVG |
 | Songs and sounds | ACE-Step 1.5 (songs with lyrics; remix, add, extract and complete a part; 40 LoRA styles); Stable Audio 3, Magenta RealTime 2, MOSS-SoundEffect v2, MiDashengLM-Gen |
 | Voice | 16 Italian voices (Kokoro, Kitten, Canora, Piper) for read-aloud; dictation with Whisper inside Open WebUI |
 | Documents and web | PDF, DOCX, ODT, PPTX, XLSX, charts and diagrams in the Open Terminal sandbox (no internet); SearXNG search and page reading |

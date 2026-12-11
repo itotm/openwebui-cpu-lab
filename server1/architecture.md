@@ -122,7 +122,10 @@ Two small services are started by llama-swap like any other entry: the face serv
   prompt words) are named by genre ("Franco-Belgian comic", "Black and white manga") and have Italian and English
   synonyms ("fumetto francese", "Corto Maltese"), so a request in plain words finds them: the tool compares normalised
   text (no case, accents or punctuation), first an exact name or synonym, then the most specific one contained in the
-  request; generic words alone ("photo", "painting") choose no style.
+  request; generic words alone ("photo", "painting") choose no style. Once the user has picked a style or a model, only an
+  explicit request in the message changes it ("in stile X", "X style", or a style name that is not generic); negated
+  styles ("non in stile fumetto", "senza stile manga") and names that can be the subject ("disegna Tintin", "un ritratto
+  di Raffaello") do not.
 - **Images and Retouch share one source**: [ritocchi.py](openwebui/admin/ritocchi.py) writes both tools from the full
   Images file, making `upscale_image`, `remove_background`, `fix_faces` and `image_to_svg` private in Images and `generate_image` and `edit_image`
   private in Retouch. Open WebUI shows the model only public methods, so the Retouch

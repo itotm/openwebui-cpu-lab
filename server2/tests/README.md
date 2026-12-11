@@ -21,9 +21,11 @@ where it matters the 95 % interval (bootstrap over the questions) is given.
 7. [Reasoning selector](#reasoning-selector)
 8. [Long document, tools and long context](#long-document-tools-and-long-context)
 9. [Task model](#task-model)
-10. [Images](#images)
-11. [Open WebUI prompt size and style names](#open-webui-prompt-size-and-style-names)
-12. [Open WebUI timings](#open-webui-timings)
+10. [Translator](#translator)
+11. [Images](#images)
+12. [Image to SVG](#image-to-svg)
+13. [Open WebUI prompt size and style names](#open-webui-prompt-size-and-style-names)
+14. [Open WebUI timings](#open-webui-timings)
 
 ## Memory bandwidth
 
@@ -64,8 +66,8 @@ xychart-beta horizontal
 | 🔓 Qwen3.6 35B-A3B uncensored | 6.27 | 5.97 | 39.5 | 79 | 29.1 |
 | LFM2.5 8B-A1B (the task model) | 2.90 | 3.13 | 55.0 | 15 | 5.7 |
 
-All on ik_llama.cpp. The 🌍 Hy-MT2 7B translator (llama.cpp) is not graded on these questions; it generates 13.2
-tokens/s.
+All on ik_llama.cpp. The 🐲 Qwen4 GSQ entry is in [Qwen4](#qwen4-files-and-options), the 🌍 Hy-MT3 translator
+([below](#translator)) is not graded on these questions.
 
 Alternatives measured for the same entries in the same round:
 
@@ -96,6 +98,21 @@ Pairwise differences, mean of the two temperatures, with the 95 % interval:
   lower (−0.50, interval −0.88 … −0.12) and reads long prompts about 1.5 times as slowly
   ([tools and long context](#long-document-tools-and-long-context)), so no entry uses it.
 
+**Fine-tuned variants**: the same 30 questions in a round of their own (grades of different rounds are not comparable),
+ik_llama.cpp with MTP:
+
+| Entry | Grade T 0.7 | Grade T 1.0 | Tools |
+| --- | --- | --- | --- |
+| Gemma 4 26B-A4B agentic (ManniX-ITA, Q4_K_M; 30 tokens/s) | 7.87 | 7.82 | 8/8 |
+| 💎 Gemma 4 26B-A4B | 7.68 | 7.60 | |
+| 🐉 Qwen4 35B-A3B (IQ4_KS) | 7.47 | 6.95 | |
+| 🦉 Qwen3.6 35B-A3B | 7.45 | 7.30 | |
+| Qwen4 distilled from Claude Opus (rico03, Q4_K_M) | 5.70 (6.15 with presence penalty 1.0) | 5.63 | 8/8 |
+| Qwen3.6 distilled from Claude Opus (lordx64, APEX-MTP) | 5.97 | 4.22 | 6/8 |
+
+The agentic Gemma 4 is level with the base model (+0.18, interval −0.20 … +0.62) and slower; the distilled models lose
+1.3–3.4 points, beyond the noise. None is used.
+
 ## Threads
 
 ik_llama.cpp, speed set up to 1024 tokens, prompt reading on about 9k tokens. Generation in tokens/s, prompt reading in
@@ -113,6 +130,16 @@ brackets:
 - ik_llama.cpp uses `-t` only when it decodes a single token; prompt reading and the check of the MTP drafts (2–3
   tokens per step) use `-tb`. So with MTP generation also depends on `-tb`. Drafts accepted: Gemma 4 75 %, Qwen3.6
   76 %, Qwen4 79 %.
+- Fewer reading threads cost reading speed and little generation (`-t 6`, generation tokens/s, prompt reading in
+  brackets):
+
+  | Entry | `-tb 12` | `-tb 8` | `-tb 6` |
+  | --- | --- | --- | --- |
+  | Gemma 4 | 40.4 (501) | 39.0 (355) | 37.2 (284) |
+  | Qwen3.6 | 33.5 (537) | 32.5 (400) | 31.5 (323) |
+  | Qwen4 (IQ4_KS) | 24.8–25.1 (366–384) | 24.5 (291) | 23.5 (241) |
+
+  `-tb 8` loses 22–29 % of prompt reading and `-tb 6` 36–43 %.
 - Two things lose: the 24 SMT threads (`-tb 24`) cost 12–17 % even in generation, because the MTP draft check runs on
   them too; everything on the V-Cache CCD costs about 40 % of prompt reading.
 
@@ -172,6 +199,12 @@ Options, measured on the UD-Q4_K_XL file:
 
 A crash on long prompts reported upstream does not reproduce up to 25k tokens; the entry keeps `-np 1`.
 
+An updated MTP head published for the model, grafted into the IQ4_KS file, gives 23.7 / 25.0 / 23.2 tokens/s with
+`n_max` 1 / 2 / 3 against 24.8 with the head already in the file: no gain, not used.
+
+**Long prompts**: with the cache index of ik_llama.cpp pull request #3128 Qwen4 generates 20.2 tokens/s after a prompt of
+20k tokens, against 12.2 without; perplexity 6.92 against 6.84, within the error (±0.20).
+
 **GSQ-RCO IQ3_XXS** (3.25 bits), temperature 0.7 and thinking capped at 2048 tokens:
 
 | Entry | Tokens/s | s per answer | Peak memory (GiB) |
@@ -185,7 +218,9 @@ A crash on long prompts reported upstream does not reproduce up to 25k tokens; t
 MTP drafts help (+29 %) and the GSQ file answers in a third less time than UD-Q4_K_XL: with AVX-512 the IQ1–IQ3 types
 of ik_llama.cpp are fast. Tools 8/8 and hidden facts 4/4. But in a blind round graded again together with five
 reference entries (7.03–7.50) it came last with 6.73, below three of them beyond the noise (−0.63 to −0.77): the
-graders noticed garbled words mixed with other languages. It is not used.
+graders noticed garbled words mixed with other languages. It is therefore offered as a second, lighter entry (🐲) beside the
+IQ4_KS one, not in its place. The 🐲 entry (MTP 1, n-gram table Q8_0): 30.6 tokens/s, 35 s per answer, prompt reading
+361 tokens/s, peak memory 21.9 GiB; with MTP 3, 29.8 tokens/s and 32 s.
 
 ## Engine versions
 
@@ -194,10 +229,13 @@ Speed of the second build divided by the first:
 
 | Component | Builds compared | Result |
 | --- | --- | --- |
-| ik_llama.cpp | 24152da2 (and pull request 3083 for Qwen4) → main acb18b1da8 for every entry | 1.00–1.03 (Gemma 4 1.01, Qwen3.6 1.00, Qwen4 1.01, Inkling 1.00, LFM2.5 1.00), same answers |
-| llama.cpp | b12977 → b13068 | Hy-MT2 0.99 |
+| ik_llama.cpp | 24152da2 (and pull request 3083 for Qwen4) → acb18b1da8 for every entry | 1.00–1.03 (Gemma 4 1.01, Qwen3.6 1.00, Qwen4 1.01, Inkling 1.00, LFM2.5 1.00), same answers |
+| llama.cpp | b12977 → b13068 | Hy-MT2 7B 0.99 |
 | stable-diffusion.cpp (leejet) | master-1187 → master-1204 | RealVisXL 0.95, MiniMax-H3 0.99; images slightly different but good; the DGL jobs used by SeedVR2 are still there |
 | stable-diffusion.cpp (Unsloth) | ue027360 → uda39ff6 | Qwen-Image 0.99, Z-Image 1.01, klein 4B 1.01; identical images |
+
+The builds in use ([software.md](../software.md)) are newer than the ones in this table; the measured effect of the
+ik_llama.cpp patch is in [Qwen4](#qwen4-files-and-options).
 
 ## Reasoning selector
 
@@ -212,7 +250,7 @@ Thinking tokens per request with the cap sent in the request, as Open WebUI does
 - ik_llama.cpp honours the cap only when its command line has no `--reasoning-budget`.
 - With −1 Gemma 4 thinks until the limit and gives no answer; with 32768 it thinks as long as it needs and answers
   (3557 tokens), and so does Qwen3.6 (9807). Max therefore sends 32768.
-- Through Open WebUI: Off and the ⚡ fast card give 0 thinking tokens and answer in 1–2 s; Low cuts the thinking; every
+- Through Open WebUI: Off gives 0 thinking tokens and an answer in 1–2 s; Low cuts the thinking; every
   answer was right.
 
 ## Long document, tools and long context
@@ -246,6 +284,16 @@ Chat titles, tags and search queries with the default Open WebUI task templates:
 
 LFM3 1.7B thinks in English before answering, so it is twice as slow.
 
+## Translator
+
+| Model | Engine | Tokens/s |
+| --- | --- | --- |
+| 🌍 Hy-MT3 30B-A3B, Q4_K_M (**the entry**) | llama.cpp | **20** |
+| Hy-MT2 7B, UD-Q4_K_XL | llama.cpp | 12–13 |
+
+Hy-MT3 is a mixture of experts with 3 billion active parameters, so it is faster than the 7B although it is four times as
+large. Five trial translations were right at a reading; quality was not graded.
+
 ## Images
 
 **Time per image through llama-swap**, 768×768, engines of [software.md](../software.md); first image including
@@ -268,7 +316,6 @@ loading, second image warm:
 | WAI-Illustrious | 31 s | 28 s |
 | MiniMax-H3-Image | 36 s | 32 s |
 | FLUX.2 klein 9B, TAE | 35 s | 32 s |
-| Ideogram 4 | 42 s | 38 s |
 | FLUX.2 klein 9B | 43 s | 39 s |
 | RealArchvis XL | 48 s | 44 s |
 | Z-Image Turbo, TAE | 45 s | 44 s |
@@ -278,6 +325,7 @@ loading, second image warm:
 | Z-Image Turbo | 53 s | 50 s |
 | Z-Image Turbo NSFW | 57 s | 54 s |
 | Qwen-Image 2.1 Turbo / texfix | 64 s | 60 s |
+| Ideogram 4.6 | – | 61–70 s |
 | ERNIE-Image Turbo | 70 s | 66 s |
 | Ming-Image | 89 s | 84 s |
 
@@ -296,30 +344,51 @@ loading, second image warm:
 The leejet build is faster for SDXL models on this machine, the Unsloth build for the others, and Q4_0 brings no gain
 on the Unsloth build.
 
+Ideogram 4.6 runs on the leejet build, the one that supports it. With support added by hand, the Unsloth build takes
+49–59 s instead of 61–70: the steps cost about the same (10.8–11.1 s against 11.3), the VAE less (4.5–5 s against 11–12).
+The gain is not worth a hand-made build.
+
 **Retouch entries**:
 
 | Entry | Result |
 | --- | --- |
 | Background removal (BiRefNet lite, ONNX) | 3.4 s per image, 8 s from the tool including the start of the service; 0.5 GiB |
 | Fine upscale x2 (SeedVR2 3B) | 672×880 → 1344×1760 in 3 min 11 s; peak 26 GiB |
-| Upscale x4 (MoSR/ESRGAN) | a few seconds |
+| Upscale x4 (MoSR/ESRGAN, DGL job) | a few seconds |
 
 **Styles at a glance**: the LoRA add about 15 s to the 49 s of Z-Image. Pixel art on WAI does not give real pixel art,
 Animazione 3D sometimes writes "DisneyIZT" into the image, Fumetto alla Manara looks little like Manara; the other
 styles are recognisable.
 
+## Image to SVG
+
+Unlimited-SVG Q8_0 with the BF16 projector on llama.cpp, called by `image_to_svg`. A logo, an icon and a diagram came out
+nearly identical to the original in 16–24 s each: 13–15 s to read the image, then 80–95 tokens/s.
+
+**Resize filter** of the 2048×2048 canvas, on 13 real icons rendered at 32–128 px and a diagram with text, temperature 0;
+the error is the mean difference per pixel from the original at 512 px:
+
+| | Bicubic (**used**) | Lanczos |
+| --- | --- | --- |
+| Mean error | 5.6 % | 5.8 % |
+| Closer to the original | 8 of 14 | 6 of 14 |
+| Text in the diagram | right | one letter lost |
+
+The difference in the error is small; seen side by side, the bicubic drawings are clearly better.
+
+**In a chat** with Gemma 4 (64×64 icon, three runs of three turns): the first conversion always gives the same file and
+"another version" a different one. When asked to convert the same image again Gemma 4 also asks for another version (3
+of 3). It sometimes makes up an external image address; the tool then uses the image of the chat.
+
 ## Open WebUI prompt size and style names
 
-Prompt tokens of a first message ("ciao") on the ⚡ Gemma 4 fast card, counted by ik_llama.cpp:
+A first message ("ciao") on Gemma 4 with the Image button off is a prompt of 76 tokens, counted by ik_llama.cpp: system
+prompt, message and the time note. The tool descriptions come on top of it, counted with tiktoken `o200k_base`:
 
-| Chat | Prompt tokens |
-| --- | --- |
-| Image button off | 76 (system prompt, message and the time note) |
-| Image button on (the default) | 499 |
-| Image button on and 🪄 Retouch | 682 |
-
-The tool descriptions, counted with tiktoken `o200k_base`: Images 451 tokens (1650 characters), Retouch 203 (740
-characters).
+| Tool | Functions | Characters | Tokens |
+| --- | --- | --- | --- |
+| 🎨 Images (on by default) | `generate_image`, `edit_image` | 1742 | 480 |
+| 🪄 Retouch (off by default) | `remove_background`, `upscale_image`, `image_to_svg` | 1323 | 353 |
 
 Style names: 36 requests passed to the real Images code with the real `stili` valve. "fumetto francese", "un fumetto
 francese", "French comic", "bande dessinée" and "BD" give Fumetto francese; "come Tintin" and "ligne claire" give
@@ -334,5 +403,4 @@ Lines written by the ⏱ Timings filter above the answer (in Italian in the inte
 | --- | --- |
 | Gemma 4, not loaded | 12 s · loading 6.1 s · reading 0.3 s (103 tokens) · thinking 4.6 s · answer 0.3 s · 211 tokens, 41.9 tokens/s |
 | Gemma 4, loaded | 5.3 s · reading 0.0 s (1 token) · thinking 4.9 s · answer 0.3 s · 212 tokens, 40.3 tokens/s |
-| ⚡ Gemma 4 fast, after another model | 4.9 s · loading 4.2 s · reading 0.3 s (105 tokens) · answer 0.3 s · 13 tokens, 48.6 tokens/s |
-| Hy-MT2 7B, not loaded | 4.6 s · loading 3.3 s · reading 0.2 s (28 tokens) · answer 1.1 s · 14 tokens, 13.3 tokens/s |
+| Gemma 4 with Reasoning Off, after another model | 4.9 s · loading 4.2 s · reading 0.3 s (105 tokens) · answer 0.3 s · 13 tokens, 48.6 tokens/s |

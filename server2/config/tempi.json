@@ -47,7 +47,6 @@
  "img-wai-illustrious·Pixel art": "35s",
  "img-moss-image": "25s",
  "img-ming-image": "1m25",
- "img-ideogram-4": "40s",
  "img-minimax-h3-2passi": "10s",
  "img-qwen-image-2.1-texfix": "1m",
  "img-realarchvis": "45s",
@@ -65,5 +64,8 @@
  "img-flux2-klein-9b·Fumetto belga alla Tintin": "50s",
  "img-flux2-klein-9b·Fumetto francese": "50s",
  "qwen4-35b-a3b": "25",
- "lfm2.5-8b-a1b": "54"
+ "qwen4-35b-a3b-gsq": "31",
+ "lfm2.5-8b-a1b": "54",
+ "hy-mt3-30b-a3b": "20",
+ "img-ideogram-4.6": "1m05"
 }

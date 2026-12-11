@@ -8,5 +8,6 @@ Image of the `ai` container: every engine built for this CPU, run by supervisord
 
 | Name | Content |
 | --- | --- |
+| [patch/](patch/README.md) | Patches of two upstream pull requests, applied by the Dockerfile |
 | [Dockerfile](Dockerfile) | image definition |
 | [supervisord.conf](supervisord.conf) | supervisord programs of the `ai` container: llama-swap, ace-server, voice service |

@@ -49,7 +49,7 @@ Repository tools: [tools/](tools/README.md) (leak check to run before committing
 ## Common stack
 
 ```text
-browser ─ Open WebUI ─┬─ llama-swap ─┬─ ik_llama.cpp / llama.cpp             chat, vision, embeddings, translation
+browser ─ Open WebUI ─┬─ llama-swap ─┬─ ik_llama.cpp / llama.cpp             chat, vision, embeddings, translation, image to SVG
                       │              ├─ stable-diffusion.cpp (leejet, Unsloth)  images, edits, upscaling
                       │              ├─ sa3.cpp, audio.cpp                      sound effects, music, audio scenes
                       │              └─ small Python services                   background removal

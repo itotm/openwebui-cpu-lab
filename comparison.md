@@ -98,7 +98,8 @@ GSQ-RCO IQ3_XXS (3.25 bits), temperature 0.7, thinking capped at 2048 tokens:
 
 On server2 MTP drafts help (+29 %) and the GSQ file answers in a third less time than UD-Q4_K_XL: with AVX-512 the
 IQ1–IQ3 types of ik_llama.cpp are fast. On server1 MTP does not help and the GSQ file is slower per answer. On both, the
-graders found garbled words mixed with other languages, and neither server uses it.
+graders found garbled words mixed with other languages. server2 offers it as a second, lighter Qwen4 entry beside IQ4_KS;
+server1 does not use it.
 
 ## Long document
 
@@ -139,11 +140,10 @@ together. The order and the differences within one machine can be compared:
 | llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools | `group` router |
 | Preloaded chat model | none (chat models load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | `gemma-4-26b-a4b`, never unloaded |
 | Gemma 4 MTP | `n_max=2,p_min=0` | `n_max=3,p_min=0.6` |
-| Qwen4 | IQ4_KS on ik_llama.cpp | gq4km `.jns` on Janas, text only |
+| Qwen4 | IQ4_KS and GSQ IQ3_XXS on ik_llama.cpp, with pull request #3128; read images | gq4km `.jns` on Janas, text only |
 | Inkling 2 Mini file | IQ4_NL, reads images | UD-Q4_K_XL, reads images |
 | Janas | not used | v2026.12.10, Qwen3.6 and Qwen4 |
-| ⚡ fast card (chat without thinking) | ⚡ Gemma 4 26B-A4B fast | none: the reasoning selector set to Off |
-| Upscale and background removal | 🪄 Retouch tool, same source as Images | 🪄 Retouch tool, same source as Images; also face repair and image to SVG |
+| 🪄 Retouch tool | background removal, upscale, image to SVG | the same and face repair |
 | Temperature | 0.7, but 1.0 for Qwen3.6 and the documents entry | 0.7 for every chat entry |
 | Reasoning selector, Max | 32768 tokens (with −1 Gemma 4 on ik_llama.cpp thinks until the limit and gives no answer) | 32768 tokens |
 | sd.cpp threads | Unsloth build 12, leejet build 24 | Unsloth build 20, leejet build 10 |

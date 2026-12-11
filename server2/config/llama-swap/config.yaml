@@ -8,7 +8,7 @@ apiKeys:
 
 macros:
   ik: >
-    /home/user/src/ik_llama.cpp-acb18b1d/build/bin/llama-server
+    /home/user/src/ik_llama.cpp-b4d02540/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT}
     -t 6 -tb 12 -b 2048 -ub 2048 --jinja
   lc: >
@@ -150,7 +150,7 @@ models:
       ${sd} -m ${img}/wai-illustrious/waiIllustriousSDXL_v170.safetensors
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
       --lora-model-dir ${img}/lora
-      --lora-apply-mode at_runtime
+      --lora-apply-mode forward
   img-realarchvis:
     name: "RealArchvis XL v3 Lightning (SDXL)"
     aliases:
@@ -214,12 +214,12 @@ models:
       --vae ${img}/ming-image/ming_image_vae_bf16.safetensors
       --tokenizer ${img}/ming-image/tokenizer.json
       --sampling-method euler --cfg-scale 1.0 --steps 12 -W 768 -H 768
-  img-ideogram-4:
-    name: "Ideogram 4 + TurboTime"
+  img-ideogram-4.6:
+    name: "Ideogram 4.6 dev + TurboTime"
     aliases:
-      - "🔤 Ideogram 4 · typography, logos · 40s"
-      - "🔤 Ideogram 4 - typography, logos · 40s"
-    description: "Typography and lettering (Ideogram 4 with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~40s at 768 px"
+      - "🔤 Ideogram 4.6 · typography, logos, newest · 1m05"
+      - "🔤 Ideogram 4.6 - typography, logos, newest · 1m05"
+    description: "Typography, logos and posters (Ideogram 4.6 dev, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~1m05 at 768 px"
     capacities:
       ram: 19
       immagini: 1
@@ -227,13 +227,11 @@ models:
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
     cmd: >
-      ${sdu} --diffusion-model ${img}/ideogram-4/ideogram4-Q4_0.gguf
+      ${sd} --diffusion-model ${img}/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
       --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
-      --sampling-method euler --cfg-scale 1.0 --steps 4 -W 768 -H 768
+      --cfg-scale 1.0 --steps 4 -W 768 -H 768
       --lora-model-dir ${img}/lora
   img-minimax-h3-2passi:
     name: "MiniMax-H3-Image · 2-step pDMD"
@@ -281,20 +279,19 @@ models:
       ram: 7
       piccoli: 1
     evict_cost: 2
-    unlisted: true
     cmd: >
       ${ik} ${c16} --reasoning-budget 0 --temp 0.2 --repeat-penalty 1.05
       -m ${llm}/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf
-  hy-mt2-7b:
-    name: "🌍 Hy-MT2 7B translator"
-    description: "Translations only (Tencent, 33 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~13? tokens/s."
+  hy-mt3-30b-a3b:
+    name: "🌍 Hy-MT3 30B-A3B translator"
+    description: "Translations only (Tencent, 102 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~20 tokens/s."
     capacities:
-      ram: 6
-      piccoli: 1
-    evict_cost: 2
+      ram: 21
+      chat: 1
+    evict_cost: 10
     cmd: >
-      ${lc} -c 8192 --temp 0.7 --top-p 0.6 --top-k 20 --repeat-penalty 1.05
-      -m ${llm}/hy-mt2/Hy-MT2-7B-UD-Q4_K_XL.gguf
+      ${lc} -c 8192 --temp 0.7 --top-p 1.0 --top-k 0 --min-p 0 --repeat-penalty 1.0
+      -m ${llm}/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf
   embeddinggemma-2:
     name: "🧮 EmbeddingGemma 2"
     description: "Embeddings for Open WebUI's Knowledge and document search (llama.cpp, not a chat model)"
@@ -338,6 +335,29 @@ models:
       --temp 0.7 --top-p 0.95 --top-k 20
       -m ${llm}/qwen4-35b-a3b/Qwen4-35B-A3B-ik_llama-IQ4_KS.gguf
       --mmproj ${llm}/qwen4-35b-a3b/mmproj-F16.gguf
+  qwen4-35b-a3b-gsq:
+    name: "🐲 Qwen4 35B-A3B GSQ"
+    description: "The same Qwen4 in a smaller quantization (GSQ, 3 bits): faster and lighter, slightly less accurate. Reads images. Thinks before answering (Reasoning selector). ~31 tokens/s, 32k context."
+    capacities:
+      ram: 23
+      chat: 1
+    evict_cost: 10
+    cmd: >
+      ${ik} ${c32} -np 1 -dple --spec-type mtp:n_max=1,p_min=0.0
+      --temp 0.7 --top-p 0.95 --top-k 20
+      -m ${llm}/qwen4-35b-a3b-gsq/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+      --mmproj ${llm}/qwen4-35b-a3b/mmproj-F16.gguf
+  svg-unlimited:
+    name: "📐 Unlimited-SVG"
+    description: "Turns an image (logo, icon, diagram, chart) into SVG code (Baidu, MIT); called by image_to_svg of the Retouch tool"
+    capacities:
+      ram: 7
+    evict_cost: 1
+    unlisted: true
+    cmd: >
+      ${lc} -c 32768 -np 1 --temp 0
+      -m ${llm}/unlimited-svg/Unlimited-SVG-Q8_0.gguf
+      --mmproj ${llm}/unlimited-svg/mmproj-Unlimited-SVG-BF16.gguf
   qwen3.6-35b-a3b:
     name: "🦉 Qwen3.6 35B-A3B"
     description: "The most thorough: code, analysis, tools, long texts. Thinks at length before answering (no limit by default, Reasoning selector), reads images. ~33 tokens/s, 32k context."
@@ -808,7 +828,7 @@ models:
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
-      nice -n 19 /home/user/src/stable-diffusion.cpp/build-1106/bin/sd-server
+      nice -n 19 /home/user/src/stable-diffusion.cpp/build/bin/sd-server
       --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 24
       --hires-upscalers-dir ${upscaler}
 

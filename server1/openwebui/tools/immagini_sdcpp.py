@@ -1,7 +1,7 @@
 """
 title: 🎨 Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale, background removal, face repair, SVG: 🪄 Retouch).
-version: 0.9.13
+version: 0.9.14
 """
 
 # Tool per Open WebUI (scritto sulla 0.13.4, chiamata degli strumenti "Native").
@@ -560,6 +560,12 @@ _GENERICHE = {"foto", "photo", "fotografia", "photography", "pittura", "painting
 
 _SOLO_CON_STILE = {"fumetto", "fumetti", "comic", "comics", "comic book", "manga", "anime", "fantasy", "olio", "quadro", "ritratto", "portrait",
                    "primo piano", "icona", "sprite", "pellicola", "analogico", "tempera", "rinascimento", "fotogramma", "supereroi", "bd"}
+# sinonimi che sono personaggi, opere o autori: da soli sono il soggetto dell'immagine, valgono con «stile X» o «alla X»
+_SOGGETTI = {"tintin", "herge", "corto maltese", "hugo pratt", "pratt", "asterix", "blueberry", "giubbe blu", "tuniques bleues", "marvel",
+             "sailor moon", "evangelion", "urasawa", "greg rutkowski", "rutkowski", "raffaello"}
+# la fine di un testo (nella forma di _piatto) che nega lo stile scritto subito dopo: «non in», «senza», «niente», «not in»...
+_NEGATO = re.compile(r"(?:^| )(?:non|senza|niente|nessuno|mai|no|not|without|never|don t)(?: (?:e|in|nel|nello|nella|a|ad|al|con|il|lo|la|l|un|uno|una|di|"
+                     r"stile|style|voglio|vorrei|usar\w*|far\w*|disegnar\w*|the|an|any|use|of))*$")
 
 
 def _piatto(testo) -> str:
@@ -618,7 +624,7 @@ def _quadro_svg(immagine, lato: int = 2048) -> bytes:
         immagine = immagine.convert("RGBA")
         immagine = Image.alpha_composite(Image.new("RGBA", immagine.size, (255, 255, 255, 255)), immagine).convert("RGB")
     scala = lato / max(immagine.size)
-    immagine = immagine.resize((max(1, round(immagine.width * scala)), max(1, round(immagine.height * scala))), Image.LANCZOS)
+    immagine = immagine.resize((max(1, round(immagine.width * scala)), max(1, round(immagine.height * scala))), Image.BICUBIC)
     quadro = Image.new("RGB", (lato, lato), (127, 127, 127))
     quadro.paste(immagine, ((lato - immagine.width) // 2, (lato - immagine.height) // 2))
     uscita = io.BytesIO()
@@ -1995,25 +2001,42 @@ class Tools:
 
     def _stile_esplicito(self, messaggi) -> str:
         """Lo stile che l'ultimo messaggio dell'utente chiede in modo esplicito, come testo per _stile; '' se nessuno.
-        Prima «stile X» (nome o sinonimo, o le prime due o più parole di un nome) e «X style»; poi un nome o sinonimo non generico."""
+        Prima «stile X» (nome o sinonimo, o le prime due o più parole di un nome) e «X style»; poi un nome o sinonimo che non è
+        generico (_SOLO_CON_STILE) né il soggetto (_SOGGETTI, a meno di «alla X»). Gli stili negati non contano."""
         testo = self._ultimo_messaggio(messaggi)
         forme = {_piatto(f) for voce in str(self.valves.stili or "").split(";") if "=" in voce
                  for f in [voce.split("=", 1)[0], *(voce.split("|") + [""] * 5)[4].split(",")] if _piatto(f)}
-        for m in re.finditer(r"(?i)\b(?:stile|style)\b", testo):
-            dopo = _piatto(re.split(r"[,;.!?\n]", testo[m.end():], maxsplit=1)[0]).split()
-            while dopo and dopo[0] in _VUOTE:
-                dopo.pop(0)
-            inizi = [" ".join(dopo[:n]) for n in range(min(6, len(dopo)), 0, -1)]
-            prima = _piatto(re.split(r"[,;.!?\n]", testo[:m.start()])[-1]).split() if m.group(0).lower() == "style" else []
-            fini = [" ".join(prima[-n:]) for n in range(min(6, len(prima)), 0, -1)]
-            for k in inizi + fini:
-                if k in forme:
-                    return k
-            for k in inizi:
-                if " " in k and any(f.startswith(k + " ") for f in forme):
-                    return k
-        piatto = f" {_piatto(testo)} "
-        return max((f for f in forme - _SOLO_CON_STILE if f" {f} " in piatto), key=len, default="")
+        frasi = re.split(r"[,;.!?\n]", testo)
+        for frase in frasi:
+            for m in re.finditer(r"(?i)\b(?:stile|style)\b", frase):
+                prima = _piatto(frase[:m.start()]).split()
+                if _NEGATO.search(" ".join(prima)):
+                    continue
+                dopo = _piatto(frase[m.end():]).split()
+                while dopo and dopo[0] in _VUOTE:
+                    dopo.pop(0)
+                inizi = [" ".join(dopo[:n]) for n in range(min(6, len(dopo)), 0, -1)]
+                for k in inizi:
+                    if k in forme:
+                        return k
+                if m.group(0).lower() == "style":
+                    for n in range(min(6, len(prima)), 0, -1):
+                        if " ".join(prima[-n:]) in forme and not _NEGATO.search(" ".join(prima[:-n])):
+                            return " ".join(prima[-n:])
+                for k in inizi:
+                    if " " in k and any(f.startswith(k + " ") for f in forme):
+                        return k
+        if not forme:
+            return ""
+        nome = re.compile(r"(?<![^ ])(?:" + "|".join(re.escape(f) for f in sorted(forme, key=len, reverse=True)) + r")(?![^ ])")
+        trovati = []
+        for frase in map(_piatto, frasi):
+            for m in nome.finditer(frase):
+                f, prima = m.group(0), frase[:m.start()].strip()
+                if f in _SOLO_CON_STILE or (f in _SOGGETTI and not prima.endswith("alla")) or _NEGATO.search(prima):
+                    continue
+                trovati.append(f)
+        return max(trovati, key=len, default="")
 
     def _stile_scritto(self, style, messaggi) -> bool:
         """Vero se l'ultimo messaggio dell'utente contiene il nome o un sinonimo dello stile."""

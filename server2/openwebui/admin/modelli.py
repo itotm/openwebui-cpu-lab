@@ -3,12 +3,14 @@
 projector exists), tags, context length, default model (PREDEFINITO), menu order and defaults for future entries.
 - No tools and no built-in tools on any model, so a plain chat carries no tool descriptions in its prompt. The Image
   button is on by default in every new chat (defaultFeatureIds), so the Images tool is there unless switched off;
-  not on the Hy-MT2 translator, whose request a tool would spoil. Short system prompt (about 28 tokens) with the date;
+  not on the Hy-MT3 translator, whose request a tool would spoil. Short system prompt (about 28 tokens) with the date;
   the time is added by a filter.
 - Reasoning selector in the chat (Open WebUI params.model_controls) on the entries of voci_en.RAGIONAMENTO, with the
   levels of voci_en.LIVELLI: Off (enable_thinking false), Low / Medium / High (thinking_budget_tokens), Max (32768).
-- "⚡ fast" cards from voci_en.VARIANTI: Open WebUI models based on an existing llama-swap entry (base_model_id) with
-  thinking switched off in custom_params, so no extra process is started; placed after their base entry in the menu."""
+- Optional cards from voci_en.VARIANTI: Open WebUI models based on an existing llama-swap entry (base_model_id) with
+  fixed request parameters, so no extra process is started. None is defined.
+- The task model gets a hidden card (meta.hidden): Open WebUI uses a task model only if it is in its model list,
+  otherwise the chat model writes the titles and the first answer waits 10-20 s."""
 import re, sys
 sys.path.insert(0, "/home/user/.local/share/ai/owui")
 from owui import api
@@ -21,13 +23,13 @@ PREDEFINITO = "gemma-4-26b-a4b"
 SISTEMA = ("Today is {{CURRENT_WEEKDAY}} {{CURRENT_DATE}}. User: {{USER_NAME}}, <COUNTRY> (<TIMEZONE>). "
            "Always answer in Italian unless asked otherwise.")
 # Il pulsante Image è acceso di serie in ogni chat nuova (defaultFeatureIds del modello,
-# letto da Chat.svelte); il filtro attiva_immagini aggiunge allora lo strumento Images. Non per i traduttori Hy-MT2
-# (il filtro traduzione_hy_mt2 riscrive la richiesta, uno strumento la guasterebbe).
+# letto da Chat.svelte); il filtro attiva_immagini aggiunge allora lo strumento Images. Non per i traduttori Hy-MT
+# (il filtro traduzione_hy_mt riscrive la richiesta, uno strumento la guasterebbe).
 FUNZIONI_DI_SERIE = ["image_generation"]
 
 
 def funzioni_di_serie(mid):
-    return [] if mid.startswith("hy-mt2") else FUNZIONI_DI_SERIE
+    return [] if mid.startswith("hy-mt") else FUNZIONI_DI_SERIE
 conf = open("/home/user/.local/share/ai/config/llama-swap/config.yaml").read()
 
 
@@ -60,11 +62,11 @@ for mid, (nome, descr, vede, _) in CHAT.items():
     if contesto(mid):
         meta["n_ctx"] = contesto(mid)
     params = dict(info.get("params") or {})
-    params["system"] = "" if mid.startswith("hy-mt2") else SISTEMA   # Hy-MT2: richiesta dal filtro traduzione_hy_mt2
+    params["system"] = "" if mid.startswith("hy-mt") else SISTEMA   # Hy-MT3: richiesta dal filtro traduzione_hy_mt
     if mid in v.RAGIONAMENTO:
         params["model_controls"] = {"reasoning": {
             "label": "Reasoning", "default": v.RAGIONAMENTO[mid],
-            "description": "How long the model thinks before answering: Off answers at once, Low ~750 tokens, Medium ~1500, High ~4000, Max practically no limit.",
+            "description": "How long the model thinks before answering: Off answers at once, Low ~750 tokens, Medium ~1500, High ~4000, Max ~32000 (practically no limit).",
             "options": {k: {"label": nome_l, "params": prm} for k, (nome_l, prm) in v.LIVELLI.items()}}}
     else:
         params.pop("model_controls", None)
@@ -79,7 +81,7 @@ for mid, (nome, descr, vede, _) in CHAT.items():
     print(f"{mid}: {azione} · {nome} · visione {vede} · ctx {meta.get('n_ctx')} · tag {tag}"
           + (f" · ragionamento {v.RAGIONAMENTO[mid]}" if mid in v.RAGIONAMENTO else ""))
 
-# schede ⚡ fast: basate su una voce esistente, stesso processo, ragionamento spento nella richiesta
+# schede di voci_en.VARIANTI: basate su una voce esistente, stesso processo, parametri fissi nella richiesta
 VARIANTI = {k: x for k, x in v.VARIANTI.items() if x[2] in CHAT}
 for vid, (nome, descr, base_id, vede, extra) in VARIANTI.items():
     info = (elenco.get(vid) or {}).get("info") or {}
@@ -106,12 +108,30 @@ for vid, (nome, descr, base_id, vede, extra) in VARIANTI.items():
 # schede di voci tolte da llama-swap
 for vecchia in ("qwen3.6-35b-a3b-veloce", "ornith-1.5-35b-a3b", "ornith-1.5-35b-a3b-32k", "nemotron-3.5-bolt",
                 "gemma-4-26b-a4b-32k", "janas-qwen3.6-35b-a3b-32k",
-                "janas-qwen4-35b-a3b", "janas-qwen3.6-35b-a3b", "janas-qwen3.6-35b-a3b-fast", "lfm2.5-8b-a1b", "hy-mt2-1.8b"):
+                "janas-qwen4-35b-a3b", "janas-qwen3.6-35b-a3b", "janas-qwen3.6-35b-a3b-fast", "lfm2.5-8b-a1b", "hy-mt2-1.8b", "hy-mt2-7b",
+                "gemma-4-26b-a4b-fast", "hy-mt3-7b"):
     try:
         api("POST", "/api/v1/models/model/delete", {"id": vecchia})
         print(f"{vecchia}: scheda cancellata")
     except SystemExit:
         print(f"{vecchia}: nessuna scheda da cancellare")
+
+# modello dei compiti (compiti.py): dev'essere fra i modelli di Open WebUI, altrimenti i titoli li scrive il modello della
+# chat e la prima risposta aspetta 10-20 s; la scheda lo nasconde dai menu (meta.hidden)
+COMPITI = "lfm2.5-8b-a1b-compiti"
+if COMPITI in elenco:
+    meta = dict((elenco[COMPITI].get("info") or {}).get("meta") or {})
+    meta.update({"hidden": True, "description": "Writes chat titles and search queries (hidden, not a chat model)", "toolIds": [],
+                 "defaultFeatureIds": [], "capabilities": {**cap_base, "vision": False, "builtin_tools": False}})
+    form = {"id": COMPITI, "base_model_id": None, "name": "💧 LFM2.5 8B-A1B · tasks", "meta": meta, "params": {"system": ""},
+            "is_active": True, "access_grants": []}
+    try:
+        api("POST", "/api/v1/models/model/update", form)
+    except SystemExit:
+        api("POST", "/api/v1/models/create", form)
+    print(f"{COMPITI}: scheda nascosta")
+else:
+    print(f"ATTENZIONE: {COMPITI} non è fra i modelli di Open WebUI: i titoli li scriverà il modello della chat")
 
 ordine = []
 for mid in CHAT:

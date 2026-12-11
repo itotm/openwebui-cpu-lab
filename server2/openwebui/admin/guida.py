@@ -48,11 +48,11 @@ def quant(voce):
 # ---------------------------------------------------------------- guida ai modelli
 CHAT = [  # id, quando usarlo, legge immagini, contesto
     ("gemma-4-26b-a4b", "**Predefinito.** Gemma 4 26B-A4B (Google): uso generale, scrittura, analisi, domande di tutti i giorni; ragiona (selettore); **legge le immagini**", "sì", "32k"),
-    ("gemma-4-26b-a4b-fast", "Gemma 4 che risponde subito, senza ragionare: domande semplici e conversazione; **legge le immagini**", "sì", "32k"),
     ("qwen4-35b-a3b", "Qwen4 35B-A3B (Qwen): codice, agenti, analisi e testi lunghi; ragiona (selettore); **legge le immagini**", "sì", "32k"),
+    ("qwen4-35b-a3b-gsq", "Lo stesso Qwen4 più compresso (GSQ, 3 bit): più rapido e leggero, un po' meno accurato; ragiona (selettore); **legge le immagini**", "sì", "32k"),
     ("qwen3.6-35b-a3b", "Il più accurato: codice, analisi, strumenti; ragiona a lungo, senza tetto di serie (minuti)", "sì", "32k"),
     ("inkling-2-mini", "Inkling 2 Mini (Thinking Machines): codice e agenti; ragiona (tetto ~1500 token); **legge le immagini**; italiano meno curato; più lento", "sì", "32k"),
-    ("hy-mt2-7b", "**Traduzioni** (Tencent, 33 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "8k"),
+    ("hy-mt3-30b-a3b", "**Traduzioni** (Tencent, 102 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "8k"),
     ("qwen3.6-35b-a3b-abliterated", "Nessun rifiuto: immagini esplicite e argomenti delicati; ragiona", "sì", "32k"),
     ("qwen3.6-35b-a3b-documenti", "Documenti lunghi, fino a circa 100 pagine: leggerli richiede minuti", "sì", "128k"),
 ]
@@ -64,8 +64,8 @@ def velocita(mid):
         return v.v("gemma-4-26b-a4b", "21")
     if mid.startswith("qwen4") and mid not in v._T:
         return "? (da misurare a PC fermo)"
-    if mid.startswith(("inkling", "nemotron", "flint", "lfm", "hy-mt2", "qwen4")):
-        return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt2-7b": "13", "hy-mt2-1.8b": "30"}.get(mid, "?"))
+    if mid.startswith(("inkling", "nemotron", "flint", "lfm", "hy-mt", "qwen4")):
+        return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt3-30b-a3b": "20"}.get(mid, "?"))
     if mid.endswith("abliterated"):
         return v.v("qwen3.6-35b-a3b-abliterated", "18")
     return v.v("qwen3.6-35b-a3b", "18")
@@ -95,7 +95,7 @@ IMMAGINI = {  # id -> per cosa
     "img-wai-illustrious": "Anime su SDXL (WAI v17, molto popolare), sempre 768×768",
     "img-moss-image": "Scritte e stili diversi (OpenMOSS)",
     "img-ming-image": "Poster, grafica, impaginazione (Ant Group), lento",
-    "img-ideogram-4": "Tipografia e loghi",
+    "img-ideogram-4.6": "Tipografia, loghi e poster, il più nuovo (non commerciale)",
     "img-minimax-h3-2passi": "MiniMax-H3 in 2 passi: rapido, riferimenti",
     "img-qwen-image-2.1-texfix": "Qwen-Image 2.1 con decodifica che corregge le texture",
     "img-zenith": "Persone e ritratti realistici (Z-Image fine-tune)",
@@ -112,19 +112,20 @@ def guida_modelli():
          "- 💎 **Predefinito:** Gemma 4 26B-A4B, per quasi tutto; legge anche le immagini allegate (foto, schermate, "
          "documenti fotografati).",
          "- 🐉 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (legge le immagini); 🦑 Inkling 2 Mini per un terzo parere (più lento).",
-         "- ⚡ **Domanda veloce o chiacchiera:** ⚡ Gemma 4 fast (legge le immagini): risponde subito, senza ragionare.",
-         "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High, Max) vale per Gemma 4, Qwen4 e Qwen3.6.",
+         "- ⚡ **Domanda veloce o chiacchiera:** 💎 Gemma 4 con il menu **Reasoning** su **Off**: risponde subito, senza ragionare.",
+         "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High, Max) vale per Gemma 4, Qwen4 e Qwen3.6; Max arriva a circa 32.000 token.",
          "- 🦉 **Problema difficile** (codice, analisi, calcoli lunghi), se il tempo non conta: Qwen3.6 35B-A3B.",
          "- 📄 **Documento lungo** (fino a circa 100 pagine): Qwen3.6 35B-A3B documents 128k.",
          "- 🔓 **Contenuti espliciti o argomenti che gli altri rifiutano**, comprese le immagini: Qwen3.6 35B-A3B uncensored.",
          "- ⭐ **Immagine qualsiasi:** 🏆 Qwen-Image 2.1 (predefinito, il migliore, circa 1 min) o ⭐ FLUX.2 klein 4B (più rapido; modifica anche le foto).",
          "- 📷 **Foto realistica:** RealVisXL (rapida) o Z-Image (migliore).",
          "- 🔤 **Scritte nell'immagine:** Mage-Flow (rapido), 🏆 Qwen-Image 2.1 (migliore), 📰 ERNIE-Image (testi lunghi, poster).",
-         "- 🌸 **Anime:** Anima 1.2b (il consigliato, base degli stili), WAI v17 (SDXL, molto popolare), One obsession Anima; manga in bianco e nero con lo stile «Black and white manga».",
-         "- 🖌 **Pittura, acquerello, fumetti, cinema:** gli **stili** (voci con il nome del genere, per esempio «Oil painting», «Watercolor painting», «Franco-Belgian comic»): stesso modello di base con una LoRA e le sue parole chiave aggiunte da sole. Si possono anche chiedere per nome («stile klein Watercolor»).",
-         "- ✂️ **Togliere lo sfondo** («togli lo sfondo a questa immagine», pochi secondi) e 🔬 **ingrandimento fine** («ingrandisci con più dettagli», x2 con SeedVR2, alcuni minuti): strumento Images.",
-         "- 🏛 **Architettura e interni:** RealArchvis XL; 🪧 **poster e grafica:** Ming-Image Design; 🔤 **tipografia:** Ideogram 4 o MOSS-Image.",
-         "- 🌍 **Traduzione di un testo:** Hy-MT2 7B translator.",
+         "- 🌸 **Anime:** Anima 1.2b (il consigliato, base degli stili), WAI v17 (SDXL, molto popolare), One obsession Anima; manga in bianco e nero con lo stile «Manga in bianco e nero».",
+         "- 🖌 **Pittura, acquerello, fumetti, cinema:** gli **stili** (voci con il nome del genere in italiano, per esempio «Pittura a olio», «Acquerello», «Fumetto francese»): stesso modello di base con una LoRA e le sue parole chiave aggiunte da sole. Si possono anche chiedere per nome («stile Acquerello»).",
+         "- ✂️ **Togliere lo sfondo** («togli lo sfondo a questa immagine», pochi secondi) e 🔬 **ingrandimento fine** («ingrandisci con più dettagli», x2 con SeedVR2, alcuni minuti): strumento 🪄 **Retouch**, da accendere nel menu «+», sopra Image.",
+         "- 📐 **Da immagine a SVG** (loghi, icone, diagrammi, grafici: «trasforma questo logo in SVG», circa 20 s): ancora 🪄 Retouch.",
+         "- 🏛 **Architettura e interni:** RealArchvis XL; 🪧 **poster e grafica:** Ming-Image Design; 🔤 **tipografia:** Ideogram 4.6 o MOSS-Image.",
+         "- 🌍 **Traduzione di un testo:** Hy-MT3 30B-A3B translator.",
          "- 🔞 **Immagine esplicita:** LUSTIFY (rapida) o Z-Image NSFW (segue meglio il prompt).",
          "- 🎵 **Canzone con voce e testo** (anche in italiano): strumento Music, che sa anche rifarla in un altro stile, aggiungere o estrarre una parte.",
          "- 🔊 **Musica senza voce, loop, effetti, scene sonore:** strumento Sounds.",
@@ -147,14 +148,14 @@ def guida_modelli():
           "**Quanto ragionano.** I modelli che ragionano scrivono prima un ragionamento (si apre con «Thinking») e poi "
           "la risposta. Su Gemma 4, Qwen4 e Qwen3.6 lo decide il menu **Reasoning** in cima alla chat: **Off** risponde "
           "subito, **Low** ragiona al massimo ~750 token, **Medium** ~1500 (il valore di serie), **High** ~4000, **Max** "
-          "~32000 (in pratica senza tetto). Fanno eccezione 🦉 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored, che di serie sono su Max: su "
+          "~32.000 (in pratica senza tetto). Fanno eccezione 🦉 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored, che di serie sono su Max: su "
           "domande difficili ragionano per minuti. Inkling ha un tetto "
-          "fisso di ~1500 token. Le schede ⚡ fast sono lo stesso modello con il ragionamento spento: non ricaricano "
-          "niente, ma sbagliano più spesso calcoli e logica.", "",
-          "**Strumenti.** Ogni chat parte con gli strumenti spenti, così il contesto resta libero. Si accendono dal "
-          "pulsante **Integrazioni** (sotto la casella del messaggio): **Image** (con la scelta del modello di immagini), "
-          "🎵 Music, 🔊 Sounds, 📄 Documents, 🌐 Web, 💻 Terminal. Acceso, uno strumento resta come icona accanto alla "
-          "casella per tutta la chat. La data "
+          "fisso di ~1500 token. Cambiare livello non ricarica niente; su Off i modelli sbagliano più spesso calcoli e logica.", "",
+          "**Strumenti.** Ogni chat parte con le sole **immagini** accese (voce **Image** del menu **+** sotto la "
+          "casella del messaggio, con la scelta del modello di immagini; si spegne con un clic). Subito sopra c'è 🪄 **Retouch** "
+          "(togliere lo sfondo, ingrandire, convertire in SVG), spento di serie. Gli altri sono nel "
+          "sottomenu **Tools** dello stesso menu (🎵 Music, 🔊 Sounds, 📄 Documents, 🌐 Web) e il terminale nella voce "
+          "**Machine** (💻 strumenti): accesi valgono per tutta la chat. La data "
           "di oggi è nel prompt di sistema, l'ora viene aggiunta in fondo a ogni messaggio. La guida, con tutti i "
           "parametri, è nella nota **🧰 Guida agli strumenti**.", "",
           "## 🎨 Immagini", "",
@@ -165,7 +166,7 @@ def guida_modelli():
           "dal più rapido al più lento. Ogni nome dice a cosa serve e, in grigio, il tempo per un'immagine a 768 px con il "
           "modello già caricato («?» = non ancora misurato qui). Predefinito: 🏆 **Qwen-Image 2.1**. Le voci 🖌 sono gli "
           "**stili**: un modello di base con una LoRA, che lo strumento aggiunge da solo con le sue parole chiave in testa "
-          "al prompt. Uno stile si può anche chiedere per nome («stile Watercolor painting») o descrivere («un fumetto francese»: il modello di chat sceglie Franco-Belgian comic), o scegliere una volta per tutte in "
+          "al prompt. Uno stile si può anche chiedere per nome («stile Acquerello») o descrivere («alla Corto Maltese»: il modello di chat sceglie Fumetto alla Pratt), o scegliere una volta per tutte in "
           "**Chat Controls → Valves → 🎨 Images → 🖌 Stile**: se il modello scelto è della stessa famiglia (per esempio "
           "Cinematic movie still su Zenith) lo stile si applica lì, altrimenti si passa al modello dello stile e la riga di "
           "stato lo dice (⚠).", ""]
@@ -189,7 +190,9 @@ def guida_modelli():
           "Edit, 🧩 MiniMax-H3-Image se scelti). **Ingrandimento:** «ingrandisci questa immagine» (x4, senza ridisegnarla, "
           "pochi secondi) oppure «ingrandisci con più dettagli» (🔬 x2 con SeedVR2 3B, che ridisegna pelle, capelli e "
           "trame: alcuni minuti; le immagini oltre circa 775×775 vengono prima ridotte). **Sfondo:** «togli lo sfondo» "
-          "(✂️ BiRefNet, pochi secondi): PNG trasparente con il solo soggetto.", "",
+          "(✂️ BiRefNet, pochi secondi): PNG trasparente con il solo soggetto. **SVG:** «trasforma in SVG» (📐 Unlimited-SVG di "
+          "Baidu, circa 20 s): codice vettoriale modificabile, adatto a loghi, icone, diagrammi e grafici, non alle foto. "
+          "Questi tre sono nello strumento 🪄 **Retouch**, da accendere nel menu «+».", "",
           "Per le immagini esplicite il modello di chat deve essere 🔓 **Qwen3.6 35B-A3B uncensored**: gli altri "
           "rifiutano di chiamare lo strumento.", "",
           "## 🎵 Musica con voce (strumento Music, ACE-Step 1.5)", "",
@@ -243,13 +246,16 @@ def guida_modelli():
 
 # ---------------------------------------------------------------- guida agli strumenti
 STRUMENTI = [
-    ("immagini_sdcpp", "🎨 Images", "Crea, modifica e ingrandisce immagini con stable-diffusion.cpp. Mostra in chat "
+    ("immagini_sdcpp", "🎨 Images", "Crea e modifica immagini con stable-diffusion.cpp (pulsante Image, acceso di serie). Mostra in chat "
      "l'avanzamento, un'anteprima durante il disegno e i tempi delle fasi.",
      ["«Fammi un'immagine di una volpe nel bosco all'alba, verticale 9:16» (generate_image)",
       "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax)",
-      "«Ingrandisci questa immagine» (upscale_image, x4 senza ridisegnarla); «…con più dettagli» (x2 con SeedVR2, quality=fine)",
+      "«…stile Acquerello» (o descritto: «come Tintin») o il menu 🖌 Stile nelle Valves (stili per famiglia: vedi la guida ai modelli)"]),
+    ("ritocchi_sdcpp", "🪄 Retouch", "Toglie lo sfondo a un'immagine della conversazione, la ingrandisce o la converte in SVG. "
+     "Si accende dal menu «+», subito sopra Image (spento di serie).",
+     ["«Ingrandisci questa immagine» (upscale_image, x4 senza ridisegnarla); «…con più dettagli» (x2 con SeedVR2, quality=fine)",
       "«Togli lo sfondo a questa immagine» (remove_background, PNG trasparente)",
-      "«…stile Watercolor painting» (o descritto: «un fumetto francese») o il menu 🖌 Stile nelle Valves (stili per famiglia: vedi la guida ai modelli)"]),
+      "«Trasforma questo logo in SVG» (image_to_svg, con Unlimited-SVG: anteprima e pulsante per scaricare il file)"]),
     ("musica_acestep", "🎵 Music", "Canzoni con voce e testo, anche in italiano, con ACE-Step 1.5 (servizio "
      "ace-server nel container ai). Mostra in chat le fasi (composizione, sintesi) con la stima del tempo e poi il lettore.",
      ["«Fai una canzone pop italiana su una mattina in città, voce femminile, chitarra acustica»",
@@ -280,7 +286,8 @@ STRUMENTI = [
 
 ALTRO = ["## 💻 Terminal", "",
          "Un computer Linux di prova (container strumenti, Open Terminal) con Python, pandoc, LibreOffice, mermaid e "
-         "graphviz, senza internet: il modello ci scrive file ed esegue comandi. Aggiunge molti strumenti alla "
+         "graphviz, senza internet: il modello ci scrive file ed esegue comandi. Si accende dal menu **+** → **Machine** → "
+         "💻 strumenti. Aggiunge molti strumenti alla "
          "richiesta: meglio con i modelli a 32k o più. I file stanno sul PC in **~/AI/terminale** (i file da dargli "
          "vanno in ~/AI/terminale/ingresso).", "",
          "## 📥 Export files (pulsante sotto ogni risposta)", "",
@@ -323,9 +330,10 @@ def cella(s):
 def guida_strumenti():
     par = leggi_parametri()
     r = ["# 🧰 Guida agli strumenti", "",
-         f"Aggiornata il {OGGI}. **Ogni chat parte con gli strumenti spenti**: si accendono dal pulsante "
-         "**Integrazioni** sotto la casella del messaggio e restano accesi, come icona accanto alla casella, per "
-         "tutta la chat. Le immagini si accendono con la voce **Image**, che ha anche il menu per scegliere il modello. Spenti non occupano contesto; accesi, la descrizione di ognuno costa qualche centinaio di "
+         f"Aggiornata il {OGGI}. **Ogni chat parte con le sole immagini accese** (voce **Image** del menu **+** sotto "
+         "la casella del messaggio, con il menu per scegliere il modello; si spegne con un clic, circa 450 token di "
+         "contesto). 🪄 **Retouch** è nello stesso menu, subito sopra Image. Gli altri strumenti si accendono dal sottomenu **Tools**, il terminale dalla voce "
+         "**Machine**, e restano accesi per tutta la chat. Spenti non occupano contesto; accesi, la descrizione di ognuno costa qualche centinaio di "
          "token, quindi conviene accendere solo quelli che servono. Poi basta chiedere: il modello li chiama da solo. "
          "Ci sono due tipi di parametri, con un'icona che li fa riconoscere:", "",
          "- **I tuoi menu** (valgono solo per te): nella chat **Chat Controls → Valves → nome dello strumento**. Se nel "

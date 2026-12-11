@@ -24,12 +24,13 @@ What can be loaded at the same time, within the 44 GiB (sizes as declared to lla
 
 | Pool | Slots | Entries and declared size |
 | --- | --- | --- |
-| `chat` | 1 | Gemma 4 23 GiB, Inkling 2 Mini 26, Qwen3.6 27 (documents 128k: 35), uncensored 26, Qwen4 29 |
+| `chat` | 1 | Gemma 4 23 GiB, Inkling 2 Mini 26, Qwen3.6 27 (documents 128k: 35), uncensored 26, Qwen4 29, Qwen4 GSQ 23, the Hy-MT3 translator 21 |
 | `immagini` | 1 | 6–27 GiB (Anima 6, FLUX.2 klein 4B 10, Z-Image 13, Qwen-Image 19, MiniMax-H3 22–25, SeedVR2 fine upscale 27) |
 | `suoni` | 1 | 3–6 GiB |
-| `piccoli` | 1 | task model LFM2.5 8B-A1B 7 GiB or the Hy-MT2 translator 6 GiB, beside the chat model |
-| no pool | – | EmbeddingGemma 2 1 GiB, background removal 3 GiB, upscaler 3 GiB |
+| `piccoli` | 1 | task model LFM2.5 8B-A1B 7 GiB, beside the chat model |
+| no pool | – | EmbeddingGemma 2 1 GiB, background removal 3 GiB, upscaler 3 GiB, Unlimited-SVG 7 GiB |
 
 A chat model and a mid-size image model fit together (for example Gemma 4 + Z-Image = 36 GiB); with a large image
-model the chat model is unloaded and reloaded for the answer. Model weights are read with `mmap`; zswap (zstd, at most
+model the chat model is unloaded and reloaded for the answer. Hy-MT3 shows 31 GiB of resident memory, 18 of which are
+the mapped model file that the kernel can drop. Model weights are read with `mmap`; zswap (zstd, at most
 20 % of RAM) compresses idle programs well but not quantized weights, so models are never meant to live in swap.
