@@ -1,5 +1,5 @@
 {
-  "_comment": "Voci Kokoro e Kitten per voci_server.py. audiocpp_server ascolta solo su 127.0.0.1:8087; carica i modelli alla prima richiesta e li scarica dopo 15 minuti senza lavoro.",
+  "_comment": "Voci Kokoro, Kitten, Reverb e Libra per voci_server.py. audiocpp_server ascolta solo su 127.0.0.1:8087; carica i modelli alla prima richiesta e li scarica dopo 15 minuti senza lavoro.",
   "host": "127.0.0.1",
   "port": 8087,
   "backend": "cpu",
@@ -15,17 +15,37 @@
       "path": "/srv/modelli/voce/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf",
       "task": "tts",
       "mode": "offline",
-      "default_request_options": {"language": "it"},
-      "default_voice_preset": {"voice_id": "if_sara"},
+      "default_request_options": {
+        "language": "it"
+      },
+      "default_voice_preset": {
+        "voice_id": "if_sara"
+      },
       "voice_presets": {
-        "if_sara": {"voice_id": "if_sara"},
-        "im_nicola": {"voice_id": "im_nicola"},
-        "af_heart-it": {"voice_id": "if_sara(0)+af_heart(1)"},
-        "bf_emma-it": {"voice_id": "if_sara(0)+bf_emma(1)"},
-        "ff_siwis-it": {"voice_id": "if_sara(0)+ff_siwis(1)"},
-        "am_michael-it": {"voice_id": "im_nicola(0)+am_michael(1)"},
-        "sara+heart": {"voice_id": "if_sara(1)+af_heart(1)"},
-        "sara+emma": {"voice_id": "if_sara(2)+bf_emma(1)"}
+        "if_sara": {
+          "voice_id": "if_sara"
+        },
+        "im_nicola": {
+          "voice_id": "im_nicola"
+        },
+        "af_heart-it": {
+          "voice_id": "if_sara(0)+af_heart(1)"
+        },
+        "bf_emma-it": {
+          "voice_id": "if_sara(0)+bf_emma(1)"
+        },
+        "ff_siwis-it": {
+          "voice_id": "if_sara(0)+ff_siwis(1)"
+        },
+        "am_michael-it": {
+          "voice_id": "im_nicola(0)+am_michael(1)"
+        },
+        "sara+heart": {
+          "voice_id": "if_sara(1)+af_heart(1)"
+        },
+        "sara+emma": {
+          "voice_id": "if_sara(2)+bf_emma(1)"
+        }
       }
     },
     {
@@ -34,13 +54,88 @@
       "path": "/srv/modelli/voce/KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf",
       "task": "tts",
       "mode": "offline",
-      "default_request_options": {"language": "it"},
-      "default_voice_preset": {"voice_id": "Giulia"},
+      "default_request_options": {
+        "language": "it"
+      },
+      "default_voice_preset": {
+        "voice_id": "Giulia"
+      },
       "voice_presets": {
-        "Giulia": {"voice_id": "Giulia"},
-        "Chiara": {"voice_id": "Chiara"},
-        "Marco": {"voice_id": "Marco"},
-        "Luca": {"voice_id": "Luca"}
+        "Giulia": {
+          "voice_id": "Giulia"
+        },
+        "Chiara": {
+          "voice_id": "Chiara"
+        },
+        "Marco": {
+          "voice_id": "Marco"
+        },
+        "Luca": {
+          "voice_id": "Luca"
+        }
+      }
+    },
+    {
+      "id": "reverb",
+      "family": "reverb",
+      "path": "/srv/modelli/voce/Reverb-TTS-GGUF/reverb-tts-q8_0.gguf",
+      "task": "tts",
+      "mode": "offline",
+      "default_request_options": {
+        "language": "it"
+      },
+      "default_voice_preset": {
+        "voice_id": "it_male_standard"
+      },
+      "voice_presets": {
+        "it_male_standard": {
+          "voice_id": "it_male_standard"
+        },
+        "it_male_expressive": {
+          "voice_id": "it_male_expressive"
+        },
+        "fr_female_standard": {
+          "voice_id": "fr_female_standard"
+        }
+      }
+    },
+    {
+      "id": "libra",
+      "family": "libra_tts",
+      "path": "/srv/modelli/voce/Libra-TTS-GGUF/libra-tts-q8_0.gguf",
+      "task": "tts",
+      "mode": "offline",
+      "default_request_options": {
+        "language": "it"
+      },
+      "default_voice_preset": {
+        "voice_id": "nina"
+      },
+      "voice_presets": {
+        "nina": {
+          "voice_id": "nina"
+        },
+        "sofia": {
+          "voice_id": "sofia"
+        },
+        "aliya": {
+          "voice_id": "aliya"
+        },
+        "maya": {
+          "voice_id": "maya"
+        },
+        "omar": {
+          "voice_id": "omar"
+        },
+        "jon": {
+          "voice_id": "jon"
+        },
+        "bob": {
+          "voice_id": "bob"
+        },
+        "sam": {
+          "voice_id": "sam"
+        }
       }
     }
   ]

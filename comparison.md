@@ -99,7 +99,8 @@ GSQ-RCO IQ3_XXS (3.25 bits), temperature 0.7, thinking capped at 2048 tokens:
 On server2 MTP drafts help (+29 %) and the GSQ file answers in a third less time than UD-Q4_K_XL: with AVX-512 the
 IQ1–IQ3 types of ik_llama.cpp are fast. On server1 MTP does not help and the GSQ file is slower per answer. On both, the
 graders found garbled words mixed with other languages. server2 offers it as a second, lighter Qwen4 entry beside IQ4_KS;
-server1 does not use it.
+server1 uses the same quantization of the Swift fine-tune on Janas instead (22.4 tokens/s in chat), with `langfix`
+against the characters of other languages.
 
 ## Long document
 
@@ -115,7 +116,7 @@ ik_llama.cpp:
 
 Janas v2026.12.01 → v2026.12.07: on server1 the newer version is 5 % slower on Qwen3.6; on server2 it is on average 2.3 %
 faster (Qwen3.6 −1 %, Gemma 4 +4 %, Ornith +3 %). On server1 v2026.12.09 is within 3 % of v2026.12.01, as much as one run
-varies. server1 uses v2026.12.10; server2 has no Janas entry.
+varies. server1 uses v2026.12.11; server2 has no Janas entry.
 
 ## Chat quality
 
@@ -140,11 +141,13 @@ together. The order and the differences within one machine can be compared:
 | llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools | `group` router |
 | Preloaded chat model | none (chat models load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | `gemma-4-26b-a4b`, never unloaded |
 | Gemma 4 MTP | `n_max=2,p_min=0` | `n_max=3,p_min=0.6` |
-| Qwen4 | IQ4_KS and GSQ IQ3_XXS on ik_llama.cpp, with pull request #3128; read images | gq4km `.jns` on Janas, text only |
+| Qwen4 | IQ4_KS and GSQ IQ3_XXS on ik_llama.cpp, with pull request #3128; read images | Swift GSQ-RCO IQ3_XXS `.jns` on Janas with `--langfix`, text only; reasoning selector High by default |
 | Inkling 2 Mini file | IQ4_NL, reads images | UD-Q4_K_XL, reads images |
-| Janas | not used | v2026.12.10, Qwen3.6 and Qwen4 |
+| Janas | not used | v2026.12.11, Qwen3.6 and Qwen4 |
 | 🪄 Retouch tool | background removal, upscale, image to SVG | the same and face repair |
 | Temperature | 0.7, but 1.0 for Qwen3.6 and the documents entry | 0.7 for every chat entry |
 | Reasoning selector, Max | 32768 tokens (with −1 Gemma 4 on ik_llama.cpp thinks until the limit and gives no answer) | 32768 tokens |
 | sd.cpp threads | Unsloth build 12, leejet build 24 | Unsloth build 20, leejet build 10 |
 | Video, faces | not offered | offered |
+| Voices | 16 (Kokoro, Kitten, Canora, Piper) | 27 (also Reverb and Libra, through audio.cpp), chosen from a drop-down menu |
+| Dictation | Whisper `small` inside Open WebUI | transcription service: Fluid Speech Pro clean on audio.cpp |

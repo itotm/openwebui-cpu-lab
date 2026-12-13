@@ -1,0 +1,16 @@
+[Unit]
+Description=Trascrizione (STT) per Open WebUI: Fluid Speech Pro e Cohere Transcribe 2.0 Nano (audio.cpp) su ai-host:8088
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=user
+WorkingDirectory=/home/user/trascrizione
+ExecStart=/usr/bin/python3 /home/user/trascrizione/trascrizione_server.py --host 0.0.0.0 --port 8088
+Nice=5
+Restart=always
+RestartSec=5
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

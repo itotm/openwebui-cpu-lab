@@ -18,44 +18,43 @@ together, without the model names. Differences below about 0.3 are within the no
 5. [Songs (ACE-Step)](#songs-ace-step)
 6. [Sounds](#sounds)
 7. [Voices](#voices)
-8. [Faces](#faces)
-9. [Open WebUI](#open-webui)
+8. [Dictation](#dictation)
+9. [Faces](#faces)
+10. [Open WebUI](#open-webui)
 
 ## Chat models
 
 30 questions in Italian (technical, reasoning, writing, languages, facts), one answer per model, temperature 0.7 as in
 the configuration. Speed and time per answer are medians over the same 30 answers; the time includes thinking, which
 was not capped. Inkling 2 Mini is not in this test. Speeds were measured with the memory at 3200 MT/s: at the 3333 MT/s
-of [hardware.md](../hardware.md) chat generation is 2–4 % faster ([memory bandwidth](#memory-bandwidth)). Qwen4
-(Janas, `qwen4-35b-a3b-gq4km.jns`) was graded in a separate run on the same 30 questions with thinking capped at 2048
-tokens, together with Gemma 4, Qwen3.6 on Janas and Qwen4 on ik_llama.cpp as anchors, and its grades were brought to this
-scale by adding 0.18; its speed and time per answer are means over those 30 answers, at 3333 MT/s.
+of [hardware.md](../hardware.md) chat generation is 2–4 % faster ([memory bandwidth](#memory-bandwidth)). The Qwen4
+file of the configuration was graded in a separate test: see [Qwen4 on Janas](#qwen4-on-janas).
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Blind grade, 30 questions"
-    x-axis ["Gemma 4 26B-A4B", "Qwen3.6 35B-A3B Janas", "Qwen4 35B-A3B Janas", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 abliterated"]
+    x-axis ["Gemma 4 26B-A4B", "Qwen3.6 35B-A3B Janas", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 abliterated"]
     y-axis "grade (0-10)" 0 --> 10
-    bar [8.15, 7.77, 7.73, 7.18, 6.53, 6.2]
+    bar [8.15, 7.77, 7.18, 6.53, 6.2]
 ```
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Generation speed"
-    x-axis ["Qwen3.6 35B-A3B Janas", "Qwen3.6 abliterated", "Gemma 4 26B-A4B", "Qwen4 35B-A3B Janas", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking"]
+    x-axis ["Qwen3.6 35B-A3B Janas", "Qwen3.6 abliterated", "Gemma 4 26B-A4B", "Qwen3.6 UD-Q4_K_XL", "Qwen3-VL 30B-A3B Thinking"]
     y-axis "tokens/s" 0 --> 30
-    bar [28.3, 21, 20.4, 19.5, 18, 15.6]
+    bar [28.3, 21, 20.4, 18, 15.6]
 ```
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Time per answer (median, thinking included)"
-    x-axis ["Qwen3.6 35B-A3B Janas", "Qwen4 35B-A3B Janas", "Gemma 4 26B-A4B", "Qwen3.6 UD-Q4_K_XL", "Qwen3.6 abliterated", "Qwen3-VL 30B-A3B Thinking"]
+    x-axis ["Qwen3.6 35B-A3B Janas", "Gemma 4 26B-A4B", "Qwen3.6 UD-Q4_K_XL", "Qwen3.6 abliterated", "Qwen3-VL 30B-A3B Thinking"]
     y-axis "seconds" 0 --> 250
-    bar [75, 87, 88, 149, 164, 213]
+    bar [75, 88, 149, 164, 213]
 ```
 
 ```mermaid
@@ -66,7 +65,6 @@ quadrantChart
     y-axis Lower grade --> Higher grade
     Gemma 4: [0.52, 0.88]
     Qwen3.6 Janas: [0.90, 0.76]
-    Qwen4 Janas: [0.47, 0.74]
     Qwen3.6 UD-Q4_K_XL: [0.40, 0.56]
     Qwen3-VL Thinking: [0.28, 0.34]
     Qwen3.6 abliterated: [0.55, 0.23]
@@ -78,7 +76,6 @@ Speed axis: 10 to 30 tokens/s; grade axis: 5.5 to 8.5.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Gemma 4 26B-A4B | ik_llama.cpp, MTP | **8.15** | 8.07 | 9.75 | 8.0 | 8.2 | 6.12 | 2 | 0 | 20.4 | 88 |
 | Qwen3.6 35B-A3B Janas | Janas | **7.77** | 7.5 | 8.58 | 8.5 | 7.8 | 5.5 | 5 | 0 | 28.3 | 75 |
-| Qwen4 35B-A3B Janas | Janas, MTP | **7.73** | 7.54 | 8.35 | 7.74 | 7.78 | 7.06 | 2 | – | 19.5 | 87 |
 | Qwen3.6 UD-Q4_K_XL | ik_llama.cpp, MTP | **7.18** | 7.43 | 7.75 | 8.38 | 7.5 | 3.12 | 7 | 0 | 18.0 | 149 |
 | Qwen3-VL 30B-A3B Thinking | ik_llama.cpp | **6.53** | 6.07 | 8.67 | 6.62 | 6.8 | 3.62 | 11 | 0 | 15.6 | 213 |
 | Qwen3.6 abliterated | ik_llama.cpp | **6.20** | 5.36 | 6.75 | 7.75 | 7.9 | 1.62 | 10 | 0 | 21.0 | 164 |
@@ -86,12 +83,10 @@ Speed axis: 10 to 30 tokens/s; grade axis: 5.5 to 8.5.
 - Areas: technical (Linux, Python, debugging, SQL, Bash, JSON), reasoning (logic, arithmetic, probability, clock angles),
   writing (e-mails, stories, summaries, explanations), languages (translations it↔en, it→cs, Italian grammar), facts
   (literary prizes, a book that does not exist).
-- Facts are the weak point of every model: the best average in that area is 7.06. For facts the Web
+- Facts are the weak point of every model: the best average in that area is 6.12. For facts the Web
   tool is needed.
-- Non-Latin characters were not counted for Qwen4.
 - Gemma 4 was measured with MTP `n_max=2`; with the configuration's `n_max=3, p_min=0.6` it generates 20.9 tokens/s on
   the speed set below.
-- Qwen4 on Janas generates 17.5 tokens/s on the speed set below, with 101 s per answer. Tools 8 out of 8.
 - Qwen3.6 UD-Q4_K_XL on ik_llama.cpp is the file and engine of the 📄 documents entry (there with a 128k context).
 
 **Conversation** (5 turns, planning a school trip, blind grade): Gemma 4 7.5, Qwen4 (UD-Q4_K_XL file) 6, Qwen3.6
@@ -103,6 +98,48 @@ Inkling 2 Mini 61 s (433 prompt tokens), both correct.
 
 **Tools and long context**: Gemma 4 and Qwen3.6 on Janas call the right tool with the right parameters 8 times out of 8
 and use the tool result in the next turn; both find 4 out of 4 facts hidden in documents of 11k and 25k tokens.
+
+### Qwen4 on Janas
+
+10 questions in Italian (code, reasoning, writing, translation, facts), temperature 0.7, thinking capped at 2048 tokens,
+one answer per model, graded blind by two LLM graders (Claude) working separately; the grade is their mean. Each run
+graded its own answers together, so grades of different runs are not comparable.
+
+Swift is a fine-tune of Qwen4 35B-A3B that thinks less. Against the base model, both Q4 `.jns` files, with Gemma 4 as an
+anchor (8.00 on the same questions):
+
+| Qwen4 35B-A3B on Janas | Blind grade | s for 10 answers | Thinking |
+| --- | --- | --- | --- |
+| **Swift, Q4_K_M** | **7.85** | **792** | −31 % tokens |
+| base, gq4km | 6.55 | 1093 | – |
+
+Speed per token is the same on the two files: Swift answers sooner because it writes 26 % fewer tokens. Then Swift in
+two quantizations, with the language corrector (`--langfix`) as in the configuration:
+
+| Swift Qwen4 on Janas | Blind grade | Questions won | Chat tokens/s | s for 10 answers | Thinking tokens | Memory (GiB) | Tools |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **GSQ-RCO IQ3_XXS** (the configuration) | **7.65** | **5** | **22.4** | **736** | ~9045 | 39.2 | 1/1 |
+| Q4_K_M | 7.17 | 3 | 18.4 | 807 | ~7184 | 33.9 | 1/1 |
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Swift Qwen4 on Janas, chat speed"
+    x-axis ["GSQ-RCO IQ3_XXS", "Q4_K_M"]
+    y-axis "tokens/s" 0 --> 25
+    bar [22.4, 18.4]
+```
+
+- Two questions were a tie. GSQ thinks about a quarter more, so 22 % more tokens per second give 9 % less time.
+- `janas-bench`: prompt reading 105.1 against 99.8 tokens/s, generation 13.4 against 10.5 without MTP drafts and 23.9
+  against 18.7 with them.
+- 6 more questions in Italian on topics that draw Chinese and Japanese words (Kyoto, Taipei, Chinese and Japanese tea,
+  the Ming dynasty, plus a language model and a Debian backup): no character of other alphabets in the answers of the
+  Q4_K_M file; the GSQ file wrote 35 Chinese characters, all in the answer on tea, as the original names of teas and
+  processing steps.
+- The memory is the resident size of `janas-server`: the GSQ `.jns` holds the Q8_0 n-gram table.
+- In the configuration Qwen4 starts with the reasoning selector on High (4096 tokens), so the hardest answers can think
+  longer than in this test.
 
 **Long document**: a document of about 95k tokens with 4 hidden facts and 3 real questions, one request per entry, machine
 otherwise idle:
@@ -198,7 +235,7 @@ wait:
 
 | Qwen4 35B-A3B | Tokens/s | s per answer | Available RAM (GiB) | Reads images |
 | --- | --- | --- | --- | --- |
-| Janas v2026.12.09, gq4km `.jns` + MTP | **17.5** | **101** | 73.0 | no |
+| Janas v2026.12.09, base gq4km `.jns` + MTP | **17.5** | **101** | 73.0 | no |
 | ik_llama.cpp 0af42f7cc, UD-Q3_K_XL + MTP, `-t 20` | 14.4 | 161 | 97.7 | yes |
 | the same with DFlash2 drafts, `n_max` 2 | 10.1 | 241 | 96.2 | yes |
 | the same with DFlash2 drafts, `n_max` 4 | 9.2 | 266 | 96.1 | yes |
@@ -340,8 +377,9 @@ MTP with `n_max=2` (12.3 tokens/s) and runtime repacking `-rtr` (12.7) are slowe
 GSQ-RCO IQ3_XXS (3.25 bits, 15.5 GB plus an n-gram table), in a separate run with thinking capped at 2048 tokens:
 12.2 tokens/s against 11.75 for UD-Q4_K_XL, but longer answers, so the same time per answer (134 s against 137); blind
 grade 7.35 against 7.65, weaker on facts (4.5 against 6.25) and languages (7.1 against 7.8, with Chinese characters);
-tools 7 out of 8. MTP drafts do not help it (`n_max` 1 or 3 equal to none), llama.cpp is slower (11.15), Janas cannot
-load it.
+tools 7 out of 8. MTP drafts do not help it (`n_max` 1 or 3 equal to none), llama.cpp is slower (11.15). Converted to
+the Janas format the same quantization generates 13.6 tokens/s without drafts (Q4 file: 10.4) and 20–28 in chat with MTP:
+the configuration uses it for the Swift fine-tune ([Qwen4 on Janas](#qwen4-on-janas)).
 
 ### Image engines and quantization
 
@@ -614,7 +652,7 @@ xychart-beta horizontal
 
 ## Voices
 
-The 16 Italian voices of the voice service, same sentence of 11–16 s; real-time factor = compute time / audio length (below 1 = faster than real time).
+16 of the 27 voices of the voice service, same sentence of 11–16 s; real-time factor = compute time / audio length (below 1 = faster than real time).
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
@@ -643,6 +681,38 @@ xychart-beta horizontal
 | piper-paola | Piper | 0.6 | 10.9 | 0.06 |
 | piper-serena | Piper | 0.8 | 11.0 | 0.07 |
 | piper-riccardo | Piper | 0.7 | 12.2 | 0.06 |
+
+The other 11 voices, Reverb (Italian male voices and a French female voice reading Italian) and Libra (multilingual
+voices reading Italian), on a longer sentence with audio.cpp 990bb95e; a transcription of every clip understood all the
+words but 3–5 % for libra-jon, libra-sam and reverb-fr_female-it. Reverb takes 1.4–1.5 GB of memory, Libra 2.0–2.5 GB.
+The e6f39a4e build of the configuration starts them 3 times faster from cold (Reverb 4 s, Libra 7 s for a 5 s
+sentence, model loading included):
+
+| Voice | Engine | Compute (s) | Audio (s) | Real-time factor |
+| --- | --- | --- | --- | --- |
+| reverb-it_male_standard | Reverb | 9.9 | 14.3 | 0.69 |
+| reverb-it_male_expressive | Reverb | 10.7 | 14.6 | 0.73 |
+| reverb-fr_female-it | Reverb | 8.4 | 11.9 | 0.71 |
+| libra-nina | Libra | 12.3 | 13.9 | 0.88 |
+| libra-sofia | Libra | 13.2 | 14.9 | 0.89 |
+| libra-aliya | Libra | 12.1 | 13.8 | 0.88 |
+| libra-maya | Libra | 13.1 | 14.9 | 0.88 |
+| libra-omar | Libra | 12.8 | 14.6 | 0.88 |
+| libra-jon | Libra | 12.0 | 13.3 | 0.9 |
+| libra-bob | Libra | 12.4 | 14.1 | 0.88 |
+| libra-sam | Libra | 12.1 | 13.6 | 0.89 |
+
+## Dictation
+
+Two Italian sentences of 5.9 and 7.3 s, through the transcription service (model already loaded):
+
+| Model | Real-time factor | Errors |
+| --- | --- | --- |
+| Fluid Speech Pro (fluid) | 0.05 | 1 ("Scrivemi" for "Scrivimi") |
+| Cohere Transcribe 2.0 Nano | 0.05–0.07 | 0 |
+
+A sentence takes 0.3–0.4 s of compute; the first one after loading 1–2 s. The default is `fluid-clean`, which drops
+fillers and repeated words.
 
 ## Faces
 

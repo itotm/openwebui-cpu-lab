@@ -47,9 +47,9 @@ macros:
   lc: >
     env -u LLAMA_API_KEY /home/user/src/llama.cpp-v1.1.1/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT} -t 10 -tb 20 --jinja
-  janas: /home/user/src/janas-2026.12.10/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT}
+  janas: /home/user/src/janas-2026.12.11/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT}
   acpp: >
-    nice -n 19 /home/user/src/audio.cpp-990bb95e/build/bin/audiocpp_server
+    nice -n 19 /home/user/src/audio.cpp-e6f39a4e/build/bin/audiocpp_server
     --host 127.0.0.1 --port ${PORT} --backend cpu --threads 10
   mus: /srv/modelli/musica
 
@@ -125,6 +125,7 @@ routing:
             - audio-magenta-rt3
             - audio-moss-sfx
             - audio-midasheng
+            - audio-ace-music
         video:
           swap: true
           exclusive: false
@@ -150,11 +151,11 @@ models:
   qwen4-35b-a3b:
     disableKeepAlives: true
     name: "🐉 Qwen4 35B-A3B"
-    description: "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~18 tokens/s, 32k context."
+    description: "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~22 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
-    cmd: ${janas} --name qwen4-35b-a3b --ctx 32768 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen4-35b-a3b-gq4km.jns
+    cmd: ${janas} --name qwen4-35b-a3b --ctx 32768 --reasoning-budget 2048 --sampling '{"temperature":0.7}' --langfix /srv/modelli/llm/qwen4-langfix/langfix_v4.pt /srv/modelli/llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns
   qwen3-vl-30b-a3b-thinking:
     disableKeepAlives: true
     name: "👁️ Qwen3-VL 30B-A3B Thinking"
@@ -889,6 +890,14 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q8_0.gguf
+  audio-ace-music:
+    disableKeepAlives: true
+    name: "ACE-Music V1 Flash · songs"
+    description: "Songs with vocals from a style and lyrics (ACE-Music V1 Flash, audio.cpp), on trial (Music tool, variant ace-music)"
+    unlisted: true
+    checkEndpoint: /health
+    cmd: >
+      ${acpp} --task gen --family ace_music --model-id ace-music --model ${mus}/ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf
   audio-moss-sfx:
     disableKeepAlives: true
     name: "MOSS-SoundEffect v2 · effects"

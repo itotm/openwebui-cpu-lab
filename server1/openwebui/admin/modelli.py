@@ -108,7 +108,7 @@ for vid, (nome, descr, base_id, vede, extra) in v.VARIANTI.items():
     print(f"{vid}: {azione} · {nome} · base {base_id} · visione {vede} · custom_params {extra}")
 
 for vecchia in ("qwen3.6-35b-a3b-veloce", "qwen3.6-35b-a3b", "ornith-1.5-35b-a3b", "qwen3.6-35b-a3b-bartowski", "nemotron-3.5-bolt", "nemotron-3.5-bolt-immagini",
-                "qwen4-35b-a3b-immagini", "inkling-2-mini-immagini", "lfm2.5-24b-a2b", "janas-qwen3.6-35b-a3b-fast", "gemma-4-26b-a4b-fast", "hy-mt2-7b"):
+                "qwen4-35b-a3b-immagini", "inkling-2-mini-immagini", "lfm2.5-24b-a2b", "janas-qwen3.6-35b-a3b-fast", "gemma-4-26b-a4b-fast", "hy-mt2-7b", "minicpm5-15b-a2.5b"):
     try:
         api("POST", "/api/v1/models/model/delete", {"id": vecchia})
         print(f"{vecchia}: scheda cancellata")

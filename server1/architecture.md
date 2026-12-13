@@ -20,6 +20,7 @@ reach the host).
    │                   └─ face service, utility service       (ports 10001 and up)      │
    │ ace-server :8085 (songs)                                                           │
    │ voice service :8086 (text-to-speech, OpenAI API) ── audiocpp_server 127.0.0.1:8087 │
+   │ transcription service :8088 (speech-to-text) ── audiocpp_server 127.0.0.1:8089     │
    │ /srv/modelli (model files)                                                         │
    └────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -32,7 +33,9 @@ reach the host).
 | ai-host:8080 | llama-swap (API key `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections) and the tools |
 | ai-host:8085 | ace-server | Music tool |
 | ai-host:8086 | voice service | Open WebUI text-to-speech |
-| 127.0.0.1:8087 | audiocpp_server for Kokoro and Kitten | voice service only |
+| 127.0.0.1:8087 | audiocpp_server for Kokoro, Kitten, Reverb and Libra | voice service only |
+| ai-host:8088 | transcription service | Open WebUI speech-to-text (dictation) |
+| 127.0.0.1:8089 | audiocpp_server for Fluid Speech Pro and Cohere Transcribe | transcription service only |
 | 127.0.0.1:10001+ | servers started by llama-swap | llama-swap only |
 | open-terminal:8000 | Open Terminal (key `TERMINAL_API_KEY`) | Documents tool, Export files action and the Terminal machine, on the stack network |
 | searxng:8080 | SearXNG | Web tool, on the stack network (not published) |
@@ -56,7 +59,9 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 
 - The default chat model `gemma-4-26b-a4b` is preloaded at start (`hooks.on_startup.preload`) and has `ttl: 0`.
 - Qwen4, Qwen3.6 and the uncensored Qwen3.6 run on Janas, text only: they can call the image tools but do not read
-  pictures. Inkling 2 Mini reads images on ik_llama.cpp with the projector (`--mmproj`) in its own entry; llama.cpp runs only Hy-MT3 and EmbeddingGemma 2.
+  pictures. Qwen4 is the Swift fine-tune in the GSQ-RCO IQ3_XXS quantization, with the Q8_0 n-gram table inside the
+  `.jns`; Janas loads `langfix_v4.pt` (`--langfix`), which keeps Chinese and Cyrillic characters out of the Italian
+  answers. Inkling 2 Mini reads images on ik_llama.cpp with the projector (`--mmproj`) in its own entry; llama.cpp runs only Hy-MT3 and EmbeddingGemma 2.
 - Chat entries run at temperature 0.7. Inkling 2 Mini (1536 tokens) and Qwen3-VL (4096) have a fixed thinking cap on
   the command line (`--reasoning-budget`); Janas has 2048 as its default and follows the cap sent with each request;
   Gemma 4 and the Qwen3.6 documents entry on ik_llama.cpp get the cap only from the reasoning selector of Open WebUI
@@ -84,7 +89,8 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | Service | Unit | Code | Notes |
 | --- | --- | --- | --- |
 | ace-server (acestep.cpp) | [ace-server.service](config/systemd/ace-server.service) | — | models in `/srv/modelli/musica/acestep`, LoRA adapters in `/srv/modelli/musica/adapters` (top level only), one job at a time |
-| voice service | [voci.service](config/systemd/voci.service) | [services/voices/](services/voices/README.md) | 16 Italian voices: Kokoro 8 and Kitten 4 through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora 1 (torch) and Piper 3 (onnx) in process; loaded at first use, unloaded after 15 minutes idle. Open WebUI lists the voices without sending a key, so the service is not behind llama-swap |
+| voice service | [voci.service](config/systemd/voci.service) | [services/voices/](services/voices/README.md) | 27 voices: Kokoro 8, Kitten 4, Reverb 3 and Libra 8 through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora 1 (torch) and Piper 3 (onnx) in process; loaded at first use, unloaded after 15 minutes idle. Open WebUI lists the voices without sending a key, so the service is not behind llama-swap |
+| transcription service | [trascrizione.service](config/systemd/trascrizione.service) | [services/transcription/](services/transcription/README.md) | dictation: Fluid Speech Pro (verbatim and clean, the default) and Cohere Transcribe 2.0 Nano through a child `audiocpp_server` ([audiocpp.json](services/transcription/audiocpp.json)); ffmpeg turns the browser recording (webm, ogg, mp4) into 16 kHz mono WAV, the only input audio.cpp takes; one transcription at a time, model unloaded after 15 minutes idle |
 
 Two small services are started by llama-swap like any other entry: the face service
 ([services/faces/](services/faces/README.md), entry `img-photomaker`) and the utility service
@@ -92,7 +98,7 @@ Two small services are started by llama-swap like any other entry: the face serv
 
 ## Model files
 
-- One folder, `/srv/modelli`, with subfolders `llm`, `immagini`, `video`, `musica`, `voce`; the complete list with
+- One folder, `/srv/modelli`, with subfolders `llm`, `immagini`, `video`, `musica`, `voce`, `trascrizione`; the complete list with
   sha256 is in [models.md](models.md).
 - Every file is checked against the sha256 published by Hugging Face (LFS oid) or Civitai before use.
 
@@ -137,10 +143,10 @@ Two small services are started by llama-swap like any other entry: the face serv
 - **One job per request**: chat models tend to repeat a tool call that has already succeeded. The success message of Images
   says that the request is complete, and `image_to_svg` refuses a second conversion of the same image in the same answer.
 - **Reasoning selector**: on Gemma 4, Qwen3.6 (Janas, documents, uncensored) and Qwen4 the chat offers Off, Low (768
-  tokens of thinking), Medium (1536, the default), High (4096) and Max (32768, as much as
+  tokens of thinking), Medium (1536, the default), High (4096, the default of Qwen4) and Max (32768, as much as
   the whole context of most entries). Off sends `enable_thinking: false`;
   the others send `thinking_budget_tokens`, which ik_llama.cpp honours only when its command line has no
-  `--reasoning-budget`.
+  `--reasoning-budget`; Janas honours it also above the `--reasoning-budget` of its command line.
 - **⏱ Timings**: a global filter writes above each answer how long it took from send to the end, split into model
   loading (from the llama-swap loading message), waiting, prompt reading (new and cached tokens, from the llama.cpp
   timings), thinking, tools and answer, with tokens and tokens/s. The model does not see it.
@@ -156,4 +162,7 @@ Two small services are started by llama-swap like any other entry: the face serv
   llama-swap.
 - **Open Terminal** is used by the Documents tool (converter in `/opt/documenti`) and is offered to the models as a
   "Machine" (🖥️ Terminal) chosen from the + menu of the chat. Its home is `/srv/open-terminal/home`.
-- **Text-to-speech**: OpenAI engine at `http://ai-host:8086/v1`, model `voci`, default voice `kokoro-if_sara`.
+- **Text-to-speech**: OpenAI engine at `http://ai-host:8086/v1`, model `voci`, default voice `kokoro-if_sara`. In
+  *Settings → Audio* `loader.js` puts a drop-down menu with every voice, grouped by engine, next to the "Set Voice" box.
+- **Speech-to-text** (dictation): OpenAI engine at `http://ai-host:8088/v1`, request format `multipart`, model
+  `fluid-clean` (no fillers or repeats), set by [trascrizione_owui.py](openwebui/admin/trascrizione_owui.py).

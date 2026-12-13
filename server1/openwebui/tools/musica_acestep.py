@@ -1,8 +1,9 @@
 """
 title: 🎵 Music (ACE-Step)
-description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server on server1) and played in the chat; remixes, covers, repaints and extends a song of the chat, and separates vocals and instruments (Demucs).
-version: 0.9.1
+description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server on server1) or, on trial, ACE-Music V1 Flash (audio.cpp), and played in the chat; remixes, covers, repaints and extends a song of the chat, and separates vocals and instruments (Demucs).
+version: 0.10.0
 """
+
 
 
 # Tool per Open WebUI (provato con la 0.13.4, chiamata degli strumenti "Native").
@@ -37,6 +38,8 @@ version: 0.9.1
 
 import asyncio
 import base64
+import shutil
+import tempfile
 import html
 import json
 import re
@@ -79,7 +82,10 @@ _VARIANTI = {
     # Costo stimato come le SFT (stessa architettura, 50 passi): da misurare.
     "base": ("acestep-v15-base-Q8_0.gguf", 50, 1.0, 6.25, "base 2B a {passi} passi"),
     "base-xl": ("acestep-v15-xl-base-Q8_0.gguf", 50, 1.0, 17.0, "base XL a {passi} passi"),
+    "ace-music": ("", 0, 0.0, 0.0, "ACE-Music V1 Flash (audio.cpp), in prova"),
 }
+# Varianti che non passano da ace-server ma da audiocpp_server attraverso llama-swap
+_ACPP = {"ace-music"}
 # Varianti senza la fase di composizione: niente POST /lm, una sola fase
 _SENZA_LM = {"lampo"}
 # Varianti che usano il modello linguistico piccolo (valvole lm_model_bozza e lm_costo_bozza);
@@ -98,6 +104,7 @@ _OPZIONI_VARIANTE = [
     "alta-plus · ~3:30 per 60 s · XL sftturbo50: come alta, timbro più ricco",
     "finale · ~3:30 per 60 s · SFT 2B a 32 passi: più curata, per la versione da tenere",
     "massima · ~8:30 per 60 s · XL SFT a 32 passi: la qualità migliore, la più lenta",
+    "ace-music · ~15 min per 60 s · ACE-Music V1 Flash (audio.cpp), in prova: da confrontare con ACE-Step; niente stili",
 ]
 # modello linguistico: etichetta -> (file, tempo della composizione rispetto al 4B Q8_0, misurato)
 _LM_FILE = {
@@ -151,7 +158,8 @@ _SINONIMI = {"turbo": "veloce", "rapida": "veloce", "prova": "bozza", "draft": "
              "xl": "alta", "xl-turbo": "alta", "xl-ricco": "alta-plus", "qualita": "finale", "qualità": "finale",
              "sft": "finale", "xl-sft": "massima", "max": "massima",
              "senza-lm": "lampo", "no-lm": "lampo", "istantanea": "lampo", "istantaneo": "lampo",
-             "immediata": "lampo", "flash": "lampo"}
+             "immediata": "lampo", "flash": "lampo",
+             "acemusic": "ace-music", "ace-music-flash": "ace-music", "ace-music-v1": "ace-music"}
 
 
 def _variante(nome: str) -> str:
@@ -745,6 +753,14 @@ class Tools:
             default="",
             description="Chiave API di llama-swap. Vuoto = quella della connessione OpenAI di Open WebUI con lo stesso indirizzo.",
         )
+        modello_ace_music: str = Field(title="🎤 Voce di ACE-Music",
+            default="audio-ace-music",
+            description="Voce di llama-swap con audiocpp_server e ACE-Music V1 Flash (id «ace-music»), per la variante ace-music.",
+        )
+        ace_music_secondi: float = Field(title="🧮 Stima: ACE-Music, secondi di calcolo per secondo",
+            default=15.0,
+            description="Per la stima dei tempi della variante ace-music (misure: 12,5 su 30 s, 14,9 su 60 s, 10 thread).",
+        )
         modello_tracce: str = Field(title="🎚 Voce che separa le tracce",
             default="audio-tracce",
             description="Voce di llama-swap del servizio utilità in modo tracce (Demucs).",
@@ -826,7 +842,7 @@ class Tools:
         :param duration: Seconds, 10-180 (0 = 60).
         :param bpm: Always give it: 30-300.
         :param title: Short title.
-        :param variante: Only if asked for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima.
+        :param variante: Only if asked for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima; or ace-music (other model, slow) if named.
         :param keyscale: Always give it, e.g. "C major", "F# minor".
         :param timesignature: Always give it: "2", "3", "4" or "6".
         :param style: Only if the user names a music style.
@@ -872,6 +888,9 @@ class Tools:
 
             utente = _chiave_opzione(_valvola_utente(__user__, "variante"))
             scelta = _variante(variante) or _variante(utente) or _variante(v.variante_predefinita) or "veloce"
+            if scelta in _ACPP:
+                return await self._canzone_acpp(stile, testo, lingua, durata, titolo, bool(style), stato,
+                                                __request__, __user__, __chat_id__, __message_id__)
             stile_lora, nota_stile = self._stile(style or _valvola_utente(__user__, "stile"), scelta), ""
             if stile_lora:
                 scelta, nota_stile = self._variante_per_stile(scelta, stile_lora)
@@ -1123,6 +1142,8 @@ class Tools:
                 raise ErroreMusica(f"L'audio dura {_mmss(durata)} min: oltre la durata massima di {_mmss(massimo)} min (valvola max_duration).")
             utente = _chiave_opzione(_valvola_utente(__user__, "variante"))
             scelta = _variante(variante) or _variante(utente) or _variante(v.variante_rifai) or "veloce"
+            if scelta in _ACPP:  # 0.10.0: remix e cover solo con ACE-Step
+                scelta = _variante(v.variante_rifai) or "veloce"
             if scelta in _SENZA_LM or scelta in _LM_BOZZA:
                 scelta = "veloce"  # qui il modello linguistico non serve: lampo e bozza sono la turbo
             stile_lora, nota_stile = self._stile(style or _valvola_utente(__user__, "stile"), scelta), ""
@@ -1392,6 +1413,134 @@ class Tools:
         else:
             return scelta, ""
         return nuova, f"variante {nuova} invece di {scelta}: lo stile è per ACE-Step {stile['famiglia'].upper()}"
+
+    async def _canzone_acpp(self, stile, testo, lingua, durata, titolo, stile_chiesto, stato, request, user, chat_id, message_id):
+        """0.10.0: una canzone con ACE-Music V1 Flash (audiocpp_server attraverso llama-swap). Risposta sincrona: la riga
+        di stato mostra tempo trascorso e stima; tempo scaduto o "Stop" fanno chiudere il processo a llama-swap."""
+        v = self.valves
+        modello = str(v.modello_ace_music or "audio-ace-music").strip()
+        base = re.sub(r"/v1$", "", str(v.llama_swap_url or "").strip().rstrip("/"))
+        radice = f"{base}/upstream/{modello}"
+        chiave = str(v.llama_swap_api_key or "").strip() or await self._chiave_da_open_webui(base)
+        intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
+        strumentale = not testo or testo == "[Instrumental]"
+        opzioni = {"duration_sec": float(durata), "seed": int.from_bytes(os.urandom(4), "little")}
+        if not strumentale:
+            opzioni["lyrics"] = testo
+            if lingua and lingua != "unknown":
+                opzioni["language"] = lingua
+        corpo = {"model": "ace-music", "request": {"text": stile, "options": opzioni}}
+        stima = max(0.0, float(v.ace_music_secondi)) * durata * max(0.0, float(v.correzione_stima))
+        avvisi = " · niente stili: valgono solo per ACE-Step" if stile_chiesto else ""
+        if _CODA.locked():
+            await stato("Canzone in coda: un'altra generazione è in corso, attendo che finisca…")
+        try:
+            await asyncio.wait_for(_CODA.acquire(), timeout=max(30, int(v.timeout)))
+        except asyncio.TimeoutError:
+            raise ErroreMusica("Un'altra generazione occupa il server da troppo tempo: riprova più tardi.") from None
+        try:
+            inizio = time.monotonic()
+            scadenza = inizio + max(60, int(v.timeout))
+            ogni = max(2.0, float(v.status_interval))
+            tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.http_timeout)))
+            async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione:
+                async def richiedi(metodo, percorso, dati=None, lettura=None):
+                    try:
+                        async with sessione.request(metodo, radice + percorso, json=dati,
+                                                    timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=lettura)) as r:
+                            grezzo = await r.read()
+                            if r.status >= 400:
+                                raise ErroreMusica(f"ACE-Music ({modello}): HTTP {r.status} {grezzo[:200].decode('utf-8', 'replace')}")
+                    except (aiohttp.ClientError, asyncio.TimeoutError) as errore:
+                        raise ErroreMusica(f"llama-swap non raggiungibile per {modello} ({type(errore).__name__})") from None
+                    return await asyncio.to_thread(json.loads, grezzo) if len(grezzo) > 1_000_000 else json.loads(grezzo or b"{}")
+
+                await stato(f"Variante: ace-music (ACE-Music V1 Flash, in prova){avvisi} · avvio di audio.cpp")
+                await richiedi("GET", "/health", lettura=600)
+                fine_avvio = time.monotonic()
+                compito = asyncio.ensure_future(richiedi("POST", "/v1/tasks/run", corpo, lettura=max(120, int(scadenza - time.monotonic()) + 30)))
+                try:
+                    while True:
+                        finiti, _ = await asyncio.wait({compito}, timeout=ogni)
+                        if compito in finiti:
+                            risposta = compito.result()
+                            break
+                        adesso = time.monotonic()
+                        if adesso >= scadenza:
+                            raise ErroreMusica(f"La generazione ha superato il tempo massimo di {_mmss(scadenza - inizio)} min.")
+                        nota = f" (stima ≈ {_mmss(max(stima, adesso - fine_avvio))} min)" if stima > 0 else ""
+                        await stato(f"Canzone con ACE-Music · {_mmss(adesso - inizio)} min trascorsi{nota}")
+                except (ErroreMusica, asyncio.CancelledError) as errore:
+                    compito.cancel()
+                    async def chiudi():
+                        async with sessione.post(f"{base}/api/models/unload/{modello}", timeout=aiohttp.ClientTimeout(total=20)) as r:
+                            await r.read()
+                    try:
+                        await asyncio.shield(chiudi())
+                    except Exception:
+                        pass
+                    if isinstance(errore, ErroreMusica):
+                        raise ErroreMusica(f"{errore} Ho fatto chiudere audio.cpp a llama-swap.") from None
+                    raise
+            fine = time.monotonic()
+        finally:
+            _CODA.release()
+
+        wav = b""
+        risultato = risposta.get("result") if isinstance(risposta, dict) and isinstance(risposta.get("result"), dict) else {}
+        for d in (risultato, risposta if isinstance(risposta, dict) else {}):
+            for k in ("audio", "audio_base64", "wav", "audio_data"):
+                if isinstance(d.get(k), str):
+                    dati = d[k].split(",", 1)[-1] if d[k].startswith("data:") else d[k]
+                    try:
+                        dati = base64.b64decode(dati, validate=False)
+                    except ValueError:
+                        continue
+                    if dati[:4] == b"RIFF":
+                        wav = dati
+                        break
+            if wav:
+                break
+        if not wav:
+            chiavi = sorted(risposta)[:8] if isinstance(risposta, dict) else type(risposta).__name__
+            raise ErroreMusica(f"audio.cpp ha finito ma non trovo l'audio nella risposta (chiavi: {chiavi}).")
+        await stato("Canzone con ACE-Music · conversione in MP3")
+        mp3 = await self._mp3_da_wav(wav, int(v.mp3_bitrate))
+        durata_reale = await _durata_audio(mp3) or float(durata)
+        trascorso = time.monotonic() - inizio
+        meta = [f"{_mmss(durata_reale)} min"] + ([] if strumentale else [f"lingua {lingua}"])
+        piede = (f"Generata con ACE-Music V1 Flash (audio.cpp, in prova) in {_mmss(trascorso)} min: avvio "
+                 f"{_mmss(fine_avvio - inizio)}, generazione {_mmss(fine - fine_avvio)}, seed {opzioni['seed']}.")
+        pagina = _pagina_html(titolo=titolo, meta=" · ".join(meta), stile=stile,
+                              testo="Brano strumentale, senza testo." if strumentale else testo, piede=piede, mp3=mp3)
+        await stato(f"Canzone pronta in {_mmss(trascorso)} min · ACE-Music V1 Flash", finito=True)
+        indirizzo = await self._salva_audio(request, user, mp3, "audio/mpeg", _nome_file(titolo), chat_id, message_id)
+        contesto = {
+            "stato": "ok",
+            "messaggio": ("Canzone generata. Il player audio con il pulsante di download è già visibile all'utente "
+                          "sopra questa risposta. Rispondi con una frase breve: non ripetere il testo e non creare link."),
+            "titolo": titolo, "durata_secondi": round(durata_reale), "lingua": None if strumentale else lingua,
+            "tempo_di_generazione_secondi": round(trascorso), "variante": "ace-music",
+            **({"audio_url": indirizzo} if indirizzo else {}),
+        }
+        return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
+
+    async def _mp3_da_wav(self, wav: bytes, kbps: int) -> bytes:
+        """WAV -> MP3 con ffmpeg (c'è nell'immagine di Open WebUI), su file temporanei per avere la durata esatta."""
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            raise ErroreMusica("ffmpeg non è installato nel container di Open WebUI: non posso convertire il WAV.")
+        with tempfile.TemporaryDirectory(prefix="musica-acpp-") as cartella:
+            ingresso, uscita = os.path.join(cartella, "in.wav"), os.path.join(cartella, "out.mp3")
+            await asyncio.to_thread(lambda: open(ingresso, "wb").write(wav))
+            processo = await asyncio.create_subprocess_exec(
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", ingresso,
+                "-vn", "-codec:a", "libmp3lame", "-b:a", f"{max(64, int(kbps))}k", uscita,
+                stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+            _, errori = await asyncio.wait_for(processo.communicate(), timeout=300)
+            if processo.returncode != 0:
+                raise ErroreMusica(f"Conversione in MP3 non riuscita: {errori.decode('utf-8', 'replace')[:200]}")
+            return await asyncio.to_thread(lambda: open(uscita, "rb").read())
 
     async def _chiave_da_open_webui(self, base: str) -> str:
         """Chiave della connessione OpenAI di Open WebUI che punta allo stesso llama-swap (come lo strumento Sounds)."""

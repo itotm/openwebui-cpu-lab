@@ -25,5 +25,6 @@ Scripts that configure Open WebUI through its API (run them in the order given i
 | [sito.py](sito.py) | Site-specific values for strumenti.py and funzioni.py |
 | [strumenti.py](strumenti.py) | Creates or updates the Open WebUI tools from the files in ~/owui |
 | [titolo.txt](titolo.txt) |  |
+| [trascrizione_owui.py](trascrizione_owui.py) | switches Open WebUI dictation between the transcription service models and the built-in Whisper |
 | [voci_en.py](voci_en.py) | English names, aliases and descriptions of the llama-swap entries, used by modelli.py (Open WebUI model menu) and to write the aliases in the llama-swap configuration |
 | [voci_owui.py](voci_owui.py) | Open WebUI text-to-speech settings |

@@ -57,11 +57,11 @@ git clone --recursive https://github.com/betweentwomidnights/sa3.cpp.git sa3.cpp
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DSA3_BUILD_TOOLS=ON -DSA3_BUILD_SAT=ON \
   && cmake --build build -j $J )
 
-# audio.cpp, for the sound entries and the voice service
-git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-990bb95e
-( cd audio.cpp-990bb95e && git checkout 990bb95e && git submodule update --init --recursive \
+# audio.cpp, for the sound entries, the voice service and the transcription service
+git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-e6f39a4e
+( cd audio.cpp-e6f39a4e && git checkout e6f39a4e && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DAUDIOCPP_DEPLOYMENT_BUILD=ON \
-       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=main-990bb95e \
+       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=main-e6f39a4e \
   && cmake --build build -j $J )
 
 # acestep.cpp (ace-server)
@@ -71,9 +71,12 @@ git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp
   && cmake --build build -j $J )
 ```
 
-Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.10`, check out `v2026.12.10`
+Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.11`, check out `v2026.12.11`
 and run `./build.sh release build`, so that `bin/x86_64-linux/janas-server` exists. The same
-folder has `gguf2jns`, `jns_planes` and `jns_check`, used to convert the uncensored Qwen3.6 ([models.md](models.md#converted-quantized-or-modified-locally)).
+folder has `gguf2jns`, `jns_planes` and `jns_check`, used to convert the uncensored Qwen3.6 and Swift Qwen4 ([models.md](models.md#converted-quantized-or-modified-locally)).
+After a conversion, start the entry once and run the Janas calibration (`POST /janas/calibration` on the port of
+`janas-server`, about 30 s; `GET` on the same path shows when it has finished): it chooses the threads of each phase
+for that model on this machine.
 
 llama-swap: download the v280 Linux amd64 binary from its
 [releases](https://github.com/mostlygeek/llama-swap/releases), check it against the published sha256 and install it as
@@ -101,8 +104,9 @@ python3 -m venv ~/venv-sfondo && ~/venv-sfondo/bin/pip install rembg==2.0.88 onn
 python3 -m venv ~/venv-stems  && ~/venv-stems/bin/pip install demucs==4.1.0 \
     torch==2.15.0+cpu torchaudio==2.11.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu
 
-mkdir -p ~/voci ~/servizio-volti ~/servizio-utilita
+mkdir -p ~/voci ~/trascrizione ~/servizio-volti ~/servizio-utilita
 cp services/voices/voci_server.py services/voices/audiocpp.json ~/voci/
+cp services/transcription/trascrizione_server.py services/transcription/audiocpp.json ~/trascrizione/
 cp services/faces/servizio_volti.py ~/servizio-volti/
 cp services/utilities/servizio_utilita.py ~/servizio-utilita/
 ```
@@ -116,7 +120,7 @@ echo "LLAMA_API_KEY=$(openssl rand -hex 32)" | sudo tee /etc/llama/llama-swap.en
 sudo chmod 600 /etc/llama/llama-swap.env
 sudo cp config/systemd/*.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now llama-swap ace-server voci
+sudo systemctl enable --now llama-swap ace-server voci trascrizione
 curl -s -H "Authorization: Bearer <llama-swap key>" http://localhost:8080/v1/models | head
 ```
 

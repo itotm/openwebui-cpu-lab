@@ -1,21 +1,23 @@
 path	bytes	sha256	origin	used_by
-immagini/anima/anima-turbo-v1.2b-Q8_0.gguf	2239348608		?	img-anima-turbo-12b
 immagini/anima/anima-turbo-v1.2-Q8_0.gguf	2239348608		?	img-anima-turbo
+immagini/anima/anima-turbo-v1.2b-Q8_0.gguf	2239348608		?	img-anima-turbo-12b
 immagini/anima/qwen_3_06b_base.safetensors	1192135096		hf:circlestone-labs/Anima	img-anima-turbo,img-anima-turbo-12b
 immagini/anima/qwen_image_vae.safetensors	253806246		hf:circlestone-labs/Anima	img-anima-turbo,img-anima-turbo-12b
-immagini/ernie-image-turbo/ernie-image-turbo-Q4_0.gguf	4762747584	b348c3727bc9f105d74026f42c9015d37bec3c9921b86015de853912dd34cd76	local: converted or derived	img-ernie-image-turbo
 immagini/ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf	3651679520		hf:unsloth/Ministral-3-3B-Instruct-2512-GGUF	img-ernie-image-turbo
+immagini/ernie-image-turbo/ernie-image-turbo-Q4_0.gguf	4762747584	b348c3727bc9f105d74026f42c9015d37bec3c9921b86015de853912dd34cd76	local: converted or derived	img-ernie-image-turbo
+immagini/flux2-klein-4b/Qwen3-4B-Q8_0.gguf	4280405792	eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d	hf-owner:unsloth	img-flux2-klein-4b,img-flux2-klein-4b-tae
 immagini/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf	2460394048		hf:unsloth/FLUX.2-klein-4B-GGUF	img-flux2-klein-4b,img-flux2-klein-4b-tae
 immagini/flux2-klein-4b/flux2-vae.safetensors	336211292	868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3	hf-owner:Comfy-Org	img-ernie-image-turbo,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-moss-image
-immagini/flux2-klein-4b/Qwen3-4B-Q8_0.gguf	4280405792	eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d	hf-owner:unsloth	img-flux2-klein-4b,img-flux2-klein-4b-tae
-immagini/flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf	5616208032	a7e77afa96871d16679ff7b949bd25f20c8179f219c4b662cac91e81ed99b944	local: converted or derived	img-flux2-klein-9b,img-flux2-klein-9b-tae
 immagini/flux2-klein-9b/Qwen3-8B-Q8_0.gguf	8709519168	0cfbf745760f07a76ddeb358dd025a27f2e11d1ca9c9a4169a373d52990fe86e	?	img-flux2-klein-9b,img-flux2-klein-9b-tae
+immagini/flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf	5616208032	a7e77afa96871d16679ff7b949bd25f20c8179f219c4b662cac91e81ed99b944	local: converted or derived	img-flux2-klein-9b,img-flux2-klein-9b-tae
+immagini/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf	5808999520	9eab2ae11245f83db74bae76af1a6fae24d68f5de6fdcfb90ff8bd84a4323f0e	hf:leejet/Ideogram-4.6-dev-GGUF	img-ideogram-4.6
 immagini/iris/iris-3b-turbo-Q8_0.gguf	3941389056		?	img-iris-3b-turbo
 immagini/lora/anima-greg-rutkowski-style.safetensors	138662176	3251ae0bf2771d7957b3aad251827dc5de716fd3c5911444d981045af5c82e11	hf:circlestone-labs/Anima-Official-LoRAs	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/anima_painterly_v2.safetensors	148902616	4cf69120fe0a6fbeff2c331f3d46ea8a0d6b5aa8144df8fd8b97e5571b6bcdb1	civitai:modelVersion 2955844	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/anima_pc98.safetensors	91982656	5d37e2a326526ac6fb3d10087cfd140deba2bf469de4cd2bc55a888961fb17e8	hf:Melon-Bread/anima-pc98-gal-style-v0.2	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/anima_urasawa_manga.safetensors	138662568	b9b696306262ff9ee3ad75c471cce3cfc303d257d4d40d6719faad4b6b36ee8c	civitai:modelVersion 3445857	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/dmd2_sdxl_4step_lora_fp16.safetensors	393854592	b3d9173815a4b595991c3a7a0e0e63ad821080f314a0b2a3cc31ecd7fcf2cbb8	?	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
+immagini/lora/ideogram_4_turbotime_v1.safetensors	846778576	e44a95e54b417d90492538f0bdfdb73be4f2234399035a10fa53f534399672ef	hf:ostris/ideogram_4_turbotime_lora	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/klein4b_anatomy_fixer.safetensors	11571232	e035a00e66790d203f93eb714fa57f768847f316fa5810758dc563fd093a4eb9	civitai:modelVersion 2617474	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/klein4b_anime_koni.safetensors	184832664	c5f8fef8610f8f7725ab4da0410ff6ffb09542e9a65676ebcf01527eb3af429f	hf:Sawata97/flux2_4b_koni_animestyle	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/klein4b_ars_watercolor.safetensors	92426696	59689b5e28d9073da2ed9153687e9181469c5c91c0decc450df555d9b5de8c36	civitai:modelVersion 2761149	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
@@ -43,15 +45,14 @@ immagini/lora/zit_35mm_photo.safetensors	170128264	677e30c53f297904a8cb4adb3b315
 immagini/lora/zit_cinematic_shot.safetensors	170128240	aad0ac36297d738180077763ced3c29eb0f9c19f0c1c4aa410c7a9101493e10e	civitai:modelVersion 2454927	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/zit_classic_painting.safetensors	170128288	8beebb73725ec10ad21155d91c1d7667cb9a05544e8b2dfa0cbd72f5fa64a27b	hf:renderartist/Classic-Painting-Z-Image-Turbo-LoRA	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/zit_hugo_pratt.safetensors	170128312	6007ed3c83e15eade42660d1f776766f7d8e0d156c8c3b97d1e50fc73229b299	civitai:modelVersion 2502684	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
-immagini/lora/ideogram_4_turbotime_v1.safetensors	846778576	e44a95e54b417d90492538f0bdfdb73be4f2234399035a10fa53f534399672ef	hf:ostris/ideogram_4_turbotime_lora	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/zit_pixel_art.safetensors	170128328	09b1b45ceed0202929bca528e51b50208d0160f4e9d2ba0f42cb7e739a43577f	hf:tarn59/pixel_art_style_lora_z_image_turbo	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lora/zit_retro_vintage_comics.safetensors	170127768	10556fae3427c94201278e72d60eaac54aa2bddfc2c4b610a7252d005fe81ba7	civitai:modelVersion 2550274	img-anima-turbo-12b,img-beyond-reality,img-flux2-klein-4b,img-flux2-klein-9b,img-ideogram-4.6,img-minimax-h3-2passi,img-moss-image,img-nova-comic,img-one-obsession,img-wai-illustrious,img-z-image-turbo
 immagini/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors	6938066874	d6507210883702affe8ca166274ef9b1bb3a7c45e331a56825712d794d756e89	?	img-lustify-endgame,img-lustify-endgame-tae
+immagini/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf	4280406144	054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-iris-3b-turbo,img-mage-flow-edit,img-mage-flow-turbo
 immagini/mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf	4381806208		?	img-mage-flow-edit
 immagini/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf	4381806208		?	img-mage-flow-turbo
 immagini/mage-flow-turbo/mage_flow_vae_bf16.safetensors	345053056	34e076dc1e8a15321e1e07be5111d59cf16dd10b804b7c7e20b4de29013427e0	?	img-mage-flow-edit,img-mage-flow-turbo
 immagini/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf	836180256	256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331	?	img-mage-flow-edit
-immagini/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf	4280406144	054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-iris-3b-turbo,img-mage-flow-edit,img-mage-flow-turbo
 immagini/ming-image/Ming-Image-0.2-Design-Q8_0.gguf	7224676384	5c892e08dacd506e7def84b7f0ddf118c37bbe0c24512b67da73e12c01184710	hf:realrebelai/Ming-Image-Design-0.2_GGUFs	img-ming-image
 immagini/ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf	9689373120	021e02f2b967d90ab13171f508c2b710e8d929df690535e34bb1729e9acf2c03	hf:Abiray/Ming-Image-0.2-Design-GGUF	img-ming-image
 immagini/ming-image/ming_image_vae_bf16.safetensors	253816696	7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a	hf:Comfy-Org/Ming-Image	img-ming-image
@@ -70,12 +71,11 @@ immagini/realarchvis-xl/RealArchvisXL_v3_Lightning.safetensors	6938040832	c0c402
 immagini/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16-Q4_0.gguf	2709404400		local: converted or derived	img-realvisxl-v5-lightning,img-realvisxl-v5-lightning-tae
 immagini/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors	6938065512	fabcadd9330dcc4f9702063428d40b9d4d07168d8acefc819b8d1d9db466b3ec	?	img-photomaker
 immagini/realvisxl-v5-lightning/realvisxl-vae.safetensors	167335334	4d38a7f4d402bde3ca553ef3ce7c8067feef8851bd1b4077c317cb460e268cd0	local: extracted from the checkpoint	img-realvisxl-v5-lightning
-immagini/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf	5808999520	9eab2ae11245f83db74bae76af1a6fae24d68f5de6fdcfb90ff8bd84a4323f0e	hf:leejet/Ideogram-4.6-dev-GGUF	img-ideogram-4.6
 immagini/sdxl/nova-comic-v2/NovaComicILV2.safetensors	7140965012	312ffbe081945efc69d0e5ded1d38f9662571d3c5193d7c1ee04c061d1ec9c51	civitai:modelVersion 2431039	img-nova-comic
 immagini/sdxl/oneObsession_v22.safetensors	6938041144	42cba375d474febcdbea5422624121c295142ac1b0feaa153271ca2cd387ed10	hf:misri/oneObsession_v22	img-one-obsession
 immagini/sdxl/waiIllustriousSDXL_v170.safetensors	6938040682	f116b0c78ff441467b0cdc8f1936e1ed18ea31e9997c7b132b1b8db533f0bd04	hf:LyliaEngine/waiIllustriousSDXL_v170	img-wai-illustrious
-immagini/sfondo/models/birefnet-general/birefnet-general.onnx	972666916		auto: downloaded by rembg at first use	img-sfondo
 immagini/sfondo/models/birefnet-general-lite/birefnet-general-lite.onnx	224005088		auto: downloaded by rembg at first use	img-sfondo
+immagini/sfondo/models/birefnet-general/birefnet-general.onnx	972666916		auto: downloaded by rembg at first use	img-sfondo
 immagini/tae/taef1/diffusion_pytorch_model.safetensors	9848636	47a6c2bff850da04b267cab70fe3553fef57255eb9a8e76852baa0a87850e54d	?	img-z-image-turbo-nsfw-tae,img-z-image-turbo-tae
 immagini/tae/taef2/taef2.safetensors	10723524	701d31c0ecbef3b609fe236e2e3a65ffb17f3a94237acdd771e8ea3194df557a	?	img-flux2-klein-4b-tae,img-flux2-klein-9b-tae
 immagini/tae/taeqi2_1/taeqi2_1.safetensors	30591264	6578b31cc5e336233a2c842eba61b56425bbcac97c7088705f7c7db93291887e	hf:madebyollin/taeqi2_1	img-qwen-image-2.1-turbo-tae
@@ -83,9 +83,9 @@ immagini/tae/taesdxl/diffusion_pytorch_model.safetensors	9793292	ff4824aca94dd61
 immagini/upscaler/4xNomos2_hq_mosr.pth	17213494		hf:Phips/4xNomos2_hq_mosr	img-upscale
 immagini/upscaler/RealESRGAN_x4plus.pth	67040989		?	img-upscale
 immagini/z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors	12309881296	9474b16ff3af80f397ad7c4819d8991a9cd888def6f2cd86a16532f99118463b	hf:Nurburgring/BEYOND_REALITY_Z_IMAGE	img-beyond-reality
-immagini/z-image-turbo/ae.safetensors	335304388	afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38	hf-owner:Comfy-Org	img-beyond-reality,img-z-image-turbo,img-z-image-turbo-nsfw
 immagini/z-image-turbo-nsfw/z_image_nsfw_v2-Q4_0.gguf	3466803936		local: converted or derived	img-z-image-turbo-nsfw,img-z-image-turbo-nsfw-tae
 immagini/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf	4280405600	391c1e410fd9f4cf2de2b510273b56a84c19ce18f4fa3bfb3774031dac4ef068	hf-owner:unsloth	img-beyond-reality,img-z-image-turbo,img-z-image-turbo-nsfw,img-z-image-turbo-nsfw-tae,img-z-image-turbo-tae
+immagini/z-image-turbo/ae.safetensors	335304388	afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38	hf-owner:Comfy-Org	img-beyond-reality,img-z-image-turbo,img-z-image-turbo-nsfw
 immagini/z-image-turbo/z_image_turbo-Q4_0.gguf	3683370944	2bc57986874c84f7ec6d02d9d7070a53b0029954a0e38a6e1342eb91095572f5	local: converted or derived	img-z-image-turbo,img-z-image-turbo-tae
 llm/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf	309855520	6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc	hf:unsloth/embeddinggemma-2-GGUF	embeddinggemma-2
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf	14249047104	a7c5bc715f5ff8e99a3e8901ce7d2b42b402c669bf24f7c5250747633d0f5891	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
@@ -96,15 +96,17 @@ llm/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf	17629760736	e64276656f072e9b21
 llm/inkling-2-mini/mmproj-F16.gguf	639348160	3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f	hf:unsloth/Inkling-2-Mini-GGUF	inkling-2-mini
 llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns	21714087936		local: converted from huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF	qwen3.6-35b-a3b-abliterated
 llm/janas/qwen3.6-35b-a3b-q4km.jns	22285709312		hf:prabanta-dev/Qwen3.6-35B-A3B-JNS	janas-qwen3.6-35b-a3b
-llm/janas/qwen4-35b-a3b-gq4km.jns	32898633728	c59db03ae920a349ddc801af5176e737d44d96e6f3659ad63fab181b886a20dc	hf:prabanta-dev/Qwen4-35B-A3B-JNS	qwen4-35b-a3b
-llm/janas/qwen4-35b-a3b-gq4km-mtp-q8.jns	926146560	03a192fc68b4f222f50a3fe57b1835b94953f7fe51978946a4d3dcb16b55bf11	hf:prabanta-dev/Qwen4-35B-A3B-JNS	qwen4-35b-a3b
 llm/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf	5351583328	ee7c5e925a04cd672868959e48d199b66d6dcb9f90afe64f219856189e83b27e	hf:unsloth/LFM2.5-8B-A1B-GGUF	lfm2.5-8b-a1b
-llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
-llm/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf	22853663008	55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
-llm/qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf	1083500224	7c5d39a9dc4645fc49a39a1c5a96157825af4d1c6e0961bed5d667a65b4b9572	hf:unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF	qwen3-vl-30b-a3b-thinking
 llm/qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf	17715664512	c2e4ae9c85890c5ee7b289e0e9897f2b6db1f11e727374b42ca81a1be0e91a87	hf:unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF	qwen3-vl-30b-a3b-thinking
-llm/unlimited-svg/xylolabs/mmproj-Unlimited-SVG-BF16.gguf	867582080	b2dbddb377e0da59512e471fa47851b0da8a4e684be088a2079146b2527831d8	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
+llm/qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf	1083500224	7c5d39a9dc4645fc49a39a1c5a96157825af4d1c6e0961bed5d667a65b4b9572	hf:unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF	qwen3-vl-30b-a3b-thinking
+llm/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf	22853663008	55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
+llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
+llm/qwen4-langfix/langfix_v4.pt	30046716	5c9126410c4134b38753d3323f0c6848a629fd6fe8ffd919613f4fcbe8b5045b	GitHub yi-sudo/qwen4-langfix	qwen4-35b-a3b
+llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns	36792823808		local: converted from ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
 llm/unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf	3125988640	a47f8708d3c2c3a1f66a028143d87d03d3a0a518e0c79516fe7ed31e66553843	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
+llm/unlimited-svg/xylolabs/mmproj-Unlimited-SVG-BF16.gguf	867582080	b2dbddb377e0da59512e471fa47851b0da8a4e684be088a2079146b2527831d8	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
+musica/ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf	6772986560	ba4214d5165a7868c36971936d96da79d521d120c6bbadaa79bf7952400ea485	hf:audio-cpp/ACE-Music-V1-Flash-GGUF	audio-ace-music
+musica/acestep/Qwen3-Embedding-0.6B-Q8_0.gguf	784144960	972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf	1975837568	726f99a82f050b32ebc5c5e36acaa9d7acd06bfe5e579a62b00e0d0d6d0b7ec6	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-5Hz-lm-4B-Q6_K.gguf	3442713504		hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-base-Q8_0.gguf	2549527936	10329f321010cedc3571c24b6371d002ce49238f48be47def4a1c76bf27ee150	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
@@ -115,7 +117,6 @@ musica/acestep/acestep-v15-xl-base-Q8_0.gguf	5305828704	45d05b88ccbfa0ea27208ea6
 musica/acestep/acestep-v15-xl-sft-Q8_0.gguf	5305828704	d7b06fadab214375ef5ebcfa44bf4a10489ea364b119f5b9ecbcd870408bdab9	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-sftturbo50-Q8_0.gguf	5305828768	ec6bef50f2aec3176aafa4836401394913f567ceb7a4d53a459948a8b5294e51	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-turbo-Q8_0.gguf	5305828736	4f1044fb646374fb5730e10f64325766883eb2fc02a643c1b403f2d61f39dc19	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/Qwen3-Embedding-0.6B-Q8_0.gguf	784144960	972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/vae-BF16.gguf	337420928	0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/adapters/acappella-2b/adapter_config.json	1119	15906dfb3b9ac26edb0fb5632366aa42a4d646b7b724d9aa4850427cd0bbd715	hf:TTS-AGI/acestep-vocals-lora	(ace-server)
 musica/adapters/acappella-2b/adapter_model.safetensors	352372056	cc987742b7fa1ff5a5e0331957ae9be410655edd6d65260451726152595a6714	hf:TTS-AGI/acestep-vocals-lora	(ace-server)
@@ -246,26 +247,26 @@ musica/adapters/roti-industrial-2b/adapter_config.json	1011	b2915a6a5716bd0142a4
 musica/adapters/roti-industrial-2b/adapter_model.safetensors	88130248	c36880148a7e370140a7333e31797a5721e51770c2121381bff398f925607117	hf:ryanontheinside/industrial-acestep1.5-v1	(ace-server)
 musica/adapters/roti-industrial-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/industrial-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-industrial-xl/adapter_model.safetensors	167839168	cf4a8803c815e1f3fcb876df080e9e0aab8dd350a251d9ddad481714b54ab34d	hf:ryanontheinside/industrial-acestep1.5-xl-v1	(ace-server)
-musica/adapters/roti-jazz-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/jazz-acestep1.5-v1	(ace-server)
-musica/adapters/roti-jazz-2b/adapter_model.safetensors	88130248	85afcd59c21efea1f025bb265d00b2a7bb53cffa8f51b35ade09d0de750975be	hf:ryanontheinside/jazz-acestep1.5-v1	(ace-server)
-musica/adapters/roti-jazz-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/jazz-acestep1.5-xl-v1	(ace-server)
-musica/adapters/roti-jazz-xl/adapter_model.safetensors	167839168	83473ea5128125825748e4eacb1ec84a4875df95c5f6beda71d9f96d21b0bb93	hf:ryanontheinside/jazz-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-j-pop-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/j_pop-acestep1.5-v1	(ace-server)
 musica/adapters/roti-j-pop-2b/adapter_model.safetensors	88130248	8eaa228f5e84877368f8c60a50d01abc3f5acf2941cfffe9bbdcf3310500fea5	hf:ryanontheinside/j_pop-acestep1.5-v1	(ace-server)
 musica/adapters/roti-j-pop-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/j_pop-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-j-pop-xl/adapter_model.safetensors	167839168	eee918f092ae51fc8899ebbd1d8041b29865c9f67bb314b8491abe22111442f7	hf:ryanontheinside/j_pop-acestep1.5-xl-v1	(ace-server)
+musica/adapters/roti-jazz-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/jazz-acestep1.5-v1	(ace-server)
+musica/adapters/roti-jazz-2b/adapter_model.safetensors	88130248	85afcd59c21efea1f025bb265d00b2a7bb53cffa8f51b35ade09d0de750975be	hf:ryanontheinside/jazz-acestep1.5-v1	(ace-server)
+musica/adapters/roti-jazz-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/jazz-acestep1.5-xl-v1	(ace-server)
+musica/adapters/roti-jazz-xl/adapter_model.safetensors	167839168	83473ea5128125825748e4eacb1ec84a4875df95c5f6beda71d9f96d21b0bb93	hf:ryanontheinside/jazz-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-lo-fi-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/lo_fi-acestep1.5-v1	(ace-server)
 musica/adapters/roti-lo-fi-2b/adapter_model.safetensors	88130248	d3c66b189844dc078ea0d583e842edde12c607c15d126f359bb6f506b6ef9dd1	hf:ryanontheinside/lo_fi-acestep1.5-v1	(ace-server)
 musica/adapters/roti-lo-fi-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/lo_fi-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-lo-fi-xl/adapter_model.safetensors	167839168	89d483ef48bec309e639d0c8c90db57f4235c113ceb6c79a706187dd47e23932	hf:ryanontheinside/lo_fi-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-metal-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/metal-acestep1.5-v1	(ace-server)
 musica/adapters/roti-metal-2b/adapter_model.safetensors	88130248	5bf0da393799c14d8ff92de19d2e4273f40748c2d5adf2e7101a34b13a4ffbdd	hf:ryanontheinside/metal-acestep1.5-v1	(ace-server)
+musica/adapters/roti-metal-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/metal-acestep1.5-xl-v1	(ace-server)
+musica/adapters/roti-metal-xl/adapter_model.safetensors	167839168	1bb3e04172f781c269a42e19137041f9941b39089b955d9441bbcfb2792abf6a	hf:ryanontheinside/metal-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-metalcore-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/metalcore-acestep1.5-v1	(ace-server)
 musica/adapters/roti-metalcore-2b/adapter_model.safetensors	88130248	2ee1377505fcae518f94e911933efedb419e1f5a6e696c81e98130b4b19c544c	hf:ryanontheinside/metalcore-acestep1.5-v1	(ace-server)
 musica/adapters/roti-metalcore-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/metalcore-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-metalcore-xl/adapter_model.safetensors	167839168	ce47950acee2093bbfed6f1ffe3c7b4b7a2dc3610570e0b931f115373e5b1961	hf:ryanontheinside/metalcore-acestep1.5-xl-v1	(ace-server)
-musica/adapters/roti-metal-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/metal-acestep1.5-xl-v1	(ace-server)
-musica/adapters/roti-metal-xl/adapter_model.safetensors	167839168	1bb3e04172f781c269a42e19137041f9941b39089b955d9441bbcfb2792abf6a	hf:ryanontheinside/metal-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-phonk-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/phonk-acestep1.5-v1	(ace-server)
 musica/adapters/roti-phonk-2b/adapter_model.safetensors	88130248	4d157f77df30e50b7e5e3c18618db1117060e0bd9babad6d8043beea018a1e1d	hf:ryanontheinside/phonk-acestep1.5-v1	(ace-server)
 musica/adapters/roti-phonk-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/phonk-acestep1.5-xl-v1	(ace-server)
@@ -290,14 +291,14 @@ musica/adapters/roti-punk-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b39
 musica/adapters/roti-punk-2b/adapter_model.safetensors	88130248	f913e1d0cf8c4e0174b0753fdc096359c7b118d45dae6719f397a7d501eb5e80	hf:ryanontheinside/punk-acestep1.5-v1	(ace-server)
 musica/adapters/roti-punk-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/punk-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-punk-xl/adapter_model.safetensors	167839168	9cf6efb7ed50ca59572691d9942ed28f9c51b52bd47f9167c73f71826b704dc0	hf:ryanontheinside/punk-acestep1.5-xl-v1	(ace-server)
-musica/adapters/roti-rap-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/rap-acestep1.5-v1	(ace-server)
-musica/adapters/roti-rap-2b/adapter_model.safetensors	88130248	d00a0f7125d657dbc09814e0d017b585d03fd93249b8cd63faff84e7e625bfc4	hf:ryanontheinside/rap-acestep1.5-v1	(ace-server)
-musica/adapters/roti-rap-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/rap-acestep1.5-xl-v1	(ace-server)
-musica/adapters/roti-rap-xl/adapter_model.safetensors	167839168	440fb8f56ed49a931928e20b202101ed0d2a961ab39195a2323571c043a55147	hf:ryanontheinside/rap-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-r-b-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/r_b-acestep1.5-v1	(ace-server)
 musica/adapters/roti-r-b-2b/adapter_model.safetensors	88130248	6cd6cd7378e87b6758b1a2b8e5fc6a6722136f88dd30528f9ab090b4501b6dd9	hf:ryanontheinside/r_b-acestep1.5-v1	(ace-server)
 musica/adapters/roti-r-b-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/r_b-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-r-b-xl/adapter_model.safetensors	167839168	f31f0af47ab699fb6fe3a999da2c62bd08e1be2af4ac35ae2ccb11e15f3ff2da	hf:ryanontheinside/r_b-acestep1.5-xl-v1	(ace-server)
+musica/adapters/roti-rap-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/rap-acestep1.5-v1	(ace-server)
+musica/adapters/roti-rap-2b/adapter_model.safetensors	88130248	d00a0f7125d657dbc09814e0d017b585d03fd93249b8cd63faff84e7e625bfc4	hf:ryanontheinside/rap-acestep1.5-v1	(ace-server)
+musica/adapters/roti-rap-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/rap-acestep1.5-xl-v1	(ace-server)
+musica/adapters/roti-rap-xl/adapter_model.safetensors	167839168	440fb8f56ed49a931928e20b202101ed0d2a961ab39195a2323571c043a55147	hf:ryanontheinside/rap-acestep1.5-xl-v1	(ace-server)
 musica/adapters/roti-rock-2b/adapter_config.json	1011	b2915a6a5716bd0142a4999b397607b7eca242d4e62e0293d5a7c2785413c7b4	hf:ryanontheinside/rock-acestep1.5-v1	(ace-server)
 musica/adapters/roti-rock-2b/adapter_model.safetensors	88130248	b3629ce707275a7efda0e8b8f5fafffb35d4b0a1e530624cb241d280183a7c35	hf:ryanontheinside/rock-acestep1.5-v1	(ace-server)
 musica/adapters/roti-rock-xl/adapter_config.json	1014	543f4fc13e25606da11d52e88c02e67377e4841664a8f26e91f01ab4971d76aa	hf:ryanontheinside/rock-acestep1.5-xl-v1	(ace-server)
@@ -342,6 +343,9 @@ musica/sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-F16.gguf	919265984		hf:thepatc
 musica/sa3/stable-audio-3-small-sfx-same-s-v1.0-F32.gguf	432990496		hf:thepatch/stable-audio-3-small-sfx-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/t5gemma-b-b-ul2-encoder-0.3B-v1.0-F16.gguf	563243808		hf:thepatch/t5gemma-b-b-ul2-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/t5gemma-b-b-ul2-v1.0-vocab.gguf	13838496		hf:thepatch/t5gemma-b-b-ul2-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
+trascrizione/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf	544394400		?	(transcription service)
+trascrizione/Fluid-Speech-Pro-Clean-GGUF/fluid-speech-pro-clean-q8_0.gguf	918042960		?	(transcription service)
+trascrizione/Fluid-Speech-Pro-GGUF/fluid-speech-pro-q8_0.gguf	918042928		?	(transcription service)
 video/h3/minimax_h3_audio_vae_fp32.safetensors	605254808		hf:unsloth/MiniMax-H3-GGUF	vid-h3-flash,vid-h3-flash-ref,vid-h3-pruned
 video/h3/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf	9053456480		hf:VideoRebirthAI/hyperflow-h3-flash	vid-h3-flash
 video/h3/minimax_h3_fl2va_pruned-Q4_K.gguf	11420663904		hf:unsloth/MiniMax-H3-GGUF	vid-h3-pruned
@@ -353,12 +357,14 @@ video/ltx23/ltx-2.3-22b-distilled-1.1-Q4_K_M.gguf	14194441248		?	vid-ltx23-disti
 video/ltx23/ltx-2.3-22b-distilled_audio_vae.safetensors	364853140		?	vid-ltx23-distilled
 video/ltx23/ltx-2.3-22b-distilled_embeddings_connectors.safetensors	2312144712		?	vid-ltx23-distilled
 video/ltx23/ltx-2.3-22b-distilled_video_vae.safetensors	1452256522		?	vid-ltx23-distilled
+voce/KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf	388796544		?	(voice service)
+voce/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf	189550976		?	(voice service)
+voce/Libra-TTS-GGUF/libra-tts-q8_0.gguf	761771616		?	(voice service)
+voce/Reverb-TTS-GGUF/reverb-tts-q8_0.gguf	875481472		hf:JRufer/Reverb-TTS-GGUF	(voice service)
 voce/canora-italian/canora-italian.pth	327231389		?	(voice service)
 voce/canora-italian/config.json	2542		?	(voice service)
 voce/canora-italian/g2p_it.py	65371		?	(voice service)
 voce/canora-italian/voices/giulia.pt	523746		?	(voice service)
-voce/KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf	388796544		?	(voice service)
-voce/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf	189550976		?	(voice service)
 voce/piper/it/it_IT/paola/medium/it_IT-paola-medium.onnx	63221984		hf:rhasspy/piper-voices	(voice service)
 voce/piper/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json	6114		hf:rhasspy/piper-voices	(voice service)
 voce/piper/it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx	28130791		hf:rhasspy/piper-voices	(voice service)

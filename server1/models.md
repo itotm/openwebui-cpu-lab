@@ -22,10 +22,11 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `immagini/realvisxl-v5-lightning/realvisxl-vae.safetensors` | the published RealVisXL V5 Lightning checkpoint | the `first_stage_model.*` tensors saved alone, with that prefix removed |
 | LUSTIFY, WAI-Illustrious, One Obsession, Nova Comic, RealArchvis (SDXL), BEYOND REALITY | the published safetensors | no file: quantized at load time with `--type q4_0` / `--type q8_0` in the llama-swap entry |
 | `llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns` | `Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf` of `huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF` (sha256 `63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81`) | [router_f32.py](scripts/router_f32.py) on a copy, then `gguf2jns copy.gguf flat.jns`, `jns_planes flat.jns result.jns` and `jns_check result.jns --verify` of Janas |
+| `llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns` (+ `-mtp.jns`) | `Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-0000{1,2}-of-00002.gguf` of `ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF` (the second part is the Q8_0 n-gram table) | `gguf2jns`, `jns_planes` and `jns_check --verify` of Janas; the n-gram table ends up inside the `.jns`, the MTP block in the `-mtp.jns` next to it |
 | `immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | safetensors metadata corrected: sd-server aborts on the published header |
 | `musica/adapters/cursore-*.safetensors` | ACE-Step XL concept sliders | renamed and placed at the top level of `adapters/`: ace-server scans only the top level |
 
-<!-- generated; files: 366, total 536 GB, unknown origin: 32 -->
+<!-- generated; files: 372, total 549 GB, unknown origin: 36 -->
 
 ## Chat and language models
 
@@ -40,13 +41,13 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `inkling-2-mini/mmproj-F16.gguf` | 0.64 | HF `unsloth/Inkling-2-Mini-GGUF` | 3bff75ffeb2d… | `inkling-2-mini` |
 | `janas/qwen3.6-35b-a3b-abliterated-q4k.jns` | 21.71 | local: converted from huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF |  | `qwen3.6-35b-a3b-abliterated` |
 | `janas/qwen3.6-35b-a3b-q4km.jns` | 22.29 | HF `prabanta-dev/Qwen3.6-35B-A3B-JNS` |  | `janas-qwen3.6-35b-a3b` |
-| `janas/qwen4-35b-a3b-gq4km-mtp-q8.jns` | 0.93 | HF `prabanta-dev/Qwen4-35B-A3B-JNS` | 03a192fc68b4… | `qwen4-35b-a3b` |
-| `janas/qwen4-35b-a3b-gq4km.jns` | 32.90 | HF `prabanta-dev/Qwen4-35B-A3B-JNS` | c59db03ae920… | `qwen4-35b-a3b` |
 | `lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf` | 5.35 | HF `unsloth/LFM2.5-8B-A1B-GGUF` | ee7c5e925a04… | `lfm2.5-8b-a1b` |
 | `qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf` | 17.72 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | c2e4ae9c8589… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf` | 1.08 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | 7c5d39a9dc46… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documenti` |
+| `qwen4-langfix/langfix_v4.pt` | 0.03 | GitHub yi-sudo/qwen4-langfix | 5c9126410c41… | `qwen4-35b-a3b` |
+| `qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns` | 36.79 | local: converted from ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF |  | `qwen4-35b-a3b` |
 | `unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf` | 3.13 | HF `Xylolabs/Unlimited-SVG-GGUF` | a47f8708d3c2… | `svg-unlimited` |
 | `unlimited-svg/xylolabs/mmproj-Unlimited-SVG-BF16.gguf` | 0.87 | HF `Xylolabs/Unlimited-SVG-GGUF` | b2dbddb377e0… | `svg-unlimited` |
 
@@ -163,6 +164,7 @@ These files are not downloaded as they are: they are produced from a downloaded 
 
 | File (under `/srv/modelli/musica`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
+| `ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf` | 6.77 | HF `audio-cpp/ACE-Music-V1-Flash-GGUF` | ba4214d5165a… | `audio-ace-music` |
 | `acestep/Qwen3-Embedding-0.6B-Q8_0.gguf` | 0.78 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 972f23255e46… | `(ace-server)` |
 | `acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf` | 1.98 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 726f99a82f05… | `(ace-server)` |
 | `acestep/acestep-5Hz-lm-4B-Q6_K.gguf` | 3.44 | HF `Serveurperso/ACE-Step-1.5-GGUF` |  | `(ace-server)` |
@@ -315,6 +317,8 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | --- | ---: | --- | --- | --- |
 | `KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf` | 0.39 | ? |  | `(voice service)` |
 | `Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf` | 0.19 | ? |  | `(voice service)` |
+| `Libra-TTS-GGUF/libra-tts-q8_0.gguf` | 0.76 | ? |  | `(voice service)` |
+| `Reverb-TTS-GGUF/reverb-tts-q8_0.gguf` | 0.88 | HF `JRufer/Reverb-TTS-GGUF` |  | `(voice service)` |
 | `canora-italian/canora-italian.pth` | 0.33 | ? |  | `(voice service)` |
 | `canora-italian/config.json` | 0.00 | ? |  | `(voice service)` |
 | `canora-italian/g2p_it.py` | 0.00 | ? |  | `(voice service)` |
@@ -325,3 +329,11 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `piper/it/it_IT/riccardo/x_low/it_IT-riccardo-x_low.onnx.json` | 0.00 | HF `rhasspy/piper-voices` |  | `(voice service)` |
 | `piper/it/it_IT/serena/medium/it_IT-serena-medium.onnx` | 0.06 | HF `rhasspy/piper-voices` |  | `(voice service)` |
 | `piper/it/it_IT/serena/medium/it_IT-serena-medium.onnx.json` | 0.00 | HF `rhasspy/piper-voices` |  | `(voice service)` |
+
+## Dictation (speech to text)
+
+| File (under `/srv/modelli/trascrizione`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| --- | ---: | --- | --- | --- |
+| `Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf` | 0.54 | ? |  | `(transcription service)` |
+| `Fluid-Speech-Pro-Clean-GGUF/fluid-speech-pro-clean-q8_0.gguf` | 0.92 | ? |  | `(transcription service)` |
+| `Fluid-Speech-Pro-GGUF/fluid-speech-pro-q8_0.gguf` | 0.92 | ? |  | `(transcription service)` |

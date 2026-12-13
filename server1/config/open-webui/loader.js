@@ -5,7 +5,9 @@
    3. next to "Image" in the + menu, the chosen model by name only;
    4. a grey ⧉ next to entries that belong to several groups (hover lists the groups; the ⓘ repeats it);
    5. next to "Image", with no entry chosen, "Auto" instead of "Default" (the tool picks the model); in + → Tools
-      "Images (sd.cpp)", which is always on, is hidden and the counter next to "Tools" is reduced by one.
+      "Images (sd.cpp)", which is always on, is hidden and the counter next to "Tools" is reduced by one;
+   6. Settings → Audio, "Set Voice": next to the text box with suggestions, a drop-down menu with every voice grouped
+      by engine (see the comment of block 6 below).
    Se un aggiornamento di Open WebUI cambia il menu,
    non trova più le voci e non fa niente: i nomi restano come sono, con il tempo tra parentesi. */
 (() => {
@@ -158,4 +160,73 @@
   new MutationObserver(() => { if (!attesa) { attesa = true; setTimeout(cerca, 30); } })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   document.addEventListener("scroll", chiudi, true);
+})();
+// 6. Settings → Audio, "Set Voice": Open WebUI shows a text box with suggestions (datalist), which hides the list
+//    once a voice is written. A drop-down menu with every voice, grouped by engine (Kokoro, Kitten, …) and named
+//    "Kokoro · Sara (Italian)", is put next to it; the box stays, hidden, and receives the choice as if typed.
+//    If an update changes the field (no input with a "voice…" datalist), nothing happens and the box stays.
+(() => {
+  "use strict";
+  const CAMPO = 'input[list*="voice" i]';
+  const SEP = " · ";
+
+  function opzioni(dl) {
+    return [...dl.querySelectorAll("option")].map((o) => ({ id: o.value, nome: (o.textContent || o.value).trim() }))
+      .filter((v) => v.id);
+  }
+
+  function riempi(sel, voci, valore) {
+    sel.textContent = "";
+    const gruppi = new Map();
+    for (const v of voci) {
+      const i = v.nome.indexOf(SEP);
+      const g = i > 0 ? v.nome.slice(0, i) : "";
+      if (!gruppi.has(g)) gruppi.set(g, []);
+      gruppi.get(g).push(v);   // il nome intero («Kokoro · Sara»): a tendina chiusa si vede anche il motore
+    }
+    const dentro = gruppi.size > 1 || !gruppi.has("");
+    for (const [g, elenco] of gruppi) {
+      const cont = dentro && g ? Object.assign(document.createElement("optgroup"), { label: g }) : sel;
+      for (const v of elenco) cont.appendChild(Object.assign(document.createElement("option"), { value: v.id, textContent: v.nome }));
+      if (cont !== sel) sel.appendChild(cont);
+    }
+    if (valore && !voci.some((v) => v.id === valore))   // voce scritta a mano che non è nell'elenco: resta visibile
+      sel.prepend(Object.assign(document.createElement("option"), { value: valore, textContent: valore }));
+    if (!valore) sel.prepend(Object.assign(document.createElement("option"), { value: "", textContent: "—" }));
+    sel.value = valore;
+  }
+
+  function sistema(campo) {
+    const dl = campo.list;
+    if (!dl) return;
+    let sel = campo._owxSel;
+    if (!sel) {
+      sel = document.createElement("select");
+      sel.className = campo.className;
+      sel.setAttribute("aria-label", campo.getAttribute("aria-label") || "Voice");
+      sel.addEventListener("change", () => {
+        campo.value = sel.value;
+        campo.dispatchEvent(new Event("input", { bubbles: true }));   // bind:value di Svelte ascolta «input»
+        campo.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      campo.after(sel);
+      campo.style.display = "none";
+      campo._owxSel = sel;
+    }
+    const voci = opzioni(dl);
+    const firma = JSON.stringify(voci) + "\n" + campo.value;
+    if (sel._owxFirma === firma) return;
+    sel._owxFirma = firma;
+    if (!voci.length) { sel.style.display = "none"; campo.style.display = ""; return; }   // elenco non ancora arrivato
+    sel.style.display = ""; campo.style.display = "none";
+    riempi(sel, voci, campo.value);
+  }
+
+  function cerca() {
+    try { document.querySelectorAll(CAMPO).forEach(sistema); } catch (e) { console.warn("loader.js (voce):", e); }
+  }
+  let attesa = false;
+  new MutationObserver(() => { if (!attesa) { attesa = true; setTimeout(() => { attesa = false; cerca(); }, 50); } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(() => { if (document.querySelector(CAMPO)) cerca(); }, 700);   // Svelte cambia .value senza mutazioni
 })();

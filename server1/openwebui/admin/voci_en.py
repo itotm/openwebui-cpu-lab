@@ -9,7 +9,7 @@ Mage-Flow Edit, MiniMax-H3-Image and "TAE" for the TAE entries."""
 CHAT = {
     "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B", "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~22 tokens/s, 32k context.", True, None),
     "janas-qwen3.6-35b-a3b": ("🏎️ Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context.", False, None),
-    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~18 tokens/s, 32k context.", False, None),
+    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~22 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~28 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", "For long documents, up to about 100 pages (128k context): reading takes minutes (about 35 min for 90k tokens), then ~8 tokens/s. Thinks, reads images.", True, None),
     "inkling-2-mini": ("💻 Inkling 2 Mini 26B-A5B", "Thinking Machines, for code. Reads images. ~8 tokens/s, 32k context.", True, None),
@@ -80,7 +80,7 @@ LIVELLI = {
 RAGIONAMENTO = {
     "gemma-4-26b-a4b": "medium",
     "janas-qwen3.6-35b-a3b": "medium",
-    "qwen4-35b-a3b": "medium",
+    "qwen4-35b-a3b": "high",
     "qwen3.6-35b-a3b-documenti": "medium",
     "qwen3.6-35b-a3b-abliterated": "medium",
 }
