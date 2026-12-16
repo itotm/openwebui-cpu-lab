@@ -102,6 +102,9 @@ routing:
             - img-ming-image
             - img-ideogram-4.6
             - img-beyond-reality
+            - img-sdxl-base
+            - img-dreamshaper-xl
+            - img-sd15
         piccoli:
           swap: false
           exclusive: false

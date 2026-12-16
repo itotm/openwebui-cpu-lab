@@ -10,13 +10,14 @@
 
 ## Memory budget of the AI services
 
-The configuration is sized for about 100 GiB available to the AI services:
+The configuration is sized for about 100 GiB available to the AI services (a chat model, an image model and the small models together take 65–70 GiB; a large chat model with the translator and an image model, or chat with video and image, reaches 95–100 GiB; the rest of the 128 GB is left to the host, its file-system cache and the other services):
 
 | What can be loaded at the same time | Approximate size |
 | --- | --- |
-| one large chat model (group `chat`) | 15–25 GiB |
-| one image model (group `immagini`) | 5–25 GiB |
-| small models that stay loaded beside it (task model, translator, embeddings; group `piccoli`) | about 12 GiB |
+| one large chat model (group `chat`) | 19–28 GiB; Qwen4 on Janas about 44 GiB |
+| one image model (group `immagini`) | 3–25 GiB |
+| small models that stay loaded beside it (group `piccoli`): task model and embeddings | about 4 GiB |
+| the translator (group `piccoli`), only while it is used | up to about 31 GiB, part of it mapped weights that can be dropped |
 | one sound, video, face or utility model (groups `suoni`, `video`, `volti`, `utilita`, `ingrandimento`) | 1–30 GiB |
 | ace-server (songs) and the voice service, outside llama-swap | up to about 10 GiB while working |
 
