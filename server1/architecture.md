@@ -31,7 +31,7 @@ reach the host).
 | --- | --- | --- |
 | 3000 | Open WebUI | the browser |
 | ai-host:8080 | llama-swap (API key `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections) and the tools |
-| ai-host:8085 | ace-server | Music tool |
+| ai-host:8085 | ace-server | Music and Remix tools |
 | ai-host:8086 | voice service | Open WebUI text-to-speech |
 | 127.0.0.1:8087 | audiocpp_server for Kokoro, Kitten, Reverb and Libra | voice service only |
 | ai-host:8088 | transcription service | Open WebUI speech-to-text (dictation) |
@@ -42,7 +42,7 @@ reach the host).
 
 ## llama-swap
 
-[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 56 entries (chat, vision, embeddings, translation,
+[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 62 entries (chat, vision, embeddings, translation,
 images, upscaling, video, faces, sounds, utilities). Every model is an entry with its own command line; llama-swap
 starts the right server on demand and stops it after `globalTTL` (30 min).
 
@@ -52,7 +52,7 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | --- | --- | --- |
 | `chat` | yes | large chat and vision models: one loaded at a time |
 | `immagini` | yes | image models: one at a time |
-| `piccoli` | no | LFM2.5 8B-A1B (task model), Hy-MT3 30B (translator), EmbeddingGemma 2: stay loaded beside the chat model |
+| `piccoli` | no | Gemma 4 E2B (task model and prompt translation for Images), Hy-MT3 30B (translator), EmbeddingGemma 2: stay loaded beside the chat model |
 | `ingrandimento` | no | upscaler, beside an image model |
 | `suoni`, `video`, `volti` | yes | sound, video and PhotoMaker entries |
 | `utilita` | no | background removal, track separation |
@@ -66,6 +66,7 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
   the command line (`--reasoning-budget`); Janas has 2048 as its default and follows the cap sent with each request;
   Gemma 4 and the Qwen3.6 documents entry on ik_llama.cpp get the cap only from the reasoning selector of Open WebUI
   (see below).
+- Every text entry keeps its KV cache in 8 bits: `-ctk q8_0 -ctv q8_0` on ik_llama.cpp and llama.cpp, `--kv 8` on Janas.
 - Every entry has `disableKeepAlives: true`.
 - With `-watch-config`, saving the configuration reloads it and stops every loaded model.
 
@@ -116,22 +117,30 @@ Two small services are started by llama-swap like any other entry: the face serv
   write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
   the values of the installation. The order is in [setup.md](setup.md).
 - **Chats start with no tools except Images.** Built-in tools are off; 🪄 Retouch (upscale, background, faces, SVG) has
-  its own switch in the *+* menu; Music, Sounds, Video, Faces, Documents and Web are switched on per chat from
+  its own switch in the *+* menu; Music, Remix, Sounds, Video, Faces, Documents and Web are switched on per chat from
   *+ → Tools*, and Open Terminal is chosen as a *Machine* from the same menu. The system prompt tells the model to say
   so in one sentence (naming Retouch or the Tools entry) instead of faking a song, a document, an upscale or a search. With nothing
   switched on a "hello" costs under 800 prompt tokens on Gemma 4 (system prompt and the Images tool).
 - **Images are always available**: a global filter adds the Images tool to every chat request (not to task requests or
-  to the translator), and the *Image* button is on by default. The tool takes the model from a name in the message, the
-  menu pick, the requested kind, or the default (FLUX.2 klein 9B). If the chat model does not pass the name, the tool finds
-  it in the last user message; a style that the user did not write never replaces a named model. Image entries appear in the image-model menu grouped
-  by use, with the recommended entry of each group marked and approximate times in the names; the 20 styles (LoRA and
-  prompt words) are named by genre ("Franco-Belgian comic", "Black and white manga") and have Italian and English
-  synonyms ("fumetto francese", "Corto Maltese"), so a request in plain words finds them: the tool compares normalised
-  text (no case, accents or punctuation), first an exact name or synonym, then the most specific one contained in the
-  request; generic words alone ("photo", "painting") choose no style. Once the user has picked a style or a model, only an
-  explicit request in the message changes it ("in stile X", "X style", or a style name that is not generic); negated
-  styles ("non in stile fumetto", "senza stile manga") and names that can be the subject ("disegna Tintin", "un ritratto
-  di Raffaello") do not.
+  to the translator), and the *Image* button is on by default. An entry picked in the image-model menu wins over
+  everything, also over a model named in the message; with *Auto* the tool takes the model or style named in the message
+  (from the last user message if the chat model does not pass it), and when nothing is named it asks with a multiple
+  choice of 10 entries, FLUX.2 klein 9B first; edits default to FLUX.2 klein 4B. A style that the user did not write
+  never counts. Doubtful cases (a name that fits several models, a style that does not run on the named model, an edit
+  asked of a model that cannot edit) also bring up the choice. Image entries appear in the image-model menu grouped by
+  use, with Italian names, the recommended entry of each group marked and approximate times in the names; the 117 styles
+  (LoRA and prompt words) are named by genre ("Fumetto franco-belga", "Manga in bianco e nero"), the English names
+  ("Franco-Belgian comic") still match, and synonyms ("fumetto francese", "Corto Maltese") let a request in plain words
+  find them: the tool compares normalised text (no case, accents or punctuation), first an exact name or synonym, then
+  the most specific one contained in the request; generic words alone ("photo", "painting") choose no style. A style
+  picked in the 🖌 menu wins over one written in the message; negated styles ("non in stile fumetto", "senza stile
+  manga") and names that can be the subject ("disegna Tintin", "un ritratto di Raffaello") choose nothing.
+- **Image prompts in English**: image models understand English best. When the prompt written by the chat model still
+  looks non-English, the tool has it translated by the small Gemma 4 E2B entry (valve `modello_traduzione`, 1–2 s);
+  names and quoted text stay as they are.
+- **Music and Remix share one source**: [remix.py](openwebui/admin/remix.py) writes 🎵 Music (new songs) and 🎛️ Remix
+  (remix, cover, a part redone, extension, track separation) from the full Music source, so with Music on the model
+  reads fewer instructions; Remix finds the source song in the chat and works with Music off.
 - **Images and Retouch share one source**: [ritocchi.py](openwebui/admin/ritocchi.py) writes both tools from the full
   Images file, making `upscale_image`, `remove_background`, `fix_faces` and `image_to_svg` private in Images and `generate_image` and `edit_image`
   private in Retouch. Open WebUI shows the model only public methods, so the Retouch
@@ -142,9 +151,8 @@ Two small services are started by llama-swap like any other entry: the face serv
   always gives the same drawing; another version is drawn only on request.
 - **One job per request**: chat models tend to repeat a tool call that has already succeeded. The success message of Images
   says that the request is complete, and `image_to_svg` refuses a second conversion of the same image in the same answer.
-- **Reasoning selector**: on Gemma 4, Qwen3.6 (Janas, documents, uncensored) and Qwen4 the chat offers Off, Low (768
-  tokens of thinking), Medium (1536, the default), High (4096, the default of Qwen4) and Max (32768, as much as
-  the whole context of most entries). Off sends `enable_thinking: false`;
+- **Reasoning selector**: on Gemma 4, Qwen3.6 (Janas, documents, uncensored) and Qwen4 the chat offers Off, Low (1024
+  tokens of thinking), Medium (2048, the default of every entry) and High (4096). Off sends `enable_thinking: false`;
   the others send `thinking_budget_tokens`, which ik_llama.cpp honours only when its command line has no
   `--reasoning-budget`; Janas honours it also above the `--reasoning-budget` of its command line.
 - **⏱ Timings**: a global filter writes above each answer how long it took from send to the end, split into model
@@ -156,9 +164,9 @@ Two small services are started by llama-swap like any other entry: the face serv
 - **Date and time**: the system prompt contains only the date (`{{CURRENT_WEEKDAY}} {{CURRENT_DATE}}`); the time is
   appended by a filter at the end of the last user message, so the beginning of the prompt stays the same and
   llama-server reuses its prompt cache.
-- **Task model** (chat titles, follow-up questions, search queries): LFM2.5 8B-A1B. Open WebUI uses it only if it is in
+- **Task model** (chat titles, tags, follow-up questions, search queries): Gemma 4 E2B, without thinking. Open WebUI uses it only if it is in
   its own model list, otherwise it falls back to the chat model without saying so: the llama-swap entry is therefore not
-  `unlisted`, and a hidden model card keeps it out of the menu. The title and follow-up prompts are in Italian. **Embeddings**: EmbeddingGemma 2, both through
+  `unlisted`, and a hidden model card keeps it out of the menu. The title, follow-up and tag prompts are in Italian. **Embeddings**: EmbeddingGemma 2, both through
   llama-swap.
 - **Open Terminal** is used by the Documents tool (converter in `/opt/documenti`) and is offered to the models as a
   "Machine" (🖥️ Terminal) chosen from the + menu of the chat. Its home is `/srv/open-terminal/home`.

@@ -99,6 +99,84 @@ Inkling 2 Mini 61 s (433 prompt tokens), both correct.
 **Tools and long context**: Gemma 4 and Qwen3.6 on Janas call the right tool with the right parameters 8 times out of 8
 and use the tool result in the next turn; both find 4 out of 4 facts hidden in documents of 11k and 25k tokens.
 
+### Speed, memory and loading
+
+Every chat entry of the configuration on its own server with the command line of its llama-swap entry, one at a time,
+machine otherwise idle: P1 an explanation and P2 Python code, up to 1,500 tokens each (thinking included), P3 a summary
+of a document of about 10k tokens; temperature of the entry, fixed seed, prompt cache off. Speeds are the engines' own
+timings. Measured on ik_llama.cpp 3fb19c50 and Janas v2026.12.11: the builds of the configuration give the same or a
+little more (see [engine versions](#engine-versions)).
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Generation speed, mean of P1 and P2"
+    x-axis ["Qwen3.6 35B-A3B uncensored", "Qwen3.6 35B-A3B", "Qwen4 35B-A3B (Swift GSQ)", "Gemma 4 26B-A4B", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 35B-A3B · documents 128k", "MedGemma 2 26B-A4B", "Hy-MT3 30B (translator)", "Inkling 2 Mini 26B-A5B"]
+    y-axis "tokens/s" 0 --> 35
+    bar [29.6, 27.9, 23, 21.7, 18.3, 17.8, 15.8, 11.6, 7.6]
+```
+
+| Entry | Engine | P1 tokens/s | P2 tokens/s | Mean | Prompt reading P3 (tokens/s) | Generation after P3 | First token P1 (s) | Drafts accepted |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Qwen3.6 35B-A3B uncensored | Janas | 26.9 | 32.2 | **29.6** | 129.8 | 26.9 | 0.7 | – |
+| Qwen3.6 35B-A3B | Janas | 25.5 | 30.2 | **27.9** | 138.6 | 23.2 | 0.7 | – |
+| Qwen4 35B-A3B (Swift GSQ) | Janas | 19.0 | 26.9 | **23.0** | 92.7 | 21.5 | 1.0 | – |
+| Gemma 4 26B-A4B | ik_llama.cpp, MTP | 20.8 | 22.5 | **21.7** | 122.5 | 16.8 | 0.7 | 72 % |
+| Qwen3-VL 30B-A3B Thinking | ik_llama.cpp | 18.4 | 18.3 | **18.3** | 93.2 | 11.7 | 0.6 | – |
+| Qwen3.6 35B-A3B · documents 128k | ik_llama.cpp, MTP | 17.0 | 18.6 | **17.8** | 128.3 | 15.0 | 0.7 | 71 % |
+| MedGemma 2 26B-A4B | ik_llama.cpp, MTP | 15.1 | 16.6 | **15.8** | 126.4 | 12.2 | 1.0 | 63 % |
+| Hy-MT3 30B (translator) | llama.cpp | 11.6 | – | **11.6** | 78.6 | 7.5 | 2.2 | – |
+| Inkling 2 Mini 26B-A5B | ik_llama.cpp | 7.6 | 7.6 | **7.6** | 75.7 | 6.9 | 1.5 | – |
+
+Hy-MT3 got a paragraph and a text of about 2.5k tokens (3,419 prompt tokens) instead of P1–P3. The 📄 documents entry with
+about 30k tokens (P4): reading 88.9 tokens/s (426 s before the first token), then 11.3 tokens/s.
+
+Memory: resident size of the server process (anonymous = cache, buffers, experts copied in; file = weights mapped from the
+page cache) and the KV cache size from the server log. Janas reads the experts through the page cache, so most of the model
+does not show in its resident size.
+
+| Entry | File (GB) | Resident max (GiB) | of which anonymous | of which mapped files | KV cache (MiB) |
+| --- | --- | --- | --- | --- | --- |
+| Qwen4 35B-A3B (Swift GSQ) | 36.8 | 39.4 | 39.4 | 0.0 | – |
+| Qwen3.6 35B-A3B | 22.3 | 21.8 | 21.8 | 0.0 | – |
+| Qwen3.6 35B-A3B uncensored | 21.7 | 21.3 | 21.3 | 0.0 | – |
+| Gemma 4 26B-A4B | 15.7 | 19.0 | 5.5 | 13.5 | 3740 |
+| MedGemma 2 26B-A4B | 18.5 | 21.6 | 5.5 | 16.1 | 3740 |
+| Qwen3-VL 30B-A3B Thinking | 18.8 | 19.4 | 2.9 | 16.5 | 1632 |
+| Qwen3.6 35B-A3B · documents 128k | 23.8 | 28.4 | 7.1 | 21.3 | 1632 |
+| Inkling 2 Mini 26B-A5B | 18.3 | 20.9 | 20.9 | 0.0 | 3264 |
+| Hy-MT3 30B (translator) | 19.5 | 31.6 | 13.4 | 18.2 | – |
+
+Loading: "start" is the time until the server answers `/health`; Janas answers at once and reads the experts during the
+first answers, so the first short answer counts too. Cold = first read after a boot (file not in the page cache), warm =
+right after, with the file in memory.
+
+| Entry | Cold start (s) | First short answer from the start (s) | Warm start (s) |
+| --- | --- | --- | --- |
+| Qwen4 35B-A3B (Swift GSQ) | 10.0 | 19.1 | 10.0 |
+| Qwen3.6 35B-A3B | 1.5 | 25.5 | 1.0 |
+| Qwen3.6 35B-A3B uncensored | 1.0 | 32.8 | 1.0 |
+| Gemma 4 26B-A4B | 14.2 | 16.7 | 4.1 |
+| MedGemma 2 26B-A4B | 15.6 | 19.5 | 4.3 |
+| Qwen3-VL 30B-A3B Thinking | 14.4 | 18.1 | 2.5 |
+| Qwen3.6 35B-A3B · documents 128k | 28.0 | 31.5 | 11.6 |
+| Inkling 2 Mini 26B-A5B | 11.5 | 20.4 | 11.5 |
+| Hy-MT3 30B (translator) | 23.0 | 24.6 | 8.8 |
+
+**KV cache q8_0 against f16** (`-ctk q8_0 -ctv q8_0`, as in the configuration for every text model), same tests:
+
+| Entry | KV cache f16 → q8_0 (MiB) | Resident max (GiB) | Prompt reading P3 | Generation P1 | Generation after P3 |
+| --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B-A4B | 7040 → 3740 | 22.2 → 19.0 | 111.4 → 122.5 (+10 %) | 20.7 → 20.8 | 16.6 → 16.8 |
+| MedGemma 2 26B-A4B | 7040 → 3740 | 24.8 → 21.6 | 116.3 → 126.4 (+9 %) | 14.9 → 15.1 | 11.6 → 12.2 (+6 %) |
+| Qwen3-VL 30B-A3B Thinking | 3072 → 1632 | 20.8 → 19.4 | 80.1 → 93.2 (+16 %) | 17.9 → 18.4 | 9.8 → 11.7 (+19 %) |
+| Qwen3.6 35B-A3B · documents 128k | 3072 → 1632 | 29.7 → 28.4 | 123.6 → 128.3 (+4 %) | 17.0 → 17.0 | 14.2 → 15.0 (+5 %) |
+| Inkling 2 Mini 26B-A5B | 6144 → 3264 | 23.7 → 20.9 | 72.6 → 75.7 (+4 %) | 7.5 → 7.6 | 6.8 → 6.9 |
+
+The q8_0 cache halves the cache memory; on the CPU speed stays the same or improves a little, most with long contexts
+(the cache read at every token is half the size). With about 30k tokens the documents entry reads 79.3 → 88.9 tokens/s
+and generates 9.8 → 11.3 tokens/s.
+
 ### Qwen4 on Janas
 
 10 questions in Italian (code, reasoning, writing, translation, facts), temperature 0.7, thinking capped at 2048 tokens,
@@ -138,8 +216,8 @@ xychart-beta horizontal
   Q4_K_M file; the GSQ file wrote 35 Chinese characters, all in the answer on tea, as the original names of teas and
   processing steps.
 - The memory is the resident size of `janas-server`: the GSQ `.jns` holds the Q8_0 n-gram table.
-- In the configuration Qwen4 starts with the reasoning selector on High (4096 tokens), so the hardest answers can think
-  longer than in this test.
+- In the configuration Qwen4 starts with the reasoning selector on Medium (2048 tokens), the cap of this test; High
+  (4096) lets the hardest answers think longer.
 
 **Long document**: a document of about 95k tokens with 4 hidden facts and 3 real questions, one request per entry, machine
 otherwise idle:
@@ -176,6 +254,39 @@ xychart-beta horizontal
 
 Hy-MT3 30B translates as well as the chat models in a sixth of the time. It runs on llama.cpp: on ik_llama.cpp the
 speed is the same (11.6 tokens/s).
+
+### Reasoning levels
+
+The levels of the reasoning selector (`thinking_budget_tokens`, as Open WebUI sends it), on 7 questions with a checkable
+answer (17×23, a trick question, timetables, logic, a 12-step staircase, counting 1–1000, the digits of 2^50), fixed
+seed, temperature of the entry. "Server" = no selector, only the `--reasoning-budget` of the entry's command line. Each
+cell: mean thinking tokens · mean seconds per question.
+
+| Entry | Off | Low (1024) | Medium (2048) | High (4096) | Server |
+| --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B-A4B | 0 · 17 s | 699 · 50 s | 1123 · 60 s | 1732 · 85 s | 2156 · 102 s |
+| Qwen4 35B-A3B (Swift GSQ) | 0 · 14 s (**6/7**) | 172 · 12 s | 172 · 12 s | 172 · 12 s | 172 · 14 s |
+| Qwen3.6 35B-A3B (Janas) | 0 · 16 s | 1065 · 42 s | 1830 · 68 s | 2981 · 107 s | 1724 · 64 s |
+| Qwen3.6 35B-A3B uncensored | 0 · 19 s | 1030 · 41 s | 1797 · 63 s | 2420 · 81 s | 1845 · 63 s |
+| MedGemma 2 26B-A4B | 0 · 20 s | 681 · 62 s | 924 · 65 s | 924 · 65 s | 966 · 69 s |
+
+Every level answers 7 out of 7 except Qwen4 without thinking (6 out of 7): these questions are too easy to separate the
+levels, and show where the cap cuts. The cap is honoured by every engine; Qwen3.6 on Janas fills it almost every time
+(at Low 7 answers out of 7 reach the cap), Gemma 4 about half the time, while Swift Qwen4 stops on its own after about
+170 tokens. The configuration starts every entry on Medium.
+
+### Task model
+
+Gemma 4 E2B writes chat titles, tags, follow-up questions and search queries. With the real prompts of Open WebUI on 8
+short conversations (car, recipe, a question in English, a Bash script, blood pressure, an image request, a trip,
+"hello"), 4 tasks each, on ik_llama.cpp with a 16k context and no thinking:
+
+| Model | File (GB) | Resident max (GiB) | Seconds per task | Generation (tokens/s) | Prompt reading (tokens/s) | Valid JSON |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gemma 4 E2B UD-Q4_K_XL | 3.2 | 3.53 | 1.91 | 24.0 | 835.7 | 32/32 |
+
+Titles are short ("Ricetta pasta alla Norma", "Script backup /etc"), follow-up questions are natural and in the
+language of the chat.
 
 ## Inference engines on the CPU
 
@@ -259,15 +370,24 @@ ik_llama.cpp.
 Same entries and parameters on two builds of each engine: chat with 6 questions at temperature 0.7 and a fixed seed
 (median), images with the same prompt and seed.
 
-| Entry | Builds compared | Tokens/s | Prompt reading (tokens/s) |
-| --- | --- | --- | --- |
-| Gemma 4 26B-A4B (mean of two runs) | ik_llama.cpp c1ff7dc1 → 0af42f7cc | 22.9 → 22.3 | 123 → 124 |
-| Qwen3.6 abliterated | ik_llama.cpp c1ff7dc1 → 0af42f7cc | 22.7 → 22.8 | 101 → 106 |
-| Qwen4 35B-A3B UD-Q3_K_XL | ik_llama.cpp c1ff7dc1 → 0af42f7cc | 13.0 → **14.4** | 59 → **79** |
-| Qwen3.6 35B-A3B (Janas) | Janas v2026.12.01 → v2026.12.09 | 28.7 → 27.8 | – |
+| Entry | Builds compared | Generation P1 (tokens/s) | Prompt reading P3 (tokens/s) | Generation after P3 |
+| --- | --- | --- | --- | --- |
+| Gemma 4 26B-A4B | ik_llama.cpp 3fb19c50 → 30df28a3f | 20.8 → **22.3** | 122.5 → 122.3 | 16.8 → 17.3 |
+| MedGemma 2 26B-A4B | ik_llama.cpp 3fb19c50 → 30df28a3f | 15.1 → 15.4 | 126.4 → 128.3 | 12.2 → 12.8 |
+| Qwen3-VL 30B-A3B Thinking | ik_llama.cpp 3fb19c50 → 30df28a3f | 18.4 → 18.3 | 93.2 → 93.5 | 11.7 → 11.7 |
+| Qwen3.6 · documents 128k | ik_llama.cpp 3fb19c50 → 30df28a3f | 17.0 → 17.3 | 128.3 → 129.4 | 15.0 → 15.3 |
+| Inkling 2 Mini 26B-A5B | ik_llama.cpp 3fb19c50 → 30df28a3f | 7.6 → 7.5 | 75.7 → 73.2 | 6.9 → 6.9 |
+| Qwen4 35B-A3B (Swift GSQ) | Janas v2026.12.11 → v2026.12.15 | 19.0 → 18.9 | 92.7 → 92.8 | 21.5 → 22.3 |
+| Qwen4, KV cache k8v4 | Janas v2026.12.11 → v2026.12.15 | 19.0 → 19.1 | 92.7 → 83.0 | 21.5 → 21.8 |
+| Qwen3.6 35B-A3B | Janas v2026.12.11 → v2026.12.15 | 25.5 → 25.6 | 138.6 → 138.4 | 23.2 → 22.3 |
+| Qwen3.6 uncensored | Janas v2026.12.11 → v2026.12.15 | 26.9 → 26.6 | 129.8 → 133.5 | 26.9 → 25.7 |
 
-The answers of Gemma 4 and Qwen4 are identical on the two ik_llama.cpp builds. The same request repeated on the same build
-moves Gemma 4 between 21.6 and 22.9 tokens/s, so the 3 % on Janas, from one run, is within the noise.
+Same tests as [speed, memory and loading](#speed-memory-and-loading). Only Gemma 4 gains clearly (+7 % in generation);
+the rest moves by a few percent, within the noise of one run. Janas' `k8v4` cache (4-bit values) reads the prompt 10 %
+slower on Qwen4 and is not used. The configuration runs ik_llama.cpp 30df28a3f and Janas v2026.12.16 with `--kv 8`.
+
+llama.cpp v1.1.1 → v1.2.0 (Hy-MT3 30B and EmbeddingGemma 2): the same translation of a paragraph, 12.1 tokens/s on v1.2.0,
+and identical embedding vectors (768 dimensions, cosine 1.0).
 
 Images and sounds are identical byte for byte on the two builds of each engine:
 
@@ -277,8 +397,8 @@ Images and sounds are identical byte for byte on the two builds of each engine:
 | stable-diffusion.cpp, Unsloth | ucfeb012 → u1cffa3d | Z-Image Turbo 90 → 90, FLUX.2 klein 4B 46 → 46 |
 | audio.cpp | v0.9.7 → main efef6322 | MOSS-SoundEffect 181 → **162**, MiDashengLM-Gen 26 → 26 |
 
-The configuration uses the second build of each pair (stable-diffusion.cpp master-1187 for the upscaler and the face
-service).
+The configuration runs later builds: stable-diffusion.cpp master-1248 for every image entry, the upscaler and the face
+service, and audio.cpp 4a41a5df.
 
 ### Threads
 
@@ -486,6 +606,25 @@ xychart-beta horizontal
 
 Style names say the genre, so a request in the chat finds the style by itself: "a French comic" makes the model choose
 FLUX.2 klein 9B with the Franco-Belgian comic style.
+
+### FLUX.3 Image Klein
+
+Distilled model, 592×448, fixed seed, on the Unsloth build of stable-diffusion.cpp with 20 threads; text encoder
+Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses Q8_0 at 8 steps:
+
+| File | 4 steps (s) | 6 steps (s) | 8 steps (s) |
+| --- | --- | --- | --- |
+| **Q8_0** | 48–55 | 69–72 | **88–92** (with a LoRA 98–101) |
+| Q4_0 | 39–42 | 55–57 | 71–72 |
+
+- Lettering ("Caffè Luna" on a shop sign): right and clean with Q8_0 at 8 steps; fewer steps or Q4_0 misspell it or
+  add a second, garbled line. Photos are good at every setting.
+- At 8 steps it costs as much as FLUX.2 klein 9B (about 90 s). The Base model needs 2.5 times the distilled one for images
+  that are not better; 16 steps add nothing visible to 8.
+- Styles from the prompt alone, against the styles of the other models: better for Ukiyo-e, Byzantine icon, Klimt gold and
+  Chinese ink painting; equal for watercolor, Art Nouveau, claymation, pixel art, stained glass and Pop Art.
+- LoRAs made for FLUX.3 Klein work (charcoal sketch, dark Ghibli, 80s fantasy movie, retro film, sketchator, opulent
+  darkness, storybook; the pastel one comes out washed out); FLUX.2 LoRAs do not load.
 
 ### Edits, references, upscaling, background
 
@@ -722,11 +861,35 @@ PhotoMaker v1 and v2 on RealVisXL Lightning, from one synthetic face photo: 2–
 
 - **Prompt size**: a "hello" in a new chat with no tool switched on costs under 800 prompt tokens on Gemma 4: the system
   prompt with the date and the Images tool, which is always on. Upscaling and background removal are in the separate
-  🪄 Retouch tool, switched on from the + menu, so their descriptions are not in every request. Each tool switched on
-  from + → Tools adds its description; built-in tools are off.
+  🪄 Retouch tool and remixing in the separate 🎛️ Remix tool, switched on from the + menu, so their descriptions are not in
+  every request. Each tool switched on adds its description; built-in tools are off.
+- **Tool descriptions** (tokens added to the prompt when the tool is on, Gemma 4 tokenizer and chat format; with the Qwen
+  format the same tools cost about 20–60 % more). They sit at the head of the prompt and stay in the engine's cache:
+
+| Tool | Functions | Tokens |
+| --- | --- | --- |
+| 🎨 Images (always on) | 2 | ~345 |
+| 🪄 Retouch | 4 | 416 |
+| 🎵 Music | 1 | 390 |
+| 🎛️ Remix | 2 | 545 |
+| 🔊 Sounds | 1 | 346 |
+| 🎬 Video | 1 | 306 |
+| 👤 Faces | 1 | 224 |
+| 📄 Documents | 4 | 462 |
+| 🌐 Web | 2 | 145 |
+| 💻 Machine (Open Terminal) | 7 | 1138 (about 163 of them system prompt) |
+| **All on** | 25 | **~4317** |
+
+  Open Terminal shows the model 7 of its functions (searches go through `run_command` with grep and find) with shorter
+  descriptions, both patched in its image ([Dockerfile](../config/open-webui/open-terminal/Dockerfile)).
 - **Reasoning selector**: the per-request cap (`thinking_budget_tokens`) is honoured by Janas, and by ik_llama.cpp when
-  the command line has no `--reasoning-budget`. Gemma 4 on the same question: 336 words of reasoning at Low, 1,218 at
-  Max. With Off there is no reasoning and no extra process.
+  the command line has no `--reasoning-budget`; see [reasoning levels](#reasoning-levels). With Off there is no reasoning
+  and no extra process.
+- **Image prompts in English**: image models understand English best. Qwen4 tends to pass the user's Italian to
+  `generate_image`; with the parameter described as "Always in English, also when the user writes another language" it
+  wrote 5 prompts out of 6 in English (3 Italian requests, 2 seeds; Gemma 4 writes them in English anyway). A prompt
+  that still looks non-English is translated by the small `gemma-4-e2b` entry (valve `modello_traduzione` of the Images
+  tool, 2–3 s) before the image is made.
 - **Timings**: the ⏱ Timings filter shows a line like "9.6 s · reading 0.1 s (1 new, 778 cached) · thinking 8.8 s ·
   answer 0.6 s · 194 tokens, 20.4 tokens/s" above an answer of Gemma 4; a cold start of a small model adds "loading 3.3 s".
 - **Tool calls**: see [chat models](#chat-models): 8 out of 8 for the main chat models.

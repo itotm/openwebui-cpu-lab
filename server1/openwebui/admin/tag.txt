@@ -1,0 +1,9 @@
+Leggi la conversazione e scrivi da 1 a 3 tag in italiano, in minuscolo, che dicono di che cosa parla: prima l'ambito generale (per esempio tecnologia, salute, cucina, viaggi, finanza, immagini, musica, lavoro, casa, auto), poi, se serve, un argomento più preciso.
+Anche se la conversazione è in inglese o contiene prompt inglesi per le immagini, i tag sono in italiano. Se la conversazione è troppo breve o generica, usa solo ["generale"].
+Rispondi solo con un oggetto JSON, così: { "tags": ["tag1", "tag2"] }
+
+<chat_history>
+{{MESSAGES:END:6}}
+</chat_history>
+
+Tag, in JSON:

@@ -1,8 +1,9 @@
 """
 title: 🎨 Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale, background removal, face repair, SVG: 🪄 Retouch).
-version: 0.9.14
+version: 0.14.3
 """
+
 
 # Tool per Open WebUI (scritto sulla 0.13.4, chiamata degli strumenti "Native").
 #
@@ -292,26 +293,123 @@ _PREDEFINITO = "predefinito · dimensione della connessione (Admin → Images)"
 # Stili: (nome, voce di llama-swap, lora:forza+lora:forza, parole chiave, famiglia, sinonimi); nella valvola stili
 # diventano 'Nome=voce|LoRA|parole|famiglia|sinonimi', separati da punto e virgola.
 _STILI = [
-    ('Franco-Belgian comic', 'img-flux2-klein-9b', 'klein9b_tuniques_bleues.safetensors:1.0', 'comic style', 'klein 9B', 'fumetto francese, fumetto franco-belga, franco-belga, francobelga, bande dessinée, BD, French comic, fumetto europeo, European comic, Giubbe Blu, Tuniques Bleues, Blueberry, Asterix'),
-    ('Ligne claire comic', 'img-flux2-klein-9b', 'klein9b_tintin_comic.safetensors:1.0', 'comic style', 'klein 9B', 'linea chiara, ligne claire, Tintin, Hergé, fumetto belga'),
-    ('Vintage American comic', 'img-z-image-turbo', 'zit_retro_vintage_comics.safetensors:1.0', 'vintage comic book style', 'Z-Image, BEYOND REALITY', 'fumetto americano, American comic, fumetto, comic, comics, comic book, supereroi, fumetto anni 60, fumetto vintage, pop art, Marvel'),
-    ('Pratt-style watercolor comic', 'img-z-image-turbo', 'zit_hugo_pratt.safetensors:1.0', 'z_pratt_watercolor', 'Z-Image, BEYOND REALITY', 'Hugo Pratt, Pratt, Corto Maltese, fumetto ad acquerello'),
-    ('Black and white manga', 'img-anima-turbo-12b', 'anima_urasawa_manga.safetensors:1.0', 'monochrome, greyscale, manga', 'Anima', 'manga, manga in bianco e nero, retini, retinato, Urasawa, seinen'),
-    ('Retro PC-98 anime', 'img-anima-turbo-12b', 'anima_pc98.safetensors:1.0', 'pc98gal_style', 'Anima', 'PC-98, PC98, anime pixel retrò, visual novel, gal game'),
-    ('1990s retro anime', 'img-one-obsession', '', 'retro artstyle, 1990s (style)', 'One Obsession, WAI, Nova Comic', 'anime anni 90, anime anni 80, anime retrò, anime vintage, cel anime, Sailor Moon, Evangelion'),
-    ('Anime illustration', 'img-flux2-klein-4b', 'klein4b_anime_koni.safetensors:1.0', 'anime_style', 'klein 4B', 'anime, illustrazione anime, stile anime, disegno anime, anime moderno'),
-    ('Epic fantasy painting', 'img-anima-turbo-12b', 'anima-greg-rutkowski-style.safetensors:1.0', '@greg rutkowski', 'Anima', 'Greg Rutkowski, Rutkowski, fantasy, dipinto fantasy, pittura fantasy, fantasy epico'),
-    ('Fantasy illustration', 'img-flux2-klein-9b', 'klein9b_painterly_fantasy.safetensors:0.9', 'in the style of ckpf', 'klein 9B', 'illustrazione fantasy, concept art, illustrazione fantastica'),
-    ('Oil painting', 'img-anima-turbo-12b', 'anima_painterly_v2.safetensors:1.0', 'painterly, brushstroke, impasto, oil painting \\(medium\\)', 'Anima', 'pittura a olio, olio, dipinto a olio, quadro a olio, quadro, impressionismo, chiaroscuro, pittura classica, dipinto classico, Raffaello, rinascimento'),
-    ('Watercolor', 'img-flux2-klein-4b', 'klein4b_ars_watercolor.safetensors:1.3', 'ArsMJStyle, Watercolor', 'klein 4B', 'acquerello, acquarello, acquerelli, dipinto ad acquerello, watercolour'),
-    ('Gouache painting', 'img-moss-image', 'moss_gouache.safetensors:1.0', 'moss_vgouache_style', 'MOSS', 'gouache, guazzo, tempera, dipinto a tempera'),
-    ('Studio portrait photo', 'img-flux2-klein-4b', 'klein4b_realistic_skin_face.safetensors:1.3+klein4b_anatomy_fixer.safetensors:0.6', 'professional photography, studio portrait', 'klein 4B', 'ritratto, ritratto in studio, ritratto fotografico, foto ritratto, ritratto professionale, portrait, primo piano'),
-    ('Everyday realistic photo', 'img-z-image-turbo', 'lenovo_ultrareal_zit.safetensors:1.0', '', 'Z-Image, BEYOND REALITY', 'foto realistica, foto vera, foto amatoriale, foto del telefono, foto col cellulare, realistic photo'),
-    ('35mm film photo', 'img-z-image-turbo', 'zit_35mm_photo.safetensors:1.0', '35mm Photo, film grain', 'Z-Image, BEYOND REALITY', '35mm, 35 mm, pellicola, foto su pellicola, foto analogica, grana della pellicola, film grain, analogico'),
-    ('Cinematic movie still', 'img-z-image-turbo', 'zit_cinematic_shot.safetensors:1.0', 'cinematic still image', 'Z-Image, BEYOND REALITY', 'scena da film, cinematografico, fotogramma, still da film, inquadratura da film, cinematic'),
-    ('Technicolor film look', 'img-z-image-turbo', 'technically_color_zit.safetensors:1.0', 't3chnic4lly', 'Z-Image, BEYOND REALITY', "Technicolor, film anni 50, film d'epoca a colori, vecchio film a colori"),
-    ('Pixel art sprite', 'img-flux2-klein-4b', 'klein4b_pixel_art.safetensors:1.3', 'pixel art sprite', 'klein 4B', 'sprite, 8 bit, 16 bit, videogioco retrò, grafica retrò'),
-    ('Pixel art game icon', 'img-moss-image', 'moss_pixelart16.safetensors:1.3', 'pixel art 16x16 game icon', 'MOSS', 'icona pixel, icona di gioco, icona 16x16, game icon, icona'),
+    ('Franco-Belgian comic', 'img-flux2-klein-9b', 'klein9b_tuniques_bleues.safetensors:1.0', 'comic style', 'klein 9B', 'Fumetto franco-belga, fumetto francese, franco-belga, francobelga, bande dessinée, BD, French comic, fumetto europeo, European comic, Giubbe Blu, Tuniques Bleues, Blueberry, Asterix'),
+    ('Ligne claire comic', 'img-flux2-klein-9b', 'klein9b_tintin_comic.safetensors:1.0', 'comic style', 'klein 9B', 'Fumetto a linea chiara, linea chiara, ligne claire, Tintin, Hergé, fumetto belga'),
+    ('Vintage American comic', 'img-flux3-klein', '', '1950s American comic book panel, halftone dots, bold ink outlines', 'FLUX.3 Klein', "Fumetto americano d'epoca, fumetto americano, American comic, fumetto, comic, comics, comic book, supereroi, fumetto anni 60, fumetto vintage, Marvel"),
+    ('Pratt-style watercolor comic', 'img-z-image-turbo', 'zit_hugo_pratt.safetensors:1.0', 'z_pratt_watercolor', 'Z-Image, BEYOND REALITY', 'Fumetto ad acquerello alla Pratt, Hugo Pratt, Pratt, Corto Maltese, fumetto ad acquerello'),
+    ('Black and white manga', 'img-anima-turbo-12b', 'anima_urasawa_manga.safetensors:1.0', 'monochrome, greyscale, manga', 'Anima', 'Manga in bianco e nero, manga, retini, retinato, Urasawa, seinen'),
+    ('Retro PC-98 anime', 'img-anima-turbo-12b', 'anima_pc98.safetensors:1.0', 'pc98gal_style', 'Anima', 'Anime retrò PC-98, PC-98, PC98, anime pixel retrò, visual novel, gal game'),
+    ('1990s retro anime', 'img-one-obsession', '', 'retro artstyle, 1990s (style)', 'One Obsession, WAI, Nova Comic, Raehoshi', "Anime anni '90, anime anni 80, anime retrò, anime vintage, cel anime, Sailor Moon, Evangelion, One Obsession Retro"),
+    ('Manhwa webtoon', 'img-wai-illustrious', 'il_manhwa_artstyle.safetensors:0.6', 'manhwa-artstyle', 'WAI, One Obsession, Raehoshi', 'Manhwa e webtoon, manhwa, webtoon, fumetto coreano, fumetti coreani, stile coreano, manhua, fumetto cinese, Korean comic'),
+    ('Chinese ink painting', 'img-flux3-klein', '', 'traditional Chinese ink painting on rice paper', 'FLUX.3 Klein', 'Pittura cinese a inchiostro, pittura cinese, inchiostro cinese, pittura a inchiostro cinese, shuimo, guohua, Chinese ink, 水墨, 水墨风'),
+    ('Sumi-e ink wash', 'img-flux2-klein-4b', 'klein4b_ars_sumie.safetensors:0.8', 'ArsMJStyle, Zen Ink Wash Sumi-e', 'klein 4B', 'Sumi-e a inchiostro, sumi-e, sumie, inchiostro giapponese, pittura giapponese a inchiostro, ink wash'),
+    ('Ukiyo-e woodblock print', 'img-anima-turbo-12b', 'anima_hiroshige.safetensors:0.8', '@utagawahiroshige, ukiyo-e, woodblock_print, traditional_media', 'Anima', 'Stampa ukiyo-e, ukiyo-e, ukiyoe, stampa giapponese, xilografia giapponese, Hiroshige, Hokusai'),
+    ('Ukiyo-e woodblock print FLUX.3', 'img-flux3-klein', '', 'Japanese ukiyo-e woodblock print in the style of Hiroshige', 'FLUX.3 Klein', 'Stampa ukiyo-e FLUX.3, Ukiyo-e woodblock print FLUX.3'),
+    ('Art Nouveau', 'img-flux2-klein-4b', 'klein4b_ars_art_nouveau.safetensors:0.8', 'ArsMJStyle, art nouveau', 'klein 4B', 'Liberty, art nouveau, stile liberty, Mucha, Jugendstil'),
+    ('Art Nouveau FLUX.3', 'img-flux3-klein', '', 'Art Nouveau poster in the style of Alphonse Mucha', 'FLUX.3 Klein', 'Liberty FLUX.3, Art Nouveau FLUX.3'),
+    ('Claymation', 'img-flux2-klein-4b', 'klein4b_claymation.safetensors:1.0', 'Claymation', 'klein 4B', 'Pupazzi di plastilina, plastilina, claymation, stop motion, animazione in plastilina'),
+    ('Claymation FLUX.3', 'img-flux3-klein', '', 'claymation, stop-motion plasticine figures', 'FLUX.3 Klein', 'Pupazzi di plastilina FLUX.3, Claymation FLUX.3'),
+    ('Soviet propaganda poster', 'img-nova-comic', 'sdxl_soviet_poster.safetensors:1.0', 'soviet poster', 'Nova Comic, WAI, One Obsession, Raehoshi', 'Manifesto sovietico, poster sovietico, propaganda sovietica, costruttivismo, manifesto di propaganda, soviet poster'),
+    ('Risograph print', 'img-anima-turbo-12b', 'anima_silbrio_risograph.safetensors:1.5', 'silbriorisograph, risograph print, traditional_media', 'Anima', 'Stampa risograph, risograph, risografia, riso print'),
+    ('Ancient Egyptian mural', 'img-wai-illustrious', 'il_ep_egypt.safetensors:0.8', 'egypt, traditional media, mural, egyptian art', 'WAI, One Obsession, Raehoshi', 'Pittura murale egizia, arte egizia, pittura egizia, egizio, egiziano, affresco egizio, papiro egizio, Egyptian art'),
+    ('Pompeian fresco', 'img-sdxl-base', 'sdxl_ep_pompeii.safetensors:0.9', 'PompeiiPainting', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Affresco pompeiano, affreschi pompeiani, affreschi di Pompei, Pompei, pittura romana, affresco romano, Roman fresco'),
+    ('Byzantine icon', 'img-flux3-klein', '', 'Byzantine icon, egg tempera and gold leaf on wood', 'FLUX.3 Klein', 'Icona bizantina, icone bizantine, arte bizantina, bizantino, iconografia, icona ortodossa, Byzantine'),
+    ('Illuminated manuscript', 'img-flux2-klein-9b', 'klein9b_ep_illumination.safetensors:0.8', 'Religious Illumination Fantasy', 'klein 9B', 'Manoscritto miniato, miniatura medievale, codice miniato, miniatura, illuminated manuscript, amanuense'),
+    ('Medieval painting', 'img-flux2-klein-9b', 'klein9bbase_ep_medieval.safetensors:1.0', 'medieval painting', 'klein 9B', 'Pittura medievale, arte medievale, dipinto medievale, medievale, medioevo, medieval'),
+    ('Sienese gold-ground painting', 'img-dreamshaper-xl', 'sdxl_ep_simone_martini.safetensors:0.9', 'Simone Martini Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Pittura senese su fondo oro, Simone Martini, fondo oro, pittura senese, scuola senese, gotico senese, gotico internazionale, Trecento'),
+    ('Stained glass', 'img-flux2-klein-9b', 'klein9b_ep_stained_glass.safetensors:0.8', 'Stained Glass', 'klein 9B', 'Vetrata gotica, vetrata, vetrate, vetro colorato, vetrata colorata, stained glass window'),
+    ('Stained glass FLUX.3', 'img-flux3-klein', '', 'gothic stained-glass window, lead lines, glowing coloured glass', 'FLUX.3 Klein', 'Vetrata gotica FLUX.3, Stained glass FLUX.3'),
+    ('Medieval tapestry', 'img-sdxl-base', 'sdxl_ep_tapestry.safetensors:0.9', 'medieval tapestry style', 'SDXL 1.0 base, DreamShaper, RealVisXL', "Arazzo medievale, arazzo, arazzi, tapestry, unicorno nell'arazzo"),
+    ('Bayeux tapestry embroidery', 'img-sdxl-base', 'sdxl_ep_bayeux.safetensors:0.9', 'bayeux', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Ricamo di Bayeux, arazzo di Bayeux, Bayeux, ricamo medievale, ricamo'),
+    ('Celtic knotwork', 'img-sd15', 'sd15_ep_celtic_knotwork.safetensors:0.8', 'celtic knotwork', 'SD 1.5', 'Intrecci celtici, nodi celtici, nodo celtico, intreccio celtico, arte celtica, celtico, Book of Kells, libro di Kells'),
+    ('Van Eyck Flemish painting', 'img-sdxl-base', 'sdxl_ep_van_eyck.safetensors:0.9', 'Jan van Eyck Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Pittura fiamminga alla van Eyck, van Eyck, Jan van Eyck, pittura fiamminga, primitivi fiamminghi, fiammingo, Flemish painting'),
+    ('Old masters painting', 'img-z-image-turbo', 'zit_ep_classic_painting.safetensors:0.9', 'class1cpa1nt', 'Z-Image, BEYOND REALITY', 'Antichi maestri, pittura classica, dipinto classico, pittura rinascimentale, rinascimento, Raffaello, Leonardo, old masters'),
+    ('Classical oil painting', 'img-sdxl-base', 'sdxl_ep_classipeint.safetensors:0.9', 'oil painting', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Pittura a olio classica, olio classico, dipinto a olio classico, classipeint'),
+    ('Etching', 'img-flux2-klein-9b', 'klein9b_ep_etching.safetensors:0.8', 'Monochrome Graphic Etching', 'klein 9B', 'Acquaforte, incisione, incisione su rame, stampa incisa, Dürer, engraving'),
+    ('Baroque painting', 'img-flux2-klein-9b', 'klein9b_ep_baroque.safetensors:0.8', 'Baroque Fantasy Realism', 'klein 9B', 'Pittura barocca, arte barocca, dipinto barocco, barocco, Baroque'),
+    ('Chiaroscuro fantasy', 'img-flux2-klein-9b', 'klein9b_ep_chiaroscuro.safetensors:0.8', 'ArsMJStyle, ChiaroscuroFantasy', 'klein 9B', 'Chiaroscuro alla Caravaggio, chiaroscuro, Caravaggio, caravaggesco, alla Caravaggio, luce di candela'),
+    ('Tenebrism', 'img-z-image-turbo', 'zit_ep_v67_chiaroscuro.safetensors:0.9', '(chiaroscuro), dramatic lighting, tenebrism', 'Z-Image, BEYOND REALITY', 'Tenebrismo, tenebrism, notturno caravaggesco'),
+    ('Vermeer', 'img-realvisxl-v5-lightning', 'sdxl_ep_vermeer.safetensors:0.9', 'JohannesVermeerXL', 'SDXL 1.0 base, DreamShaper, RealVisXL', "Interni alla Vermeer, Vermeer, Johannes Vermeer, pittura olandese, secolo d'oro olandese, Dutch golden age"),
+    ('Rococo opera', 'img-flux2-klein-9b', 'klein9b_ep_rococo_opera.safetensors:0.8', 'ArsMovieStill, movie still from a pastel-colored 1890s Rococo fantasy opera movie', 'klein 9B', 'Rococò da opera, rococò, rococo, pittura rococò, opera rococò, Settecento galante'),
+    ('Bouguereau academic painting', 'img-sd15', 'sd15_ep_bouguereau.safetensors:0.8', 'neoclassical painting by William Bouguereau', 'SD 1.5', 'Pittura accademica alla Bouguereau, Bouguereau, neoclassico, neoclassicismo, pittura accademica, accademismo'),
+    ('John Martin apocalyptic', 'img-realvisxl-v5-lightning', 'sdxl_ep_john_martin.safetensors:0.9', 'John Martin Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Apocalisse alla John Martin, John Martin, sublime, apocalittico, romanticismo apocalittico, apocalisse dipinta'),
+    ('Aivazovsky seascape', 'img-flux2-klein-9b', 'klein9b_ep_aivazovsky.safetensors:0.8', 'oil painting by Ivan Aivazovsky', 'klein 9B', 'Marina alla Aivazovsky, Aivazovsky, Ajvazovskij, marina, marine, pittura di marina, seascape'),
+    ('Courbet realism', 'img-wai-illustrious', 'il_ep_courbet.safetensors:0.8', 'gustavecourbet_style', 'WAI, One Obsession, Raehoshi', 'Realismo alla Courbet, Courbet, Gustave Courbet, realismo, realismo francese, pittura realista'),
+    ('Shishkin forest landscape', 'img-sd15', 'sd15_ep_shishkin.safetensors:0.8', 'oil painting by Ivan Shishkin, Russian realism', 'SD 1.5', 'Bosco alla Shishkin, Shishkin, Šiškin, paesaggio russo, realismo russo, bosco russo'),
+    ('Pre-Raphaelite', 'img-z-image-turbo', 'zit_ep_prerafaelite.safetensors:0.9', '(Pre-Raphaelite:1.2), meticulous detail, vivid colors', 'Z-Image, BEYOND REALITY', 'Preraffaelliti, preraffaellita, Pre-Raphaelite, Rossetti, Millais'),
+    ('Waterhouse', 'img-sdxl-base', 'sdxl_ep_waterhouse.safetensors:0.9', 'John William Waterhouse Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Dame alla Waterhouse, Waterhouse, John William Waterhouse, stile vittoriano'),
+    ('Impressionism', 'img-flux2-klein-9b', 'klein9b_ep_impressionism.safetensors:0.8', 'ArsMJStyle, Impressionism', 'klein 9B', 'Impressionismo, impressionista, pittura impressionista, Monet, Renoir, en plein air, Impressionism'),
+    ('Impressionist oil painting', 'img-flux2-klein-9b', 'klein9b_ep_impressionism_oil.safetensors:0.8', 'Impressionist painting', 'klein 9B', 'Olio impressionista, dipinto impressionista a olio, impressionismo a olio'),
+    ('Impressionist brushwork', 'img-sd15', 'sd15_ep_oil_brush.safetensors:0.8', 'bichu, oil painting, Impressionism', 'SD 1.5', 'Pennellata impressionista, pennellate, pennellate impressioniste, pennellata visibile'),
+    ('Van Gogh', 'img-flux3-klein', '', 'painting in the style of Vincent van Gogh, thick swirling brushstrokes', 'FLUX.3 Klein', 'Alla Van Gogh, Van Gogh, Vincent van Gogh, post-impressionismo, postimpressionismo, pennellate di Van Gogh'),
+    ('Klimt gold', 'img-flux3-klein', '', 'painting in the style of Gustav Klimt, gold leaf patterns', 'FLUX.3 Klein', 'Oro di Klimt, Klimt, Gustav Klimt, stile oro, Secessione viennese, secessione'),
+    ('Anton Pieck illustration', 'img-sd15', 'sd15_ep_anton_pieck.safetensors:0.8', 'anton pieck style', 'SD 1.5', "Illustrazione alla Anton Pieck, Anton Pieck, Pieck, illustrazione olandese, illustrazione d'epoca"),
+    ('Egon Schiele', 'img-z-image-turbo', 'zit_ep_schiele.safetensors:0.9', 'by egonschiele', 'Z-Image, BEYOND REALITY', 'Alla Egon Schiele, Schiele, Egon Schiele, espressionismo austriaco'),
+    ('Munch', 'img-sdxl-base', 'sdxl_ep_munch.safetensors:0.9', 'style of Edvard Munch', 'SDXL 1.0 base, DreamShaper, RealVisXL', "Alla Munch, Munch, Edvard Munch, stile dell'Urlo"),
+    ('German Expressionism', 'img-sdxl-base', 'sdxl_ep_german_expr.safetensors:0.9', 'GermanExpressionism', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Espressionismo tedesco, espressionismo, espressionista, Die Brücke, Kirchner'),
+    ('Fauvism', 'img-sdxl-base', 'sdxl_ep_derain.safetensors:0.9', 'Andre Derain Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Fauvismo, fauves, fauve, Derain, André Derain, Matisse'),
+    ('Cubism', 'img-z-image-turbo', 'zit_ep_geometric.safetensors:0.9', 'cubist painting', 'Z-Image, BEYOND REALITY', 'Cubismo, cubista, Braque, pittura cubista'),
+    ('Picasso', 'img-sdxl-base', 'sdxl_ep_picasso.safetensors:0.9', 'p1c4ss0', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Alla Picasso, Picasso, Pablo Picasso, cubismo di Picasso'),
+    ('Magritte surrealism', 'img-sdxl-base', 'sdxl_ep_magritte.safetensors:0.9', 'Rene Magritte Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Surrealismo alla Magritte, Magritte, René Magritte, surrealismo, surrealista, pittura surrealista'),
+    ('Symbolic surrealism', 'img-z-image-turbo', 'zit_ep_symbolic_surreal.safetensors:0.9', '(Symbolic Surrealism, Metamorphica)', 'Z-Image, BEYOND REALITY', 'Surrealismo simbolico, metamorfosi, Dalí, Dali'),
+    ('Beksinski dystopian', 'img-sd15', 'sd15_ep_beksinski.safetensors:0.8', 'by Zdzislaw Beksinski', 'SD 1.5', 'Distopia alla Beksinski, Beksinski, Beksiński, distopico, surrealismo cupo, incubo dipinto'),
+    ('Giger biomechanical', 'img-sdxl-base', 'sdxl_ep_giger.safetensors:0.9', 'g1g3r', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Biomeccanico alla Giger, Giger, H. R. Giger, biomeccanico, biomeccanica'),
+    ('Art Deco retro-future', 'img-flux2-klein-9b', 'klein9b_ep_art_deco_vf.safetensors:0.8', 'ARSMJSTYLE, ArtDecoVintageFuture', 'klein 9B', 'Retrofuturo Art Déco, retrofuturismo, retro-futuro, retrofuturistico, art déco fantascienza, fantascienza art déco'),
+    ('Art Deco poster', 'img-z-image-turbo', 'zit_ep_art_deco_ce.safetensors:0.9', 'Art Deco poster', 'Z-Image, BEYOND REALITY', 'Manifesto Art Déco, art déco, art deco, déco, poster art déco'),
+    ('Tamara de Lempicka', 'img-sdxl-base', 'sdxl_ep_lempicka.safetensors:0.9', 'Tamara De Lempicka Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Alla Tamara de Lempicka, Lempicka, Tamara de Lempicka, Tamara Lempicka'),
+    ('Suprematism', 'img-sdxl-base', 'sdxl_ep_malevich.safetensors:0.9', 'in the style of kazimir malevich, suprematism', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Suprematismo, Malevich, Malevič, Kazimir Malevich, astrattismo geometrico'),
+    ('Bauhaus and De Stijl', 'img-z-image-turbo', 'zit_ep_avantgarde.safetensors:0.9', '(Bauhaus, De Stijl:1.3), primary colors, geometric blocks', 'Z-Image, BEYOND REALITY', 'Bauhaus e De Stijl, Bauhaus, De Stijl, Mondrian, neoplasticismo, avanguardie, avanguardia'),
+    ('Drip painting', 'img-sdxl-base', 'sdxl_ep_dripping.safetensors:0.9', 'Dripping Art', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Dripping alla Pollock, dripping, Pollock, Jackson Pollock, espressionismo astratto, action painting, sgocciolatura'),
+    ('Pop Art', 'img-flux2-klein-9b', 'klein9bbase_ep_pop_art.safetensors:1.0', 'pop art, Ben-Day dots', 'klein 9B', 'Arte pop, pop art, Warhol, Andy Warhol, Lichtenstein, retino Ben-Day, punti Ben-Day'),
+    ('Pop Art FLUX.3', 'img-flux3-klein', '', 'Pop Art in the style of Roy Lichtenstein, Ben-Day dots', 'FLUX.3 Klein', 'Arte pop FLUX.3, Pop Art FLUX.3'),
+    ('Op Art', 'img-sdxl-base', 'sdxl_ep_op_art.safetensors:0.9', 'Op Art', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Arte ottica, op art, Vasarely, Bridget Riley'),
+    ('MoXin ink painting', 'img-sd15', 'sd15_ep_moxin.safetensors:0.8', 'shuimobysim, traditional Chinese ink painting', 'SD 1.5', 'Inchiostro cinese MoXin, MoXin, 墨心, inchiostro cinese delicato, shuimo leggero'),
+    ('Chinese landscape painting', 'img-sdxl-base', 'sdxl_ep_guohua_shanshui.safetensors:0.9', 'QIEMANCN, Chinese ink painting', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Paesaggio cinese shanshui, shanshui, paesaggio cinese, pittura di paesaggio cinese, 山水画, montagne e acqua'),
+    ('Chinese watercolor', 'img-sd15', 'sd15_ep_colorwater.safetensors:0.8', 'Chinese watercolor painting', 'SD 1.5', 'Acquerello cinese, acquerelli cinesi, Colorwater, 沁彩'),
+    ('Gongbi painting', 'img-sdxl-base', 'sdxl_ep_gongbi.safetensors:0.9', 'gongbi painting', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Pittura gongbi, gongbi, 工笔, pittura cinese dettagliata'),
+    ('Guofeng illustration', 'img-sdxl-base', 'sdxl_ep_guofeng.safetensors:0.9', 'guofeng, chinese style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Illustrazione guofeng, guofeng, 国风, illustrazione cinese, stile cinese moderno'),
+    ('Dunhuang mural', 'img-z-image-turbo', 'zit_ep_dunhuang.safetensors:0.9', 'Dunhuang mural', 'Z-Image, BEYOND REALITY', 'Pittura murale di Dunhuang, Dunhuang, affreschi di Dunhuang, grotte di Mogao, arte buddista cinese'),
+    ('Xiaorenshu line comic', 'img-sd15', 'sd15_ep_xiaorenshu.safetensors:0.8', 'lianhuanhua, Chinese comic book illustration, black and white line drawing', 'SD 1.5', 'Fumetto tascabile cinese, xiaorenshu, 小人书, fumetto cinese in bianco e nero, fumetto cinese a linee'),
+    ('Chinese ink comic', 'img-sdxl-base', 'sdxl_ep_lianhuanhua.safetensors:0.9', 'Chinese ink painting, traditional media, liujiyou, comic strip panel', 'SDXL 1.0 base, DreamShaper, RealVisXL', "Fumetto cinese a inchiostro, lianhuanhua, 连环画, fumetto cinese d'epoca"),
+    ('Water Margin figure painting', 'img-sd15', 'sd15_ep_water_margin.safetensors:0.8', 'Chinese traditional figure painting, Water Margin', 'SD 1.5', "Eroi del Margine dell'acqua, Water Margin, Shuihu, 水浒, Dai Dunbang, pittura di figure cinese, i briganti"),
+    ('Chinese door gods', 'img-sd15', 'sd15_ep_door_gods.safetensors:0.8', 'chinese door gods', 'SD 1.5', 'Dei delle porte cinesi, dei delle porte, menshen, 门神, nianhua, stampa popolare cinese'),
+    ('Kawase Hasui print', 'img-sdxl-base', 'sdxl_ep_hasui.safetensors:0.9', 'Hasui Kawase Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Stampa alla Kawase Hasui, Kawase Hasui, Hasui, stampa di Hasui'),
+    ('Shin-hanga print', 'img-sd15', 'sd15_ep_kawase_hasui.safetensors:0.8', 'ukiyo-e, shin-hanga woodblock print', 'SD 1.5', 'Stampa shin-hanga, shin-hanga, shinhanga, 新版画'),
+    ('Mughal miniature', 'img-wai-illustrious', 'il_ep_mughal.safetensors:0.8', 'mughal_art', 'WAI, One Obsession, Raehoshi', 'Miniatura moghul, moghul, Mughal, miniatura indiana, pittura moghul'),
+    ('Pattachitra', 'img-wai-illustrious', 'il_ep_pattachitra.safetensors:0.8', 'pattachitra', 'WAI, One Obsession, Raehoshi', "Pittura pattachitra, pattachitra, pittura dell'Orissa, arte popolare indiana"),
+    ('Madhubani painting', 'img-sd15', 'sd15_ep_madhubani.safetensors:0.8', 'madhubani painting', 'SD 1.5', 'Pittura madhubani, madhubani, mithila, arte del Bihar'),
+    ('Aztec codex', 'img-sd15', 'sd15_ep_aztec.safetensors:0.8', 'aztec style', 'SD 1.5', 'Codice azteco, arte azteca, azteco, mesoamericano, arte mesoamericana'),
+    ('Mexican muralism', 'img-sdxl-base', 'sdxl_ep_diego_rivera.safetensors:0.9', 'Mexican muralism, Diego Rivera style mural', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Muralismo messicano, murale messicano, Diego Rivera, muralismo'),
+    ('Aboriginal dot painting', 'img-sdxl-base', 'sdxl_ep_aboriginal.safetensors:0.9', 'Aboriginalx', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Pittura aborigena a punti, arte aborigena, pittura aborigena, aborigeno, pittura a puntini, dot painting'),
+    ('Metal Hurlant comic', 'img-sd15', 'sd15_ep_metal_hurlant.safetensors:0.8', 'methurlant, intricate, surreal', 'SD 1.5', 'Fumetto alla Métal Hurlant, Métal Hurlant, Metal Hurlant, Heavy Metal, Bilal, Druillet, fantascienza anni 70'),
+    ('Moebius comic', 'img-sdxl-base', 'sdxl_ep_moebius.safetensors:0.9', 'Moebius (Jean Giraud) Style', 'SDXL 1.0 base, DreamShaper, RealVisXL', 'Fumetto alla Moebius, Moebius, Jean Giraud, Giraud, Arzach, linea alla Moebius'),
+    ('Moebius sci-fi illustration', 'img-flux2-klein-9b', 'klein9b_ep_moebius.safetensors:0.8', 'Moebius style', 'klein 9B', 'Fantascienza alla Moebius, illustrazione alla Moebius, illustrazione fantascientifica alla Moebius'),
+    ('Frazetta fantasy painting', 'img-sd15', 'sd15_ep_frazetta.safetensors:0.8', 'Frazetta, dramatic oil painting', 'SD 1.5', 'Fantasy alla Frazetta, Frazetta, Frank Frazetta, sword and sorcery'),
+    ('Studio Ghibli', 'img-flux2-klein-9b', 'klein9b_ep_ghibli.safetensors:0.8', 'Studio Ghibli style', 'klein 9B', 'Alla Studio Ghibli, Ghibli, Studio Ghibli, stile Ghibli, Miyazaki, Hayao Miyazaki'),
+    ('Tarot card', 'img-wai-illustrious', 'il_ep_tarot.safetensors:0.8', 'tarot_illustration_style', 'WAI, One Obsession, Raehoshi', 'Carta dei tarocchi, tarocchi, carte dei tarocchi, tarot, tarot card'),
+    ('Anime illustration', 'img-flux2-klein-4b', 'klein4b_anime_koni.safetensors:1.0', 'anime_style', 'klein 4B', 'Illustrazione anime, anime, stile anime, disegno anime, anime moderno'),
+    ('Epic fantasy painting', 'img-anima-turbo-12b', 'anima-greg-rutkowski-style.safetensors:1.0', '@greg rutkowski', 'Anima', 'Pittura fantasy epica, Greg Rutkowski, Rutkowski, fantasy, dipinto fantasy, pittura fantasy, fantasy epico'),
+    ('Fantasy illustration', 'img-flux2-klein-9b', 'klein9b_painterly_fantasy.safetensors:0.9', 'in the style of ckpf', 'klein 9B', 'Illustrazione fantasy, concept art, illustrazione fantastica, klein Fantasy'),
+    ('Oil painting', 'img-anima-turbo-12b', 'anima_painterly_v2.safetensors:1.0', 'painterly, brushstroke, impasto, oil painting \\(medium\\)', 'Anima', 'Pittura a olio, olio, dipinto a olio, quadro a olio, quadro, Anima Painterly'),
+    ('Watercolor', 'img-flux2-klein-4b', 'klein4b_ars_watercolor.safetensors:1.3', 'ArsMJStyle, Watercolor', 'klein 4B', 'Acquerello, acquarello, acquerelli, dipinto ad acquerello, watercolour'),
+    ('Watercolor FLUX.3', 'img-flux3-klein', '', 'loose watercolor painting on textured paper', 'FLUX.3 Klein', 'Acquerello FLUX.3, Watercolor FLUX.3'),
+    ('Gouache painting', 'img-moss-image', 'moss_gouache.safetensors:1.0', 'moss_vgouache_style', 'MOSS', 'Guazzo, gouache, tempera, dipinto a tempera'),
+    ('Studio portrait photo', 'img-flux2-klein-4b', 'klein4b_realistic_skin_face.safetensors:1.3+klein4b_anatomy_fixer.safetensors:0.6', 'professional photography, studio portrait', 'klein 4B', 'Ritratto in studio, ritratto, ritratto fotografico, foto ritratto, ritratto professionale, portrait, primo piano'),
+    ('Everyday realistic photo', 'img-z-image-turbo', 'lenovo_ultrareal_zit.safetensors:1.0', '', 'Z-Image, BEYOND REALITY', 'Foto di tutti i giorni, foto realistica, foto vera, foto amatoriale, foto del telefono, foto col cellulare, realistic photo'),
+    ('35mm film photo', 'img-z-image-turbo', 'zit_35mm_photo.safetensors:1.0', '35mm Photo, film grain', 'Z-Image, BEYOND REALITY', 'Foto su pellicola 35 mm, 35mm, 35 mm, pellicola, foto su pellicola, foto analogica, grana della pellicola, film grain, analogico'),
+    ('Cinematic movie still', 'img-z-image-turbo', 'zit_cinematic_shot.safetensors:1.0', 'cinematic still image', 'Z-Image, BEYOND REALITY', 'Fotogramma da film, scena da film, cinematografico, fotogramma, still da film, inquadratura da film, cinematic'),
+    ('Technicolor film look', 'img-z-image-turbo', 'technically_color_zit.safetensors:1.0', 't3chnic4lly', 'Z-Image, BEYOND REALITY', "Film in Technicolor, Technicolor, film anni 50, film d'epoca a colori, vecchio film a colori"),
+    ('Pixel art sprite', 'img-flux2-klein-4b', 'klein4b_pixel_art.safetensors:1.3', 'pixel art sprite', 'klein 4B', 'Pixel art da videogioco, sprite, 8 bit, 16 bit, videogioco retrò, grafica retrò, klein Pixel art'),
+    ('Pixel art sprite FLUX.3', 'img-flux3-klein', '', '16-bit pixel art game sprite, plain background', 'FLUX.3 Klein', 'Pixel art da videogioco FLUX.3, Pixel art sprite FLUX.3'),
+    ('Pixel art game icon', 'img-moss-image', 'moss_pixelart16.safetensors:1.3', 'pixel art 16x16 game icon', 'MOSS', 'Icona pixel art, icona pixel, icona di gioco, icona 16x16, game icon, icona, MOSS Pixel art'),
+    ('Charcoal sketch', 'img-flux3-klein', 'f3_charcoal_sketch.safetensors:1.0', '炭笔素描', 'FLUX.3 Klein', 'Carboncino, disegno a carboncino, schizzo a carboncino, charcoal, charcoal drawing'),
+    ('Dark Ghibli fairytale', 'img-flux3-klein', 'f3_dark_ghibli.safetensors:1.0', 'Studio Ghibli Dark Fairytale', 'FLUX.3 Klein', 'Ghibli cupo, fiaba cupa alla Ghibli, fiaba oscura, dark Ghibli'),
+    ('80s fantasy movie', 'img-flux3-klein', 'f3_80s_fantasy_movie.safetensors:1.0', 'ArsMovieStill, 80s Fantasy Movie Still', 'FLUX.3 Klein', "Film fantasy anni '80, fantasy anni 80, fantasy anni ottanta, film fantasy anni 80, 80s fantasy"),
+    ('Retro film photo', 'img-flux3-klein', 'f3base_retro_film.safetensors:1.0', 'retrofilm style', 'FLUX.3 Klein', 'Pellicola retrò, foto retrò, foto anni 70, foto anni settanta, retro film'),
+    ('Ink sketch', 'img-flux3-klein', 'f3_sketchator.safetensors:1.0', 'sketchator', 'FLUX.3 Klein', 'Schizzo a china, disegno a china, schizzo a penna, disegno a penna, ink sketch, pen sketch'),
+    ('Opulent darkness', 'img-flux3-klein', 'f3_opulent_darkness.safetensors:1.0', 'OpulentDarkness', 'FLUX.3 Klein', 'Opulenza oscura, gotico sontuoso, dark fantasy sontuoso, opulent darkness'),
+    ('Storybook illustration', 'img-flux3-klein', 'f3_artgainz_storybook.safetensors:1.0', "children's storybook illustration", 'FLUX.3 Klein', 'Libro illustrato, illustrazione per bambini, libro per bambini, albo illustrato, fiaba illustrata, storybook'),
+    ('Pastel', 'img-flux3-klein', 'f3base_pastel.safetensors:1.0', 'pastelstyle', 'FLUX.3 Klein', 'Pastello, colori pastello, anime pastello, pastel'),
 ]
 _STILI_PREDEFINITI = "; ".join(f"{n}={v}|{l}|{p}|{f}|{s}" for n, v, l, p, f, s in _STILI)
 _DGL_SEEDVR2 = """var {
@@ -388,10 +486,185 @@ _NOMI_PREDEFINITI = (
     "MiniMax-H3=img-minimax-h3-image; MiniMax-H3 2-step=img-minimax-h3-2passi; Anima Turbo 1.2=img-anima-turbo; "
     "Anima 1.2b=img-anima-turbo-12b; ERNIE-Image=img-ernie-image-turbo; Iris=img-iris-3b-turbo; MOSS-Image=img-moss-image; "
     "WAI=img-wai-illustrious; One Obsession=img-one-obsession; Nova Comic=img-nova-comic; RealArchvis=img-realarchvis; "
-    "Ming-Image=img-ming-image; BEYOND REALITY=img-beyond-reality; Ideogram 4.6=img-ideogram-4.6")
-_OPZIONI_STILE = [_NESSUNO_STILE] + [s[0] for s in _STILI]
+    "Ming-Image=img-ming-image; BEYOND REALITY=img-beyond-reality; Ideogram 4.6=img-ideogram-4.6; Raehoshi XL=img-raehoshi; "
+    "SDXL 1.0 base=img-sdxl-base; SDXL base=img-sdxl-base; DreamShaper XL=img-dreamshaper-xl; Stable Diffusion 1.5=img-sd15; SD 1.5=img-sd15; "
+    "FLUX.3 Klein=img-flux3-klein; FLUX.3=img-flux3-klein; FLUX 3=img-flux3-klein; flux3=img-flux3-klein")
+_OPZIONI_STILE = [_NESSUNO_STILE] + [s[5].split(",")[0].strip() for s in _STILI]   # nomi italiani (primo sinonimo)
+_FAMIGLIE = {
+    "flux": ["img-flux2-klein-9b", "img-flux2-klein-4b", "img-flux3-klein"], "flux.2": ["img-flux2-klein-9b", "img-flux2-klein-4b"],
+    "klein": ["img-flux2-klein-9b", "img-flux2-klein-4b", "img-flux3-klein"], "flux.3": ["img-flux3-klein"], "flux3": ["img-flux3-klein"],
+    "anima": ["img-anima-turbo", "img-anima-turbo-12b"],
+    "minimax": ["img-minimax-h3-image", "img-minimax-h3-2passi"], "h3": ["img-minimax-h3-image", "img-minimax-h3-2passi"],
+    "illustrious": ["img-wai-illustrious", "img-raehoshi", "img-one-obsession"],
+    "sdxl": ["img-realvisxl-v5-lightning", "img-realarchvis", "img-wai-illustrious", "img-raehoshi", "img-one-obsession",
+             "img-nova-comic", "img-lustify-endgame", "img-sdxl-base", "img-dreamshaper-xl"],
+    "qwen": ["img-qwen-image-2.1-turbo"], "iris": ["img-iris-3b-turbo"], "mage": ["img-mage-flow-turbo"],
+    "ernie": ["img-ernie-image-turbo"], "moss": ["img-moss-image"], "ming": ["img-ming-image"], "ideogram": ["img-ideogram-4.6"],
+    "beyond": ["img-beyond-reality"], "realvis": ["img-realvisxl-v5-lightning"], "realarch": ["img-realarchvis"],
+    "wai": ["img-wai-illustrious"], "nova": ["img-nova-comic"], "raehoshi": ["img-raehoshi"], "dreamshaper": ["img-dreamshaper-xl"],
+}
+_CON_SPIA = {"anima", "iris", "nova", "ming", "moss", "beyond", "wai", "qwen", "mage", "h3"}
+_SPIE = r"(?:con|usa|usando|usare|usi|prova|modello|model|with|using|use|via|tramite)"
+_NIENTE = {"auto", "default", "predefinito", "automatic", "any", "none", "nessuno"}
+_SENZA_NOME = ["img-flux2-klein-9b", "img-z-image-turbo", "img-qwen-image-2.1-turbo", "img-anima-turbo", "s:Watercolor",
+               "s:Oil painting", "s:Epic fantasy painting", "s:Vintage American comic", "img-mage-flow-turbo", "s:Pixel art game icon"]
+_OPZIONI_ACCANTO = ["img-qwen-image-2.1-turbo", "img-mage-flow-turbo", "img-flux2-klein-9b", "img-z-image-turbo", "img-iris-3b-turbo"]
+# <ETICHETTE> (generata da etichette.py dalla config di llama-swap: non modificare a mano)
+_ETICHETTE = {
+    'img-flux2-klein-4b': ('✏️ FLUX.2 klein 4B', 'veloce, modifiche · 45s'),
+    'img-z-image-turbo': ('📷 Z-Image', 'le foto migliori · 1m35'),
+    'img-z-image-turbo-nsfw': ('🔓 Z-Image NSFW', 'foto senza censura · 1m35'),
+    'img-flux2-klein-9b': ('🎨 FLUX.2 klein 9B', 'alta qualità · 1m30'),
+    'img-flux3-klein': ('🎨 FLUX.3 Klein', 'stili artistici, scritte · 1m30'),
+    'img-mage-flow-turbo': ('🔤 Mage-Flow', 'scritte, rapido · 20s'),
+    'img-qwen-image-2.1-turbo': ('🏆 Qwen-Image 2.1', 'qualità massima · 2m30'),
+    'img-lustify-endgame': ('🔓 LUSTIFY', 'foto senza censura, rapido · 1m'),
+    'img-realvisxl-v5-lightning': ('📷 RealVisXL', 'foto, rapido · 45s'),
+    'img-minimax-h3-image': ('🧷 MiniMax-H3-Image', 'immagini di riferimento · 1m45'),
+    'img-mage-flow-edit': ('🪄 Mage-Flow Edit', 'modifiche · 40s'),
+    'img-anima-turbo': ('🌸 Anima Turbo 1.2', 'anime, il migliore · 45s'),
+    'img-ernie-image-turbo': ('📰 ERNIE-Image Turbo', 'testi lunghi · 2m15'),
+    'img-iris-3b-turbo': ('⭐ Iris-3B Turbo', 'per tutti i giorni · 2m45'),
+    'img-anima-turbo-12b': ('🌸 Anima 1.2b', 'anime, colori piatti · 50s'),
+    'img-moss-image': ('🔤 MOSS-Image', 'scritte, poster, stili · 1m10'),
+    'img-wai-illustrious': ('🌸 WAI v17', 'anime, il più diffuso · 1m15'),
+    'img-one-obsession': ('🌸 One Obsession', 'anime, retrò · 1m15'),
+    'img-raehoshi': ('🌸 Raehoshi XL', 'anime, colori puliti · 1m15'),
+    'img-nova-comic': ('🗯 Nova Comic XL', 'fumetto occidentale · 1m35'),
+    'img-sdxl-base': ('🧱 SDXL 1.0 base', 'classico, stili pittorici · 1m10'),
+    'img-dreamshaper-xl': ('🧱 DreamShaper XL', 'artistico, rapido · 1m15'),
+    'img-sd15': ('🧱 SD 1.5', 'vecchio classico, 2 passate · 1m15'),
+    'img-minimax-h3-2passi': ('🧩 MiniMax-H3 2 passi', 'riferimenti, rapido · 50s'),
+    'img-realarchvis': ('🏛 RealArchvis XL', 'architettura, interni · 2m40'),
+    'img-ideogram-4.6': ('🔤 Ideogram 4.6', 'poster, titoli · 3m40'),
+    'img-ming-image': ('🪧 Ming-Image Design', 'poster, sfondo trasparente · 3m25'),
+    'img-beyond-reality': ('📷 BEYOND REALITY', 'foto ancora più vere · 2m35'),
+    's:Franco-Belgian comic': ('🖌 Fumetto franco-belga', 'stile su FLUX.2 klein 9B · 1m40'),
+    's:Ligne claire comic': ('🖌 Fumetto a linea chiara', 'stile su FLUX.2 klein 9B · 1m30'),
+    's:Vintage American comic': ("🖌 Fumetto americano d'epoca", 'stile su FLUX.3 Klein · 1m30'),
+    's:Pratt-style watercolor comic': ('🖌 Fumetto ad acquerello alla Pratt', 'stile su Z-Image · 1m45'),
+    's:Black and white manga': ('🖌 Manga in bianco e nero', 'stile su Anima 1.2b · 1m'),
+    's:Retro PC-98 anime': ('🖌 Anime retrò PC-98', 'stile su Anima 1.2b · 1m'),
+    's:1990s retro anime': ("🖌 Anime anni '90", 'stile su One Obsession · 1m10'),
+    's:Manhwa webtoon': ('🖌 Manhwa e webtoon', 'stile su WAI v17 · 1m20'),
+    's:Chinese ink painting': ('🖌 Pittura cinese a inchiostro', 'stile su FLUX.3 Klein · 1m30'),
+    's:Sumi-e ink wash': ('🖌 Sumi-e a inchiostro', 'stile su FLUX.2 klein 4B · 50s'),
+    's:Ukiyo-e woodblock print': ('🖌 Stampa ukiyo-e', 'stile su Anima 1.2b · 45s'),
+    's:Ukiyo-e woodblock print FLUX.3': ('🖌 Stampa ukiyo-e FLUX.3', 'stile su FLUX.3 Klein · 1m30'),
+    's:Art Nouveau': ('🖌 Liberty', 'stile su FLUX.2 klein 4B · 55s'),
+    's:Art Nouveau FLUX.3': ('🖌 Liberty FLUX.3', 'stile su FLUX.3 Klein · 1m30'),
+    's:Claymation': ('🖌 Pupazzi di plastilina', 'stile su FLUX.2 klein 4B · 55s'),
+    's:Claymation FLUX.3': ('🖌 Pupazzi di plastilina FLUX.3', 'stile su FLUX.3 Klein · 1m30'),
+    's:Soviet propaganda poster': ('🖌 Manifesto sovietico', 'stile su Nova Comic XL · 1m50'),
+    's:Risograph print': ('🖌 Stampa risograph', 'stile su Anima 1.2b · 50s'),
+    's:Ancient Egyptian mural': ('🖌 Pittura murale egizia', 'stile su WAI v17 · 1m20'),
+    's:Pompeian fresco': ('🖌 Affresco pompeiano', 'stile su SDXL 1.0 base · 1m25'),
+    's:Byzantine icon': ('🖌 Icona bizantina', 'stile su FLUX.3 Klein · 1m30'),
+    's:Illuminated manuscript': ('🖌 Manoscritto miniato', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Medieval painting': ('🖌 Pittura medievale', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Sienese gold-ground painting': ('🖌 Pittura senese su fondo oro', 'stile su DreamShaper XL · 1m25'),
+    's:Stained glass': ('🖌 Vetrata gotica', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Stained glass FLUX.3': ('🖌 Vetrata gotica FLUX.3', 'stile su FLUX.3 Klein · 1m30'),
+    's:Medieval tapestry': ('🖌 Arazzo medievale', 'stile su SDXL 1.0 base · 1m20'),
+    's:Bayeux tapestry embroidery': ('🖌 Ricamo di Bayeux', 'stile su SDXL 1.0 base · 1m20'),
+    's:Celtic knotwork': ('🖌 Intrecci celtici', 'stile su SD 1.5 · 1m25'),
+    's:Van Eyck Flemish painting': ('🖌 Pittura fiamminga alla van Eyck', 'stile su SDXL 1.0 base · 1m20'),
+    's:Old masters painting': ('🖌 Antichi maestri', 'stile su Z-Image · 1m45'),
+    's:Classical oil painting': ('🖌 Pittura a olio classica', 'stile su SDXL 1.0 base · 1m20'),
+    's:Etching': ('🖌 Acquaforte', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Baroque painting': ('🖌 Pittura barocca', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Chiaroscuro fantasy': ('🖌 Chiaroscuro alla Caravaggio', 'stile su FLUX.2 klein 9B · 1m45'),
+    's:Tenebrism': ('🖌 Tenebrismo', 'stile su Z-Image · 1m45'),
+    's:Vermeer': ('🖌 Interni alla Vermeer', 'stile su RealVisXL · 50s'),
+    's:Rococo opera': ('🖌 Rococò da opera', 'stile su FLUX.2 klein 9B · 1m45'),
+    's:Bouguereau academic painting': ('🖌 Pittura accademica alla Bouguereau', 'stile su SD 1.5 · 1m25'),
+    's:John Martin apocalyptic': ('🖌 Apocalisse alla John Martin', 'stile su RealVisXL · 50s'),
+    's:Aivazovsky seascape': ('🖌 Marina alla Aivazovsky', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Courbet realism': ('🖌 Realismo alla Courbet', 'stile su WAI v17 · 1m25'),
+    's:Shishkin forest landscape': ('🖌 Bosco alla Shishkin', 'stile su SD 1.5 · 1m25'),
+    's:Pre-Raphaelite': ('🖌 Preraffaelliti', 'stile su Z-Image · 1m45'),
+    's:Waterhouse': ('🖌 Dame alla Waterhouse', 'stile su SDXL 1.0 base · 1m20'),
+    's:Impressionism': ('🖌 Impressionismo', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Impressionist oil painting': ('🖌 Olio impressionista', 'stile su FLUX.2 klein 9B · 1m30'),
+    's:Impressionist brushwork': ('🖌 Pennellata impressionista', 'stile su SD 1.5 · 1m20'),
+    's:Van Gogh': ('🖌 Alla Van Gogh', 'stile su FLUX.3 Klein · 1m30'),
+    's:Klimt gold': ('🖌 Oro di Klimt', 'stile su FLUX.3 Klein · 1m30'),
+    's:Anton Pieck illustration': ('🖌 Illustrazione alla Anton Pieck', 'stile su SD 1.5 · 1m25'),
+    's:Egon Schiele': ('🖌 Alla Egon Schiele', 'stile su Z-Image · 1m40'),
+    's:Munch': ('🖌 Alla Munch', 'stile su SDXL 1.0 base · 1m20'),
+    's:German Expressionism': ('🖌 Espressionismo tedesco', 'stile su SDXL 1.0 base · 1m20'),
+    's:Fauvism': ('🖌 Fauvismo', 'stile su SDXL 1.0 base · 1m20'),
+    's:Cubism': ('🖌 Cubismo', 'stile su Z-Image · 1m40'),
+    's:Picasso': ('🖌 Alla Picasso', 'stile su SDXL 1.0 base · 1m25'),
+    's:Magritte surrealism': ('🖌 Surrealismo alla Magritte', 'stile su SDXL 1.0 base · 1m20'),
+    's:Symbolic surrealism': ('🖌 Surrealismo simbolico', 'stile su Z-Image · 1m45'),
+    's:Beksinski dystopian': ('🖌 Distopia alla Beksinski', 'stile su SD 1.5 · 1m20'),
+    's:Giger biomechanical': ('🖌 Biomeccanico alla Giger', 'stile su SDXL 1.0 base · 1m25'),
+    's:Art Deco retro-future': ('🖌 Retrofuturo Art Déco', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Art Deco poster': ('🖌 Manifesto Art Déco', 'stile su Z-Image · 1m40'),
+    's:Tamara de Lempicka': ('🖌 Alla Tamara de Lempicka', 'stile su SDXL 1.0 base · 1m20'),
+    's:Suprematism': ('🖌 Suprematismo', 'stile su SDXL 1.0 base · 1m20'),
+    's:Bauhaus and De Stijl': ('🖌 Bauhaus e De Stijl', 'stile su Z-Image · 1m40'),
+    's:Drip painting': ('🖌 Dripping alla Pollock', 'stile su SDXL 1.0 base · 1m20'),
+    's:Pop Art': ('🖌 Arte pop', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Pop Art FLUX.3': ('🖌 Arte pop FLUX.3', 'stile su FLUX.3 Klein · 1m30'),
+    's:Op Art': ('🖌 Arte ottica', 'stile su SDXL 1.0 base · 1m20'),
+    's:MoXin ink painting': ('🖌 Inchiostro cinese MoXin', 'stile su SD 1.5 · 1m25'),
+    's:Chinese landscape painting': ('🖌 Paesaggio cinese shanshui', 'stile su SDXL 1.0 base · 1m15'),
+    's:Chinese watercolor': ('🖌 Acquerello cinese', 'stile su SD 1.5 · 1m25'),
+    's:Gongbi painting': ('🖌 Pittura gongbi', 'stile su SDXL 1.0 base · 1m30'),
+    's:Guofeng illustration': ('🖌 Illustrazione guofeng', 'stile su SDXL 1.0 base · 1m20'),
+    's:Dunhuang mural': ('🖌 Pittura murale di Dunhuang', 'stile su Z-Image · 1m40'),
+    's:Xiaorenshu line comic': ('🖌 Fumetto tascabile cinese', 'stile su SD 1.5 · 1m25'),
+    's:Chinese ink comic': ('🖌 Fumetto cinese a inchiostro', 'stile su SDXL 1.0 base · 1m20'),
+    's:Water Margin figure painting': ("🖌 Eroi del Margine dell'acqua", 'stile su SD 1.5 · 1m20'),
+    's:Chinese door gods': ('🖌 Dei delle porte cinesi', 'stile su SD 1.5 · 1m20'),
+    's:Kawase Hasui print': ('🖌 Stampa alla Kawase Hasui', 'stile su SDXL 1.0 base · 1m20'),
+    's:Shin-hanga print': ('🖌 Stampa shin-hanga', 'stile su SD 1.5 · 1m25'),
+    's:Mughal miniature': ('🖌 Miniatura moghul', 'stile su WAI v17 · 1m20'),
+    's:Pattachitra': ('🖌 Pittura pattachitra', 'stile su WAI v17 · 1m20'),
+    's:Madhubani painting': ('🖌 Pittura madhubani', 'stile su SD 1.5 · 1m25'),
+    's:Aztec codex': ('🖌 Codice azteco', 'stile su SD 1.5 · 1m20'),
+    's:Mexican muralism': ('🖌 Muralismo messicano', 'stile su SDXL 1.0 base · 1m20'),
+    's:Aboriginal dot painting': ('🖌 Pittura aborigena a punti', 'stile su SDXL 1.0 base · 1m20'),
+    's:Metal Hurlant comic': ('🖌 Fumetto alla Métal Hurlant', 'stile su SD 1.5 · 1m25'),
+    's:Moebius comic': ('🖌 Fumetto alla Moebius', 'stile su SDXL 1.0 base · 1m20'),
+    's:Moebius sci-fi illustration': ('🖌 Fantascienza alla Moebius', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Frazetta fantasy painting': ('🖌 Fantasy alla Frazetta', 'stile su SD 1.5 · 1m25'),
+    's:Studio Ghibli': ('🖌 Alla Studio Ghibli', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Tarot card': ('🖌 Carta dei tarocchi', 'stile su WAI v17 · 1m20'),
+    's:Anime illustration': ('🖌 Illustrazione anime', 'stile su FLUX.2 klein 4B · 50s'),
+    's:Epic fantasy painting': ('🖌 Pittura fantasy epica', 'stile su Anima 1.2b · 45s'),
+    's:Fantasy illustration': ('🖌 Illustrazione fantasy', 'stile su FLUX.2 klein 9B · 1m35'),
+    's:Oil painting': ('🖌 Pittura a olio', 'stile su Anima 1.2b · 45s'),
+    's:Watercolor': ('🖌 Acquerello', 'stile su FLUX.2 klein 4B · 50s'),
+    's:Watercolor FLUX.3': ('🖌 Acquerello FLUX.3', 'stile su FLUX.3 Klein · 1m30'),
+    's:Gouache painting': ('🖌 Guazzo', 'stile su MOSS-Image · 1m25'),
+    's:Studio portrait photo': ('🖌 Ritratto in studio', 'stile su FLUX.2 klein 4B · 55s'),
+    's:Everyday realistic photo': ('🖌 Foto di tutti i giorni', 'stile su Z-Image · 1m45'),
+    's:35mm film photo': ('🖌 Foto su pellicola 35 mm', 'stile su Z-Image · 1m45'),
+    's:Cinematic movie still': ('🖌 Fotogramma da film', 'stile su Z-Image · 1m45'),
+    's:Technicolor film look': ('🖌 Film in Technicolor', 'stile su Z-Image · 1m45'),
+    's:Pixel art sprite': ('🖌 Pixel art da videogioco', 'stile su FLUX.2 klein 4B · 45s'),
+    's:Pixel art sprite FLUX.3': ('🖌 Pixel art da videogioco FLUX.3', 'stile su FLUX.3 Klein · 1m30'),
+    's:Pixel art game icon': ('🖌 Icona pixel art', 'stile su MOSS-Image · 1m10'),
+    's:Charcoal sketch': ('🖌 Carboncino', 'stile su FLUX.3 Klein · 1m40'),
+    's:Dark Ghibli fairytale': ('🖌 Ghibli cupo', 'stile su FLUX.3 Klein · 1m40'),
+    's:80s fantasy movie': ("🖌 Film fantasy anni '80", 'stile su FLUX.3 Klein · 1m40'),
+    's:Retro film photo': ('🖌 Pellicola retrò', 'stile su FLUX.3 Klein · 1m40'),
+    's:Ink sketch': ('🖌 Schizzo a china', 'stile su FLUX.3 Klein · 1m40'),
+    's:Opulent darkness': ('🖌 Opulenza oscura', 'stile su FLUX.3 Klein · 1m40'),
+    's:Storybook illustration': ('🖌 Libro illustrato', 'stile su FLUX.3 Klein · 1m40'),
+    's:Pastel': ('🖌 Pastello', 'stile su FLUX.3 Klein · 1m40'),
+}
+# </ETICHETTE>
+
+
+class _Annullata(Exception):
+    """L'utente non ha scelto il modello (Cancel, nessuna risposta): non si fa niente."""
+_PREDEFINITO_FORMATO = "predefinito · 4:3 (icone 1:1)"
 _OPZIONI_FORMATO = [
-    _PREDEFINITO,
+    _PREDEFINITO_FORMATO,
     "quadrato · 1:1",
     "verticale · 2:3, ritratto",
     "verticale · 3:4",
@@ -559,10 +832,12 @@ _GENERICHE = {"foto", "photo", "fotografia", "photography", "pittura", "painting
               "illustration", "realistico", "realistic", "arte", "art", "nessuno", "none", "no", "default"}
 
 _SOLO_CON_STILE = {"fumetto", "fumetti", "comic", "comics", "comic book", "manga", "anime", "fantasy", "olio", "quadro", "ritratto", "portrait",
-                   "primo piano", "icona", "sprite", "pellicola", "analogico", "tempera", "rinascimento", "fotogramma", "supereroi", "bd"}
+                   "primo piano", "icona", "sprite", "pellicola", "analogico", "tempera", "rinascimento", "fotogramma", "supereroi", "bd",
+                   "aborigeno", "apocalittico", "arazzi", "arazzo", "azteco", "barocco", "bauhaus", "bizantino", "celtico", "cubista", "distopico", "egiziano", "egizio", "espressionista", "fiammingo", "impressionista", "marina", "marine", "medieval", "medievale", "medioevo", "mesoamericano", "miniatura", "neoclassico", "pennellate", "realismo", "ricamo", "rinascimento", "sublime", "surrealista", "vetrata", "vetrate"}
 # sinonimi che sono personaggi, opere o autori: da soli sono il soggetto dell'immagine, valgono con «stile X» o «alla X»
 _SOGGETTI = {"tintin", "herge", "corto maltese", "hugo pratt", "pratt", "asterix", "blueberry", "giubbe blu", "tuniques bleues", "marvel",
-             "sailor moon", "evangelion", "urasawa", "greg rutkowski", "rutkowski", "raffaello"}
+             "sailor moon", "evangelion", "urasawa", "greg rutkowski", "rutkowski", "raffaello",
+             "aivazovsky", "ajvazovskij", "andre derain", "andy warhol", "anton pieck", "beksinski", "bilal", "bouguereau", "braque", "bridget riley", "caravaggio", "courbet", "dai dunbang", "dali", "derain", "diego rivera", "druillet", "dunhuang", "durer", "edvard munch", "egon schiele", "frank frazetta", "frazetta", "giger", "giraud", "gustav klimt", "gustave courbet", "h r giger", "hasui", "hayao miyazaki", "jackson pollock", "jan van eyck", "jean giraud", "johannes vermeer", "john martin", "john william waterhouse", "kawase hasui", "kazimir malevich", "kirchner", "klimt", "lempicka", "leonardo", "lichtenstein", "magritte", "malevic", "malevich", "matisse", "millais", "miyazaki", "moebius", "mondrian", "monet", "munch", "pablo picasso", "picasso", "pieck", "pollock", "pompei", "raffaello", "rene magritte", "renoir", "rossetti", "schiele", "shishkin", "simone martini", "siskin", "tamara de lempicka", "tamara lempicka", "van eyck", "van gogh", "vasarely", "vermeer", "vincent van gogh", "warhol", "waterhouse"}
 # la fine di un testo (nella forma di _piatto) che nega lo stile scritto subito dopo: «non in», «senza», «niente», «not in»...
 _NEGATO = re.compile(r"(?:^| )(?:non|senza|niente|nessuno|mai|no|not|without|never|don t)(?: (?:e|in|nel|nello|nella|a|ad|al|con|il|lo|la|l|un|uno|una|di|"
                      r"stile|style|voglio|vorrei|usar\w*|far\w*|disegnar\w*|the|an|any|use|of))*$")
@@ -630,6 +905,26 @@ def _quadro_svg(immagine, lato: int = 2048) -> bytes:
     uscita = io.BytesIO()
     quadro.save(uscita, "PNG", compress_level=1)
     return uscita.getvalue()
+
+
+_PAROLE_ITALIANE = frozenset("""il gli della delle degli dello del dei nel nella nelle nei negli sul sulla sulle sui dal dalla
+    alla alle agli allo una uno che con sono molto più sopra sotto mentre anche questo questa quello quella davanti dietro
+    accanto dentro fuori tra fra stile foto immagine disegno ritratto colori sfondo piccolo piccola grande vecchio vecchia
+    bambino bambina ragazzo ragazza donna uomo gatto cane casa cielo mare notte giorno sole luna albero fiori""".split())
+
+
+def _non_inglese(testo: str) -> bool:
+    """Vero se il prompt sembra scritto in un'altra lingua: due parole italiane comuni, lettere ceche o un terzo delle
+    lettere non latine. Un falso allarme costa solo la traduzione (il testo inglese torna uguale)."""
+    t = str(testo or "")
+    parole = set(re.findall(r"[^\W\d_]+", t.lower()))
+    if len(parole & _PAROLE_ITALIANE) >= 2:
+        return True
+    if re.search(r"[ěščřžůňťďĚŠČŘŽŮŇŤĎ]", t):
+        return True
+    lettere = [c for c in t if c.isalpha()]
+    altre = sum(1 for c in lettere if not ("LATIN" in unicodedata.name(c, "")))
+    return bool(lettere) and altre / len(lettere) > 0.3
 
 
 def _in_ciclo(testo: str) -> bool:
@@ -728,8 +1023,12 @@ class Tools:
             description="Larghezza in pixel a cui ingrandire l'anteprima mostrata nella chat (0 = come arriva da sd-server).",
         )
         dimensioni_fisse: str = Field(title="📐 Modelli a dimensione fissa", 
-            default="LUSTIFY=768x768, RealVisXL=768x768, Iris=1024x1024, WAI v17=768x768, img-wai-illustrious=768x768, One Obsession=768x768, img-one-obsession=768x768, Nova Comic=768x768, img-nova-comic=768x768, RealArchvis=768x768, img-realarchvis=768x768, Ideogram 4.6=768x768, img-ideogram-4.6=768x768",
+            default="LUSTIFY=768x768, RealVisXL=768x768, Iris=1024x1024, WAI v17=768x768, img-wai-illustrious=768x768, One Obsession=768x768, img-one-obsession=768x768, Nova Comic=768x768, img-nova-comic=768x768, RealArchvis=768x768, img-realarchvis=768x768, Ideogram 4.6=768x768, img-ideogram-4.6=768x768, Raehoshi=768x768, SDXL 1.0 base=768x768, img-sdxl-base=768x768, DreamShaper=768x768, img-dreamshaper-xl=768x768, SD 1.5=512x512, img-sd15=512x512",
             description="Modelli con area fissa (gli SDXL rendono male sotto i 768 px, Iris è distillato intorno a 1 megapixel): 'parte del nome=LARGxALT', separati da virgole. Senza proporzioni chieste si usa quella dimensione; con proporzioni chieste si tiene la sua area.",
+        )
+        formato_predefinito: str = Field(title="📐 Formato senza proporzioni chieste",
+            default="4:3, Pixel art game icon=1:1",
+            description="Proporzioni delle immagini nuove quando né il messaggio né il menu 📐 Formato dell'utente le dicono: una generale ('4:3', '1:1'...) e, dopo una virgola, eccezioni 'parte del nome dello stile o del modello=proporzioni'. L'area resta quella del modello.",
         )
         avviso_megapixel: float = Field(title="🚧 Avviso oltre questi megapixel", 
             default=1.0,
@@ -751,13 +1050,13 @@ class Tools:
             description="Nomi con cui l'utente può chiedere un modello («fallo con RealVisXL», parametro model): 'Nome=voce di llama-swap', separati da punto e virgola. Il nome serve anche nella riga di stato.",
         )
         modelli_modifica: str = Field(title="🪄 Modelli che sanno modificare", 
-            default="img-flux2-klein-4b, Mage-Flow Edit, img-mage-flow-edit, MiniMax-H3-Image, img-minimax-h3-image",
-            description="Modelli di llama-swap (ID o alias) che sanno modificare un'immagine, separati da virgole. Di norma si usa il primo; se il nome del modello di immagini scelto nella chat contiene una delle voci, si usa quello. Vuoto = sempre il modello scelto nella chat.",
+            default="img-flux2-klein-4b, Mage-Flow Edit, img-mage-flow-edit, MiniMax-H3-Image, img-minimax-h3-image, MiniMax-H3 2-step, img-minimax-h3-2passi",
+            description="Modelli di llama-swap (ID o alias) che sanno modificare un'immagine, separati da virgole. Di norma si usa il primo; se il modello scelto (menu o nome nel messaggio) è uno di questi, si usa quello; se non lo è, si chiede all'utente quale usare. Vuoto = sempre il modello scelto.",
         )
         # sd-server applica una LoRA solo se la richiesta la nomina (campo "lora"): non c'è un'opzione di avvio.
         # Il file va nella cartella data alla voce con --lora-model-dir (qui /srv/modelli/immagini/lora).
         lora_modelli: str = Field(title="🧬 LoRA per modello", 
-            default="WAI v17=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-wai-illustrious=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, One Obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-one-obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, Nova Comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-nova-comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, MOSS-Image=moss_sft_4step_v2.safetensors:1.0, img-moss-image=moss_sft_4step_v2.safetensors:1.0, MiniMax-H3 2-step=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0, img-minimax-h3-2passi=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0, Ideogram 4.6=ideogram_4_turbotime_v1.safetensors:1.0, img-ideogram-4.6=ideogram_4_turbotime_v1.safetensors:1.0",
+            default="WAI v17=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-wai-illustrious=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, One Obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-one-obsession=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, Nova Comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-nova-comic=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, Raehoshi=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, MOSS-Image=moss_sft_4step_v2.safetensors:1.0, img-moss-image=moss_sft_4step_v2.safetensors:1.0, MiniMax-H3 2-step=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0, img-minimax-h3-2passi=minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0, Ideogram 4.6=ideogram_4_turbotime_v1.safetensors:1.0, img-ideogram-4.6=ideogram_4_turbotime_v1.safetensors:1.0, SDXL 1.0 base=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, img-sdxl-base=dmd2_sdxl_4step_lora_fp16.safetensors:1.0, SD 1.5=lcm_lora_sd15.safetensors:1.0, img-sd15=lcm_lora_sd15.safetensors:1.0",
             description="LoRA da applicare a certi modelli: 'parte del nome=file[:forza]', più LoRA dello stesso modello unite da '+', voci separate da virgole. Vale anche per le modifiche.",
         )
         stili: str = Field(title="🖌 Stili",
@@ -766,7 +1065,7 @@ class Tools:
         )
         # Parole chiave delle LoRA di stile (trigger word): le aggiunge lo strumento, il modello di chat non le conosce.
         prompt_modelli: str = Field(title="💬 Parole in testa al prompt per modello",
-            default="",
+            default="Raehoshi=masterpiece, best quality, absurdres",
             description="Testo da mettere in testa al prompt per certi modelli (per esempio le parole chiave di una LoRA di stile): 'parte del nome=testo', voci separate da punto e virgola. Vale la prima voce che corrisponde. Vale anche per le modifiche.",
         )
         megapixel_modifica: float = Field(title="📐 Megapixel massimi di una modifica", 
@@ -778,7 +1077,7 @@ class Tools:
             description="Numero massimo di immagini di partenza per una modifica (ognuna allunga il lavoro all'incirca quanto un'immagine in più da disegnare); quelle in eccesso vengono ignorate.",
         )
         max_immagini_per_modello: str = Field(title="🔢 Immagini di partenza, eccezioni per modello", 
-            default="MiniMax-H3-Image=16, img-minimax-h3-image=16",
+            default="MiniMax-H3-Image=16, img-minimax-h3-image=16, MiniMax-H3 2-step=16, img-minimax-h3-2passi=16",
             description="Eccezioni a max_immagini_modifica per modello: parte del nome (alias o ID)=numero, separate da virgole. MiniMax-H3-Image accetta fino a 16 riferimenti.",
         )
         modello_ingrandimento: str = Field(title="🔍 Voce che ingrandisce", 
@@ -817,6 +1116,10 @@ class Tools:
             default="svg-unlimited",
             description="Voce di llama-swap con Unlimited-SVG (llama-server con proiettore) usata da image_to_svg.",
         )
+        modello_traduzione: str = Field(title="🌐 Voce che traduce il prompt in inglese",
+            default="gemma-4-e2b",
+            description="Voce di llama-swap che traduce in inglese i prompt di generate_image ed edit_image scritti in un'altra lingua; vuoto = mai.",
+        )
         svg_token: int = Field(title="📐 SVG: token massimi",
             default=8000,
             description="Icone, grafici e schemi ne usano meno di 1000; foto e fumetti oltre 10000 (6-12 minuti), perciò qui si fermano.",
@@ -849,8 +1152,8 @@ class Tools:
     class UserValves(BaseModel):
         # str con "enum" nello schema (non Literal): Open WebUI mostra il menu a tendina, e un valore
         formato: str = Field(title="📐 Formato", 
-            default=_PREDEFINITO,
-            description="Proporzioni delle immagini nuove, se nel messaggio non le indichi (le modifiche tengono quelle dell'immagine di partenza).",
+            default=_PREDEFINITO_FORMATO,
+            description="Proporzioni delle immagini nuove, se nel messaggio non le indichi; «predefinito» = 4:3, le icone 1:1 (le modifiche tengono quelle dell'immagine di partenza).",
             json_schema_extra={"enum": _OPZIONI_FORMATO},
         )
         dimensione: str = Field(title="📏 Dimensione", 
@@ -860,7 +1163,7 @@ class Tools:
         )
         stile: str = Field(title="🖌 Stile",
             default=_NESSUNO_STILE,
-            description="Stile delle immagini nuove (LoRA di stile su klein, Anima, Z-Image, MOSS...): l'immagine gira sul modello dello stile, non su quello scelto nella chat. Il messaggio può chiederne un altro per nome.",
+            description="Stile delle immagini nuove (LoRA di stile su klein, Anima, Z-Image, MOSS...): l'immagine gira sul modello dello stile. Con un modello scelto nel menu «Image» o nominato nel messaggio vale solo se funziona su quel modello. Il messaggio può chiederne un altro per nome.",
             json_schema_extra={"enum": _OPZIONI_STILE},
         )
 
@@ -873,7 +1176,6 @@ class Tools:
     async def generate_image(
         self,
         prompt: str,
-        kind: str = "",
         style: str = "",
         shape: str = "",
         model: str = "",
@@ -884,24 +1186,18 @@ class Tools:
         __message_id__=None,
         __metadata__=None,
         __messages__=None,
+        __event_call__=None,
     ) -> str:
-        """Make a new image (1-6 min on CPU); it appears in the chat. Call once per image.
+        """Make a new image; it appears in the chat. Call it at once, once per image: never choose a model or style yourself, the tool asks the user.
 
-        :param prompt: Detailed description, in English.
-        :param kind: Only if asked: photo, anime, architecture, text (posters, logos), sticker (transparent background), explicit.
-        :param style: Only if a look is asked: the closest of Franco-Belgian comic, Ligne claire comic, Vintage American comic, Pratt-style watercolor comic, Black and white manga, Retro PC-98 anime, 1990s retro anime, Anime illustration, Epic fantasy painting, Fantasy illustration, Oil painting, Watercolor, Gouache painting, Studio portrait photo, Everyday realistic photo, 35mm film photo, Cinematic movie still, Technicolor film look, Pixel art sprite, Pixel art game icon.
-        :param shape: Only if asked: e.g. "16:9", "portrait", "large", "1536x1024".
-        :param model: Only if the user names an image model.
+        :param prompt: Always in English, also when the user writes another language: the picture, detailed, with any look asked for; no model names.
+        :param style: Only the style the user wrote, in their words; else "".
+        :param shape: Only if asked: e.g. "16:9", "portrait", "large".
+        :param model: Only if the user names an image model: their exact words.
         """
-        nominato = self._modello_nel_messaggio(__messages__)
-        model = str(model or "").strip() or nominato
-        if nominato and self._stile_non_chiesto(style, self._modello_da_nome(model), __messages__):
-            style = ""
-        if self._modello_chiesto(__metadata__) or self._stile(_valvola_utente(__user__, "stile")):
-            style = self._stile_esplicito(__messages__)
         return await self._crea(
             False, prompt, shape, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-            shape, shape, style, kind, model,
+            shape, shape, style, "", model, __messages__, __event_call__,
         )
 
     async def edit_image(
@@ -916,17 +1212,19 @@ class Tools:
         __chat_id__=None,
         __message_id__=None,
         __metadata__=None,
+        __messages__=None,
+        __event_call__=None,
     ) -> str:
         """To redo a generated image in another style use generate_image, not this. Change or combine images of the chat (add, remove). Several minutes: call once per edit.
 
-        :param prompt: The change, in English.
+        :param prompt: The change, always in English.
         :param image_urls: Image urls copied from the chat; [] = the latest image.
         :param shape: Only if asked, as in generate_image.
         :param model: Only if the user names an image model.
         """
         return await self._crea(
             True, prompt, shape, image_urls, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-            shape, shape, "", "", model,
+            shape, shape, "", "", model, __messages__, __event_call__,
         )
 
     async def _upscale_image(
@@ -1429,7 +1727,7 @@ class Tools:
     # ------------------------------------------------------------------
     async def _crea(
         self, modifica: bool, prompt, size, image_urls, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-        aspect_ratio="", resolution="", style="", kind="", model="",
+        aspect_ratio="", resolution="", style="", kind="", model="", messaggi=None, event_call=None,
     ) -> str:
         v = self.valves
         testi = _TESTI[bool(modifica)]
@@ -1447,38 +1745,13 @@ class Tools:
             base, chiave, alias, dimensione_predefinita = await self._risolvi_modello(__request__, utente, __metadata__)
             sorgenti, nota_immagini = [], ""
             nota_stile = ""
-            nominato = self._modello_da_nome(model)
-            if str(model or "").strip() and not nominato:
-                nota_stile = f"modello «{str(model).strip()}» non trovato: uso quello scelto in automatico"
-            dal_menu = not nominato and self._modello_chiesto(__metadata__)
-            stile_tipo, stile_menu = "", None
-            if nominato:
-                alias = nominato
-            elif dal_menu:
-                stile_menu = None if modifica else self._stile_da_alias(alias)
-            elif not modifica:
-                scelta = self._da_tipo(kind)
-                if scelta.startswith("s:"):
-                    stile_tipo = scelta[2:].strip()
-                elif scelta:
-                    alias = scelta
+            alias, stile, nota_stile = await self._scegli(
+                bool(modifica), alias, model, style, kind, __metadata__, messaggi, __user__, event_call, stato)
             alias_chat = alias
-            if modifica:
-                alias = self._modello_modifica(alias)
-            stile = None
-            if not modifica:
-                stile = (self._stile(style or _valvola_utente(__user__, "stile"), alias) or stile_menu
-                         or self._stile(stile_tipo, alias))
-            if stile:
-                compatibile = any(p.lower() in str(alias).lower() for p in stile["famiglia"])
-                if stile is stile_menu or not compatibile:
-                    if not compatibile and stile is not stile_menu and (nominato or dal_menu) and stile["famiglia"]:
-                        nota_stile = (f"lo stile «{stile['nome']}» funziona solo con {', '.join(stile['famiglia'])}: "
-                                      f"immagine fatta con {self._nome_di(stile['voce'])} invece di {self._nome_di(alias)}")
-                    alias = stile["voce"]
-            nome_modello = f"{self._nome_di(alias)} · stile {stile['nome']}" if stile else self._nome_di(alias)
+            nome_modello = f"{self._etichetta(alias)} · stile {stile['nome']}" if stile else self._etichetta(alias)
             intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
             radice = f"{base}/upstream/{quote(alias, safe='')}"
+            prompt = await self._in_inglese(base, intestazioni, str(prompt).strip(), stato)
             if modifica:
                 # Prima di far caricare il modello: se l'immagine non c'è, inutile scomodare llama-swap
                 sorgenti, nota_immagini = await self._immagini_di_partenza(
@@ -1510,6 +1783,8 @@ class Tools:
 
                 # 2. Dimensioni
                 proporzione = _proporzione(aspect_ratio) or (None if modifica else _proporzione(_valvola_utente(__user__, "formato")))
+                if not modifica and not proporzione and not _dimensioni(size):
+                    proporzione = self._formato_predefinito(alias, stile)
                 livello = _livello_dimensione(resolution) or _livello_dimensione(_valvola_utente(__user__, "dimensione"))
                 if modifica:
                     larghezza, altezza, nota_dimensione = self._dimensioni_modifica(
@@ -1608,6 +1883,10 @@ class Tools:
                 ensure_ascii=False,
             )
 
+        except _Annullata as errore:
+            await stato(f"{testi['fallita']}: {errore}", finito=True)
+            return json.dumps({"status": "cancelled", "message": f"No image was made: {errore}. Tell the user in one short "
+                               "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
@@ -1721,7 +2000,7 @@ class Tools:
             # Percorso di un file nel terminale collegato alla chat (tools/builtin.py, edit_image)
             try:  # Open WebUI 0.13.5: i terminali sono diventati "machines"
                 from open_webui.utils.machines import get_machine_file as leggi_file
-            except ImportError:  # 0.13.4
+            except ImportError:
                 from open_webui.utils.terminals import get_terminal_file as leggi_file
 
             dati = await leggi_file(request, utente, metadata or {}, url, max_bytes=50 * 1024 * 1024)
@@ -1798,6 +2077,40 @@ class Tools:
     # ------------------------------------------------------------------
     # sd-server e llama-swap
     # ------------------------------------------------------------------
+    async def _in_inglese(self, base: str, intestazioni: dict, testo: str, stato) -> str:
+        """prompt non inglese → traduzione con la voce piccola della valvola modello_traduzione; se non riesce, il
+        testo com'era."""
+        voce = str(self.valves.modello_traduzione or "").strip()
+        if not voce or not _non_inglese(testo):
+            return testo
+        await stato("Traduco il prompt in inglese…")
+        corpo = {
+            "model": voce, "stream": False, "cache_prompt": False, "temperature": 0, "seed": 1,
+            "max_tokens": min(1500, 3 * len(testo.split()) + 100),
+            "messages": [
+                {"role": "system", "content": "You translate descriptions for an image generator into English. Reply with the "
+                 "English text only: no comments, no notes, no quotes around it. Keep names, brands and any text in quotes "
+                 "(words to be written in the picture) exactly as they are. If the text is already in English, repeat it unchanged."},
+                {"role": "user", "content": testo},
+            ],
+        }
+        try:
+            tempi = aiohttp.ClientTimeout(total=90, sock_connect=10)
+            async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione:
+                async with sessione.post(f"{base}/v1/chat/completions", json=corpo) as risposta:
+                    if risposta.status != 200:
+                        return testo
+                    dati = await risposta.json(content_type=None)
+            tradotto = str(((dati.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+            tradotto = re.sub(r"^(english( translation)?|translation)\s*:\s*", "", tradotto, flags=re.I).strip()
+            if len(tradotto) > 2 and tradotto[0] == tradotto[-1] and tradotto[0] in "\"'«“":
+                tradotto = tradotto[1:-1].strip()
+            if not tradotto or not (0.3 <= len(tradotto) / max(1, len(testo)) <= 3):
+                return testo
+            return tradotto
+        except Exception:
+            return testo
+
     async def _json(self, sessione, metodo: str, url: str, corpo=None, lettura=None):
         opzioni = {}
         if lettura:
@@ -1945,6 +2258,257 @@ class Tools:
             return self._da_tipo("general")
         return "img-flux2-klein-9b"
 
+    # ------------------------------------------------------------------
+    async def _scegli(self, modifica: bool, alias: str, model, style, kind, metadata, messaggi, user, event_call, stato):
+        """(alias o voce di llama-swap, stile o None, nota per la riga di stato). alias = quello che dà Open WebUI: la voce
+        scelta nel menu «Image», o il predefinito di Admin → Images se nel menu c'è «Auto»."""
+        note = []
+        nominati, sconosciuto = self._nominati(model, messaggi)
+        stile_valvola = _valvola_utente(user, "stile")
+        if self._modello_chiesto(metadata):
+            # 1. il menu vince su tutto
+            voce_menu = self._voce_di(alias)
+            stile = None if modifica else self._stile_da_alias(alias)
+            su = stile["voce"] if stile else voce_menu
+            if nominati and su not in nominati:
+                note.append(f"vale il modello del menu, {self._etichetta(voce_menu or alias)}, non {self._etichetta(nominati[0])} "
+                            "nominato nel messaggio (per usarlo metti Auto nel menu)")
+            if modifica:
+                if not self._sa_modificare(voce_menu or alias):
+                    alias = await self._chiedi(event_call, stato, f"{self._etichetta(voce_menu or alias)} (chosen in the Image menu) "
+                                               "can't edit images. Which model should make this edit?", self._voci_modifica(), "✏️ Edit model")
+                return alias, None, "; ".join(note)
+            if stile:
+                return stile["voce"], stile, "; ".join(note)
+            for richiesto, dove in ((stile_valvola, "del menu 🖌 Stile"), (self._stile_esplicito(messaggi), "chiesto nel messaggio")):
+                s = self._stile(richiesto, alias)
+                if not s:
+                    continue
+                if self._compatibile(s, alias):
+                    return alias, s, "; ".join(note)
+                if self._gemello(s, alias):
+                    return alias, self._gemello(s, alias), "; ".join(note)
+                note.append(f"stile «{s['nome']}» {dove} non usato: funziona solo con {self._famiglia(s)}, nel menu c'è "
+                            f"{self._etichetta(voce_menu or alias)}")
+                break
+            return alias, None, "; ".join(note)
+
+        # 2. Auto nel menu: il modello nominato, con una domanda se il nome vale per più modelli o non si trova
+        voce = ""
+        if len(nominati) > 1:
+            voce = await self._chiedi(event_call, stato, "Your message fits more than one image model. Which one?", nominati, "🎨 Image model")
+        elif nominati:
+            voce = nominati[0]
+        elif sconosciuto:
+            auto = self._da_tipo(kind)
+            voce = await self._chiedi(event_call, stato, f"There is no image model called «{str(model).strip()}». Which one should I use?",
+                                      [auto] + [v for v in _OPZIONI_ACCANTO if v != auto][:3], "🎨 Image model")
+        if voce.startswith("s:"):   # «Other» con il nome di uno stile
+            s = self._stile(voce[2:])
+            if modifica or not s:
+                voce = s["voce"] if s else ""
+            else:
+                return s["voce"], s, "; ".join(note)
+        if voce:
+            if modifica:
+                if not self._sa_modificare(voce):
+                    voce = await self._chiedi(event_call, stato, f"{self._etichetta(voce)} can't edit images. Which model should make this edit?",
+                                              self._voci_modifica(), "✏️ Edit model")
+                return voce, None, "; ".join(note)
+            sv = self._stile(stile_valvola, voce)
+            sv = (self._gemello(sv, voce) or sv) if sv and not self._compatibile(sv, voce) else sv
+            if sv and self._compatibile(sv, voce):
+                return voce, sv, "; ".join(note)   # il menu 🖌 Stile prima della chat
+            if sv:
+                note.append(f"stile «{sv['nome']}» del menu 🖌 Stile non usato: funziona solo con {self._famiglia(sv)}")
+            esplicito = self._stile_esplicito(messaggi)
+            s = self._stile(esplicito or (style if self._stile_scritto(style, messaggi) else ""), voce)
+            s = (self._gemello(s, voce) or s) if s and not self._compatibile(s, voce) else s
+            if s and not self._compatibile(s, voce):
+                if True:   # qui lo stile è sempre scritto dall'utente
+                    scelta = await self._chiedi(
+                        event_call, stato, f"The «{s['nome']}» style only works with {self._famiglia(s)}, not with "
+                        f"{self._etichetta(voce)}. Which do you prefer?", [f"s:{s['nome']}", voce], "🖌 Style or model")
+                    return (s["voce"], s, "; ".join(note)) if scelta.startswith("s:") else (scelta, None, "; ".join(note))
+            return voce, s, "; ".join(note)
+
+        # 3. nessun modello nominato: tipo, poi la voce generale; lo stile può portare il suo modello
+        if modifica:
+            return self._modello_modifica(alias), None, "; ".join(note)
+        esplicito = self._stile_esplicito(messaggi)
+        if style and not self._stile_scritto(style, messaggi):
+            style = ""   # stile aggiunto dal modello di chat: vale quello del messaggio
+        style = style or esplicito
+        if self._stile(stile_valvola):
+            style = stile_valvola   # il menu 🖌 Stile vince sullo stile scritto in chat
+        if style and not self._stile(style):   # stile scritto che non abbiamo
+            voce = await self._chiedi(event_call, stato, f"There is no «{style}» style here. Which image model or style should I use? "
+                                      "(FLUX.2 klein 9B follows the style written in the prompt.)", _SENZA_NOME, "🎨 Image model")
+            if voce.startswith("s:"):
+                st = self._stile(voce[2:])
+                return (st["voce"], st, "; ".join(note)) if st else (alias, None, "; ".join(note))
+            return voce, None, "; ".join(note)
+        if not style and not self._stile(stile_valvola):
+            auto = self._da_tipo(kind) or self._voce_di(alias) or alias
+            voce = await self._chiedi(event_call, stato, "Which image model or style should I use? (To skip this question, "
+                                      "pick one in the Image menu or name it in your message.)", [auto] + _SENZA_NOME, "🎨 Image model")
+            if voce.startswith("s:"):
+                st = self._stile(voce[2:])
+                return (st["voce"], st, "; ".join(note)) if st else (alias, None, "; ".join(note))
+            return voce, None, "; ".join(note)
+        stile_tipo = ""
+        scelta = self._da_tipo(kind)
+        if scelta.startswith("s:"):
+            stile_tipo = scelta[2:].strip()
+        elif scelta:
+            alias = scelta
+        stile = self._stile(style or stile_valvola, alias) or self._stile(stile_tipo, alias)
+        if stile and not self._compatibile(stile, alias):
+            alias = stile["voce"]
+        return alias, stile, "; ".join(note)
+
+    async def _chiedi(self, event_call, stato, domanda: str, voci: list, intestazione: str) -> str:
+        """Scelta multipla nella chat (la scheda di ask_user); restituisce la voce scelta. La prima voce è la consigliata."""
+        voci = list(dict.fromkeys(v for v in voci if v))[:10]
+        if not voci:
+            raise ErroreImmagine("nessun modello da proporre")
+        if len(voci) == 1:
+            return voci[0]
+        if event_call is None:   # senza browser (chiamate dall'API): la consigliata
+            return voci[0]
+        await stato("In attesa della tua scelta del modello…")
+        opzioni = [{"label": self._etichetta(v), "description": self._uso(v)} for v in voci]
+        try:
+            risposta = await event_call({"type": "request:user_input", "data": {
+                "questions": [{"id": "modello", "header": intestazione, "question": domanda, "options": opzioni, "allow_other": True}],
+                "allow_other": True, "timeout_ms": 240000}})
+        except Exception as errore:
+            raise _Annullata(f"nessuna risposta alla scelta del modello ({type(errore).__name__})") from None
+        if not isinstance(risposta, dict) or risposta.get("error"):
+            raise _Annullata("nessuna risposta alla scelta del modello")
+        if risposta.get("status") == "cancelled":
+            raise _Annullata("scelta del modello annullata")
+        a = (risposta.get("answers") or {}).get("modello") or {}
+        if a.get("type") == "option":
+            i = a.get("option_index")
+            if isinstance(i, int) and 0 <= i < len(voci):
+                return voci[i]
+            for v, o in zip(voci, opzioni):
+                if o["label"] == a.get("label"):
+                    return v
+        testo = str(a.get("text") or "").strip()
+        if testo:
+            trovate = self._voci_nel_testo(testo, False)
+            if trovate:
+                return trovate[0]
+            s = self._stile(testo)
+            if s:
+                return f"s:{s['nome']}"
+            raise ErroreImmagine(f"modello «{testo}» non trovato")
+        raise _Annullata("nessuna scelta")
+
+    def _nominati(self, model, messaggi):
+        """(voci nominate, vero se il parametro model nomina un modello che non c'è). Prima il messaggio, poi il parametro."""
+        trovate = self._voci_nel_testo(self._ultimo_messaggio(messaggi), True)
+        if trovate:
+            return trovate, False
+        m = str(model or "").strip()
+        if not m or _piatto(m) in _NIENTE or self._da_tipo_esatto(m):
+            return [], False
+        trovate = self._voci_nel_testo(m, False)
+        return trovate, not trovate
+
+    def _voci_nel_testo(self, testo: str, messaggio: bool) -> list:
+        """Le voci di llama-swap che il testo nomina: un nome intero (valvola nomi, il più lungo) o le parole di _FAMIGLIE."""
+        piatto = lambda x: " ".join(re.sub(r"[^a-z0-9.]+", " ", str(x or "").lower()).split())
+        t = piatto(testo)
+        if not t:
+            return []
+        coppie = self._coppie(self.valves.nomi)
+        if not messaggio:
+            for n, v in coppie:
+                if t in (piatto(n), piatto(v)):
+                    return [v]
+        bordi = lambda p: r"(?<![a-z0-9.])" + p + r"(?![a-z0-9]|\.[0-9])"
+        interi = [(len(piatto(n)), v) for n, v in coppie
+                  if (len(piatto(n)) >= 5 or not messaggio) and re.search(bordi(re.escape(piatto(n))), t)]
+        if interi:
+            return [max(interi)[1]]
+        candidate = []
+        for parola, voci in _FAMIGLIE.items():
+            p = re.escape(parola)
+            if messaggio and parola in _CON_SPIA:
+                altre = {w for v in voci for w in piatto(self._nome_di(v)).split()} - {parola}
+                p = (_SPIE + r" (?:il |lo |la |l |the |a )?(?:modello |model )?" + p
+                     + (r"|" + p + r" (?:" + "|".join(re.escape(w) for w in sorted(altre)) + r")" if altre else ""))
+            if re.search(bordi("(?:" + p + ")"), t):
+                candidate += [v for v in voci if v not in candidate]
+        if not candidate and not messaggio and len(t) >= 3:
+            candidate = [v for n, v in coppie if t in piatto(n)]
+        if len(candidate) > 1:   # una parola del nome che distingue («9b», «2 step», «nsfw») restringe
+            parole = set(t.split())
+            nomi = {v: set(piatto(self._nome_di(v)).split()) for v in candidate}
+            tenute = [v for v in candidate if (nomi[v] - set().union(*(nomi[x] for x in candidate if x != v))) & parole]
+            candidate = tenute or candidate
+        return candidate
+
+    def _da_tipo_esatto(self, testo: str) -> bool:
+        """Vero se il testo è uno dei tipi della valvola tipi (il modello di chat a volte passa il tipo come model)."""
+        k = re.sub(r"[^a-z]", "", str(testo or "").lower())
+        return any(re.sub(r"[^a-z]", "", c.lower()) == k for c, _ in self._coppie(self.valves.tipi))
+
+    @staticmethod
+    def _voce_di(alias: str) -> str:
+        """La voce di llama-swap («img-…» o «s:Stile») di un nome del menu («🎨 FLUX.2 klein 9B - high quality (2m30)»); '' se non nota."""
+        a = str(alias or "").replace(" ✅", "").strip()
+        if a in _ETICHETTE:
+            return a
+        trovate = [(len(e), v) for v, (e, _) in _ETICHETTE.items() if a == e or a.startswith(e + " - ") or a.startswith(e + " (")]
+        return max(trovate)[1] if trovate else ""
+
+    def _etichetta(self, voce: str) -> str:
+        """Il nome del menu senza uso e tempo («🎨 FLUX.2 klein 9B», «🖌 Watercolor»): etichetta della scelta multipla."""
+        if voce in _ETICHETTE:
+            return _ETICHETTE[voce][0]
+        if str(voce).startswith("s:"):
+            return f"🖌 {voce[2:]}"
+        v = self._voce_di(voce)
+        return _ETICHETTE[v][0] if v else self._nome_di(voce)
+
+    def _uso(self, voce: str) -> str:
+        v = voce if voce in _ETICHETTE else self._voce_di(voce)
+        return _ETICHETTE[v][1] if v else "image model"
+
+    def _famiglia(self, stile) -> str:
+        return ", ".join(stile["famiglia"]) or self._etichetta(stile["voce"])
+
+    def _gemello(self, stile, voce: str):
+        """lo stesso stile nella versione che gira sul modello scelto («Pop Art» ↔ «Pop Art FLUX.3»); None se non c'è."""
+        base = re.sub(r" FLUX\.3$", "", stile["nome"])
+        for nome in (base, base + " FLUX.3"):
+            s = self._stile(nome) if nome != stile["nome"] else None
+            if s and s["nome"] == nome and self._compatibile(s, voce):
+                return s
+        return None
+
+    def _compatibile(self, stile, alias: str) -> bool:
+        """Vero se lo stile gira sul modello: è la sua voce o il nome del modello contiene la famiglia dello stile."""
+        voce = self._voce_di(alias) or str(alias)
+        if stile["voce"] in (alias, voce):
+            return True
+        testi = [_piatto(alias), _piatto(voce), _piatto(self._etichetta(voce))]
+        return any(_piatto(p) and any(_piatto(p) in t for t in testi) for p in stile["famiglia"])
+
+    def _voci_modifica(self) -> list:
+        return [v.strip() for v in str(self.valves.modelli_modifica or "").split(",") if v.strip().startswith("img-")]
+
+    def _sa_modificare(self, alias: str) -> bool:
+        voci = [v.strip() for v in str(self.valves.modelli_modifica or "").split(",") if v.strip()]
+        if not voci:
+            return True
+        testi = [str(alias or "").lower(), (self._voce_di(alias) or "").lower(), self._etichetta(alias).lower()]
+        return any(v.lower() in t or v.lower() == t for v in voci for t in testi if t)
+
     def _stile_da_alias(self, alias: str):
         """Lo stile di una voce «🖌 Nome (tempo)» del menu delle immagini (None per le voci normali)."""
         testo = str(alias or "").strip()
@@ -1964,23 +2528,6 @@ class Tools:
         except Exception:
             return False
 
-    def _modello_da_nome(self, richiesto: str) -> str:
-        """La voce di llama-swap per un modello nominato dall'utente (valvola nomi, o un ID img-*); '' se nessuno."""
-        norma = lambda t: re.sub(r"[^a-z0-9]", "", str(t or "").lower())
-        r = norma(richiesto)
-        if len(r) < 3:
-            return ""
-        coppie = self._coppie(self.valves.nomi)
-        for nome, voce in coppie:
-            if r in (norma(nome), norma(voce)):
-                return voce
-        # il nome più lungo contenuto nella richiesta («z image nsfw» → Z-Image NSFW, non Z-Image), poi il contrario
-        dentro = sorted(((len(norma(n)), v) for n, v in coppie if norma(n) and norma(n) in r), reverse=True)
-        if dentro:
-            return dentro[0][1]
-        simili = [v for n, v in coppie if r in norma(n)]
-        return simili[0] if simili else ""
-
     @staticmethod
     def _ultimo_messaggio(messaggi) -> str:
         """Il testo dell'ultimo messaggio dell'utente."""
@@ -1991,13 +2538,6 @@ class Tools:
                     testo = " ".join(str(x.get("text") or "") for x in testo if isinstance(x, dict) and x.get("type") == "text")
                 return str(testo or "")
         return ""
-
-    def _stile_non_chiesto(self, style, alias, messaggi) -> bool:
-        """Vero se lo stile l'ha aggiunto il modello di chat (non è nel messaggio) e farebbe cambiare il modello nominato."""
-        stile = self._stile(style, alias)
-        if not stile or stile["voce"] == alias or any(_piatto(p) in _piatto(alias) for p in stile["famiglia"]):
-            return False
-        return not self._stile_scritto(style, messaggi)
 
     def _stile_esplicito(self, messaggi) -> str:
         """Lo stile che l'ultimo messaggio dell'utente chiede in modo esplicito, come testo per _stile; '' se nessuno.
@@ -2042,15 +2582,12 @@ class Tools:
         """Vero se l'ultimo messaggio dell'utente contiene il nome o un sinonimo dello stile."""
         stile = self._stile(style)
         testo = f" {_piatto(self._ultimo_messaggio(messaggi))} "
+        if not _piatto(style):
+            return False
+        parole = [p for p in _piatto(style).split() if len(p) >= 3 and p not in _VUOTE]
+        if parole and all(f" {p} " in testo for p in parole):   # le parole dell'utente («alla maniera di Hokusai»)
+            return True
         return bool(stile) and any(f" {_piatto(f)} " in testo for f in [stile["nome"], *stile["sinonimi"]] if _piatto(f))
-
-    def _modello_nel_messaggio(self, messaggi) -> str:
-        """Il modello (valvola nomi) scritto per intero nell'ultimo messaggio dell'utente, il nome più lungo; '' se nessuno."""
-        piatto = lambda x: " ".join(re.sub(r"[^a-z0-9.]+", " ", str(x or "").lower()).split())
-        testo = piatto(self._ultimo_messaggio(messaggi))
-        trovati = [n for n, _ in self._coppie(self.valves.nomi) if len(piatto(n)) >= 5
-                   and re.search(r"(?<![a-z0-9.])" + re.escape(piatto(n)) + r"(?![a-z0-9]|\.[0-9])", testo)]
-        return max(trovati, key=len, default="")
 
     def _nome_di(self, voce: str) -> str:
         """Il nome leggibile di una voce di llama-swap (valvola nomi), per la riga di stato."""
@@ -2140,6 +2677,19 @@ class Tools:
             lettore.cancel()
             if not richiesta.done():
                 richiesta.cancel()
+
+    def _formato_predefinito(self, alias: str, stile):
+        """Proporzioni della valvola formato_predefinito: l'eccezione che corrisponde allo stile o al modello, se no la generale."""
+        generale = None
+        nomi = [str((stile or {}).get("nome") or "").lower(), alias.lower(), self._etichetta(alias).lower()]
+        for voce in str(self.valves.formato_predefinito or "").split(","):
+            if "=" in voce:
+                parte, forma = (x.strip() for x in voce.split("=", 1))
+                if parte and any(parte.lower() in n for n in nomi if n):
+                    return _proporzione(forma)
+            elif voce.strip() and generale is None:
+                generale = _proporzione(voce)
+        return generale
 
     def _calcola_dimensioni(self, size: str, alias: str, predefinita: str, capacita: dict, proporzione=None, livello=None):
         """(larghezza, altezza, nota). size esplicita > proporzione/livello > dimensione predefinita della connessione.

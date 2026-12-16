@@ -1,8 +1,12 @@
 """
 title: 🎵 Music (ACE-Step)
-description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server on server1) or, on trial, ACE-Music V1 Flash (audio.cpp), and played in the chat; remixes, covers, repaints and extends a song of the chat, and separates vocals and instruments (Demucs).
-version: 0.10.0
+description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server on server1) or ACE-Music V1 Flash (audio.cpp), and played in the chat (remix, cover, repaint, extend and track separation: 🎛️ Remix tool).
+version: 0.11.1
 """
+
+
+
+
 
 
 
@@ -82,7 +86,7 @@ _VARIANTI = {
     # Costo stimato come le SFT (stessa architettura, 50 passi): da misurare.
     "base": ("acestep-v15-base-Q8_0.gguf", 50, 1.0, 6.25, "base 2B a {passi} passi"),
     "base-xl": ("acestep-v15-xl-base-Q8_0.gguf", 50, 1.0, 17.0, "base XL a {passi} passi"),
-    "ace-music": ("", 0, 0.0, 0.0, "ACE-Music V1 Flash (audio.cpp), in prova"),
+    "ace-music": ("", 0, 0.0, 0.0, "ACE-Music V1 Flash (audio.cpp)"),
 }
 # Varianti che non passano da ace-server ma da audiocpp_server attraverso llama-swap
 _ACPP = {"ace-music"}
@@ -104,7 +108,7 @@ _OPZIONI_VARIANTE = [
     "alta-plus · ~3:30 per 60 s · XL sftturbo50: come alta, timbro più ricco",
     "finale · ~3:30 per 60 s · SFT 2B a 32 passi: più curata, per la versione da tenere",
     "massima · ~8:30 per 60 s · XL SFT a 32 passi: la qualità migliore, la più lenta",
-    "ace-music · ~15 min per 60 s · ACE-Music V1 Flash (audio.cpp), in prova: da confrontare con ACE-Step; niente stili",
+    "ace-music · ~15 min per 60 s · ACE-Music V1 Flash (audio.cpp), un altro modello; niente stili",
 ]
 # modello linguistico: etichetta -> (file, tempo della composizione rispetto al 4B Q8_0, misurato)
 _LM_FILE = {
@@ -722,7 +726,7 @@ class Tools:
             description="Durata in secondi quando il modello della chat non la indica.",
         )
         max_duration: int = Field(title="🕒 Durata massima", 
-            default=180,
+            default=300,
             description="Durata massima in secondi: le richieste più lunghe vengono accorciate.",
         )
         mp3_bitrate: int = Field(title="💾 Bitrate dell'MP3", 
@@ -739,7 +743,11 @@ class Tools:
         )
         timeout: int = Field(title="⏳ Tempo massimo", 
             default=1800,
-            description="Tempo massimo in secondi per una generazione; oltre, il job viene annullato.",
+            description="Tempo massimo in secondi per una generazione; oltre, il job viene annullato. È il minimo: vale il più alto fra questo e margine_tempo × la stima.",
+        )
+        margine_tempo: float = Field(title="⏳ Margine sulla stima",
+            default=1.5,
+            description="Il tempo massimo di una generazione è almeno questo multiplo della stima (0 = solo la valvola timeout). Con 1,5 una canzone ACE-Music di 150 s (stima ≈ 55 min) si ferma dopo ≈ 83 min.",
         )
         http_timeout: int = Field(title="⏳ Tempo massimo di una richiesta", 
             default=30,
@@ -758,8 +766,12 @@ class Tools:
             description="Voce di llama-swap con audiocpp_server e ACE-Music V1 Flash (id «ace-music»), per la variante ace-music.",
         )
         ace_music_secondi: float = Field(title="🧮 Stima: ACE-Music, secondi di calcolo per secondo",
-            default=15.0,
-            description="Per la stima dei tempi della variante ace-music (misure: 12,5 su 30 s, 14,9 su 60 s, 10 thread).",
+            default=10.1,
+            description="Per la stima dei tempi della variante ace-music: secondi di calcolo per secondo di canzone, parte fissa (misure: 12,5 su 30 s, 14,9 su 60 s, 10 thread).",
+        )
+        ace_music_crescita: float = Field(title="🧮 Stima: ACE-Music, crescita con la durata",
+            default=0.08,
+            description="Quanto cresce il costo per secondo a ogni secondo di durata: stima = durata × (secondi + crescita × durata). 10,1 e 0,08 danno 12,5 su 30 s e 14,9 su 60 s.",
         )
         modello_tracce: str = Field(title="🎚 Voce che separa le tracce",
             default="audio-tracce",
@@ -779,7 +791,7 @@ class Tools:
         )
         correzione_stima: float = Field(title="🧮 Correzione della stima", 
             default=1.0,
-            description="Moltiplica la stima dei tempi mostrata nello stato (1.0 = misure del 2026-11; 0 = nessuna stima). Dopo la composizione la stima della sintesi si corregge da sola in base a quanto è durata.",
+            description="Moltiplica la stima dei tempi mostrata nello stato (1.0 = tempi misurati; 0 = nessuna stima). Dopo la composizione la stima della sintesi si corregge da sola in base a quanto è durata.",
         )
 
     class UserValves(BaseModel):
@@ -834,17 +846,17 @@ class Tools:
         __chat_id__=None,
         __message_id__=None,
     ):
-        """Compose a song with sung vocals (about 3.5 min per 60 s of music); it plays in the chat. Write the full lyrics and the style first. Call once; on error report it without retrying; then one short sentence (no lyrics, no links).
+        """Song with sung vocals, played in the chat (~3.5 min per 60 s). Call once; on error report it, no retry; then one short sentence, no lyrics or links.
 
-        :param caption: Style in English, 1-2 sentences: genre, instruments, mood, voice. No lyrics.
-        :param lyrics: Full lyrics in the sung language, sections tagged [Verse 1], [Chorus], [Bridge], a blank line between them, about 4 short lines per 15 s. No vocals: "[Instrumental]".
+        :param caption: English style, 1-2 sentences: genre, instruments, mood, voice. No lyrics.
+        :param lyrics: Full lyrics in the sung language, sections [Verse 1], [Chorus], [Bridge] split by a blank line, ~4 short lines per 15 s; "[Instrumental]" = no vocals.
         :param language: it, en, fr, es, de or cs.
-        :param duration: Seconds, 10-180 (0 = 60).
-        :param bpm: Always give it: 30-300.
+        :param duration: Seconds 10-300 (0 = 60).
+        :param bpm: Always: 30-300.
         :param title: Short title.
-        :param variante: Only if asked for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima; or ace-music (other model, slow) if named.
-        :param keyscale: Always give it, e.g. "C major", "F# minor".
-        :param timesignature: Always give it: "2", "3", "4" or "6".
+        :param variante: Only if asked for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima; ace-music (slow) only if named.
+        :param keyscale: Always, e.g. "F# minor".
+        :param timesignature: Always: "2", "3", "4" or "6".
         :param style: Only if the user names a music style.
         """
         v = self.valves
@@ -1082,7 +1094,7 @@ class Tools:
             "istruzioni": "Riferisci questo messaggio all'utente in italiano e non richiamare lo strumento da solo.",
         }
 
-    async def rifai_canzone(
+    async def _rifai_canzone(
         self,
         mode: str,
         caption: str,
@@ -1102,19 +1114,19 @@ class Tools:
         __message_id__=None,
         __metadata__=None,
     ):
-        """Rework a song or audio of the chat (takes as long as a new song of that length): remix (same melody and voice, new style), cover (free reinterpretation), repaint (redo seconds start-end), extend (add seconds), lego (add a track), extract (isolate a track), complete (arrange around an isolated stem). Call once, then one short sentence.
+        """Rework a song or audio of the chat (as long as a new song). Call once, then one short sentence.
 
-        :param mode: remix, cover, repaint, extend, lego, extract or complete.
-        :param caption: Target style in English (genre, instruments, mood, voice).
-        :param lyrics: Lyrics with [Verse]/[Chorus] tags to keep the vocals; "[Instrumental]" = no vocals; empty if unknown.
-        :param audio_url: "audio_url" of an earlier song or url of an audio file of the chat; empty = the latest.
+        :param mode: remix (same melody and voice, new style), cover (free), repaint (redo start-end), extend, lego (add a track), extract (isolate a track) or complete (arrange around a stem).
+        :param caption: Target style in English.
+        :param lyrics: With [Verse]/[Chorus] tags to keep the vocals; "[Instrumental]" = none; empty if unknown.
+        :param audio_url: "audio_url" of an earlier song or an audio url of the chat; empty = the latest.
         :param start: repaint: first second.
         :param end: repaint: last second.
         :param seconds: extend: 5-120.
         :param title: Short title.
         :param variante: As in genera_canzone.
         :param style: As in genera_canzone.
-        :param track: lego/extract/complete: vocals, backing_vocals, drums, bass, guitar, keyboard, percussion, strings, synth, fx, brass or woodwinds (complete: e.g. "drums | bass").
+        :param track: lego/extract/complete: vocals, backing_vocals, drums, bass, guitar, keyboard, percussion, strings, synth, fx, brass or woodwinds; complete: e.g. "drums | bass".
         """
         v = self.valves
         inizio = time.monotonic()
@@ -1142,7 +1154,7 @@ class Tools:
                 raise ErroreMusica(f"L'audio dura {_mmss(durata)} min: oltre la durata massima di {_mmss(massimo)} min (valvola max_duration).")
             utente = _chiave_opzione(_valvola_utente(__user__, "variante"))
             scelta = _variante(variante) or _variante(utente) or _variante(v.variante_rifai) or "veloce"
-            if scelta in _ACPP:  # 0.10.0: remix e cover solo con ACE-Step
+            if scelta in _ACPP:  # remix e cover solo con ACE-Step
                 scelta = _variante(v.variante_rifai) or "veloce"
             if scelta in _SENZA_LM or scelta in _LM_BOZZA:
                 scelta = "veloce"  # qui il modello linguistico non serve: lampo e bozza sono la turbo
@@ -1243,7 +1255,7 @@ class Tools:
         await stato(f"Canzone non rifatta: {messaggio}", finito=True)
         return {"error": messaggio, "istruzioni": "Riferisci questo messaggio all'utente in italiano e non richiamare lo strumento da solo."}
 
-    async def separa_tracce(
+    async def _separa_tracce(
         self,
         tracks: str = "voice",
         audio_url: str = "",
@@ -1254,9 +1266,9 @@ class Tools:
         __message_id__=None,
         __metadata__=None,
     ):
-        """Split a song of the chat into tracks with Demucs (1-2 min). Call once, then answer briefly.
+        """Split a song of the chat into tracks (Demucs, 1-2 min). Call once, then answer briefly.
 
-        :param tracks: "voice" (vocals + backing, karaoke), "4" (vocals, drums, bass, other), "6" (also guitar, piano) or "best" (4 tracks, 4x slower).
+        :param tracks: "voice" (vocals vs backing, karaoke), "4" (vocals, drums, bass, other), "6" (+ guitar, piano) or "best" (4, slower).
         :param audio_url: As in rifai_canzone.
         """
         v = self.valves
@@ -1415,7 +1427,7 @@ class Tools:
         return nuova, f"variante {nuova} invece di {scelta}: lo stile è per ACE-Step {stile['famiglia'].upper()}"
 
     async def _canzone_acpp(self, stile, testo, lingua, durata, titolo, stile_chiesto, stato, request, user, chat_id, message_id):
-        """0.10.0: una canzone con ACE-Music V1 Flash (audiocpp_server attraverso llama-swap). Risposta sincrona: la riga
+        """una canzone con ACE-Music V1 Flash (audiocpp_server attraverso llama-swap). Risposta sincrona: la riga
         di stato mostra tempo trascorso e stima; tempo scaduto o "Stop" fanno chiudere il processo a llama-swap."""
         v = self.valves
         modello = str(v.modello_ace_music or "audio-ace-music").strip()
@@ -1430,7 +1442,7 @@ class Tools:
             if lingua and lingua != "unknown":
                 opzioni["language"] = lingua
         corpo = {"model": "ace-music", "request": {"text": stile, "options": opzioni}}
-        stima = max(0.0, float(v.ace_music_secondi)) * durata * max(0.0, float(v.correzione_stima))
+        stima = (max(0.0, float(v.ace_music_secondi)) + max(0.0, float(v.ace_music_crescita)) * durata) * durata * max(0.0, float(v.correzione_stima))
         avvisi = " · niente stili: valgono solo per ACE-Step" if stile_chiesto else ""
         if _CODA.locked():
             await stato("Canzone in coda: un'altra generazione è in corso, attendo che finisca…")
@@ -1440,7 +1452,7 @@ class Tools:
             raise ErroreMusica("Un'altra generazione occupa il server da troppo tempo: riprova più tardi.") from None
         try:
             inizio = time.monotonic()
-            scadenza = inizio + max(60, int(v.timeout))
+            scadenza = self._scadenza(inizio, stima, 60)
             ogni = max(2.0, float(v.status_interval))
             tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.http_timeout)))
             async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione:
@@ -1455,7 +1467,7 @@ class Tools:
                         raise ErroreMusica(f"llama-swap non raggiungibile per {modello} ({type(errore).__name__})") from None
                     return await asyncio.to_thread(json.loads, grezzo) if len(grezzo) > 1_000_000 else json.loads(grezzo or b"{}")
 
-                await stato(f"Variante: ace-music (ACE-Music V1 Flash, in prova){avvisi} · avvio di audio.cpp")
+                await stato(f"Variante: ace-music (ACE-Music V1 Flash){avvisi} · avvio di audio.cpp")
                 await richiedi("GET", "/health", lettura=600)
                 fine_avvio = time.monotonic()
                 compito = asyncio.ensure_future(richiedi("POST", "/v1/tasks/run", corpo, lettura=max(120, int(scadenza - time.monotonic()) + 30)))
@@ -1509,7 +1521,7 @@ class Tools:
         durata_reale = await _durata_audio(mp3) or float(durata)
         trascorso = time.monotonic() - inizio
         meta = [f"{_mmss(durata_reale)} min"] + ([] if strumentale else [f"lingua {lingua}"])
-        piede = (f"Generata con ACE-Music V1 Flash (audio.cpp, in prova) in {_mmss(trascorso)} min: avvio "
+        piede = (f"Generata con ACE-Music V1 Flash (audio.cpp) in {_mmss(trascorso)} min: avvio "
                  f"{_mmss(fine_avvio - inizio)}, generazione {_mmss(fine - fine_avvio)}, seed {opzioni['seed']}.")
         pagina = _pagina_html(titolo=titolo, meta=" · ".join(meta), stile=stile,
                               testo="Brano strumentale, senza testo." if strumentale else testo, piede=piede, mp3=mp3)
@@ -1644,7 +1656,7 @@ class Tools:
     async def _sintesi_con_audio(self, richiesta: dict, dati: bytes, nome: str, riferimento: bool, inizio: float, stima: float, stato) -> bytes:
         """POST /synth multipart (request + audio [+ ref_audio]), attesa, MP3 del risultato."""
         v = self.valves
-        scadenza = inizio + max(30, int(v.timeout))
+        scadenza = self._scadenza(inizio, stima)
         tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(5, int(v.http_timeout)))
         base = v.ace_server_url.strip().rstrip("/")
         async with aiohttp.ClientSession(timeout=tempi) as sessione:
@@ -1675,6 +1687,15 @@ class Tools:
     # ------------------------------------------------------------------
     # Dialogo con ace-server (i metodi con "_" non sono visibili al modello)
     # ------------------------------------------------------------------
+    def _scadenza(self, inizio: float, stima: float, minimo: int = 30) -> float:
+        """fine del tempo concesso, il più alto fra la valvola timeout e margine_tempo × stima."""
+        v = self.valves
+        try:
+            dinamico = max(0.0, float(v.margine_tempo)) * max(0.0, float(stima))
+        except (TypeError, ValueError):
+            dinamico = 0.0
+        return inizio + max(minimo, int(v.timeout), dinamico)
+
     async def _genera(self, richiesta: dict, inizio: float, stato, stime, senza_lm: bool = False):
         """Restituisce (composizione, mp3, {"composizione": s, "sintesi": s}).
 
@@ -1682,8 +1703,8 @@ class Tools:
         e dura 0: si fa solo la sintesi.
         """
         v = self.valves
-        scadenza = inizio + max(30, int(v.timeout))
         stima_lm, stima_synth = stime
+        scadenza = self._scadenza(inizio, stima_lm + stima_synth)
         tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(5, int(v.http_timeout)))
 
         async with aiohttp.ClientSession(timeout=tempi) as sessione:

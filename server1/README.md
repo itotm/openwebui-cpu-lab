@@ -19,10 +19,10 @@ Intel Core i9-10900 with 128 GB of DDR4, no GPU.
 
 | Path | Content |
 | --- | --- |
-| [config/llama-swap/config.yaml](config/llama-swap/config.yaml) | the llama-swap configuration (56 entries: chat, vision, embeddings, translation, images, upscaling, video, faces, sounds, utilities) |
+| [config/llama-swap/config.yaml](config/llama-swap/config.yaml) | the llama-swap configuration (62 entries: chat, vision, embeddings, translation, images, upscaling, video, faces, sounds, utilities) |
 | [config/systemd/](config/systemd/README.md) | units: [llama-swap](config/systemd/llama-swap.service), [ace-server](config/systemd/ace-server.service), [voice service](config/systemd/voci.service), [transcription service](config/systemd/trascrizione.service) |
 | [config/open-webui/](config/open-webui/README.md) | [compose.yaml](config/open-webui/compose.yaml) (Open WebUI, Open Terminal, SearXNG), [custom.css](config/open-webui/custom.css), [loader.js](config/open-webui/loader.js), [Open Terminal image](config/open-webui/open-terminal/Dockerfile) with the [document converter](config/open-webui/open-terminal/documenti/README.md), [SearXNG settings](config/open-webui/searxng/settings.yml) |
-| [openwebui/tools/](openwebui/tools/README.md) | Open WebUI tools: Images, Retouch, Music, Sounds, Video, Faces, Documents, Web |
+| [openwebui/tools/](openwebui/tools/README.md) | Open WebUI tools: Images, Retouch, Music, Remix, Sounds, Video, Faces, Documents, Web |
 | [openwebui/functions/](openwebui/functions/README.md) | the ⏱ Timings filter (time of each answer, split into loading, prompt reading, thinking, tools and answer) and the Translator filter (request for the Hy-MT3 translator) |
 | [openwebui/admin/](openwebui/admin/README.md) | scripts that configure Open WebUI through its API ([sito.py](openwebui/admin/sito.py) holds the values of the installation) |
 | [scripts/](scripts/README.md) | [router_f32.py](scripts/router_f32.py), used to convert the uncensored Qwen3.6 to the Janas format |

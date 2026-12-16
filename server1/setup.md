@@ -20,14 +20,14 @@ mkdir -p ~/src && cd ~/src
 J=$(nproc)
 
 # ik_llama.cpp (chat models)
-git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-3fb19c50
-( cd ik_llama.cpp-3fb19c50 && git checkout 3fb19c50 \
+git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-30df28a3f
+( cd ik_llama.cpp-30df28a3f && git checkout 30df28a3f \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON \
   && cmake --build build -j $J --target llama-server )
 
 # llama.cpp
-git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.cpp-v1.1.1
-( cd llama.cpp-v1.1.1 \
+git clone --depth 1 --branch v1.2.0 https://github.com/ggml-org/llama.cpp llama.cpp-v1.2.0
+( cd llama.cpp-v1.2.0 \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DLLAMA_CURL=OFF \
   && cmake --build build -j $J --target llama-server )
 
@@ -37,8 +37,8 @@ git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON && cmake --build build -j $J --target llama-server )
 
 # stable-diffusion.cpp (leejet)
-git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-1218
-( cd stable-diffusion.cpp-1218 && git checkout 1f84309 && git submodule update --init --recursive \
+git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-1248
+( cd stable-diffusion.cpp-1248 && git checkout c48ce01 && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=ON \
   && cmake --build build -j $J )
 
@@ -52,33 +52,33 @@ chmod +x ${Z%.zip}/sd-*      # sd-server must end up in ${Z%.zip}/sd-server
 cd ~/src
 
 # sa3.cpp
-git clone --recursive https://github.com/betweentwomidnights/sa3.cpp.git sa3.cpp-0.2.8
-( cd sa3.cpp-0.2.8 && git checkout v0.2.8 && git submodule update --init --recursive \
+git clone --recursive https://github.com/betweentwomidnights/sa3.cpp.git sa3.cpp-2f61cb0
+( cd sa3.cpp-2f61cb0 && git checkout 2f61cb0 && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DSA3_BUILD_TOOLS=ON -DSA3_BUILD_SAT=ON \
   && cmake --build build -j $J )
 
 # audio.cpp, for the sound entries, the voice service and the transcription service
-git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-e6f39a4e
-( cd audio.cpp-e6f39a4e && git checkout e6f39a4e && git submodule update --init --recursive \
+git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-4a41a5df
+( cd audio.cpp-4a41a5df && git checkout 4a41a5df && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DAUDIOCPP_DEPLOYMENT_BUILD=ON \
-       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=main-e6f39a4e \
+       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=main-4a41a5df \
   && cmake --build build -j $J )
 
 # acestep.cpp (ace-server)
-git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp
-( cd acestep.cpp && git checkout 973517b && git submodule update --init --recursive \
+git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp-dea01b4
+( cd acestep.cpp-dea01b4 && git checkout dea01b4 && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DGGML_BLAS=OFF \
   && cmake --build build -j $J )
 ```
 
-Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.11`, check out `v2026.12.11`
+Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.16`, check out `v2026.12.16`
 and run `./build.sh release build`, so that `bin/x86_64-linux/janas-server` exists. The same
 folder has `gguf2jns`, `jns_planes` and `jns_check`, used to convert the uncensored Qwen3.6 and Swift Qwen4 ([models.md](models.md#converted-quantized-or-modified-locally)).
 After a conversion, start the entry once and run the Janas calibration (`POST /janas/calibration` on the port of
 `janas-server`, about 30 s; `GET` on the same path shows when it has finished): it chooses the threads of each phase
 for that model on this machine.
 
-llama-swap: download the v280 Linux amd64 binary from its
+llama-swap: download the v283 Linux amd64 binary from its
 [releases](https://github.com/mostlygeek/llama-swap/releases), check it against the published sha256 and install it as
 `/usr/local/bin/llama-swap`.
 
@@ -129,7 +129,7 @@ The first start loads the preloaded chat model (`gemma-4-26b-a4b`).
 ## 6. Open WebUI stack
 
 ```sh
-sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
+sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-webui/esempi /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
 cp config/open-webui/compose.yaml /srv/open-webui/stack/
 cp config/open-webui/custom.css config/open-webui/loader.js /srv/open-webui/
 cp config/open-webui/searxng/settings.yml /srv/searxng/config/     # then set server.secret_key
@@ -139,9 +139,13 @@ sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time
 printf 'LLAMA_API_KEY=%s\nTERMINAL_API_KEY=%s\n' "<llama-swap key>" "$(openssl rand -hex 32)" > /srv/open-webui/stack/.env
 chmod 600 /srv/open-webui/stack/.env
 
-docker build -t localhost/open-terminal-custom:0.19.0-1 config/open-webui/open-terminal
+docker build -t localhost/open-terminal-custom:0.19.3-2 config/open-webui/open-terminal
 cd /srv/open-webui/stack && docker compose up -d
 ```
+
+`/srv/open-webui/esempi` holds the example pictures that `loader.js` shows beside image models and styles; it can
+stay empty. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
+and keeps logins valid for 52 weeks (`JWT_EXPIRES_IN`).
 
 Replace `ai-host` in `compose.yaml` with the real address before the first start. Open `http://<server>:3000` and
 create the admin account.
@@ -162,19 +166,21 @@ create the admin account.
    [immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py) and [ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)
    are the same code with different methods private, written by [ritocchi.py](openwebui/admin/ritocchi.py) from the
    full Images file: change both, or keep one full file and run `python3 ritocchi.py <file>` after each change.
+   [musica_acestep.py](openwebui/tools/musica_acestep.py) and [remix_acestep.py](openwebui/tools/remix_acestep.py) work
+   the same way: `python3 remix.py <full Music file>` writes both.
 
 4. Run, in this order, from `~/owui`:
 
    | Script | What it sets |
    |---|---|
    | `python3 owui.py backup` | a copy of the database and the current settings, before any change |
-   | `python3 strumenti.py` | the eight tools, with their valves |
+   | `python3 strumenti.py` | the nine tools, with their valves |
    | `python3 funzioni.py` | Images filter (always on), 🪄 Retouch switch, current-time filter, Translator filter, "Export files" action |
    | `python3 filtri/installa_tempi.py` | the ⏱ Timings filter |
    | `python3 modelli.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector; hidden card of the task model |
    | `python3 immagini_conn.py` | the image connection: model list and default |
    | `python3 immagini_gruppi.py config-attuale.yaml` | the image-model menu split into groups by use |
-   | `python3 compiti.py` | task model (LFM2.5 8B-A1B) with its title and follow-up prompts, embedding model (EmbeddingGemma 2) |
+   | `python3 compiti.py` | task model (Gemma 4 E2B) with its title, follow-up and tag prompts, embedding model (EmbeddingGemma 2) |
    | `python3 voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
 
 5. Optional: [guida_strumenti.py](openwebui/admin/guida_strumenti.py) writes the in-app tool guide from the tools'

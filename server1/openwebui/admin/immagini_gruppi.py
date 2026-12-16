@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Open WebUI image-model menu split into groups by use (menu_v25.py). Duplicates are allowed (the same entry in
 several groups is a distinct menu item, "connection:model"); the recommended entry of each group is marked, the others
-follow from fastest to slowest; names are "icon Name - use (time)", styles "🖌 Style (time)"; no TAE variants.
+follow from fastest to slowest; group titles, entry and style names are in Italian (nomi_it.py): "icon Name - use
+(time)", styles "🖌 Style (time)"; no TAE variants.
 
 The chat "Image" menu groups models by connection and shows only the name: this script creates one connection per
 group, all pointing to llama-swap."""
@@ -11,6 +12,7 @@ import sys
 import yaml
 
 from menu_v25 import GRUPPI, PREDEFINITA, VECCHIE, secondi
+from nomi_it import STILI as NOMI_IT
 
 argomenti = [a for a in sys.argv[1:] if not a.startswith("--")]
 PROVA = "--prova" in sys.argv
@@ -26,12 +28,12 @@ def nome_menu(chiave):
     consigliato = chiave.endswith("!")
     k = chiave.rstrip("!")
     if k.startswith("s:"):
-        stile = k[2:]
+        stile = NOMI_IT[k[2:]]
         cerca = f"🖌 {stile} ✅ (" if consigliato else f"🖌 {stile} ("
         trovati = [a for a in tutti_alias if a.startswith(cerca)]
     else:
         al = [str(a) for a in (modelli[k].get("aliases") or [])]
-        trovati = [a for a in al if "✅" in a and not a.startswith("🖌")] if consigliato else al[:1]
+        trovati = [a for a in al if "✅" in a and not a.startswith("🖌")][:1] if consigliato else al[:1]
     assert len(trovati) == 1, (chiave, trovati)
     return trovati[0]
 

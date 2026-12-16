@@ -5,8 +5,10 @@ projector exists), tags, context length, default model, menu order and defaults 
   built-in tools off; the Image button on by default (the Images tool picks the model when none is chosen); attachment
   text passed to the model (file_context); system prompt with the date only (the time is added by a filter).
 - Reasoning selector in the chat (Open WebUI params.model_controls) on the entries of voci_en.RAGIONAMENTO, with the
-  levels of voci_en.LIVELLI: Off (enable_thinking false), Low / Medium / High (thinking_budget_tokens), Max (32768).
-- Hidden card for the task model: Open WebUI uses a task model only if it is in its own model list.
+  levels of voci_en.LIVELLI: Off (enable_thinking false), Low / Medium / High (thinking_budget_tokens 1024 / 2048 /
+  4096); every entry starts on Medium.
+- Hidden card for the task model (Gemma 4 E2B: titles, tags, follow-ups, search queries): Open WebUI uses a task model
+  only if it is in its own model list.
 - Optional "⚡ fast" cards from voci_en.VARIANTI (empty here: the reasoning selector set to Off does the same): Open WebUI
   models based on an existing llama-swap entry (base_model_id) with thinking switched off in custom_params, so no extra
   process is started; placed after their base entry in the menu.
@@ -58,7 +60,7 @@ for mid, (nome, descr, vede, _) in v.CHAT.items():
     traduttore = mid.startswith(TRADUTTORI)
     cap.update({"vision": vede, "builtin_tools": False, "file_context": True, "web_search": False, "image_generation": not traduttore})
     icone = {"🐉": "qwen", "🏎️": "faster", "⭐": "default", "💎": "general", "⚡": "fast", "🔓": "uncensored", "📄": "128k", "🔍": "second opinion",
-             "💬": "short answers", "🪶": "light", "🧩": "reasoning", "💻": "code"}
+             "💬": "short answers", "🪶": "light", "🧩": "reasoning", "💻": "code", "🩺": "medical"}
     tag = (["default"] if mid == PREDEFINITO else []) + [t for i, t in icone.items() if nome.startswith(i)] + (["32k"] if nome.endswith("· 32k") else []) + \
           (["vision"] if vede else []) + (["slow"] if mid.startswith(("nemotron", "inkling")) else [])
     meta.update({"description": descr, "capabilities": cap, "toolIds": STRUMENTI,
@@ -72,7 +74,7 @@ for mid, (nome, descr, vede, _) in v.CHAT.items():
     if mid in v.RAGIONAMENTO:
         params["model_controls"] = {"reasoning": {
             "label": "Reasoning", "default": v.RAGIONAMENTO[mid],
-            "description": "How long the model thinks before answering: Off answers at once, Low ~750 tokens, Medium ~1500, High ~4000, Max ~32000.",
+            "description": "How long the model thinks before answering: Off answers at once, Low ~1000 tokens, Medium ~2000, High ~4000.",
             "options": {k: {"label": nome_l, "params": prm} for k, (nome_l, prm) in v.LIVELLI.items()}}}
     else:
         params.pop("model_controls", None)
@@ -108,7 +110,8 @@ for vid, (nome, descr, base_id, vede, extra) in v.VARIANTI.items():
     print(f"{vid}: {azione} · {nome} · base {base_id} · visione {vede} · custom_params {extra}")
 
 for vecchia in ("qwen3.6-35b-a3b-veloce", "qwen3.6-35b-a3b", "ornith-1.5-35b-a3b", "qwen3.6-35b-a3b-bartowski", "nemotron-3.5-bolt", "nemotron-3.5-bolt-immagini",
-                "qwen4-35b-a3b-immagini", "inkling-2-mini-immagini", "lfm2.5-24b-a2b", "janas-qwen3.6-35b-a3b-fast", "gemma-4-26b-a4b-fast", "hy-mt2-7b", "minicpm5-15b-a2.5b"):
+                "qwen4-35b-a3b-immagini", "inkling-2-mini-immagini", "lfm2.5-24b-a2b", "janas-qwen3.6-35b-a3b-fast", "gemma-4-26b-a4b-fast", "hy-mt2-7b", "minicpm5-15b-a2.5b",
+                "lfm2.5-8b-a1b"):
     try:
         api("POST", "/api/v1/models/model/delete", {"id": vecchia})
         print(f"{vecchia}: scheda cancellata")
@@ -116,12 +119,12 @@ for vecchia in ("qwen3.6-35b-a3b-veloce", "qwen3.6-35b-a3b", "ornith-1.5-35b-a3b
         print(f"{vecchia}: nessuna scheda da cancellare")
 
 # modello dei compiti (compiti.py): se non è fra i modelli di Open WebUI, titoli e ricerche li scrive il modello della chat
-COMPITI = "lfm2.5-8b-a1b"
+COMPITI = "gemma-4-e2b"
 if COMPITI in elenco:
     meta = dict((elenco[COMPITI].get("info") or {}).get("meta") or {})
-    meta.update({"hidden": True, "description": "Writes chat titles and search queries (hidden, not a chat model)", "toolIds": [], "tags": [],
+    meta.update({"hidden": True, "description": "Writes chat titles, tags, follow-ups and search queries (hidden, not a chat model)", "toolIds": [], "tags": [],
                  "defaultFeatureIds": [], "defaultFilterIds": [], "capabilities": {**cap_base, "vision": False, "image_generation": False}})
-    form = {"id": COMPITI, "base_model_id": None, "name": "💧 LFM2.5 8B-A1B · tasks", "meta": meta, "params": {"system": ""},
+    form = {"id": COMPITI, "base_model_id": None, "name": "💧 Gemma 4 E2B · tasks", "meta": meta, "params": {"system": ""},
             "is_active": True, "access_grants": []}
     try:
         api("POST", "/api/v1/models/model/update", form)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Creates or updates the Open WebUI tools from the files in ~/owui: Images, Retouch, Music, Sounds, Video, Faces,
+"""Creates or updates the Open WebUI tools from the files in ~/owui: Images, Retouch, Music, Remix, Sounds, Video, Faces,
 Documents (converter in the open-terminal container) and Web (SearXNG).
 Tools are not bound to models: they are switched on from + → Tools or by the toggle filters of funzioni.py.
 Name and description come from each file's frontmatter; addresses and keys from sito.py (which reads the .env)."""

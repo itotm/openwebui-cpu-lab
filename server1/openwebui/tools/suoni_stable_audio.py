@@ -1,7 +1,7 @@
 """
 title: 🔊 Sounds (Stable Audio, Magenta, MOSS, MiDashengLM)
 description: Instrumental music, exact loops, sound effects and mixed audio scenes (no singing) from an English prompt: Stable Audio 3 small/medium (sa3.cpp), Magenta RealTime 3, MOSS-SoundEffect v2 and MiDashengLM-Gen (audio.cpp), all via llama-swap, played in the chat.
-version: 0.6.2
+version: 0.6.3
 """
 
 # Tool per Open WebUI (scritto per la 0.13.4, chiamata degli strumenti "Native").
@@ -307,7 +307,7 @@ def _stima_base(v, tela: float, passi: int, stima=None) -> float:
     correzione = max(0.0, float(v.correzione_stima))
     if correzione <= 0:
         return 0.0
-    if stima:  # 0.4.0: (secondi fissi, secondi per secondo di audio) misurati per quel modello; sa3 a 8 passi
+    if stima:  # (secondi fissi, secondi per secondo di audio) misurati per quel modello; sa3 a 8 passi
         fissa, per_secondo = stima
         return (fissa + per_secondo * (max(1, passi) / 8.0 if passi else 1.0) * tela) * correzione
     al_secondo = max(0.0, float(v.stima_per_secondo)) * max(1, passi) / 8.0
@@ -691,16 +691,16 @@ class Tools:
         __event_emitter__=None,
         __user__=None,
     ):
-        """Make audio without singing (seconds to minutes): instrumental music, a sound effect, an exact loop, or a scene mixing a short spoken line, music, effects and ambience; it plays in the chat. Not for songs with lyrics. Call once; on error report it (only if rejected as not English, retry once in English); then one short sentence, no links.
+        """Audio without singing, played in the chat: instrumental music, a sound effect, an exact loop, or a scene mixing a short spoken line, music, effects and ambience. Call once; on error report it unless the error says to retry; then one short sentence, no links.
 
-        :param prompt: Always in English: genre, instruments, mood, or which sounds and where. No lyrics, no artist names. Scene layers: <|asr|> exact spoken words <|speech|> voice <|music|> ... <|sfx|> ... <|env|> place.
+        :param prompt: English: genre, instruments, mood, or which sounds and where; no lyrics or artist names. Scene layers: <|asr|> exact spoken words <|speech|> voice <|music|> ... <|sfx|> ... <|env|> place.
         :param tipo: strumentale, effetto, loop (only if asked; needs bpm) or scena.
-        :param duration: Seconds, up to 120 (0 = default); ignored for loops.
+        :param duration: Seconds, max 120 (0 = default); not for loops.
         :param bpm: 40-300; needed for loops.
-        :param bars: Loop length: 4, 8, 16 or 32 bars.
+        :param bars: Loop: 4, 8, 16 or 32.
         :param title: Short title.
-        :param seed: -1 = random; a previous result's seed redoes that sound.
-        :param model: Only if the user names one: small, medium or magenta (music); small, moss, moss-media or moss-alta (effects).
+        :param seed: -1 = random; a result's seed redoes it.
+        :param model: Only if named: small, medium, magenta (music); small, moss, moss-media, moss-alta (effects).
         """
         if _sembra_italiano(prompt):
             return {"error": "Prompt in italiano: Stable Audio capisce solo l'inglese. Richiama genera_suono una volta con il prompt tradotto in inglese."}

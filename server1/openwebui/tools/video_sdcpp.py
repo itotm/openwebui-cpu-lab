@@ -1,7 +1,7 @@
 """
 title: 🎬 Video (sd.cpp)
 description: Short videos (with audio when the model supports it) from text, from a start (and end) image or with reference people and objects, made with stable-diffusion.cpp sd-server via llama-swap; progress, preview and timings in the chat.
-version: 0.3.1
+version: 0.3.2
 """
 
 
@@ -623,16 +623,16 @@ class Tools:
         __message_id__=None,
         __metadata__=None,
     ):
-        """Make a short video clip (tens of minutes on CPU for a few seconds), optionally from a start (and end) image or keeping people/objects of reference images; it shows in the chat. Only when asked for a video; call once, never in parallel.
+        """Short video clip, shown in the chat (tens of minutes for a few seconds). Only when asked for a video; call once, never in parallel.
 
-        :param prompt: Scene, motion, camera and sounds in English; reference images as <Picture 1>, <Picture 2>... in order.
-        :param duration_seconds: e.g. 2; 0 = the user's preference.
-        :param start_image_url: Optional first frame: image url from the chat, or "latest".
-        :param end_image_url: Optional last frame (only with start_image_url).
-        :param reference_image_urls: Optional images of people/objects to keep (not with start/end images).
-        :param aspect_ratio: Optional "16:9", "9:16" or "1:1".
-        :param sound_description: Optional sounds or music in English, for silent video models.
-        :param model: Only if the user names one: h3-flash, h3-ref, h3 or ltx.
+        :param prompt: English scene, motion, camera, sounds; reference images as <Picture 1>, <Picture 2>...
+        :param duration_seconds: e.g. 2; 0 = default.
+        :param start_image_url: First frame: chat image url or "latest".
+        :param end_image_url: Last frame (with start_image_url).
+        :param reference_image_urls: Images of people/objects to keep (not with start/end).
+        :param aspect_ratio: "16:9", "9:16" or "1:1".
+        :param sound_description: English sounds or music, for silent models.
+        :param model: Only if named: h3-flash, h3-ref, h3 or ltx.
         """
         v = self.valves
         inizio = time.monotonic()

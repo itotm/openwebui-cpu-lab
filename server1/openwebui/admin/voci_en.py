@@ -8,12 +8,13 @@ Mage-Flow Edit, MiniMax-H3-Image and "TAE" for the TAE entries."""
 
 CHAT = {
     "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B", "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~22 tokens/s, 32k context.", True, None),
+    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~23 tokens/s, 32k context.", False, None),
     "janas-qwen3.6-35b-a3b": ("🏎️ Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context.", False, None),
-    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~22 tokens/s, 32k context.", False, None),
-    "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~28 tokens/s, 32k context.", False, None),
-    "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", "For long documents, up to about 100 pages (128k context): reading takes minutes (about 35 min for 90k tokens), then ~8 tokens/s. Thinks, reads images.", True, None),
+    "medgemma-2-26b-a4b": ("🩺 MedGemma 2 26B-A4B", "Google's medical Gemma 4: health questions, medicines, test results and medical images (X-rays, skin, pathology slides). Not a doctor: not for clinical decisions. Thinks before answering. ~16 tokens/s, 32k context.", True, None),
+    "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~30 tokens/s, 32k context.", False, None),
+    "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", "For long documents, up to about 100 pages (128k context): reading takes minutes (about 7 min for 30k tokens), then ~11 tokens/s (~18 with short texts). Thinks, reads images.", True, None),
     "inkling-2-mini": ("💻 Inkling 2 Mini 26B-A5B", "Thinking Machines, for code. Reads images. ~8 tokens/s, 32k context.", True, None),
-    "qwen3-vl-30b-a3b-thinking": ("👁️ Qwen3-VL 30B-A3B Thinking", "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~16 tokens/s, 32k context.", True, None),
+    "qwen3-vl-30b-a3b-thinking": ("👁️ Qwen3-VL 30B-A3B Thinking", "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~18 tokens/s, 32k context.", True, None),
     "hy-mt3-30b": ("🌍 Hy-MT3 30B translator", "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~12 tokens/s, 8k context.", False, None),
 }
 
@@ -41,6 +42,7 @@ IMMAGINI = {
     "img-moss-image": ("MOSS-Image SFT + 4-step LoRA", "Images with excellent lettering and layouts (posters), also photos, anime and 3D; 4-step distilled LoRA (added by the Images tool); ~2 min 45 s at 768 px", "🔤 MOSS-Image · text, posters, styles · 2m45"),
     "img-wai-illustrious": ("WAI-Illustrious v17 + DMD2 (SDXL)", "Anime illustrations on SDXL (the most popular Illustrious fine-tune) with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 10 s", "🌸 WAI v17 · anime, popular · 1m10"),
     "img-one-obsession": ("One Obsession v2.2 + DMD2 (SDXL)", "Anime illustrations on SDXL with the DMD2 LoRA at 8 steps, always 768x768; base of the One Obsession Retro style (1990s anime); ~1 min 10 s", "🌸 One Obsession · anime, retro · 1m10"),
+    "img-raehoshi": ("Raehoshi-illust-XL 12 + DMD2 (SDXL)", "Anime illustrations on SDXL (Raelina's Illustrious XL 1.1 fine-tune, less oversaturation and noise) with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 10 s", "🌸 Raehoshi XL · anime, clean colours · 1m10"),
     "img-nova-comic": ("Nova Comic XL v2 + DMD2 (SDXL)", "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, always 768x768; ~1 min 35 s", "🗯 Nova Comic XL · western comics · 1m35"),
     "img-minimax-h3-2passi": ("MiniMax-H3-Image · 2-step pDMD", "MiniMax-H3-Image with the pDMD LoRA at 2 steps (added by the Images tool): about 3 times faster than the 6-step entry. MiniMax H3-Image license (excludes the EU); ~45 s at 768 px (estimate)", "🧩 MiniMax-H3 2-step · references, quick · 45s"),
     "img-realarchvis": ("RealArchvis XL v3 Lightning (SDXL)", "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, always 768x768; images not for sale (license); ~2 min (estimate)", "🏛 RealArchvis XL · architecture, interiors · 2m"),
@@ -72,15 +74,15 @@ VARIANTI = {
 # Off = enable_thinking false; Low/Medium = tetto in token (thinking_budget_tokens: ik lo rispetta solo se il comando non
 LIVELLI = {
     "off": ("Off", SENZA_RAGIONAMENTO),
-    "low": ("Low", {"thinking_budget_tokens": 768}),
-    "medium": ("Medium", {"thinking_budget_tokens": 1536}),
+    "low": ("Low", {"thinking_budget_tokens": 1024}),
+    "medium": ("Medium", {"thinking_budget_tokens": 2048}),
     "high": ("High", {"thinking_budget_tokens": 4096}),
-    "max": ("Max", {"thinking_budget_tokens": 32768}),
 }
 RAGIONAMENTO = {
     "gemma-4-26b-a4b": "medium",
+    "medgemma-2-26b-a4b": "medium",
     "janas-qwen3.6-35b-a3b": "medium",
-    "qwen4-35b-a3b": "high",
+    "qwen4-35b-a3b": "medium",
     "qwen3.6-35b-a3b-documenti": "medium",
     "qwen3.6-35b-a3b-abliterated": "medium",
 }

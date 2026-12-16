@@ -19,6 +19,7 @@ ESEGUI_IN_STRUMENTI = ["docker", "exec", "-i", "open-terminal"]   # per generare
 # Strumenti di strumenti.py: (id in Open WebUI, file in OWUI, valvole da impostare o None). Id di sempre.
 STRUMENTI = [
     ("musica_ace_step", "musica_acestep.py", None),
+    ("remix_ace_step", "remix_acestep.py", None),
     ("immagini_sd_cpp", "immagini_sdcpp.py", None),
     ("ritocchi_sd_cpp", "ritocchi_sdcpp.py", None),
     ("suoni_stable_audio", "suoni_stable_audio.py", None),

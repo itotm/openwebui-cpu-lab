@@ -10,7 +10,7 @@ import argparse, ctypes, gc, signal, importlib, importlib.util, io, json, os, su
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-AUDIOCPP = "/home/user/src/audio.cpp-e6f39a4e/build/bin/audiocpp_server"
+AUDIOCPP = "/home/user/src/audio.cpp-4a41a5df/build/bin/audiocpp_server"
 AUDIOCPP_URL = "http://127.0.0.1:8087"
 CANORA = "/srv/modelli/voce/canora-italian"
 PIPER = "/srv/modelli/voce/piper/it/it_IT"

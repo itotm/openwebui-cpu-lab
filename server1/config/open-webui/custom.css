@@ -89,3 +89,20 @@ html:not(.dark) .tippy-box[data-theme~="dark"], html:not(.dark) .owx-tip.owx-tip
   box-shadow: 0 4px 12px -2px rgb(20 50 100 / .25); font-size: 14px; line-height: 1.5; font-weight: 500;
 }
 html:not(.dark) .tippy-box[data-theme~="dark"] > .tippy-content { padding: 7px 11px; }
+/* Il tooltip con l'esempio del menu
+   Image a 15px (gli altri tooltip restano a 14px); nome e frase italiana più grandi li mette loader.js. */
+html:not(.dark) .owx-tip.owx-tip { font-size: 15px; padding: 8px 12px; }
+
+/* Nella pagina di una chat nuova il blocco centrale (nome del modello, casella,
+   attività) sta circa 240 px più in alto, così il menu «+» che si apre verso il basso ha più spazio. Open WebUI 0.14
+   lo centra con m-auto e py-24: qui si allarga solo lo spazio sotto. Niente transform (sposterebbe i menu a posizione fissa). */
+.m-auto.py-24.text-center.max-w-\[58rem\] {
+  padding-bottom: calc(6rem + min(480px, 36vh));   /* blocco circa 240 px più in alto */
+}
+
+/* Nel tooltip bianco qui sopra i tag di Open WebUI
+   sarebbero text-white, cioè bianco su bianco: qui sono etichette azzurre leggibili, una accanto all'altra. */
+html:not(.dark) .tippy-box [id^="tags-"] { display: flex; flex-wrap: wrap; gap: 4px; }
+html:not(.dark) .tippy-box [id^="tags-"] .text-white {
+  color: #0b2c50; background: #dcebfa; border: 1px solid #b5d2ef; border-radius: 4px; padding: 0 6px; font-weight: 550;
+}

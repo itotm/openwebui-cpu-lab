@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Open WebUI task model and embedding model.
 
-- Tasks (chat titles, queries for web and document search): LFM2.5 8B-A1B through llama-swap (~50 tokens/s, 7 GiB,
-  group "piccoli", so it neither evicts the chat model nor spoils its prompt cache).
+- Tasks (chat titles, tags, follow-up questions, queries for web and document search): Gemma 4 E2B through llama-swap
+  (ik_llama.cpp, no thinking, ~2 s per task, 3.5 GiB, group "piccoli", so it neither evicts the chat model nor spoils
+  its prompt cache).
 - The entry must not be "unlisted" in llama-swap, otherwise Open WebUI silently uses the chat model; modelli.py hides it.
-- Title and follow-up prompts in Italian (titolo.txt, domande.txt): with the built-in English prompts this model writes
-  English titles for Italian chats. Translate them for another language.
+- Title, follow-up and tag prompts in Italian (titolo.txt, domande.txt, tag.txt): with the built-in English prompts
+  small models write English titles and tags for Italian chats. Translate them for another language.
 - Embeddings (Knowledge and attached documents): EmbeddingGemma 2 through llama-swap (hidden entry embeddinggemma-2,
   mainline llama.cpp, 1 GiB) instead of the built-in all-MiniLM-L6-v2 (English only), with the model's query/document
   prefixes. Changing the embedding model requires re-indexing existing Knowledge.
@@ -17,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sito
 from owui import api
 
-COMPITI = "lfm2.5-8b-a1b"
+COMPITI = "gemma-4-e2b"
 EMBEDDING = "embeddinggemma-2"
 LLAMA_SWAP = "http://ai-host:8080/v1"          # visto dal container open-webui
 PREFISSO_DOMANDA = "task: search result | query: "  # scheda di EmbeddingGemma
@@ -27,6 +28,7 @@ PREFISSO_TESTO = "title: none | text: "
 t = api("GET", "/api/v1/system_model/config")
 t.update({"SYSTEM_MODEL": COMPITI, "SYSTEM_MODEL_EXTERNAL": COMPITI})
 t.update({"TITLE_GENERATION_PROMPT_TEMPLATE": open(f"{sito.OWUI}/titolo.txt").read(), "FOLLOW_UP_GENERATION_PROMPT_TEMPLATE": open(f"{sito.OWUI}/domande.txt").read()})
+t.update({"TAGS_GENERATION_PROMPT_TEMPLATE": open(f"{sito.OWUI}/tag.txt").read()})
 r = api("POST", "/api/v1/system_model/config/update", t)
 print("compiti:", r.get("SYSTEM_MODEL_EXTERNAL"), "· titoli", r.get("ENABLE_TITLE_GENERATION"),
       "· domande ricerca", r.get("ENABLE_SEARCH_QUERY_GENERATION"), "· domande documenti", r.get("ENABLE_RETRIEVAL_QUERY_GENERATION"))
