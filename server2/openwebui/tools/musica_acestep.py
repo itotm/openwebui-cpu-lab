@@ -1,7 +1,7 @@
 """
 title: 🎵 Music (ACE-Step)
-description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server in the local ai container) and played in the chat; remixes, adds or extracts parts of a song of the conversation.
-version: 0.9.0
+description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server in the local ai container) or ACE-Music V1 Flash (audio.cpp), and played in the chat (remixes: Remix tool).
+version: 0.9.4
 """
 
 # Tool per Open WebUI (provato con la 0.13.4, chiamata degli strumenti "Native").
@@ -19,17 +19,6 @@ version: 0.9.0
 #   audio/mpeg e una parte con i latenti. Qui si tiene solo la parte audio.
 #   La variante "lampo" salta i punti 1-3: POST /synth senza "audio_codes"
 #   (come examples/dit-only.json di acestep.cpp), la DiT parte dal silenzio.
-#
-# Rifare una canzone, varianti base e LoRA:
-#   - rifai_canzone: rifà una canzone della conversazione (l'ultima fatta qui, presa dal player, o un file audio
-#     allegato) in quattro modi: remix (task "cover", nuovo stile), aggiungi (lego: una parte nuova sopra la base),
-#     estrai (extract: una parte sola), completa (complete: l'arrangiamento intorno a una parte isolata). Una sola
-#     richiesta POST /synth multipart (parti "request" e "audio"): niente composizione, il contesto è l'audio stesso.
-#   - varianti base e base-xl (DiT base a 50 passi): aggiungi, estrai e completa le vogliono (turbo e SFT non le
-#     sanno fare). Valvole variante_rifai (remix, predefinita veloce) e variante_base (gli altri modi, base).
-#   - menu «🎸 Stile» dell'utente con le LoRA di ace-server (valvola stili_musica, 'Nome=famiglia:adapter[:scala]+…|
-#     parole chiave'): si prende l'adapter della famiglia della variante scelta; se manca, si passa a una variante
-#     che ce l'ha e lo si dice. ace-server legge adapter e DiT solo all'avvio.
 #
 # Nomi dei campi e valori ammessi letti nei
 # sorgenti di acestep.cpp, commit 973517b (request.cpp, pipeline-lm.cpp,
@@ -54,7 +43,10 @@ import asyncio
 import base64
 import html
 import json
+import os
 import re
+import shutil
+import tempfile
 import time
 import unicodedata
 
@@ -90,11 +82,15 @@ _VARIANTI = {
     "alta-plus": ("acestep-v15-xl-sftturbo50-Q4_K_M.gguf", 8, 3.0, 2.7, "XL sftturbo50, come alta con timbro più ricco"),
     "finale": ("acestep-v15-sft-Q4_K_M.gguf", 50, 1.0, 6.25, "SFT 2B a {passi} passi (4,80 a 50 passi)"),
     "massima": ("acestep-v15-xl-sft-Q4_K_M.gguf", 50, 1.0, 17.0, "XL SFT a {passi} passi, la migliore e la più lenta (4,90 a 50 passi)"),
-    # DiT base (0.9.0): le uniche che sanno aggiungere, estrarre e completare una parte (docs/ARCHITECTURE.md di
+    # DiT base: le uniche che sanno aggiungere, estrarre e completare una parte (docs/ARCHITECTURE.md di
     # acestep.cpp); non sono nel menu, le sceglie rifai_canzone (valvola variante_base) o le LoRA addestrate sulla base.
     "base": ("acestep-v15-base-Q4_K_M.gguf", 50, 1.0, 6.25, "base 2B a 50 passi"),
     "base-xl": ("acestep-v15-xl-base-Q4_K_M.gguf", 50, 1.0, 17.0, "XL base a 50 passi"),
+    # ACE-Music V1 Flash su audio.cpp (non ace-server): file, passi e costo non servono (vedi _ACPP)
+    "ace-music": ("", 0, 0.0, 0.0, "ACE-Music V1 Flash (audio.cpp)"),
 }
+# Varianti che non passano da ace-server ma da audiocpp_server attraverso llama-swap
+_ACPP = {"ace-music"}
 # Famiglia di ogni variante per le LoRA (un adapter funziona solo sulla DiT su cui è stato addestrato)
 _FAMIGLIA = {
     "lampo": "2b", "bozza": "2b", "veloce": "2b", "veloce-plus": "2b", "finale": "2b-sft", "base": "2b-base",
@@ -104,7 +100,7 @@ _FAMIGLIA = {
 _VARIANTE_DI = {"2b": "veloce", "xl": "alta", "2b-sft": "finale", "xl-sft": "massima", "2b-base": "base", "xl-base": "base-xl"}
 # Menu «🎸 Stile»: l'elenco lo scrive owui/icone.py dalle LoRA presenti (voci_en.py)
 _NESSUNO_STILE = "nessuno · senza LoRA"
-_OPZIONI_STILE = [_NESSUNO_STILE] + ['Pop · genere', 'Rock · genere', 'Jazz · genere', 'Hip Hop · genere', 'EDM · genere', 'Lo-Fi · genere', 'Metal · genere', 'Folk · genere', 'Funk · genere', 'Synthwave · genere', 'Ambient · genere', 'R&B · genere', 'Più aggressivo · cursore, XL base', 'Più delicato · cursore, XL base', 'Più energico · cursore, XL base', 'Più calmo · cursore, XL base', 'Voce maschile · cursore, XL base', 'Voce femminile · cursore, XL base', 'Coro · cursore, XL base', 'Voce solista · cursore, XL base', 'Voce morbida · cursore, XL base', 'Voce proiettata · cursore, XL base', 'Parlato · cursore, XL base', 'Cantato · cursore, XL base', 'Suono digitale · cursore, XL base', 'Suono acustico · cursore, XL base', 'Suono da studio · cursore, XL base', 'Suono lo-fi · cursore, XL base', 'Stereo largo · cursore, XL base', 'Stereo stretto · cursore, XL base', 'Più allegro · cursore, XL base', 'Più ballabile · cursore, XL base', 'Più veloce · cursore, XL base', 'Più batteria · cursore, XL base', 'Più bassi · cursore, XL base', 'Voce profonda · cursore, XL base', 'Voce più matura · cursore, XL base', 'Voce vicina · cursore, XL base', 'Più riverbero · cursore, XL base', 'Vecchia radio · cursore, XL base']
+_OPZIONI_STILE = [_NESSUNO_STILE] + ['Pop · genere', 'Rock · genere', 'Jazz · genere', 'Hip Hop · genere', 'EDM · genere', 'Lo-Fi · genere', 'Metal · genere', 'Folk · genere', 'Funk · genere', 'Synthwave · genere', 'Ambient · genere', 'R&B · genere', 'Acustico · genere', 'Alternative · genere', 'Alternative rock · genere', 'Deep house · genere', 'Dream pop · genere', 'Dubstep · genere', 'Elettronica · genere', 'Electropop · genere', 'Emo · genere', 'Sperimentale · genere', 'Future bass · genere', 'Grunge · genere', 'House · genere', 'Indie · genere', 'Indie rock · genere', 'Industrial · genere', 'J-pop · genere', 'Metalcore · genere', 'Phonk · genere', 'Post-punk · genere', 'Prog rock · genere', 'Rock psichedelico · genere', 'Punk · genere', 'Rap · genere', 'Shoegaze · genere', 'Synth pop · genere', 'Techno · genere', 'Trap · genere', 'Eurobeat · genere, 2B', 'Eurobeat XL · genere, XL', 'Minimal techno · genere, XL', 'Naija · afrobeat anni 70, 2B base', 'Capodanno cinese · voce folk cinese, 2B']
 # rifai_canzone: modo -> (task di ace-server, verbo per lo stato)
 _MODI = {
     "remix": ("cover", "remix"), "cover": ("cover", "remix"), "rifai": ("cover", "remix"),
@@ -141,6 +137,7 @@ _OPZIONI_VARIANTE = [
     "alta-plus · ~1:05 per 60 s · XL sftturbo50: come alta, timbro più ricco",
     "finale · ~1:10 per 60 s · SFT 2B a 32 passi: più curata, per la versione da tenere",
     "massima · ~1:40 per 60 s · XL SFT a 32 passi: la qualità migliore, la più lenta",
+    "ace-music · ~9 min per 60 s · ACE-Music V1 Flash (audio.cpp): un altro modello, più lento; niente stili",
 ]
 # modello linguistico: etichetta -> (file, tempo della composizione rispetto al 4B Q8_0, misurato)
 # sul server ci sono solo 4B Q6_K e 1.7B Q8_0
@@ -195,7 +192,8 @@ _SINONIMI = {"turbo": "veloce", "rapida": "veloce", "prova": "bozza", "draft": "
              "xl": "alta", "xl-turbo": "alta", "xl-ricco": "alta-plus", "qualita": "finale", "qualità": "finale",
              "sft": "finale", "xl-sft": "massima", "max": "massima",
              "senza-lm": "lampo", "no-lm": "lampo", "istantanea": "lampo", "istantaneo": "lampo",
-             "immediata": "lampo", "flash": "lampo"}
+             "immediata": "lampo", "flash": "lampo",
+             "acemusic": "ace-music", "ace-music-flash": "ace-music", "ace-music-v1": "ace-music"}
 
 
 def _variante(nome: str) -> str:
@@ -275,6 +273,72 @@ class ErroreMusica(Exception):
 def _mmss(secondi: float) -> str:
     secondi = max(0, int(round(secondi)))
     return f"{secondi // 60}:{secondi % 60:02d}"
+
+
+def _ultimo_messaggio(messaggi) -> str:
+    """Il testo dell'ultimo messaggio dell'utente ('' se non c'è)."""
+    for m in reversed(messaggi or []):
+        if isinstance(m, dict) and m.get("role") == "user":
+            contenuto = m.get("content")
+            if isinstance(contenuto, list):
+                contenuto = " ".join(str(x.get("text") or "") for x in contenuto
+                                     if isinstance(x, dict) and x.get("type") == "text")
+            return str(contenuto or "")
+    return ""
+
+
+_NUMERI = {"un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8,
+           "nove": 9, "dieci": 10, "undici": 11, "dodici": 12, "quindici": 15, "venti": 20, "trenta": 30,
+           "quaranta": 40, "cinquanta": 50, "novanta": 90, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4,
+           "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+_N = r"(\d+(?:[.,]\d+)?|" + "|".join(sorted(_NUMERI, key=len, reverse=True)) + r")"
+_MIN = r"(?:minuti|minuto|minutes|minute|mins|min)\b\.?"
+_SEC = r"(?:secondi|secondo|seconds|second|secs|sec|s)\b\.?"
+
+
+def _numero(s: str) -> float:
+    s = s.lower()
+    return float(_NUMERI[s]) if s in _NUMERI else float(s.replace(",", "."))
+
+
+def _durata_nel_messaggio(testo: str) -> int:
+    """Durata chiesta nel messaggio dell'utente, in secondi (0 se non c'è): «2 minuti e 30 secondi», «2 min 30»,
+    «2m30s», «da 2:30», «2:30 minuti», «un minuto e mezzo», «mezzo minuto», «90 secondi», «2,5 minuti»."""
+    t = " ".join((testo or "").lower().split())
+    totale = 0.0
+    m = re.search(r"\b(\d+)m(?:(\d{1,2})s)?\b", t)                                   # 2m30s, 3m
+    if m:
+        totale = int(m.group(1)) * 60 + int(m.group(2) or 0)
+    if not totale:                                                                     # da 2:30, 2:30 minuti
+        for m in re.finditer(r"\b(\d{1,2}):([0-5]\d)\b", t):
+            prima, dopo = t[max(0, m.start() - 14):m.start()], t[m.end():m.end() + 6]
+            if re.search(r"(?:\bda|\bdi|durata|lung[aoh]\w*|\bdura|circa|long)\s*$", prima) or dopo.strip().startswith("min"):
+                totale = int(m.group(1)) * 60 + int(m.group(2))
+                break
+    if not totale:
+        m = re.search(rf"\b{_N}\s*{_MIN}(?:\s*(?:e|and|,)?\s*(?:(mezzo|half)\b|{_N}\s*{_SEC}|"
+                      rf"(\d{{1,2}})(?=\s*(?:$|[,.;:!?)]))))?", t)
+        if m:
+            totale = _numero(m.group(1)) * 60 + (30 if m.group(2) else 0)
+            if m.group(3):
+                totale += _numero(m.group(3))
+            elif m.group(4):
+                totale += int(m.group(4))
+    if not totale and re.search(r"\bmezzo minuto\b|\bhalf a minute\b", t):
+        totale = 30
+    if not totale:
+        m = re.search(rf"\b{_N}\s*{_SEC}", t)
+        if m:
+            totale = _numero(m.group(1))
+    return int(round(totale)) if 5 <= totale <= 7200 else 0
+
+
+def _durata_dal_testo(testo: str) -> int:
+    """Durata stimata dalle righe cantate (circa 4 righe ogni 15 s), a decine di secondi; 0 per i brani strumentali."""
+    if not testo or testo == "[Instrumental]":
+        return 0
+    righe = [r for r in testo.splitlines() if r.strip() and not re.fullmatch(r"\s*[\[(].*[\])]\s*", r)]
+    return max(30, int(round(len(righe) * 3.75 / 10.0)) * 10) if righe else 0
 
 
 def _pulisci_testo(lyrics: str) -> str:
@@ -526,8 +590,8 @@ class Tools:
             description="Durata in secondi quando il modello della chat non la indica.",
         )
         max_duration: int = Field(title="🕒 Durata massima", 
-            default=180,
-            description="Durata massima in secondi: le richieste più lunghe vengono accorciate.",
+            default=600,
+            description="Durata massima in secondi: le richieste più lunghe vengono accorciate. 600 = il massimo di ace-server e di ACE-Music (audio.cpp).",
         )
         mp3_bitrate: int = Field(title="💾 Bitrate dell'MP3", 
             default=128,
@@ -543,7 +607,31 @@ class Tools:
         )
         timeout: int = Field(title="⏳ Tempo massimo", 
             default=1800,
-            description="Tempo massimo in secondi per una generazione; oltre, il job viene annullato.",
+            description="Tempo massimo in secondi per una generazione; oltre, il job viene annullato. È il minimo: vale il più alto fra questo e margine_tempo × la stima.",
+        )
+        margine_tempo: float = Field(title="⏳ Margine sulla stima", 
+            default=1.5,
+            description="Il tempo massimo di una generazione è almeno questo multiplo della stima (0 = solo la valvola timeout).",
+        )
+        llama_swap_url: str = Field(title="🔌 Indirizzo di llama-swap", 
+            default="http://10.0.0.30:8080",
+            description="Indirizzo di llama-swap, come lo vede il container di Open WebUI (senza /v1): serve alla variante ace-music.",
+        )
+        llama_swap_api_key: str = Field(title="🔑 Chiave di llama-swap", 
+            default="",
+            description="Chiave API di llama-swap. Vuoto = quella della connessione OpenAI di Open WebUI che ha lo stesso indirizzo.",
+        )
+        modello_ace_music: str = Field(title="🎤 Voce di ACE-Music", 
+            default="audio-ace-music",
+            description="Voce di llama-swap con audiocpp_server e ACE-Music V1 Flash (id «ace-music»), per la variante ace-music.",
+        )
+        ace_music_secondi: float = Field(title="🧮 Stima: ACE-Music, secondi di calcolo per secondo", 
+            default=19.6,
+            description="Stima della variante ace-music: secondi di calcolo per secondo di canzone, parte fissa, prima di × correzione_stima (20 s di canzone in 135 s su questo server).",
+        )
+        ace_music_crescita: float = Field(title="🧮 Stima: ACE-Music, crescita con la durata", 
+            default=0.155,
+            description="Quanto cresce il costo per secondo a ogni secondo di durata: stima = durata × (secondi + crescita × durata) × correzione_stima.",
         )
         http_timeout: int = Field(title="⏳ Tempo massimo di una richiesta", 
             default=30,
@@ -602,16 +690,17 @@ class Tools:
         timesignature: str = "",
         __event_emitter__=None,
         __user__=None,
+        __messages__=None,
     ):
-        """Compose a real song (music + sung vocals) with ACE-Step and show it in an audio player. Write the full lyrics and the style yourself first; always give bpm, keyscale and timesignature (composition is faster). About 1 min per 60 s of music: call once, if it fails report the error without retrying, then answer in one short sentence (no lyrics, no links).
+        """Compose a song (music + sung vocals) and play it in the chat. Write the full lyrics and the style yourself; always give bpm, keyscale and timesignature (faster). Call once; on error report it without retrying; then answer in one short sentence (no lyrics, no links).
 
         :param caption: Style in English, 1-2 sentences: genre, instruments, mood, tempo, voice. No lyrics here.
         :param lyrics: Full lyrics in the sung language; each section starts with a tag line such as [Verse 1], [Chorus], [Bridge]; short lines, a blank line between sections; about 4 lines per 15 s. Instrumental: "[Instrumental]".
         :param language: Sung language: it, en, fr, es, de or cs.
-        :param duration: Seconds, 10-180 (0 = 60).
+        :param duration: Seconds, 10-600: the length the user asked for.
         :param bpm: Beats per minute, 30-300.
         :param title: Short title.
-        :param variante: Leave empty unless the user asks for speed or quality. Fastest to best (seconds per 60 s): "lampo" 30, "bozza" 35, "veloce" 45, "veloce-plus" 50, "alta" 55, "alta-plus" 65, "finale" 70, "massima" 100.
+        :param variante: Only if the user asks for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima; "ace-music" (another model) only if named.
         :param keyscale: E.g. "C major", "F# minor".
         :param timesignature: Beats per bar: "2", "3", "4" or "6".
         """
@@ -643,8 +732,14 @@ class Tools:
             except (TypeError, ValueError):
                 durata = 0
             massimo = max(10, int(v.max_duration))
-            if durata <= 0:
-                durata = int(v.default_duration)
+            # la durata scritta dall'utente vince; senza durata, stima dal testo, poi il predefinito
+            nel_messaggio = _durata_nel_messaggio(_ultimo_messaggio(__messages__))
+            if nel_messaggio:
+                durata = nel_messaggio
+            elif durata <= 0:
+                durata = _durata_dal_testo(testo) or int(v.default_duration)
+            nota_durata = (f"Chiesti {_mmss(durata)} minuti, ma i modelli arrivano al massimo a {_mmss(massimo)}: "
+                           "canzone accorciata. Dillo all'utente." if durata > massimo else "")
             durata = max(10, min(durata, massimo))
 
             try:
@@ -657,6 +752,11 @@ class Tools:
             # Preferenze dell'utente (UserValves, menu a tendina)
             utente = _chiave_opzione(_valvola_utente(__user__, "variante"))
             scelta = _variante(variante) or _variante(utente) or _variante(v.variante_predefinita) or "veloce"
+            if scelta in _ACPP:
+                risultato = await self._canzone_acpp(stile, testo, lingua, durata, titolo, stato)
+                if nota_durata and isinstance(risultato, tuple) and isinstance(risultato[-1], dict):
+                    risultato[-1]["nota_durata"] = nota_durata
+                return risultato
             scelta, adapter, nota_stile = self._stile_lora(__user__, scelta)
             file_dit, passi, shift, _, descrizione = _VARIANTI[scelta]
             senza_lm = scelta in _SENZA_LM
@@ -825,6 +925,7 @@ class Tools:
                 "passi_sintesi": int(passi),
                 **({"stile_lora": adapter[0]} if adapter else {}),
                 **({"nota_stile": nota_stile + ". Dillo all'utente."} if nota_stile else {}),
+                **({"nota_durata": nota_durata} if nota_durata else {}),
             }
             return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
 
@@ -843,7 +944,7 @@ class Tools:
             "istruzioni": "Riferisci questo messaggio all'utente in italiano e non richiamare lo strumento da solo.",
         }
 
-    async def rifai_canzone(
+    async def _rifai_canzone(
         self,
         mode: str = "remix",
         caption: str = "",
@@ -862,7 +963,7 @@ class Tools:
         """Rework a song of the conversation (the latest song made here, or an attached audio file). Modes: "remix" = same song in a new style; "add" = add one instrument part; "extract" = keep only one part (e.g. vocals); "complete" = build a full arrangement around an isolated part. Takes 2-10 minutes: call once, then answer in one short sentence.
 
         :param mode: "remix", "add", "extract" or "complete".
-        :param caption: New style in English (remix, add, complete), like genera_canzone's caption.
+        :param caption: New style in English (remix, add, complete): genre, instruments, mood, tempo, voice.
         :param track: add/extract/complete: vocals, backing_vocals, drums, bass, guitar, keyboard, percussion, strings, synth, fx, brass or woodwinds; complete may join several with " | ".
         :param lyrics: Remix of a sung song: the song's lyrics (copy them from the conversation); empty for instrumentals.
         :param audio_url: An audio file "url" from the conversation; empty = the latest song.
@@ -906,6 +1007,9 @@ class Tools:
 
             if task == "cover":
                 scelta = _variante(variante) or _variante(v.variante_rifai) or "veloce"
+                if scelta in _ACPP:  # remix e cover solo con ACE-Step
+                    scelta = _variante(v.variante_rifai) or "veloce"
+                    scelta = "veloce" if scelta in _ACPP else scelta
             else:
                 scelta = _variante(variante) if _FAMIGLIA.get(_variante(variante), "").endswith("base") else ""
                 scelta = scelta or (_variante(v.variante_base) if _FAMIGLIA.get(_variante(v.variante_base), "").endswith("base") else "") or "base"
@@ -944,7 +1048,7 @@ class Tools:
                 inizio = time.monotonic()
                 cosa = verbo + (f" ({richiesta['track']})" if tracce else "")
                 await stato(f"Canzone, {cosa} · variante {scelta} ({descrizione}) · {provenienza}" + (f" · {nota_stile}" if nota_stile else ""))
-                scadenza = inizio + max(30, int(v.timeout))
+                scadenza = self._scadenza(inizio, stima)
                 tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(5, int(v.http_timeout)))
                 async with aiohttp.ClientSession(timeout=tempi) as sessione:
                     await self._controlla_modelli(sessione, "", file_dit, adapter[1] if adapter else "")
@@ -1116,8 +1220,8 @@ class Tools:
         e dura 0: si fa solo la sintesi.
         """
         v = self.valves
-        scadenza = inizio + max(30, int(v.timeout))
         stima_lm, stima_synth = stime
+        scadenza = self._scadenza(inizio, stima_lm + stima_synth)
         tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(5, int(v.http_timeout)))
 
         async with aiohttp.ClientSession(timeout=tempi) as sessione:
@@ -1260,6 +1364,154 @@ class Tools:
             await self._chiedi(sessione, "POST", "/job", parametri={"id": id_job, "cancel": "1"}, lettura=5)
         except Exception:
             pass
+
+    async def _chiave_da_open_webui(self, base: str) -> str:
+        """Chiave della connessione OpenAI di Open WebUI che punta allo stesso llama-swap (come nello strumento Sounds)."""
+        try:
+            from open_webui.models.config import Config
+
+            valori = await Config.get_many("openai.api_base_urls", "openai.api_keys")
+            for indirizzo, chiave in zip(valori.get("openai.api_base_urls") or [], valori.get("openai.api_keys") or []):
+                if re.sub(r"/v1$", "", str(indirizzo).strip().rstrip("/")) == base:
+                    return str(chiave or "")
+        except Exception:
+            pass
+        return ""
+
+    async def _canzone_acpp(self, stile, testo, lingua, durata, titolo, stato):
+        """una canzone con ACE-Music V1 Flash (audiocpp_server attraverso llama-swap). Risposta sincrona: la riga
+        di stato mostra tempo trascorso e stima; tempo scaduto o "Stop" fanno chiudere il processo a llama-swap."""
+        v = self.valves
+        modello = str(v.modello_ace_music or "audio-ace-music").strip()
+        base = re.sub(r"/v1$", "", str(v.llama_swap_url or "").strip().rstrip("/"))
+        radice = f"{base}/upstream/{modello}"
+        chiave = str(v.llama_swap_api_key or "").strip() or await self._chiave_da_open_webui(base)
+        intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
+        strumentale = not testo or testo == "[Instrumental]"
+        opzioni = {"duration_sec": float(durata), "seed": int.from_bytes(os.urandom(4), "little")}
+        if not strumentale:
+            opzioni["lyrics"] = testo
+            if lingua and lingua != "unknown":
+                opzioni["language"] = lingua
+        corpo = {"model": "ace-music", "request": {"text": stile, "options": opzioni}}
+        stima = ((max(0.0, float(v.ace_music_secondi)) + max(0.0, float(v.ace_music_crescita)) * durata) * durata
+                 * max(0.0, float(v.correzione_stima)))
+        if _CODA.locked():
+            await stato("Canzone in coda: un'altra generazione è in corso, attendo che finisca…")
+        try:
+            await asyncio.wait_for(_CODA.acquire(), timeout=max(30, int(v.timeout)))
+        except asyncio.TimeoutError:
+            raise ErroreMusica("Un'altra generazione occupa il server da troppo tempo: riprova più tardi.") from None
+        try:
+            inizio = time.monotonic()
+            scadenza = self._scadenza(inizio, stima, 60)
+            ogni = max(2.0, float(v.status_interval))
+            tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.http_timeout)))
+            async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione:
+                async def richiedi(metodo, percorso, dati=None, lettura=None):
+                    try:
+                        async with sessione.request(metodo, radice + percorso, json=dati,
+                                                    timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=lettura)) as r:
+                            grezzo = await r.read()
+                            if r.status >= 400:
+                                raise ErroreMusica(f"ACE-Music ({modello}): HTTP {r.status} {grezzo[:200].decode('utf-8', 'replace')}")
+                    except (aiohttp.ClientError, asyncio.TimeoutError) as errore:
+                        raise ErroreMusica(f"llama-swap non raggiungibile per {modello} ({type(errore).__name__})") from None
+                    return await asyncio.to_thread(json.loads, grezzo) if len(grezzo) > 1_000_000 else json.loads(grezzo or b"{}")
+
+                await stato("Variante: ace-music (ACE-Music V1 Flash) · avvio di audio.cpp")
+                await richiedi("GET", "/health", lettura=600)
+                fine_avvio = time.monotonic()
+                compito = asyncio.ensure_future(richiedi("POST", "/v1/tasks/run", corpo, lettura=max(120, int(scadenza - time.monotonic()) + 30)))
+                try:
+                    while True:
+                        finiti, _ = await asyncio.wait({compito}, timeout=ogni)
+                        if compito in finiti:
+                            risposta = compito.result()
+                            break
+                        adesso = time.monotonic()
+                        if adesso >= scadenza:
+                            raise ErroreMusica(f"La generazione ha superato il tempo massimo di {_mmss(scadenza - inizio)} min.")
+                        nota = f" (stima ≈ {_mmss(max(stima, adesso - fine_avvio))} min)" if stima > 0 else ""
+                        await stato(f"Canzone con ACE-Music · {_mmss(adesso - inizio)} min trascorsi{nota}")
+                except (ErroreMusica, asyncio.CancelledError) as errore:
+                    compito.cancel()
+
+                    async def chiudi():
+                        async with sessione.post(f"{base}/api/models/unload/{modello}", timeout=aiohttp.ClientTimeout(total=20)) as r:
+                            await r.read()
+                    try:
+                        await asyncio.shield(chiudi())
+                    except Exception:
+                        pass
+                    if isinstance(errore, ErroreMusica):
+                        raise ErroreMusica(f"{errore} Ho fatto chiudere audio.cpp a llama-swap.") from None
+                    raise
+            fine = time.monotonic()
+        finally:
+            _CODA.release()
+
+        wav = b""
+        risultato = risposta.get("result") if isinstance(risposta, dict) and isinstance(risposta.get("result"), dict) else {}
+        for d in (risultato, risposta if isinstance(risposta, dict) else {}):
+            for k in ("audio", "audio_base64", "wav", "audio_data"):
+                if isinstance(d.get(k), str):
+                    dati = d[k].split(",", 1)[-1] if d[k].startswith("data:") else d[k]
+                    try:
+                        dati = base64.b64decode(dati, validate=False)
+                    except ValueError:
+                        continue
+                    if dati[:4] == b"RIFF":
+                        wav = dati
+                        break
+            if wav:
+                break
+        if not wav:
+            chiavi = sorted(risposta)[:8] if isinstance(risposta, dict) else type(risposta).__name__
+            raise ErroreMusica(f"audio.cpp ha finito ma non trovo l'audio nella risposta (chiavi: {chiavi}).")
+        await stato("Canzone con ACE-Music · conversione in MP3")
+        mp3 = await self._mp3_da_wav(wav, int(v.mp3_bitrate))
+        trascorso = time.monotonic() - inizio
+        meta = [f"{_mmss(durata)} min"] + ([] if strumentale else [f"lingua {lingua}"])
+        piede = (f"Generata con ACE-Music V1 Flash (audio.cpp) in {_mmss(trascorso)} min: avvio "
+                 f"{_mmss(fine_avvio - inizio)}, generazione {_mmss(fine - fine_avvio)}, seed {opzioni['seed']}.")
+        pagina = _pagina_html(titolo=titolo, meta=" · ".join(meta), stile=stile,
+                              testo="Brano strumentale, senza testo." if strumentale else testo, piede=piede, mp3=mp3)
+        await stato(f"Canzone pronta in {_mmss(trascorso)} min · ACE-Music V1 Flash", finito=True)
+        contesto = {
+            "stato": "ok",
+            "messaggio": ("Canzone generata. Il player audio con il pulsante di download è già visibile all'utente "
+                          "sopra questa risposta. Rispondi con una frase breve: non ripetere il testo e non creare link."),
+            "titolo": titolo, "durata_secondi": round(durata), "lingua": None if strumentale else lingua,
+            "tempo_di_generazione_secondi": round(trascorso), "variante": "ace-music",
+        }
+        return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
+
+    async def _mp3_da_wav(self, wav: bytes, kbps: int) -> bytes:
+        """WAV -> MP3 con ffmpeg (c'è nell'immagine di Open WebUI), su file temporanei."""
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            raise ErroreMusica("ffmpeg non è installato nel container di Open WebUI: non posso convertire il WAV.")
+        with tempfile.TemporaryDirectory(prefix="musica-acpp-") as cartella:
+            ingresso, uscita = os.path.join(cartella, "in.wav"), os.path.join(cartella, "out.mp3")
+            await asyncio.to_thread(lambda: open(ingresso, "wb").write(wav))
+            processo = await asyncio.create_subprocess_exec(
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", ingresso,
+                "-vn", "-codec:a", "libmp3lame", "-b:a", f"{max(64, int(kbps))}k", uscita,
+                stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+            _, errori = await asyncio.wait_for(processo.communicate(), timeout=300)
+            if processo.returncode != 0:
+                raise ErroreMusica(f"Conversione in MP3 non riuscita: {errori.decode('utf-8', 'replace')[:200]}")
+            return await asyncio.to_thread(lambda: open(uscita, "rb").read())
+
+    def _scadenza(self, inizio: float, stima: float, minimo: int = 30) -> float:
+        """fine del tempo concesso, il più alto fra la valvola timeout e margine_tempo × stima."""
+        v = self.valves
+        try:
+            dinamico = max(0.0, float(v.margine_tempo)) * max(0.0, float(stima))
+        except (TypeError, ValueError):
+            dinamico = 0.0
+        return inizio + max(minimo, int(v.timeout), dinamico)
 
     async def _attendi(self, sessione, id_job: str, fase: str, stima: float, inizio: float, scadenza: float, stato):
         """Aspetta la fine del job aggiornando la riga di stato nella chat."""

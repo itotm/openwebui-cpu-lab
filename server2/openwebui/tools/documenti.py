@@ -1,8 +1,9 @@
 """
 title: 📄 Documents
 description: Creates documents (PDF, DOCX, ODT, HTML, Markdown, PPTX), spreadsheets (XLSX, ODS, CSV), charts and diagrams (Mermaid, Graphviz) in the strumenti container, with a download panel in the chat.
-version: 0.1.0
+version: 0.2.0
 """
+
 
 # Strumento di Open WebUI 0.13.5 (chiamata degli strumenti "Native").
 #

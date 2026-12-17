@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Text-to-speech for Open WebUI: one OpenAI-compatible endpoint for Kokoro, Kitten, Canora and Piper voices.
+"""Text-to-speech for Open WebUI: one OpenAI-compatible endpoint for Kokoro, Kitten, Reverb, Libra, Canora and Piper voices.
   GET  /v1/audio/models   -> {"models": [{"id": "voci"}]}
   GET  /v1/audio/voices   -> {"voices": [{"id", "name"}]}  (Open WebUI asks without a key)
   POST /v1/audio/speech   -> audio/wav; {"input", "voice", "speed"?}; "model" ignored
-Kokoro and Kitten go to a child audiocpp_server (127.0.0.1:8087, audiocpp.json); Canora (torch) and Piper (onnx) run
+Kokoro, Kitten, Reverb and Libra go to a child audiocpp_server (127.0.0.1:8087, audiocpp.json); Canora (torch) and Piper (onnx) run
 in this process, loaded at the first request and unloaded after 15 minutes without work. Runs in the ai container with
 ~/venv-tts, started by supervisord. One synthesis at a time."""
 import argparse, ctypes, gc, signal, importlib, importlib.util, io, json, os, subprocess, sys, threading, time, types, urllib.request, wave
@@ -35,6 +35,17 @@ VOCI = {
     "piper-paola": ("Piper · Paola", "piper", "paola/medium/it_IT-paola-medium.onnx"),
     "piper-serena": ("Piper · Serena", "piper", "serena/medium/it_IT-serena-medium.onnx"),
     "piper-riccardo": ("Piper · Riccardo (low quality)", "piper", "riccardo/x_low/it_IT-riccardo-x_low.onnx"),
+    "reverb-it_male_standard": ("Reverb · Italian male (standard)", "reverb", "it_male_standard"),
+    "reverb-it_male_expressive": ("Reverb · Italian male (expressive)", "reverb", "it_male_expressive"),
+    "reverb-fr_female-it": ("Reverb · French female (Italian accent)", "reverb", "fr_female_standard"),
+    "libra-nina": ("Libra · Nina", "libra", "nina"),
+    "libra-sofia": ("Libra · Sofia", "libra", "sofia"),
+    "libra-aliya": ("Libra · Aliya", "libra", "aliya"),
+    "libra-maya": ("Libra · Maya", "libra", "maya"),
+    "libra-omar": ("Libra · Omar", "libra", "omar"),
+    "libra-jon": ("Libra · Jon", "libra", "jon"),
+    "libra-bob": ("Libra · Bob", "libra", "bob"),
+    "libra-sam": ("Libra · Sam", "libra", "sam"),
 }
 # nomi vecchi (Kokoro-FastAPI) accettati per le impostazioni già salvate
 ALIAS = {"if_sara": "kokoro-if_sara", "im_nicola": "kokoro-im_nicola"}
@@ -113,7 +124,7 @@ def sintesi(voce_id, testo, velocita):
     with blocco:
         ultimo_uso[0] = time.time()
         try:
-            if motore in ("kokoro", "kitten"):
+            if motore in ("kokoro", "kitten", "reverb", "libra"):
                 return audiocpp(motore, voce, testo, velocita)
             if motore == "canora":
                 return canora(testo, velocita)

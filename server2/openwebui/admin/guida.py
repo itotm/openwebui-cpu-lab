@@ -48,11 +48,11 @@ def quant(voce):
 # ---------------------------------------------------------------- guida ai modelli
 CHAT = [  # id, quando usarlo, legge immagini, contesto
     ("gemma-4-26b-a4b", "**Predefinito.** Gemma 4 26B-A4B (Google): uso generale, scrittura, analisi, domande di tutti i giorni; ragiona (selettore); **legge le immagini**", "sì", "32k"),
-    ("qwen4-35b-a3b", "Qwen4 35B-A3B (Qwen): codice, agenti, analisi e testi lunghi; ragiona (selettore); **legge le immagini**", "sì", "32k"),
-    ("qwen4-35b-a3b-gsq", "Lo stesso Qwen4 più compresso (GSQ, 3 bit): più rapido e leggero, un po' meno accurato; ragiona (selettore); **legge le immagini**", "sì", "32k"),
-    ("qwen3.6-35b-a3b", "Il più accurato: codice, analisi, strumenti; ragiona a lungo, senza tetto di serie (minuti)", "sì", "32k"),
+    ("qwen4-35b-a3b", "Qwen4 35B-A3B (Qwen) nella versione Swift, motore Janas: codice, analisi, strumenti, traduzioni e testi lunghi; ragiona meno degli altri (selettore, parte da Medium); solo testo", "no", "32k"),
+    ("qwen3.6-35b-a3b-janas", "Il più accurato: codice, analisi, strumenti; motore Janas con la correzione delle lingue; ragiona (selettore, parte da High); solo testo (per le immagini 💎 Gemma 4)", "no", "32k"),
     ("inkling-2-mini", "Inkling 2 Mini (Thinking Machines): codice e agenti; ragiona (tetto ~1500 token); **legge le immagini**; italiano meno curato; più lento", "sì", "32k"),
     ("hy-mt3-30b-a3b", "**Traduzioni** (Tencent, 102 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "8k"),
+    ("medgemma-2-26b-a4b", "**Medicina** (Google): salute, farmaci, esami, referti e immagini mediche (radiografie, dermatologia); ragiona (selettore, parte da Medium). Non sostituisce il medico", "sì", "32k"),
     ("qwen3.6-35b-a3b-abliterated", "Nessun rifiuto: immagini esplicite e argomenti delicati; ragiona", "sì", "32k"),
     ("qwen3.6-35b-a3b-documenti", "Documenti lunghi, fino a circa 100 pagine: leggerli richiede minuti", "sì", "128k"),
 ]
@@ -66,41 +66,47 @@ def velocita(mid):
         return "? (da misurare a PC fermo)"
     if mid.startswith(("inkling", "nemotron", "flint", "lfm", "hy-mt", "qwen4")):
         return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt3-30b-a3b": "20"}.get(mid, "?"))
+    if mid == "qwen3.6-35b-a3b-janas":
+        return v.v("qwen3.6-35b-a3b-janas", "?")
+    if mid.startswith("medgemma"):
+        return v.v(mid, "15")
     if mid.endswith("abliterated"):
         return v.v("qwen3.6-35b-a3b-abliterated", "18")
     return v.v("qwen3.6-35b-a3b", "18")
 
 IMMAGINI = {  # id -> per cosa
     "img-flux2-klein-4b": "**Uso di tutti i giorni e modifiche** (predefinito)",
-    "img-flux2-klein-4b-tae": "Come sopra, decodifica rapida",
     "img-mage-flow-turbo": "Scritte, prompt seguito alla lettera",
     "img-realvisxl-v5-lightning": "Foto realistica rapida (censura leggera), sempre 768×768",
-    "img-realvisxl-v5-lightning-tae": "Come sopra, decodifica rapida",
     "img-minimax-h3-image": "Immagini e modifiche con fino a 16 riferimenti (licenza che esclude l'UE)",
     "img-z-image-turbo": "Foto realistica di qualità",
-    "img-z-image-turbo-tae": "Come sopra, decodifica rapida",
     "img-qwen-image-2.1-turbo": "La qualità migliore, scritte, sfondo trasparente (non commerciale)",
-    "img-qwen-image-2.1-turbo-tae": "Come sopra, decodifica rapida",
     "img-flux2-klein-9b": "Rende come Z-Image (non commerciale)",
-    "img-flux2-klein-9b-tae": "Come sopra, decodifica rapida",
     "img-anima-turbo": "Illustrazioni anime (non commerciale)",
     "img-iris-3b-turbo": "Sempre 1024×1024",
     "img-ernie-image-turbo": "Testi lunghi, poster, fumetti",
     "img-lustify-endgame": "**Esplicito** fotorealistico, rapido, sempre 768×768",
-    "img-lustify-endgame-tae": "Come sopra, decodifica rapida",
     "img-z-image-turbo-nsfw": "Esplicito, segue meglio il prompt",
-    "img-z-image-turbo-nsfw-tae": "Come sopra, decodifica rapida",
     "img-anima-turbo-12b": "**Anime** (consigliato), Anima 1.2b: la base degli stili Anima (non commerciale)",
     "img-one-obsession-anima": "Anime, fine-tune di Anima (non commerciale)",
     "img-wai-illustrious": "Anime su SDXL (WAI v17, molto popolare), sempre 768×768",
+    "img-raehoshi": "Anime su SDXL (Raehoshi, Illustrious 1.1 con colori meno saturi), sempre 768×768",
+    "img-one-obsession": "Anime con un tocco retrò su SDXL, base dello stile Anime anni 90, sempre 768×768",
+    "img-nova-comic": "Fumetto americano a colori su SDXL, sempre 768×768",
+    "img-beyond-reality": "Foto ancora più vere (fine-tune di Z-Image, 10 passi)",
     "img-moss-image": "Scritte e stili diversi (OpenMOSS)",
     "img-ming-image": "Poster, grafica, impaginazione (Ant Group), lento",
-    "img-ideogram-4.6": "Tipografia, loghi e poster, il più nuovo (non commerciale)",
+    "img-ideogram-4.6": "Tipografia, loghi e poster (non commerciale)",
     "img-minimax-h3-2passi": "MiniMax-H3 in 2 passi: rapido, riferimenti",
     "img-qwen-image-2.1-texfix": "Qwen-Image 2.1 con decodifica che corregge le texture",
     "img-zenith": "Persone e ritratti realistici (Z-Image fine-tune)",
     "img-realarchvis": "Architettura e interni, sempre 768×768 (immagini non vendibili)",
+    "img-flux3-klein": "FLUX.3 klein (Black Forest Labs): scritte e modifiche; licenza non commerciale",
+    "img-sdxl-base": "SDXL 1.0 base di Stability AI (2023), con DMD2 a 4 passi: la base di molti stili di pittura, 768×768",
+    "img-dreamshaper-xl": "DreamShaper XL Lightning: SDXL artistico e rapido, 768×768",
+    "img-sd15": "Stable Diffusion 1.5 (2022) con LCM e una seconda passata che ingrandisce: base degli stili più vecchi, 512×512 → 768×768",
 }
+
 
 
 def guida_modelli():
@@ -108,26 +114,29 @@ def guida_modelli():
     r = [f"# 📘 Guida ai modelli di server2", "",
          f"Aggiornata il {OGGI}. Tempi misurati su questo PC (Ryzen 9 9900X3D, 12 core, solo CPU, container `ai` "
          "con 50 GiB al massimo). I nomi sono quelli dei menu di Open WebUI. " + NOTA_TEMPI, "",
+         "Le novità sono in fondo, in **🗓️ Ultime modifiche**.", "",
          "## Scelta rapida", "",
          "- 💎 **Predefinito:** Gemma 4 26B-A4B, per quasi tutto; legge anche le immagini allegate (foto, schermate, "
          "documenti fotografati).",
-         "- 🐉 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (legge le immagini); 🦑 Inkling 2 Mini per un terzo parere (più lento).",
+         "- 🐉 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (solo testo); 💻 Inkling 2 Mini per un terzo parere (più lento).",
          "- ⚡ **Domanda veloce o chiacchiera:** 💎 Gemma 4 con il menu **Reasoning** su **Off**: risponde subito, senza ragionare.",
-         "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High, Max) vale per Gemma 4, Qwen4 e Qwen3.6; Max arriva a circa 32.000 token.",
-         "- 🦉 **Problema difficile** (codice, analisi, calcoli lunghi), se il tempo non conta: Qwen3.6 35B-A3B.",
+         "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High) vale per Gemma 4, Qwen4, Qwen3.6 e MedGemma; High arriva a circa 4.000 token.",
+         "- 🩺 **Salute, farmaci, esami, immagini mediche:** MedGemma 2 26B-A4B (non sostituisce il medico).",
+         "- 🐲 **Problema difficile** (codice, analisi, calcoli lunghi): Qwen3.6 35B-A3B (solo testo).",
          "- 📄 **Documento lungo** (fino a circa 100 pagine): Qwen3.6 35B-A3B documents 128k.",
          "- 🔓 **Contenuti espliciti o argomenti che gli altri rifiutano**, comprese le immagini: Qwen3.6 35B-A3B uncensored.",
-         "- ⭐ **Immagine qualsiasi:** 🏆 Qwen-Image 2.1 (predefinito, il migliore, circa 1 min) o ⭐ FLUX.2 klein 4B (più rapido; modifica anche le foto).",
+         "- ⭐ **Immagine qualsiasi:** 🎨 FLUX.2 klein 9B (predefinito), 🏆 Qwen-Image 2.1 (il migliore, circa 1 min), 🎨 FLUX.3 klein o ⭐ FLUX.2 klein 4B (più rapido; modifica anche le foto). Con **Auto** nel menu e senza modello né stile nel messaggio lo strumento chiede quale usare.",
          "- 📷 **Foto realistica:** RealVisXL (rapida) o Z-Image (migliore).",
          "- 🔤 **Scritte nell'immagine:** Mage-Flow (rapido), 🏆 Qwen-Image 2.1 (migliore), 📰 ERNIE-Image (testi lunghi, poster).",
          "- 🌸 **Anime:** Anima 1.2b (il consigliato, base degli stili), WAI v17 (SDXL, molto popolare), One obsession Anima; manga in bianco e nero con lo stile «Manga in bianco e nero».",
          "- 🖌 **Pittura, acquerello, fumetti, cinema:** gli **stili** (voci con il nome del genere in italiano, per esempio «Pittura a olio», «Acquerello», «Fumetto francese»): stesso modello di base con una LoRA e le sue parole chiave aggiunte da sole. Si possono anche chiedere per nome («stile Acquerello»).",
+         "- 🏺 **Pittura di un'epoca o di un pittore:** gli stili dei gruppi 🏺 Ancient & medieval, 🖼 Renaissance to Romanticism, 🌻 Modern art e 🌏 Asia & world art («stile Van Gogh», «alla Vermeer», «stile ukiyo-e»). Un nome di pittore o un aggettivo comune («medievale», «barocco») vale come stile solo con «stile» o «alla» davanti.",
          "- ✂️ **Togliere lo sfondo** («togli lo sfondo a questa immagine», pochi secondi) e 🔬 **ingrandimento fine** («ingrandisci con più dettagli», x2 con SeedVR2, alcuni minuti): strumento 🪄 **Retouch**, da accendere nel menu «+», sopra Image.",
          "- 📐 **Da immagine a SVG** (loghi, icone, diagrammi, grafici: «trasforma questo logo in SVG», circa 20 s): ancora 🪄 Retouch.",
          "- 🏛 **Architettura e interni:** RealArchvis XL; 🪧 **poster e grafica:** Ming-Image Design; 🔤 **tipografia:** Ideogram 4.6 o MOSS-Image.",
-         "- 🌍 **Traduzione di un testo:** Hy-MT3 30B-A3B translator.",
+         "- 🌍 **Traduzione di un testo:** Hy-MT3 30B translator.",
          "- 🔞 **Immagine esplicita:** LUSTIFY (rapida) o Z-Image NSFW (segue meglio il prompt).",
-         "- 🎵 **Canzone con voce e testo** (anche in italiano): strumento Music, che sa anche rifarla in un altro stile, aggiungere o estrarre una parte.",
+         "- 🎵 **Canzone con voce e testo** (anche in italiano): strumento Music; per rifarla in un altro stile, aggiungere o estrarre una parte, strumento 🎛️ Remix.",
          "- 🔊 **Musica senza voce, loop, effetti, scene sonore:** strumento Sounds.",
          "- 🗣️ **Lettura ad alta voce delle risposte:** icona dell'altoparlante sotto la risposta.",
          "",
@@ -147,24 +156,29 @@ def guida_modelli():
     r += ["",
           "**Quanto ragionano.** I modelli che ragionano scrivono prima un ragionamento (si apre con «Thinking») e poi "
           "la risposta. Su Gemma 4, Qwen4 e Qwen3.6 lo decide il menu **Reasoning** in cima alla chat: **Off** risponde "
-          "subito, **Low** ragiona al massimo ~750 token, **Medium** ~1500 (il valore di serie), **High** ~4000, **Max** "
-          "~32.000 (in pratica senza tetto). Fanno eccezione 🦉 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored, che di serie sono su Max: su "
-          "domande difficili ragionano per minuti. Inkling ha un tetto "
+          "subito, **Low** ragiona al massimo ~1000 token, **Medium** ~2000 (il valore di serie), **High** ~4000. "
+          "Partono da High 🐲 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored: su domande difficili ragionano per qualche minuto. "
+          "Inkling ha un tetto "
           "fisso di ~1500 token. Cambiare livello non ricarica niente; su Off i modelli sbagliano più spesso calcoli e logica.", "",
           "**Strumenti.** Ogni chat parte con le sole **immagini** accese (voce **Image** del menu **+** sotto la "
-          "casella del messaggio, con la scelta del modello di immagini; si spegne con un clic). Subito sopra c'è 🪄 **Retouch** "
-          "(togliere lo sfondo, ingrandire, convertire in SVG), spento di serie. Gli altri sono nel "
-          "sottomenu **Tools** dello stesso menu (🎵 Music, 🔊 Sounds, 📄 Documents, 🌐 Web) e il terminale nella voce "
+          "casella del messaggio, con la scelta del modello di immagini; si spegne con un clic). Subito sopra ci sono 🪄 **Retouch** "
+          "(togliere lo sfondo, ingrandire, convertire in SVG), 📄 **Documents** (PDF, Word, fogli di calcolo, grafici) e 🌐 **Web** "
+          "(ricerche e pagine web), spenti di serie. Gli altri sono nel "
+          "sottomenu **Tools** dello stesso menu (🎵 Music, 🎛️ Remix, 🔊 Sounds; anche Documents e Web) e il terminale nella voce "
           "**Machine** (💻 strumenti): accesi valgono per tutta la chat. La data "
           "di oggi è nel prompt di sistema, l'ora viene aggiunta in fondo a ogni messaggio. La guida, con tutti i "
           "parametri, è nella nota **🧰 Guida agli strumenti**.", "",
           "## 🎨 Immagini", "",
-          "Si scelgono dal menu «Choose image model» nella chat, con il pulsante Image acceso, oppure si chiede al modello "
-          "di chat di usarne uno. Il menu è diviso in gruppi per uso (⭐ Recommended, 📷 Photos, 🎨 Art & painting, 🌸 Anime & "
-          "manga, 🗯 Comics, 🧸 Cartoons & 3D, 🔤 Text, posters, logos, 🕹 Pixel art & icons, ✏️ Edits & references, 🔞 "
-          "Explicit); un modello può stare in più gruppi. Il primo di ogni gruppo, con ✅, è il consigliato; gli altri vanno "
+          "Si scelgono dal menu «Choose image model» nella chat, con il pulsante Image acceso, oppure si nominano nel "
+          "messaggio («con FLUX.3», «con anima turbo»). La voce scelta nel menu vince su tutto: per far scegliere lo strumento "
+          "si mette **Auto**; allora, se il messaggio non nomina né un modello né uno stile, o se il nome vale per più modelli "
+          "(«con flux»), lo strumento chiede quale usare in una scheda (senza risposta in 4 minuti non fa l'immagine). "
+          "Il menu è diviso in gruppi per uso (⭐ Recommended, 🧱 Base models, 📷 Photos, 🎨 Art & painting, 🏺 Ancient & "
+          "medieval, 🖼 Renaissance to Romanticism, 🌻 Modern art, 🌏 Asia & world art, 🧪 Unusual styles, 🌸 Anime & "
+          "manga, 🗯 Comics, 🧸 Cartoons & 3D, 🔤 Text, posters, logos, 🕹 Pixel art & icons, ✏️ Edits & references, 🔓 "
+          "Unlocked); un modello può stare in più gruppi (⧉). Il primo di ogni gruppo, con ✅, è il consigliato; gli altri vanno "
           "dal più rapido al più lento. Ogni nome dice a cosa serve e, in grigio, il tempo per un'immagine a 768 px con il "
-          "modello già caricato («?» = non ancora misurato qui). Predefinito: 🏆 **Qwen-Image 2.1**. Le voci 🖌 sono gli "
+          "modello già caricato («?» = non ancora misurato qui). Predefinito: 🎨 **FLUX.2 klein 9B**. Le voci 🖌 sono gli "
           "**stili**: un modello di base con una LoRA, che lo strumento aggiunge da solo con le sue parole chiave in testa "
           "al prompt. Uno stile si può anche chiedere per nome («stile Acquerello») o descrivere («alla Corto Maltese»: il modello di chat sceglie Fumetto alla Pratt), o scegliere una volta per tutte in "
           "**Chat Controls → Valves → 🎨 Images → 🖌 Stile**: se il modello scelto è della stessa famiglia (per esempio "
@@ -185,9 +199,10 @@ def guida_modelli():
     r += ["",
           "**Proporzioni e dimensione.** Basta scriverle nella richiesta («verticale 9:16», «orizzontale», «grande»), "
           "oppure sceglierle una volta per tutte in **Chat Controls → Valves → 🎨 Images → 📐 Formato / 📏 Dimensione**. "
-          "Le richieste in chat vincono sui menu; le modifiche tengono le proporzioni dell'immagine di partenza.", "",
+          "Le richieste in chat vincono sui menu; senza niente le immagini nuove sono 4:3 (Pixel art 1:1); le modifiche "
+          "tengono le proporzioni dell'immagine di partenza.", "",
           "**Modifiche.** Basta allegare l'immagine e chiedere la modifica: lo strumento usa ⭐ klein 4B (o 🪄 Mage-Flow "
-          "Edit, 🧩 MiniMax-H3-Image se scelti). **Ingrandimento:** «ingrandisci questa immagine» (x4, senza ridisegnarla, "
+          "Edit, 🧩 MiniMax-H3-Image se scelti); se nel menu c'è un modello che non sa modificare, chiede quale usare. **Ingrandimento:** «ingrandisci questa immagine» (x4, senza ridisegnarla, "
           "pochi secondi) oppure «ingrandisci con più dettagli» (🔬 x2 con SeedVR2 3B, che ridisegna pelle, capelli e "
           "trame: alcuni minuti; le immagini oltre circa 775×775 vengono prima ridotte). **Sfondo:** «togli lo sfondo» "
           "(✂️ BiRefNet, pochi secondi): PNG trasparente con il solo soggetto. **SVG:** «trasforma in SVG» (📐 Unlimited-SVG di "
@@ -225,9 +240,9 @@ def guida_modelli():
     for cosa, mod, chiave, pos, note in [
             ("Musica strumentale, loop esatti", "🎹 ⭐ **Stable Audio 3 small** (predefinito)", "suoni-small-30s", "7 s per 30 s", "rapidissimo, 44,1 kHz stereo, fino a 120 s"),
             ("Musica strumentale, loop esatti", "🎹 Stable Audio 3 medium", "suoni-medium-30s", "30 s per 30 s", "più ricco e vario, fino a 120 s"),
-            ("Musica strumentale", "🎷 Magenta RealTime 2", "suoni-magenta-20s", "1:10 per 20 s", "48 kHz stereo, groove e strumenti acustici; niente loop esatti"),
+            ("Musica strumentale", "🎷 Magenta RealTime 3", "suoni-magenta3-20s", "1:15 per 20 s", "48 kHz stereo, groove e strumenti acustici; niente loop esatti"),
             ("Effetti e ambienti", "💥 ⭐ **Stable Audio 3 small sfx** (predefinito)", "suoni-effetto-5s", "3 s per 5 s", "rapido, fino a 120 s"),
-            ("Effetti e ambienti", "💥 MOSS-SoundEffect v2", "suoni-moss-5s", "8 min per effetto", "più precisi, 48 kHz mono, fino a 30 s; lento"),
+            ("Effetti e ambienti", "💥 MOSS-SoundEffect v2 (media, 25 passi)", "suoni-moss-5s", "8 min per effetto", "più precisi, 48 kHz mono, fino a 30 s; tre livelli: «moss» 10 passi (~1 min 30 s), «moss media» 25, «moss alta» 50 (~7 min)"),
             ("Scena sonora", "🎬 MiDashengLM-Gen", "suoni-scena-10s", "1 min per 10 s", "frase parlata **in inglese**, musica, effetti e ambiente; 16 kHz mono")]:
         r.append(f"| {cosa} | {mod} | ~{v.v(chiave, pos)} | {note} |")
     r += ["",
@@ -240,7 +255,8 @@ def guida_modelli():
           "predefinita Kokoro *if_sara* (italiano). Si cambia in **Settings → Audio**.",
           "- **Dettatura:** microfono nella casella del messaggio, trascrizione con Whisper small dentro Open WebUI.", "",
           "## 🔗 Dove si apre", "",
-          "- Da questo PC: http://127.0.0.1:3000", ""]
+          "- Da questo PC: http://127.0.0.1:3000", "",
+          ]
     return "\n".join(r)
 
 
@@ -261,11 +277,16 @@ STRUMENTI = [
      ["«Fai una canzone pop italiana su una mattina in città, voce femminile, chitarra acustica»",
       "«…variante bozza» per sentire prima un'idea, «…variante massima» per la versione da tenere",
       "dando il testo: «usa questo testo: [Verse] … [Chorus] …»",
-      "dopo una canzone, o allegando un MP3: «rifalla in versione jazz» (rifai_canzone remix, variante veloce, 2-4 min)",
+      "per rifare una canzone accendere anche 🎛️ Remix (sotto)"]),
+    ("remix_acestep", "🎛️ Remix", "Rifà una canzone della conversazione o un file audio allegato con ACE-Step: remix in un "
+     "altro stile, aggiunta o estrazione di una parte, arrangiamento intorno a una parte isolata. Separato da Music per "
+     "risparmiare contesto (circa 330 token): si accende dal sottomenu **Tools** solo quando serve, anche senza Music. "
+     "Ha le stesse impostazioni di Music, ma sono sue (i tuoi menu di Music non valgono qui).",
+     ["dopo una canzone, o allegando un MP3: «rifalla in versione jazz» (rifai_canzone remix, variante veloce, 2-4 min)",
       "«aggiungi la batteria», «tieni solo la voce», «costruisci un arrangiamento intorno a questa voce» (rifai_canzone "
       "add / extract / complete, con la DiT base a 50 passi: più lento)"]),
     ("suoni_stable_audio", "🔊 Sounds", "Musica strumentale, loop esatti, effetti sonori e scene sonore, senza voce "
-     "cantata: Stable Audio 3 small e medium, Magenta RealTime 2, MOSS-SoundEffect v2 e MiDashengLM-Gen.",
+     "cantata: Stable Audio 3 small e medium, Magenta RealTime 3, MOSS-SoundEffect v2 e MiDashengLM-Gen.",
      ["«Una base lo-fi hip hop di 30 secondi con piano elettrico»",
       "«Un loop di batteria di 8 battute a 90 bpm» (loop esatto, ripetibile senza stacco)",
       "«L'effetto di una porta di legno che cigola, con MOSS»",
@@ -287,8 +308,8 @@ STRUMENTI = [
 ALTRO = ["## 💻 Terminal", "",
          "Un computer Linux di prova (container strumenti, Open Terminal) con Python, pandoc, LibreOffice, mermaid e "
          "graphviz, senza internet: il modello ci scrive file ed esegue comandi. Si accende dal menu **+** → **Machine** → "
-         "💻 strumenti. Aggiunge molti strumenti alla "
-         "richiesta: meglio con i modelli a 32k o più. I file stanno sul PC in **~/AI/terminale** (i file da dargli "
+         "💻 strumenti. Aggiunge 7 strumenti alla "
+         "richiesta (circa 1500 token; le ricerche si fanno con i comandi, grep e find): meglio con i modelli a 32k. I file stanno sul PC in **~/AI/terminale** (i file da dargli "
          "vanno in ~/AI/terminale/ingresso).", "",
          "## 📥 Export files (pulsante sotto ogni risposta)", "",
          "Salva i blocchi della risposta come file: diagrammi Mermaid e Graphviz in SVG, PNG e sorgente, grafici in "
@@ -331,7 +352,7 @@ def guida_strumenti():
     par = leggi_parametri()
     r = ["# 🧰 Guida agli strumenti", "",
          f"Aggiornata il {OGGI}. **Ogni chat parte con le sole immagini accese** (voce **Image** del menu **+** sotto "
-         "la casella del messaggio, con il menu per scegliere il modello; si spegne con un clic, circa 450 token di "
+         "la casella del messaggio, con il menu per scegliere il modello; si spegne con un clic, circa 400 token di "
          "contesto). 🪄 **Retouch** è nello stesso menu, subito sopra Image. Gli altri strumenti si accendono dal sottomenu **Tools**, il terminale dalla voce "
          "**Machine**, e restano accesi per tutta la chat. Spenti non occupano contesto; accesi, la descrizione di ognuno costa qualche centinaio di "
          "token, quindi conviene accendere solo quelli che servono. Poi basta chiedere: il modello li chiama da solo. "

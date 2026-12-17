@@ -4,9 +4,11 @@
 - The **Images** filter (sito.INTERRUTTORI, global and active, not a toggle): when the Image button of the chat is on
   (features.image_generation, on by default in new chats, see modelli.py) it adds the Images tool to the request
   (body["tool_ids"]).
-- The **Retouch** toggle (first level of the "+" menu, off by default) adds the Retouch tool. The other tools have no
-  filter: they are switched on from the Tools submenu, the terminal from the Machine entry. Filters missing from
-  sito.INTERRUTTORI are deleted from Open WebUI.
+- The **Retouch**, **Lettering**, **Documents** and **Web** toggles (first level of the "+" menu, off by default) add
+  their tool; Lettering also adds a line to the system prompt (sixth field of sito.INTERRUTTORI). Every toggle filter
+  writes its id into __metadata__["interruttori_attivi"], which reaches the tools too: the Images tool rewrites the
+  text in its images when Lettering is on. Music, Remix and Sounds have no filter: they are switched on from the Tools
+  submenu, the terminal from the Machine entry. Filters missing from sito.INTERRUTTORI are deleted from Open WebUI.
 - The **current time** filter (global, always on, invisible): appends the current time at the end of the last user
   message. The date is in the system prompt ({{CURRENT_DATE}}, changes once a day); the time is not, because it would
   change the beginning of the prompt at every message and llama-server would re-read the whole conversation.
@@ -78,9 +80,13 @@ class Filter:
         if not NATIVO:
             self.toggle = True
 
-    async def inlet(self, body: dict) -> dict:
+    async def inlet(self, body: dict, __metadata__=None, __id__=None) -> dict:
         if NATIVO and not (body.get("features") or {{}}).get(NATIVO):
             return body
+        if isinstance(__metadata__, dict) and __id__:
+            accesi = __metadata__.setdefault("interruttori_attivi", [])
+            if isinstance(accesi, list) and __id__ not in accesi:
+                accesi.append(__id__)
         if STRUMENTI:
             ids = list(body.get("tool_ids") or [])
             body["tool_ids"] = ids + [t for t in STRUMENTI if t not in ids]

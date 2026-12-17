@@ -43,6 +43,7 @@
   position: fixed;
   z-index: 99999;
   display: none;
+  pointer-events: none; /* non prende il mouse, così non «salta» passandoci sopra */
   padding: 0.5rem 0.7rem;
   border-radius: 0.5rem;
   font-size: 0.8125rem;
@@ -55,6 +56,9 @@
   pointer-events: none;
 }
 .dark .ow-riquadro { background: #2a2a30; color: #eee; }
+/* esempio nel riquadro (miniatura e frase «es.: …») */
+.ow-riquadro .ow-mini { display: block; width: 240px; max-width: 100%; height: auto; border-radius: 0.35rem; margin-bottom: 0.45rem; }
+.ow-riquadro .ow-esempio { font-weight: 600; margin-bottom: 0.3rem; }
 
 /* Aspetto generale. Classi viste in Open WebUI 0.14.0: se un aggiornamento le cambia, le regole smettono di valere. Per
    l'aspetto di serie basta togliere tutto da questo commento in poi. */
@@ -127,6 +131,12 @@ html:not(.dark) .tippy-box[data-theme~="dark"] {
   box-shadow: 0 4px 12px -2px rgb(20 50 100 / .25); font-size: 14px; line-height: 1.5; font-weight: 500;
 }
 html:not(.dark) .tippy-box[data-theme~="dark"] > .tippy-content { padding: 7px 11px; }
+/* i tag del menu dei modelli (tooltip dell'icona 🏷, <div id="tags-…">) hanno la classe text-white di Open WebUI:
+   sul tooltip bianco erano invisibili. Qui pastiglie azzurre in fila; vale per ogni testo bianco dentro un tooltip chiaro. */
+html:not(.dark) .tippy-box[data-theme~="dark"] .text-white { color: #0d2238; }
+.tippy-box [id^="tags-"] { display: flex; flex-wrap: wrap; gap: 4px; }
+html:not(.dark) .tippy-box [id^="tags-"] .uppercase { background: #dcebfa; border: 1px solid #b5d2ef; border-radius: 4px; padding: 0 5px; font-weight: 600; }
+html.dark .tippy-box [id^="tags-"] .uppercase { background: rgb(255 255 255 / .1); border-radius: 4px; padding: 0 5px; }
 
 /* Riquadro della ⓘ del menu delle immagini (loader.js) */
 html:not(.dark) .ow-riquadro {

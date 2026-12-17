@@ -13,28 +13,34 @@ RUN mkdir -p /home/user/src
 WORKDIR /home/user/src
 
 FROM base AS ik
-ARG IK_COMMIT=b4d02540d1
-COPY --chown=user:user patch/ik-pr3128-a805cc15.patch /home/user/src/
-RUN git clone -q https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-b4d02540 \
- && cd ik_llama.cpp-b4d02540 && git checkout -q ${IK_COMMIT} && git apply ../ik-pr3128-a805cc15.patch \
- && { git rev-parse HEAD; echo "+ PR #3128 a805cc15"; } > COMMIT \
+ARG IK_COMMIT=30df28a3fa
+RUN git clone -q https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-30df28a3 \
+ && cd ik_llama.cpp-30df28a3 && git checkout -q ${IK_COMMIT} && git rev-parse HEAD > COMMIT \
  && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_CURL=OFF \
  && nice -n 10 cmake --build build --config Release -j 12 \
       --target llama-server llama-bench llama-sweep-bench llama-cli llama-perplexity \
  && rm -rf .git && find build -name '*.o' -delete
 
 FROM base AS lcpp
-ARG LCPP_TAG=b13132
-COPY --chown=user:user patch/llamacpp-pr33456-3c21395d.patch /home/user/src/
+ARG LCPP_TAG=b13361
+COPY --chown=user:user patch/llamacpp-pr33456-096cffb6-b13361.patch /home/user/src/
 RUN git clone -q --depth 1 --branch ${LCPP_TAG} https://github.com/ggml-org/llama.cpp llama.cpp-${LCPP_TAG} \
- && cd llama.cpp-${LCPP_TAG} && git apply ../llamacpp-pr33456-3c21395d.patch \
- && { git rev-parse HEAD; echo "+ PR #33456 3c21395d"; } > COMMIT \
+ && cd llama.cpp-${LCPP_TAG} && git apply ../llamacpp-pr33456-096cffb6-b13361.patch \
+ && { git rev-parse HEAD; echo "+ PR #33456 096cffb6"; } > COMMIT \
  && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_CURL=OFF \
  && nice -n 10 cmake --build build --config Release -j 12 --target llama-server llama-bench llama-cli \
  && rm -rf .git && find build -name '*.o' -delete
 
+FROM base AS janas
+ARG JANAS_TAG=v2026.12.16
+RUN git clone -q --depth 1 --branch ${JANAS_TAG} https://github.com/prabanta-dev/janas janas \
+ && cd janas && git rev-parse HEAD > COMMIT \
+ && rm -f tests/test_gpu_selfcheck_cache.c \
+ && nice -n 10 ./build.sh release \
+ && rm -rf .git
+
 FROM base AS sd
-ARG SD_TAG=master-1218-1f84309
+ARG SD_TAG=master-1248-c48ce01
 RUN git clone -q https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp \
  && cd stable-diffusion.cpp \
  && git checkout -q ${SD_TAG} \
@@ -55,7 +61,7 @@ RUN mkdir -p sd-unsloth/${SDU_TAG} && cd sd-unsloth \
  && chmod +x corrente/sd-server corrente/sd-cli 2>/dev/null; ls -la /home/user/src/sd-unsloth/corrente/
 
 FROM base AS ace
-ARG ACE_COMMIT=973517b
+ARG ACE_COMMIT=dea01b490b
 RUN git clone -q https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp \
  && cd acestep.cpp && git checkout -q ${ACE_COMMIT} && git submodule update -q --init --recursive && git rev-parse HEAD > COMMIT \
  && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DGGML_BLAS=OFF \
@@ -63,7 +69,7 @@ RUN git clone -q https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp \
  && rm -rf .git .git/modules && find build -name '*.o' -delete
 
 FROM base AS sa3
-ARG SA3_COMMIT=v0.2.8
+ARG SA3_COMMIT=2f61cb0f3f
 RUN git clone -q https://github.com/betweentwomidnights/sa3.cpp sa3.cpp \
  && cd sa3.cpp && git checkout -q ${SA3_COMMIT} && git submodule update -q --init --recursive && git rev-parse HEAD > COMMIT \
  && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSA3_BUILD_SAT=ON -DGGML_CUDA=OFF -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON \
@@ -71,7 +77,7 @@ RUN git clone -q https://github.com/betweentwomidnights/sa3.cpp sa3.cpp \
  && rm -rf .git && find build -name '*.o' -delete
 
 FROM base AS acpp
-ARG ACPP_COMMIT=v0.9.8
+ARG ACPP_COMMIT=4a41a5df33
 RUN git clone -q https://github.com/0xShug0/audio.cpp audio.cpp \
  && cd audio.cpp && git checkout -q ${ACPP_COMMIT} && git submodule update -q --init --recursive && git rev-parse HEAD > COMMIT \
  && nice -n 10 scripts/build_linux.sh --deployment-build --backend cpu --target audiocpp_cli --target audiocpp_server \
@@ -86,16 +92,17 @@ RUN python3 -m venv /home/user/venv-tts \
  && /home/user/venv-tts/bin/pip install --no-cache-dir --no-deps kokoro
 
 FROM base AS finale
-ARG LLAMA_SWAP_VER=280
-ARG LLAMA_SWAP_SHA256=6aa9d1b4bd0d650bf766aaf80ec8c1b8a96f334b7463ab71828ddd5207b7c9b8
+ARG LLAMA_SWAP_VER=283
+ARG LLAMA_SWAP_SHA256=e67806018b771a6a56fd13513442d235ffc0c50bc05e85c61f1ddb2f6298ecaa
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng libespeak-ng1 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng libespeak-ng1 ffmpeg && rm -rf /var/lib/apt/lists/*
 RUN cd /tmp && curl -fsSL -o ls.tgz https://github.com/mostlygeek/llama-swap/releases/download/v${LLAMA_SWAP_VER}/llama-swap_${LLAMA_SWAP_VER}_linux_amd64.tar.gz \
  && echo "${LLAMA_SWAP_SHA256}  ls.tgz" | sha256sum -c - \
  && tar xzf ls.tgz -C /usr/local/bin llama-swap && rm ls.tgz && /usr/local/bin/llama-swap --version
 USER user
-COPY --from=ik    --chown=user:user /home/user/src/ik_llama.cpp-b4d02540 /home/user/src/ik_llama.cpp-b4d02540
-COPY --from=lcpp  --chown=user:user /home/user/src/llama.cpp-b13132       /home/user/src/llama.cpp
+COPY --from=ik    --chown=user:user /home/user/src/ik_llama.cpp-30df28a3 /home/user/src/ik_llama.cpp-30df28a3
+COPY --from=lcpp  --chown=user:user /home/user/src/llama.cpp-b13361       /home/user/src/llama.cpp
+COPY --from=janas --chown=user:user /home/user/src/janas                 /home/user/src/janas
 COPY --from=sd    --chown=user:user /home/user/src/stable-diffusion.cpp  /home/user/src/stable-diffusion.cpp
 COPY --from=sdu   --chown=user:user /home/user/src/sd-unsloth            /home/user/src/sd-unsloth
 COPY --from=ace   --chown=user:user /home/user/src/acestep.cpp           /home/user/src/acestep.cpp
@@ -103,9 +110,10 @@ COPY --from=sa3   --chown=user:user /home/user/src/sa3.cpp               /home/u
 COPY --from=acpp  --chown=user:user /home/user/src/audio.cpp             /home/user/src/audio.cpp
 COPY --from=venv  --chown=user:user /home/user/venv-tts                  /home/user/venv-tts
 COPY --chown=user:user voci/ /home/user/voci/
+COPY --chown=user:user trascrizione/ /home/user/trascrizione/
 COPY supervisord.conf /etc/supervisor/ai.conf
-RUN ln -s llama.cpp /home/user/src/llama.cpp-b13132
+RUN ln -s llama.cpp /home/user/src/llama.cpp-b13361
 WORKDIR /home/user
-EXPOSE 8080 8085 8086
+EXPOSE 8080 8085 8086 8088
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/ai.conf"]

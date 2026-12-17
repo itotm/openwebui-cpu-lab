@@ -1,5 +1,5 @@
 diff --git a/tools/mtmd/models/deepseekocr.cpp b/tools/mtmd/models/deepseekocr.cpp
-index af69c0332731..7a93b7194ccf 100644
+index af69c03..7a93b71 100644
 --- a/tools/mtmd/models/deepseekocr.cpp
 +++ b/tools/mtmd/models/deepseekocr.cpp
 @@ -205,20 +205,43 @@ ggml_tensor * mtmd_graph_deepseekocr::build_sam(ggml_tensor * inp_raw) {
@@ -56,10 +56,10 @@ index af69c0332731..7a93b7194ccf 100644
          }
  
 diff --git a/tools/mtmd/mtmd-image.cpp b/tools/mtmd/mtmd-image.cpp
-index c69930f8597f..031ae4890fdb 100644
+index 50eea21..3f9cd2e 100644
 --- a/tools/mtmd/mtmd-image.cpp
 +++ b/tools/mtmd/mtmd-image.cpp
-@@ -1670,7 +1670,7 @@ mtmd_image_preproc_out mtmd_image_preprocessor_deepseekocr::preprocess(const mtm
+@@ -1682,7 +1682,7 @@ mtmd_image_preproc_out mtmd_image_preprocessor_deepseekocr::preprocess(const mtm
      output.overview.add_viewsep = true;
  
      // if this condition doesn't hold, the output is overview only, no tiles
@@ -69,7 +69,7 @@ index c69930f8597f..031ae4890fdb 100644
          const auto            target_ratios = get_target_ratios();
          const mtmd_image_size grid =
 diff --git a/tools/mtmd/mtmd-model.cpp b/tools/mtmd/mtmd-model.cpp
-index 508dfbe94d81..33afb8dc41cd 100644
+index d1594d5..70ecd26 100644
 --- a/tools/mtmd/mtmd-model.cpp
 +++ b/tools/mtmd/mtmd-model.cpp
 @@ -148,6 +148,10 @@ struct mtmd_model_loader {
@@ -83,18 +83,18 @@ index 508dfbe94d81..33afb8dc41cd 100644
              model.proj_type = projector_type_from_string(proj_type);
  
              if (model.proj_type == PROJECTOR_TYPE_UNKNOWN) {
-@@ -1247,6 +1251,9 @@ struct mtmd_model_loader {
+@@ -1323,6 +1327,9 @@ struct mtmd_model_loader {
                          // unlimited-ocr shares the v1 projector but tiles up to 32
                          get_u32(KEY_PREPROC_MIN_TILES, hparams.preproc_min_tiles, false);
                          get_u32(KEY_PREPROC_MAX_TILES, hparams.preproc_max_tiles, false);
 +                        // unlimited-svg: a single global view of preproc_image_size, max_tiles 0 turns tiling off
 +                        get_u32(KEY_PREPROC_IMAGE_SIZE, hparams.image_size, false);
 +                        hparams.warmup_image_size = hparams.image_size;
-                         GGML_ASSERT(hparams.preproc_min_tiles >= 0
-                                     && hparams.preproc_min_tiles <= hparams.preproc_max_tiles
-                                     && hparams.preproc_max_tiles <= 256);
+                         if (hparams.preproc_min_tiles < 0
+                                 || hparams.preproc_min_tiles > hparams.preproc_max_tiles
+                                 || hparams.preproc_max_tiles > 256) {
 diff --git a/tools/mtmd/mtmd.cpp b/tools/mtmd/mtmd.cpp
-index 5c5c671d08ff..61a89e25186a 100644
+index f9dbfad..41c489b 100644
 --- a/tools/mtmd/mtmd.cpp
 +++ b/tools/mtmd/mtmd.cpp
 @@ -1386,7 +1386,8 @@ struct mtmd_context {
@@ -107,7 +107,7 @@ index 5c5c671d08ff..61a89e25186a 100644
                      image_preproc = std::make_unique<mtmd_image_preprocessor_deepseekocr>(models.v.get());
                      ov_img_first = false;
                  } break;
-@@ -1865,6 +1866,13 @@ struct mtmd_tokenizer {
+@@ -1925,6 +1926,13 @@ struct mtmd_tokenizer {
              }
          }
  
@@ -119,5 +119,5 @@ index 5c5c671d08ff..61a89e25186a 100644
 +        }
 +
          if (vocab != nullptr) {
-             if (add_special && llama_vocab_get_add_bos(vocab)) {
-                 // if first chunk is text, we add BOS token to first text chunk
+             // an encoder-decoder model starts the decoder sequence with its decoder start token instead of BOS
+             // its media chunks go to the encoder, so the token goes to the first text chunk, after them

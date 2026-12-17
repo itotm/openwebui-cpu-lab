@@ -49,17 +49,18 @@ Repository tools: [tools/](tools/README.md) (leak check to run before committing
 ## Common stack
 
 ```text
-browser ─ Open WebUI ─┬─ llama-swap ─┬─ ik_llama.cpp / llama.cpp             chat, vision, embeddings, translation, image to SVG
+browser ─ Open WebUI ─┬─ llama-swap ─┬─ ik_llama.cpp / llama.cpp / Janas       chat, vision, embeddings, translation, image to SVG
                       │              ├─ stable-diffusion.cpp (leejet, Unsloth)  images, edits, upscaling
                       │              ├─ sa3.cpp, audio.cpp                      sound effects, music, audio scenes
                       │              └─ small Python services                   background removal
                       ├─ acestep.cpp (ace-server)                               songs with lyrics
-                      ├─ voice service (Kokoro, Kitten, Canora, Piper)          read-aloud voices
+                      ├─ voice service (Kokoro, Kitten, Reverb, Libra, …)       read-aloud voices
+                      ├─ dictation service (audio.cpp)                          speech to text
                       ├─ Open Terminal (sandbox)                                documents, charts, diagrams, shell
                       └─ SearXNG                                                web search
 ```
 
-server1 adds video (stable-diffusion.cpp), faces (PhotoMaker), stem separation, dictation with audio.cpp and three chat entries on the Janas engine.
+server1 adds video (stable-diffusion.cpp), faces (PhotoMaker) and stem separation.
 
 ## Conventions
 

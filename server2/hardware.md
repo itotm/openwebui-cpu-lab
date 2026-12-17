@@ -17,20 +17,21 @@ The machine is also a work desktop, so the AI services have hard limits:
 | --- | --- |
 | `ai` container (`mem_limit`) | 50 GiB; half the CPU priority of the other containers (`cpu_shares: 512`), first to be killed if memory runs out (`oom_score_adj: 800`) |
 | models loaded by llama-swap (`ram` pool of the capacity router) | 44 GiB |
-| the rest of the container | ace-server (4–8 GiB while it works) and the voice service |
+| the rest of the container | ace-server (4–8 GiB while it works), the voice service and the dictation service |
 | Open Terminal / SearXNG containers | 6 GiB / 512 MiB |
 
 What can be loaded at the same time, within the 44 GiB (sizes as declared to llama-swap):
 
 | Pool | Slots | Entries and declared size |
 | --- | --- | --- |
-| `chat` | 1 | Gemma 4 23 GiB, Inkling 2 Mini 26, Qwen3.6 27 (documents 128k: 35), uncensored 26, Qwen4 29, Qwen4 GSQ 23, the Hy-MT3 translator 21 |
-| `immagini` | 1 | 6–27 GiB (Anima 6, FLUX.2 klein 4B 10, Z-Image 13, Qwen-Image 19, MiniMax-H3 22–25, SeedVR2 fine upscale 27) |
-| `suoni` | 1 | 3–6 GiB |
-| `piccoli` | 1 | task model LFM2.5 8B-A1B 7 GiB, beside the chat model |
+| `chat` | 1 | Qwen4 18 GiB, Qwen3.6 21 (documents 128k: 35), Gemma 4 23, MedGemma 2 24, uncensored 26, Inkling 2 Mini 26, the Hy-MT3 translator 21 |
+| `immagini` | 1 | 6–27 GiB (Anima 6, FLUX.2 klein 4B 10, SDXL 11–14, Z-Image 13, FLUX.3 klein 15, Qwen-Image 19, FLUX.2 klein 9B 20, MiniMax-H3 22–25, face repair 12, SeedVR2 fine upscale 27) |
+| `suoni` | 1 | 3–10 GiB (ACE-Music V1 Flash 10) |
+| `piccoli` | 1 | task model Gemma 4 E2B 7 GiB, beside the chat model |
 | no pool | – | EmbeddingGemma 2 1 GiB, background removal 3 GiB, upscaler 3 GiB, Unlimited-SVG 7 GiB |
 
-A chat model and a mid-size image model fit together (for example Gemma 4 + Z-Image = 36 GiB); with a large image
-model the chat model is unloaded and reloaded for the answer. Hy-MT3 shows 31 GiB of resident memory, 18 of which are
+A chat model and a mid-size image model fit together (for example Gemma 4 + Z-Image = 36 GiB, or Gemma 4 + FLUX.3
+klein = 38 GiB, which the Lettering checks rely on); with a large image model the chat model is unloaded and reloaded
+for the answer. Hy-MT3 shows 31 GiB of resident memory, 18 of which are
 the mapped model file that the kernel can drop. Model weights are read with `mmap`; zswap (zstd, at most
 20 % of RAM) compresses idle programs well but not quantized weights, so models are never meant to live in swap.

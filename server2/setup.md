@@ -14,7 +14,7 @@ The repo folders map onto `~/.local/share/ai` as follows:
 
 ```sh
 A=~/.local/share/ai
-mkdir -p $A/{immagine/{voci,patch},config/llama-swap,owui/filtri,servizi,bin,strumenti/home,searxng,modelli,open-webui/data}
+mkdir -p $A/{immagine/{voci,patch,trascrizione},config/llama-swap,owui/filtri,servizi,bin,strumenti/home,searxng,modelli,open-webui/data/caratteri,esempi/mini,cache-janas}
 
 cp config/compose.yaml                         $A/
 cp config/ai-image/Dockerfile config/ai-image/supervisord.conf $A/immagine/
@@ -22,7 +22,7 @@ cp config/ai-image/patch/*.patch               $A/immagine/patch/
 cp services/voices/*                           $A/immagine/voci/
 cp config/llama-swap/config.yaml               $A/config/llama-swap/
 cp config/tempi.json scripts/manifest-modelli.tsv $A/config/
-cp config/open-webui/custom.css config/open-webui/loader.js $A/owui/
+cp config/open-webui/custom.css config/open-webui/loader.js config/open-webui/loader_modello.js $A/owui/
 cp openwebui/admin/* openwebui/tools/*.py      $A/owui/
 mv $A/owui/installa_tempi.py                   $A/owui/filtri/
 cp openwebui/functions/tempi_risposta.py       $A/owui/filtri/
@@ -34,6 +34,18 @@ cp config/searxng/*                            $A/searxng/
 sed -i 's|<TIMEZONE>|Etc/UTC|' $A/compose.yaml      # your time zone
 ```
 
+Three things are not in this repository:
+
+- **The dictation service** (`immagine/trascrizione/`, run by supervisord as `trascrizione`). Without it, delete the
+  `COPY … trascrizione/` line of the Dockerfile and the `[program:trascrizione]` block of `supervisord.conf`;
+  dictation then uses Whisper inside Open WebUI.
+- **The fonts of the Lettering tool**: download the 14 fonts listed in
+  [software.md](software.md#fonts-of-the-lettering-tool) from Google Fonts into `open-webui/data/caratteri/`
+  (`Montserrat-VF.ttf`, `Anton-Regular.ttf`, … as named in the `caratteri` valve of the tool). Without them the tool
+  uses DejaVu Sans Bold.
+- **The thumbnails of the image menu** (`esempi/mini/*.webp` and `esempi/esempi.json`): without them the hover box
+  shows the description and the example only.
+
 The result:
 
 ```text
@@ -41,15 +53,18 @@ The result:
 ├── compose.yaml      the four containers
 ├── .env              secrets (step 2)
 ├── .owui-chiave      Open WebUI admin API key for the scripts (step 6)
-├── immagine/         Dockerfile and supervisord.conf of the ai image, patch/ = engine patches, voci/ = the voice service
+├── immagine/         Dockerfile and supervisord.conf of the ai image, patch/ = llama.cpp patch, voci/ = the voice service,
+│                     trascrizione/ = the dictation service
 ├── config/           llama-swap/config.yaml (mounted as /etc/llama-swap), tempi.json, manifest-modelli.tsv
-├── owui/             admin scripts, tools, custom.css, loader.js; filtri/ = the ⏱ Timings filter
+├── owui/             admin scripts, tools, style catalogues, custom.css, loader.js and its template; filtri/ = the ⏱ Timings filter
 ├── servizi/          background removal service (mounted read-only as /home/user/servizi)
 ├── bin/              download and conversion scripts
 ├── strumenti/        Open Terminal image (Dockerfile, documenti/), home/ = the terminal home
 ├── searxng/          settings.yml and limiter.toml (mounted read-only)
 ├── modelli/          the models (/srv/modelli in the ai container)
-└── open-webui/data/  Open WebUI database and files
+├── cache-janas/      Janas calibration cache (~/.cache/janas in the ai container)
+├── esempi/mini/      thumbnails of the image menu (/static/esempi in Open WebUI)
+└── open-webui/data/  Open WebUI database and files; caratteri/ = fonts of the Lettering tool
 ```
 
 ## 2. Secrets
@@ -71,8 +86,8 @@ cd ~/.local/share/ai
 python3 bin/scarica-manifest.py --anche-incerti config/manifest-modelli.tsv
 ```
 
-[scarica-manifest.py](scripts/scarica-manifest.py) downloads the 221 files of
-[manifest-modelli.tsv](scripts/manifest-modelli.tsv) (about 432 GB, without the 19 Civitai files whose size the list
+[scarica-manifest.py](scripts/scarica-manifest.py) downloads the 406 files of
+[manifest-modelli.tsv](scripts/manifest-modelli.tsv) (about 459 GB, without the 28 Civitai files whose size the list
 does not give) into `modelli/`, resumes interrupted files and checks each one against its sha256. `--anche-incerti`
 also fetches the bf16 sources of the image models that are converted locally in step 4. A group name after the
 manifest (first column) downloads only that group. Re-running skips the files already verified. When a single
@@ -90,7 +105,9 @@ bin/converti-q8.sh                           # Q8_0 conversions inside the ai co
 ```
 
 [converti-q8.sh](scripts/converti-q8.sh) makes the five local Q8_0 files listed at the top of [models.md](models.md) and
-fixes the metadata of the 2-step MiniMax-H3 LoRA. llama-swap starts no model until the first request; its interface is
+fixes the metadata of the 2-step MiniMax-H3 LoRA. The other local files of [models.md](models.md) (the Janas `.jns`
+file of Qwen3.6, its language fix, the YOLOv8 detectors of the face repair, the fixed eurobeat song adapter) are made
+once by hand as described there. llama-swap starts no model until the first request; its interface is
 at http://127.0.0.1:8080 (the API key from `.env` as password).
 
 The containers have `restart: unless-stopped`, so they come back with Docker at boot. After adding a music LoRA or
@@ -117,18 +134,20 @@ installation. Run them on the host, in this order:
 | Script | What it sets |
 | --- | --- |
 | `python3 owui/owui.py backup` | a copy of the database and the current settings, before any change |
-| `python3 owui/strumenti.py` | the tools 🎨 Images, 🪄 Retouch, 🎵 Music, 🔊 Sounds, 📄 Documents and 🌐 Web, with their valves (styles and LoRA only for the files present), and the Machine connection to Open Terminal |
-| `python3 owui/funzioni.py` | the Images filter (follows the Image button), the Retouch toggle, the current-time filter, the translator filter, the 📥 Export files action; switches off Code Interpreter |
+| `python3 owui/strumenti.py` | the tools 🎨 Images, 🪄 Retouch, 🔤 Lettering, 🎵 Music, 🎛️ Remix, 🔊 Sounds, 📄 Documents and 🌐 Web, with their valves (styles and LoRA only for the files present), and the Machine connection to Open Terminal |
+| `python3 owui/funzioni.py` | the Images filter (follows the Image button), the Retouch, Lettering, Documents and Web toggles, the current-time filter, the translator filter, the 📥 Export files action; switches off Code Interpreter |
 | `python3 owui/filtri/installa_tempi.py` | the global ⏱ Timings filter |
-| `python3 owui/modelli.py` | the chat model cards: names, descriptions, capabilities, context, tags, system prompt, Image button on by default, default model, reasoning selector, hidden card of the task model, menu order |
-| `python3 owui/immagini_conn.py` | the image connections, one per group, with model names, style aliases and default model |
-| `python3 owui/compiti.py` | task model (LFM2.5 8B-A1B, "System Model" in Open WebUI) and embedding model (EmbeddingGemma 2) |
+| `python3 owui/modelli.py` | the chat model cards: names, descriptions, capabilities (`usage` included), context, tags, system prompt, Image button on by default, default model, reasoning selector, hidden card of the task model, menu order |
+| `python3 owui/immagini_conn.py` | the image connections, one per group (28), with model names, style aliases and default model |
+| `python3 owui/genera_loader.py` | writes `owui/loader.js` from `loader_modello.js` with the descriptions, groups and examples of the image menu; copy it into the running container with `docker cp owui/loader.js open-webui:/app/backend/open_webui/static/loader.js` (the mounted file counts from the next start) |
+| `python3 owui/compiti.py` | task model (Gemma 4 E2B, "System Model" in Open WebUI) with Italian prompts, tags on and follow-up questions off, and embedding model (EmbeddingGemma 2) |
 | `python3 owui/voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
+| *Admin → Settings → Audio* (by hand) | speech-to-text: engine OpenAI, URL `http://10.0.0.30:8088/v1` (the dictation service) |
 | `python3 owui/guida.py` | the two in-app notes 📘 Guida ai modelli and 🧰 Guida agli strumenti |
 
-Every script can be run again: it updates what already exists. After a change to the llama-swap entries or to
-`config/tempi.json`, run `modelli.py`, `immagini_conn.py` and `guida.py` again; after adding LoRA files,
-`strumenti.py` and `immagini_conn.py`.
+Every script can be run again: it updates what already exists. After a change to the llama-swap entries, the styles or
+`config/tempi.json`, run `modelli.py`, `immagini_conn.py`, `genera_loader.py` and `guida.py` again; after adding LoRA
+files, `strumenti.py` and `immagini_conn.py`.
 
 ## 7. Optional: links for the user
 

@@ -1,8 +1,11 @@
 """
 title: 🔊 Sounds (Stable Audio, Magenta, MOSS, MiDashengLM)
-description: Instrumental music, exact loops, sound effects and mixed audio scenes (no singing) from an English prompt: Stable Audio 3 small/medium (sa3.cpp), Magenta RealTime 2, MOSS-SoundEffect v2 and MiDashengLM-Gen (audio.cpp), all via llama-swap, played in the chat.
-version: 0.5.0
+description: Instrumental music, exact loops, sound effects and mixed audio scenes (no singing) from an English prompt: Stable Audio 3 small/medium (sa3.cpp), Magenta RealTime 3, MOSS-SoundEffect v2 and MiDashengLM-Gen (audio.cpp), all via llama-swap, played in the chat.
+version: 0.6.0
 """
+
+
+
 
 # Tool per Open WebUI (scritto per la 0.13.4, chiamata degli strumenti "Native").
 # Preferenze dell'utente come menu a tendina
@@ -17,7 +20,7 @@ version: 0.5.0
 # Modelli scelti con il parametro "model" (solo se l'utente
 # ne nomina uno) o con due menu a tendina personali (modello per la musica, modello per gli effetti):
 #   musica:  small = Stable Audio 3 small (il più rapido) · medium = Stable Audio 3 medium (1,5B, più ricco) ·
-#            magenta = Magenta RealTime 2 (Google DeepMind, 48 kHz stereo; niente loop esatti)
+#            magenta = Magenta RealTime 3 (Google DeepMind, 48 kHz stereo; niente loop esatti)
 #   effetti: small = Stable Audio 3 small sfx · moss = MOSS-SoundEffect v2 (48 kHz mono, fino a 30 s)
 #   tipo "scena": MiDashengLM-Gen, una scena che mescola una breve frase parlata in inglese, musica, effetti e ambiente
 #   (16 kHz mono, fino a 30 s).
@@ -92,18 +95,25 @@ _MOTORI = {
               "massimo": 120, "stima": None},
     "medium": {"motore": "sa3", "variante": "medium", "valvola": "modello_medium", "nome": "Stable Audio 3 medium",
                "tipi": ("strumentale", "loop"), "massimo": 120, "stima": (1.5, 0.95)},
-    "magenta": {"motore": "acpp", "id": "magenta", "valvola": "modello_magenta", "nome": "Magenta RealTime 2",
+    "magenta": {"motore": "acpp", "id": "magenta", "valvola": "modello_magenta", "nome": "Magenta RealTime 3",
                 "tipi": ("strumentale",), "massimo": 120, "stima": (5.0, 3.4)},
-    "moss": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2",
-             "tipi": ("effetto",), "massimo": 30, "stima": (10.0, 19.5)},
+    "moss": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (veloce, 10 passi)",
+             "tipi": ("effetto",), "massimo": 30, "stima": (10.0, 19.5), "passi": 10},
+    "moss-media": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (media, 25 passi)",
+                   "tipi": ("effetto",), "massimo": 30, "stima": (10.0, 19.5), "passi": 25},
+    "moss-alta": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (alta, 50 passi)",
+                  "tipi": ("effetto",), "massimo": 30, "stima": (10.0, 19.5), "passi": 50},
     "midasheng": {"motore": "acpp", "id": "midasheng", "valvola": "modello_scena", "nome": "MiDashengLM-Gen",
                   "tipi": ("scena",), "massimo": 30, "stima": (8.0, 4.9)},
 }  # fmt: skip
 _SINONIMI_MODELLO = {
     "stable audio": "small", "stable-audio": "small", "sa3": "small", "small-music": "small", "small-sfx": "small",
     "stable audio medium": "medium", "sa3 medium": "medium", "stable-audio-medium": "medium",
-    "magenta realtime": "magenta", "magenta rt": "magenta", "magenta-rt2": "magenta", "magenta realtime 2": "magenta",
-    "moss-soundeffect": "moss", "moss soundeffect": "moss", "moss-sfx": "moss",
+    "magenta realtime": "magenta", "magenta rt": "magenta", "magenta-rt2": "magenta", "magenta realtime 2": "magenta", "magenta-rt3": "magenta", "magenta realtime 3": "magenta",
+    "moss-soundeffect": "moss", "moss soundeffect": "moss", "moss-sfx": "moss", "moss veloce": "moss", "moss-veloce": "moss",
+    "moss fast": "moss", "moss media": "moss-media", "moss normale": "moss-media", "moss medium": "moss-media",
+    "moss-medium": "moss-media", "moss alta": "moss-alta", "moss high": "moss-alta", "moss-high": "moss-alta",
+    "moss alta qualità": "moss-alta", "moss hq": "moss-alta", "moss-hq": "moss-alta", "moss best": "moss-alta",
     "midashenglm": "midasheng", "midashenglm-gen": "midasheng", "dasheng": "midasheng",
 }  # fmt: skip
 
@@ -116,7 +126,7 @@ _FASI = {
     "finalizing": "rifinitura",
 }
 
-# Altri nomi che il modello della chat potrebbe usare per "tipo" (0.3.0)
+# Altri nomi che il modello della chat potrebbe usare per "tipo"
 _SINONIMI_TIPO = {
     "musica": "strumentale", "music": "strumentale", "instrumental": "strumentale", "brano": "strumentale", "base": "strumentale",
     "effetti": "effetto", "effect": "effetto", "sfx": "effetto", "sound effect": "effetto", "ambiente": "effetto", "ambience": "effetto",
@@ -150,12 +160,14 @@ _OPZIONI_MUSICA = [
     _PREDEFINITO,
     "⭐ small · Stable Audio 3 small: il più rapido, 30 s in circa 3 s",
     "medium · Stable Audio 3 medium: più ricco e vario, 30 s in circa 10 s",
-    "magenta · Magenta RealTime 2 (Google): 48 kHz stereo, buono per groove e strumenti acustici, 30 s in circa 1 min; niente loop esatti",
+    "magenta · Magenta RealTime 3 (Google): 48 kHz stereo, buono per groove e strumenti acustici, 30 s in circa 1:20; niente loop esatti",
 ]
 _OPZIONI_EFFETTI = [
     _PREDEFINITO,
     "⭐ small · Stable Audio 3 small sfx: rapido, 5 s in circa 2 s",
-    "moss · MOSS-SoundEffect v2: effetti più precisi e puliti, 48 kHz, fino a 30 s, lento: circa 3 min per effetto (25 passi)",
+    "moss · MOSS-SoundEffect v2 veloce (10 passi): effetti più precisi e puliti, 48 kHz, fino a 30 s, circa 1 min 30 s",
+    "moss-media · MOSS-SoundEffect v2 a 25 passi: più dettaglio, circa 3 min 30 s",
+    "moss-alta · MOSS-SoundEffect v2 a 50 passi: il più curato, circa 7 min",
 ]
 _OPZIONI_CODA = [
     _PREDEFINITO,
@@ -323,7 +335,7 @@ def _stima_base(v, tela: float, passi: int, stima=None) -> float:
     correzione = max(0.0, float(v.correzione_stima))
     if correzione <= 0:
         return 0.0
-    if stima:  # 0.4.0: (secondi fissi, secondi per secondo di audio) misurati per quel modello; sa3 a 8 passi
+    if stima:  # (secondi fissi, secondi per secondo di audio) misurati per quel modello; sa3 a 8 passi
         fissa, per_secondo = stima
         return (fissa + per_secondo * (max(1, passi) / 8.0 if passi else 1.0) * tela) * correzione
     al_secondo = max(0.0, float(v.stima_per_secondo)) * max(1, passi) / 8.0
@@ -607,12 +619,11 @@ class Tools:
             description="Voce di llama-swap che avvia sa3-server con --model small-sfx (effetti sonori).",
         )
         modello_medium: str = Field(title="🎹 Voce: Stable Audio medium", default="audio-sa3-medium", description="Voce di llama-swap che avvia sa3-server con --model medium.")
-        modello_magenta: str = Field(title="🎷 Voce: Magenta RealTime 2", default="audio-magenta-rt2", description="Voce di llama-swap con audiocpp_server e Magenta RealTime 2 (id «magenta»).")
+        modello_magenta: str = Field(title="🎷 Voce: Magenta RealTime 3", default="audio-magenta-rt3", description="Voce di llama-swap con audiocpp_server e Magenta RealTime 3 (id «magenta»).")
         modello_moss: str = Field(title="💥 Voce: MOSS-SoundEffect", default="audio-moss-sfx", description="Voce di llama-swap con audiocpp_server e MOSS-SoundEffect v2 (id «moss»).")
         modello_scena: str = Field(title="🎬 Voce: MiDashengLM (scene)", default="audio-midasheng", description="Voce di llama-swap con audiocpp_server e MiDashengLM-Gen (id «midasheng»).")
         musica_predefinita: str = Field(title="🎹 Musica: modello predefinito", default="small", description="Modello per la musica quando né la richiesta né l'utente ne scelgono uno: small, medium o magenta.")
-        effetti_predefiniti: str = Field(title="💥 Effetti: modello predefinito", default="small", description="Modello per gli effetti quando né la richiesta né l'utente ne scelgono uno: small o moss.")
-        passi_moss: int = Field(title="👣 Passi di MOSS", default=25, description="Passi di MOSS-SoundEffect v2 (il modello ne usa 100 di serie; il tempo cresce in proporzione).")
+        effetti_predefiniti: str = Field(title="💥 Effetti: modello predefinito", default="small", description="Modello per gli effetti quando né la richiesta né l'utente ne scelgono uno: small, moss, moss-media o moss-alta.")
         passi: int = Field(title="👣 Passi", default=8, description="Passi di generazione (steps). 8 è il valore predefinito di sa3-server.")
         coda_secondi: float = Field(title="🔚 Coda in secondi", 
             default=0.0,
@@ -709,16 +720,16 @@ class Tools:
         __event_emitter__=None,
         __user__=None,
     ):
-        """Generate audio without singing and show it in an audio player: instrumental music, a sound effect, an exact loop, or a scene mixing a short spoken line, music, effects and ambience. Not for songs with lyrics. Takes seconds to minutes: call once, if it fails report the error without retrying (only exception: a prompt rejected as not English, then call again once in English), then answer in one short sentence (no links).
+        """Generate audio without singing and play it in the chat: instrumental music, a sound effect, an exact loop, or a scene (short spoken line, music, effects, ambience). Not for songs with lyrics. Call once; on error report it without retrying unless the error says to; then answer in one short sentence (no links).
 
-        :param prompt: ALWAYS in English, translate the user's words: genre, instruments, mood (music) or what sounds and where (effects). No lyrics, no artist names. For "scena" you may tag layers: <|asr|> exact spoken words <|speech|> voice <|music|> ... <|sfx|> ... <|env|> place.
+        :param prompt: ALWAYS in English (translate): genre, instruments, mood, or which sounds and where. No lyrics or artist names. "scena" may tag layers: <|asr|> spoken words <|speech|> voice <|music|> <|sfx|> <|env|> place.
         :param tipo: "strumentale" (music), "effetto" (sound effect or ambience), "loop" (only if the user asks for a loop; needs bpm) or "scena" (audio scene).
-        :param duration: Seconds, up to 120; effects and scenes up to 30 with some models (0 = default). Ignored for loops.
+        :param duration: Seconds, up to 120 (effects and scenes: 30 with some models; 0 = default). Not for loops.
         :param bpm: Beats per minute, 40-300; required for loops.
         :param bars: Loop length in bars: 4, 8, 16 or 32.
         :param title: Short title.
-        :param seed: -1 = random; to redo a sound pass the seed of a previous result.
-        :param model: Only if the user names one: "small", "medium" or "magenta" for music; "small" or "moss" for effects.
+        :param seed: -1 = random; a previous result's seed redoes it.
+        :param model: Only if the user names one: "small", "medium" or "magenta" for music; "small", "moss", "moss-media" or "moss-alta" for effects.
         """
         if _sembra_italiano(prompt):
             return {"error": "Prompt in italiano: Stable Audio capisce solo l'inglese. Richiama genera_suono una volta con il prompt tradotto in inglese."}
@@ -729,7 +740,7 @@ class Tools:
         return await self._esegui(t, prompt, duration, title, seed, bpm if t != "effetto" else 0, bars if t == "loop" else 0,
                                   __event_emitter__, __user__, model)
 
-    # Le tre funzioni della 0.2.0, ora interne (con "_" non sono visibili al modello): stessi argomenti di prima
+    # Funzioni interne (con "_" non sono visibili al modello)
     async def _strumentale(self, prompt, duration=0, title="", seed=-1, bpm=0, __event_emitter__=None, __user__=None):
         return await self._esegui("strumentale", prompt, duration, title, seed, bpm, 0, __event_emitter__, __user__)
 
@@ -859,8 +870,8 @@ class Tools:
                 # audio.cpp: niente coda né passi (tranne MOSS); scena = prompt con i tag di MiDashengLM-Gen
                 tela = float(durata)
                 opzioni = {"duration_sec": durata, "seed": seme}
-                if chiave_motore == "moss":
-                    opzioni["num_steps"] = max(10, min(int(v.passi_moss), 200))
+                if motore.get("passi"):   # MOSS, i passi del livello scelto (moss 10, moss-media 25, moss-alta 50)
+                    opzioni["num_steps"] = int(motore["passi"])
                 testo_modello = richiesta["prompt"]
                 if tipo == "scena":
                     testo_modello = _prompt_scena(testo)
@@ -1118,8 +1129,8 @@ class Tools:
                     "controlla il nome della voce nelle Valves e il comando nel config.yaml di llama-swap."
                 )
             fine_avvio = time.monotonic()
-            stima = _stima_base(v, tela, passi if motore["chiave"] == "moss" else 0, motore.get("stima"))
-            if motore["chiave"] == "moss" and motore.get("stima"):
+            stima = _stima_base(v, tela, passi if motore.get("passi") else 0, motore.get("stima"))
+            if motore.get("passi") and motore.get("stima"):
                 # la parte variabile di MOSS dipende dai passi, non dalla durata (la tela del modello è sempre di 30 s)
                 fissa, per_passo = motore["stima"]
                 stima = (fissa + per_passo * passi) * max(0.0, float(v.correzione_stima))

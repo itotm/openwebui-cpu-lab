@@ -8,18 +8,18 @@ apiKeys:
 
 macros:
   ik: >
-    /home/user/src/ik_llama.cpp-b4d02540/build/bin/llama-server
+    /home/user/src/ik_llama.cpp-30df28a3/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT}
-    -t 6 -tb 12 -b 2048 -ub 2048 --jinja
+    -t 6 -tb 12 -b 2048 -ub 2048 --jinja -ctk q8_0 -ctv q8_0
   lc: >
-    /home/user/src/llama.cpp/build/bin/llama-server
+    env -u LLAMA_API_KEY /home/user/src/llama.cpp/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT}
-    -t 12 -tb 12 --jinja
+    -t 12 -tb 12 --jinja -ctk q8_0 -ctv q8_0
   c16: -c 16384
   c32: -c 32768
   c128: -c 131072
   mtp: --spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks
-  mtpg: --spec-type mtp:n_max=2,p_min=0.0
+  mtpg: --spec-type mtp:n_max=2,p_min=0.0 -ctkd q8_0 -ctvd q8_0
   llm: /srv/modelli/llm
   sd: >
     nice -n 19 /home/user/src/stable-diffusion.cpp/build/bin/sd-server
@@ -30,7 +30,6 @@ macros:
     --listen-ip 127.0.0.1 --listen-port ${PORT}
     --model-dir /srv/modelli/immagini -t 12
   img: /srv/modelli/immagini
-  tae: /srv/modelli/immagini/tae
   upscaler: /srv/modelli/immagini/upscaler
   sa3: >
     nice -n 19 /home/user/src/sa3.cpp/build/bin/sa3-server
@@ -40,6 +39,7 @@ macros:
     nice -n 19 /home/user/src/audio.cpp/build/bin/audiocpp_server
     --host 127.0.0.1 --port ${PORT} --backend cpu --threads 12
   mus: /srv/modelli/musica
+  janas: /home/user/src/janas/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT}
 
 routing:
   router:
@@ -61,17 +61,32 @@ models:
       ram: 23
       chat: 1
     evict_cost: 10
+    disableKeepAlives: true
     cmd: >
       ${ik} ${c32} ${mtpg} --temp 0.7 -m ${llm}/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
       -md ${llm}/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf
       --mmproj ${llm}/gemma-4-26b-a4b-qat/mmproj-F16.gguf
+  medgemma-2-26b-a4b:
+    name: "🩺 MedGemma 2 26B-A4B"
+    description: "Google's medical Gemma 4: health questions, medicines, test results and medical images (X-rays, skin, pathology slides). Not a doctor: not for clinical decisions. Thinks before answering (Reasoning selector). ~29 tokens/s, 32k context."
+    capacities:
+      ram: 24
+      chat: 1
+    evict_cost: 10
+    disableKeepAlives: true
+    cmd: >
+      ${ik} ${c32} ${mtpg} --temp 1.0 --top-p 0.95 --top-k 64
+      -m ${llm}/medgemma-2-26b-a4b/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf
+      -md ${llm}/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf
+      --mmproj ${llm}/medgemma-2-26b-a4b/mmproj-F16.gguf
   inkling-2-mini:
-    name: "🦑 Inkling 2 Mini"
-    description: "Thinking Machines' model, strong at code and agents. Thinks (at most ~1500 tokens), reads images; less polished in Italian. ~15 tokens/s, 32k context."
+    name: "💻 Inkling 2 Mini 26B-A5B"
+    description: "Thinking Machines' model, strong at code and agents. Thinks (at most ~1500 tokens), reads images; less polished in Italian. ~14 tokens/s, 32k context."
     capacities:
       ram: 26
       chat: 1
     evict_cost: 10
+    disableKeepAlives: true
     cmd: >
       ${ik} ${c32} --reasoning-budget 1536 --temp 0.7
       -m ${llm}/inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf
@@ -80,20 +95,18 @@ models:
     name: "Anima Turbo 1.2b"
     aliases:
       - "🌸 Anima 1.2b · anime, flat, base of the styles · 20s"
-      - "🖌 Pittura a olio · impressionismo · 30s"
-      - "🖌 Dipinto fantasy epico · pittura fantasy · 25s"
-      - "🗯 Manga in bianco e nero · retini, Urasawa · 30s"
+      - "🖌 Ukiyo-e · Hiroshige, Hokusai · 30s"
+      - "🌸 Anime retrò PC-98 · visual novel anni 90 · 30s?"
+      - "🌸 Anima 1.2b - anime, colori piatti · 20s"
       - "🌸 Anima 1.2b - anime, flat, base of the styles · 20s"
-      - "🌸 Anima 1.2b ✅ - anime, flat, base of the styles · 20s"
-      - "🖌 Pittura a olio · 30s"
-      - "🖌 Dipinto fantasy epico · 25s"
-      - "🖌 Dipinto fantasy epico ✅ · 25s"
-      - "🖌 Manga in bianco e nero · 30s"
+      - "🖌 Ukiyo-e · 30s"
+      - "🖌 Anime retrò PC-98 · 30s?"
     description: "Anime-style illustrations, flatter than 1.2 and closer to the base model, works better with style LoRAs; 8 steps; non-commercial; ~20s at 768 px"
     capacities:
       ram: 6
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -109,12 +122,14 @@ models:
     name: "One obsession Anima v5"
     aliases:
       - "🌸 One obsession Anima · anime fine-tune · 20s"
+      - "🌸 One obsession Anima - anime, ritocco della comunità · 20s"
       - "🌸 One obsession Anima - anime fine-tune · 20s"
     description: "Community Anima fine-tune, already turbo; non-commercial; ~20s at 768 px"
     capacities:
       ram: 6
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -129,17 +144,16 @@ models:
     name: "WAI-Illustrious v17 + DMD2 (SDXL)"
     aliases:
       - "🌸 WAI v17 · anime, popular · 30s"
-      - "🧸 Cartone animato classico · Disney 2D · 35s"
-      - "👾 Pixel art · videogioco retrò · 35s"
+      - "🖌 Carta dei tarocchi · bordo decorato · 30s"
+      - "🌸 WAI v17 - anime, il più diffuso · 30s"
       - "🌸 WAI v17 - anime, popular · 30s"
-      - "🖌 Cartone animato classico · 35s"
-      - "🖌 Pixel art · 35s"
-      - "🖌 Pixel art ✅ · 35s"
+      - "🖌 Carta dei tarocchi · 30s"
     description: "The most used anime SDXL checkpoint, with the DMD2 LoRA at 8 steps, always 768x768; may produce NSFW; ~30s"
     capacities:
       ram: 12
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -151,16 +165,807 @@ models:
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
       --lora-model-dir ${img}/lora
       --lora-apply-mode forward
+  img-raehoshi:
+    name: "Raehoshi illust XL 1.2 + DMD2 (SDXL)"
+    aliases:
+      - "🌸 Raehoshi XL · anime, Illustrious, softer colors · 30s"
+      - "🌸 Raehoshi XL - anime, colori puliti · 30s"
+      - "🌸 Raehoshi XL - anime, Illustrious, softer colors · 30s"
+      - "img-raehoshi-illust"
+    description: "Illustrious XL 1.1 fine-tune with less oversaturation and noise, booru-style tags, with the DMD2 LoRA at 8 steps, always 768x768; may produce NSFW; SDXL license; ~30s"
+    capacities:
+      ram: 12
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/raehoshi-illust-xl/raehoshi-illust-xl-12.safetensors
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode forward
+  img-one-obsession:
+    name: "One Obsession v2.2 + DMD2 (SDXL)"
+    aliases:
+      - "🌸 One Obsession XL · anime, retro · 1m10?"
+      - "🌸 Anime anni 90 · cel anime · 25s?"
+      - "🌸 One Obsession XL - anime, retrò · 1m10?"
+      - "🌸 One Obsession XL - anime, retro · 1m10?"
+      - "🖌 Anime anni 90 · 25s?"
+    description: "Anime illustrations with a retro touch on SDXL, with the DMD2 LoRA at 8 steps, always 768x768; base of the 1990s anime style; ~1m10?"
+    capacities:
+      ram: 12
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/sdxl/oneObsession_v22.safetensors
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode forward
+  img-nova-comic:
+    name: "Nova Comic XL v2 + DMD2 (SDXL)"
+    aliases:
+      - "🗯 Nova Comic XL · western comics · 1m35?"
+      - "🗯 Nova Comic XL - fumetto occidentale · 1m35?"
+      - "🗯 Nova Comic XL - western comics · 1m35?"
+    description: "Western comic-book colour illustrations on SDXL, with the DMD2 LoRA at 8 steps, always 768x768; ~1m35?"
+    capacities:
+      ram: 12
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/sdxl/nova-comic-v2/NovaComicILV2.safetensors
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode forward
+  img-beyond-reality:
+    name: "BEYOND REALITY 3.0 (Z-Image Turbo)"
+    aliases:
+      - "📷 BEYOND REALITY · very real photos · 5m30?"
+      - "📷 BEYOND REALITY - foto ancora più vere · 5m30?"
+      - "📷 BEYOND REALITY - very real photos · 5m30?"
+    description: "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~5m30? at 768 px"
+    capacities:
+      ram: 13
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors --type q8_0
+      --vae ${img}/z-image-turbo/ae.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --sampling-method euler --scheduler simple --cfg-scale 1.0 --steps 10 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-flux3-klein:
+    name: "FLUX.3 Image Klein"
+    aliases:
+      - "🎨 FLUX.3 klein · FLUX, text, edits · 35s"
+      - "🖌 Pittura a olio · pennellate dense · 40s?"
+      - "🖌 Dipinto fantasy epico · pittura fantasy · 40s?"
+      - "🗯 Manga in bianco e nero · retini, Urasawa · 40s?"
+      - "📷 Ritratto in studio · pelle realistica · 40s?"
+      - "🐉 Illustrazione fantasy · fantasy, concept art · 40s?"
+      - "🗯 Fumetto francese · bande dessinée · 35s?"
+      - "🎞 Film Technicolor · film d'epoca a colori · 40s?"
+      - "🏞 Foto su pellicola 35mm · grana, colori morbidi · 35s?"
+      - "🎬 Scena da film · fotogramma · 40s?"
+      - "🗯 Fumetto americano vintage · anni 50-60 · 40s?"
+      - "🗯 Fumetto alla Manara · Milo Manara · 40s?"
+      - "🖌 Fumetto alla Pratt · Corto Maltese · 40s?"
+      - "🧸 Animazione 3D · stile Pixar · 40s?"
+      - "🧸 Cartone animato classico · Disney 2D · 40s?"
+      - "👾 Pixel art · videogioco retrò · 40s?"
+      - "🗯 Manhwa · webtoon coreano · 40s?"
+      - "🖌 Inchiostro cinese · shuimo · 40s?"
+      - "🖌 Sumi-e · inchiostro giapponese · 40s?"
+      - "🖌 Manifesto sovietico · propaganda, costruttivismo · 40s?"
+      - "🖌 Stampa risograph · risografia · 40s?"
+      - "🖌 Pittura egizia · tombe e papiri · 40s?"
+      - "🖌 Affresco pompeiano · pittura romana · 40s?"
+      - "🖌 Icona bizantina · fondo oro · 40s?"
+      - "🖌 Miniatura medievale · pagina miniata · 35s?"
+      - "🖌 Pittura medievale · prospettiva piatta · 40s?"
+      - "🖌 Fondo oro senese · Simone Martini · 40s?"
+      - "🖌 Ricamo di Bayeux · ricamo su lino · 35s?"
+      - "🖌 Nodi celtici · Book of Kells · 40s?"
+      - "🖌 Antichi maestri · dal Rinascimento al Settecento · 40s?"
+      - "🖌 Acquaforte · incisione a tratteggio · 40s?"
+      - "🖌 Pittura barocca · luce teatrale · 40s?"
+      - "🖌 Chiaroscuro alla Caravaggio · luce dal buio · 40s?"
+      - "🖌 Tenebrismo · fondi quasi neri · 40s?"
+      - "🖌 Rococò · pastelli e parrucche · 40s?"
+      - "🖌 Apocalisse alla John Martin · il sublime · 40s?"
+      - "🖌 Marina alla Aivazovsky · mare in tempesta · 40s?"
+      - "🖌 Realismo alla Courbet · vita di campagna · 40s?"
+      - "🖌 Bosco alla Shishkin · paesaggio russo · 40s?"
+      - "🖌 Preraffaelliti · Rossetti, Millais · 40s?"
+      - "🖌 Waterhouse · romanticismo vittoriano · 40s?"
+      - "🖌 Impressionismo · Monet, Renoir · 40s?"
+      - "🖌 Olio impressionista · pennellate dense · 40s?"
+      - "🖌 Van Gogh · cieli a spirale · 40s?"
+      - "🖌 Klimt · oro e mosaici · 40s?"
+      - "🖌 Illustrazione alla Anton Pieck · vecchia Olanda · 40s?"
+      - "🖌 Munch · l'Urlo · 40s?"
+      - "🖌 Espressionismo tedesco · Die Brücke · 40s?"
+      - "🖌 Fauvismo · colori puri · 40s?"
+      - "🖌 Cubismo · forme geometriche · 40s?"
+      - "🖌 Surrealismo alla Magritte · Magritte · 40s?"
+      - "🖌 Surrealismo simbolico · Dalí, metamorfosi · 40s?"
+      - "🖌 Distopia alla Beksinski · incubi dipinti · 40s?"
+      - "🖌 Retrofuturo Art Déco · fantascienza anni 30 · 40s?"
+      - "🖌 Manifesto Art Déco · anni Venti e Trenta · 40s?"
+      - "🖌 Suprematismo · Malevič · 40s?"
+      - "🖌 Bauhaus e De Stijl · Mondrian · 40s?"
+      - "🖌 Dripping alla Pollock · colature e schizzi · 40s?"
+      - "🖌 Arte ottica · Op Art, Vasarely · 40s?"
+      - "🖌 Inchiostro MoXin · delicato, leggero · 40s?"
+      - "🖌 Paesaggio cinese · shanshui · 40s?"
+      - "🖌 Colorwater cinese · colori trasparenti · 40s?"
+      - "🖌 Gongbi · pittura cinese minuziosa · 40s?"
+      - "🖌 Affresco di Dunhuang · arte buddista · 40s?"
+      - "🗯 Lianhuanhua · fumetto cinese a inchiostro · 40s?"
+      - "🖌 Pittura di figure cinese · Water Margin · 40s?"
+      - "🖌 Dei delle porte · stampa popolare cinese · 40s?"
+      - "🖌 Kawase Hasui · stampe giapponesi · 40s?"
+      - "🖌 Shin-hanga · stampa giapponese moderna · 40s?"
+      - "🖌 Miniatura moghul · India · 40s?"
+      - "🖌 Pattachitra · Orissa · 40s?"
+      - "🖌 Madhubani · Bihar · 40s?"
+      - "🖌 Codice azteco · Mesoamerica · 40s?"
+      - "🖌 Pittura aborigena · a puntini · 40s?"
+      - "🗯 Metal Hurlant · fantascienza anni 70 · 40s?"
+      - "🖌 Carboncino · schizzo a carboncino · 45s?"
+      - "🌸 Ghibli cupo · fiaba oscura · 45s?"
+      - "🎬 Film fantasy anni 80 · fotogramma · 45s?"
+      - "🎞 Pellicola retrò · foto anni 70 · 45s?"
+      - "🖌 Schizzo a china · penna e inchiostro · 45s?"
+      - "🖌 Opulenza oscura · gotico sontuoso · 45s?"
+      - "🧸 Libro illustrato · per bambini · 45s?"
+      - "🌸 Pastello · colori pastello · 45s?"
+      - "🖌 Ukiyo-e FLUX.3 · Hiroshige · 40s?"
+      - "🖌 Art Nouveau FLUX.3 · Mucha · 40s?"
+      - "🧸 Plastilina FLUX.3 · stop motion · 40s?"
+      - "🖌 Vetrata gotica FLUX.3 · vetro colorato · 40s?"
+      - "🖌 Pop Art FLUX.3 · Lichtenstein · 40s?"
+      - "🖌 Acquerello FLUX.3 · carta ruvida · 40s?"
+      - "👾 Pixel art da videogioco FLUX.3 · sprite 16 bit · 40s?"
+      - "🚶 Bianco e nero da strada · strada, grana, istante · 35s?"
+      - "🕵️ Film noir · ombre nette, notte · 35s?"
+      - "🖼️ Polaroid · istantanea, bordo bianco · 35s?"
+      - "📸 Foto con flash anni 2000 · flash diretto, digitale · 35s?"
+      - "📼 Foto anni 80 · stampa lucida, colori caldi · 35s?"
+      - "🪞 Dagherrotipo · lastra d'argento, 1840 · 35s?"
+      - "🧪 Ferrotipo al collodio · collodio, lastra scura · 35s?"
+      - "🌸 Autocromia · primo colore, puntinato · 35s?"
+      - "🔵 Cianotipia · blu di Prussia, sole · 35s?"
+      - "🌫️ Infrarosso · falsi colori, foglie bianche · 35s?"
+      - "🌊 Lunga esposizione · scie di luce, acqua setosa · 35s?"
+      - "🔬 Macrofotografia · dettaglio minuscolo, sfocato · 35s?"
+      - "🏘️ Diorama in miniatura · plastico, tilt-shift · 35s?"
+      - "👗 Foto di moda · editoriale, luce da studio · 35s?"
+      - "🍝 Foto di cibo · luce laterale, appetitoso · 35s?"
+      - "📦 Foto di prodotto · studio, sfondo pulito · 35s?"
+      - "🦁 Documentario naturalistico · teleobiettivo, animali · 35s?"
+      - "📰 Reportage anni 60 · fotogiornalismo, diapositiva · 35s?"
+      - "🌃 Neon notturno · luci al neon, asfalto bagnato · 35s?"
+      - "👥 Doppia esposizione · sovrapposizione, silhouette · 35s?"
+      - "🕯️ Luce bassa drammatica · low key, ombra profonda · 35s?"
+      - "☁️ Luce alta e chiara · high key, luminoso · 35s?"
+      - "🚁 Foto aerea · dall'alto, geometrie · 35s?"
+      - "🐠 Foto subacquea · sott'acqua, raggi di luce · 35s?"
+      - "🎞️ Lomografia · vignettatura, colori acidi · 35s?"
+      - "🏛️ Foto di architettura · linee dritte, geometria · 35s?"
+      - "🤠 Spaghetti western · deserto, primissimi piani · 35s?"
+      - "🎬 Neorealismo · dopoguerra, vita vera · 35s?"
+      - "🔪 Giallo all'italiana · luci colorate, suspense · 35s?"
+      - "✏️ Disegno a matita · grafite, sfumato a matita · 35s?"
+      - "🖍️ Sanguigna · gesso rosso, carta avorio · 35s?"
+      - "🔪 Pittura a spatola · impasto, colore a spatola · 35s?"
+      - "🖍️ Pastelli a cera · cera, segno infantile · 35s?"
+      - "🖊️ Penna a sfera · biro blu, tratteggio · 35s?"
+      - "🧑‍🏫 Gessetti su lavagna · gesso, lavagna verde · 35s?"
+      - "📓 Taccuino di viaggio · schizzo e acquerello · 35s?"
+      - "🌸 Pastelli morbidi · pastello secco, sfumato · 35s?"
+      - "🖍️ Matite colorate · matite colorate, strati · 35s?"
+      - "🎨 Acrilico · acrilico, colori piatti vivaci · 35s?"
+      - "🕯️ Encausto · cera calda, strati traslucidi · 35s?"
+      - "🩶 Grisaille · monocromo grigio, finto rilievo · 35s?"
+      - "〰️ Disegno a linea continua · una sola linea · 35s?"
+      - "🪟 Pittura su vetro · vetro dipinto, contorni neri · 35s?"
+      - "🦊 Linoleografia · intaglio, nero pieno · 35s?"
+      - "🪵 Xilografia · legno, tratteggio · 35s?"
+      - "🪙 Incisione a bulino · rame, linee incise · 35s?"
+      - "🎨 Serigrafia · colori piatti, fuori registro · 35s?"
+      - "🗺️ Litografia ottocentesca · matita grassa, pietra · 35s?"
+      - "🖐️ Monotipo · stampa unica, sbavature · 35s?"
+      - "🌑 Mezzatinta · neri vellutati, sfumato · 35s?"
+      - "🎩 Incisione vittoriana · legno di testa, giornale · 35s?"
+      - "🦬 Pittura rupestre · ocra su roccia, preistoria · 35s?"
+      - "🏺 Vaso greco a figure nere · figure nere, terracotta · 35s?"
+      - "🏛️ Vaso greco a figure rosse · figure rosse, fondo nero · 35s?"
+      - "🧩 Mosaico romano · tessere di pietra · 35s?"
+      - "✨ Mosaico bizantino · tessere d'oro, ieratico · 35s?"
+      - "🐬 Affresco etrusco · tomba dipinta, figure vivaci · 35s?"
+      - "⛪ Affresco romanico · affresco, figure ieratiche · 35s?"
+      - "🦁 Rilievo assiro · bassorilievo in pietra · 35s?"
+      - "🐂 Affresco minoico · palazzo cretese, colori vivi · 35s?"
+      - "🪓 Intaglio vichingo · legno intagliato, nodi animali · 35s?"
+      - "🐉 Bestiario medievale · animali fantastici, codice · 35s?"
+      - "👁️ Ritratto del Fayyum · ritratto funebre, encausto · 35s?"
+      - "😇 Affresco giottesco · affresco trecentesco, cielo blu · 35s?"
+      - "🌹 Tempera fiorentina · tempera su tavola, Quattrocento · 35s?"
+      - "🍷 Colore veneziano · velature calde, colore tonale · 35s?"
+      - "🌀 Manierismo · figure allungate, colori acidi · 35s?"
+      - "🛶 Vedutismo veneziano · veduta, prospettiva luminosa · 35s?"
+      - "🏞️ Paesaggio arcadico · paesaggio ideale classico · 35s?"
+      - "🍋 Natura morta olandese · natura morta, fondo scuro · 35s?"
+      - "🌫️ Romanticismo nordico · nebbia, sublime, contemplazione · 35s?"
+      - "🌅 Luce alla Turner · luce vorticosa, foschia dorata · 35s?"
+      - "🏔️ Scuola dell'Hudson River · natura grandiosa, luce dorata · 35s?"
+      - "⚔️ Pittura di storia · grande scena storica · 35s?"
+      - "🌾 Macchiaioli · macchie di colore, luce toscana · 35s?"
+      - "🌄 Divisionismo · filamenti di colore puro · 35s?"
+      - "🚄 Futurismo · linee di forza, movimento · 35s?"
+      - "🏛️ Metafisica · piazze vuote, ombre lunghe · 35s?"
+      - "🟠 Puntinismo · puntini di colore puro · 35s?"
+      - "🍎 Postimpressionismo · volumi solidi, contorni scuri · 35s?"
+      - "🛋️ Nabis · interni intimi, motivi decorativi · 35s?"
+      - "🦢 Simbolismo · sogno, allegoria, mistero · 35s?"
+      - "✂️ Fotomontaggio dada · ritagli, collage satirico · 35s?"
+      - "🖌️ Espressionismo astratto · gesto violento, pennellate larghe · 35s?"
+      - "🟥 Pittura a campi di colore · grandi campi di colore · 35s?"
+      - "🎶 Astrattismo lirico · gesti leggeri, musica visiva · 35s?"
+      - "🏡 Arte naïf · ingenuo, dettagli minuti · 35s?"
+      - "🏪 Realismo americano · solitudine, luce radente · 35s?"
+      - "🔍 Iperrealismo · precisione estrema, riflessi · 35s?"
+      - "🎩 Nuova oggettività · realismo freddo, Weimar · 35s?"
+      - "🪞 Realismo magico · nitido, quiete strana · 35s?"
+      - "⬜ Minimalismo · essenziale, spazio vuoto · 35s?"
+      - "🔪 Spazialismo · tagli e buchi, monocromo · 35s?"
+      - "🧱 Informale materico · materia, sacchi, combustioni · 35s?"
+      - "🖍️ Art brut · ossessivo, fuori dalle regole · 35s?"
+      - "🎭 Street art a stencil · stencil spray, ironia urbana · 35s?"
+      - "🏙️ Graffiti · lettering wildstyle, spray · 35s?"
+      - "🍭 Pop surrealismo · dolce e inquietante, lucido · 35s?"
+      - "☸️ Thangka tibetano · simmetria sacra, oro · 35s?"
+      - "🌹 Miniatura persiana · giardini, colori gioiello · 35s?"
+      - "🕌 Miniatura ottomana · cronaca di corte, file ordinate · 35s?"
+      - "🐅 Minhwa coreano · pittura popolare, simboli augurali · 35s?"
+      - "📜 Emaki giapponese · rotolo narrativo, nuvole d'oro · 35s?"
+      - "💠 Azulejos · piastrelle blu, cornici barocche · 35s?"
+      - "🧵 Batik · cera e tintura, motivi fitti · 35s?"
+      - "🪅 Arte popolare messicana · colori festosi, motivi fitti · 35s?"
+      - "🪆 Lacca di Palech · lacca nera, oro fiabesco · 35s?"
+      - "🐻 Lubok russo · stampa popolare colorata · 35s?"
+      - "👁️ Pittura etiope · occhi grandi, colori pieni · 35s?"
+      - "🔺 Pittura Warli · bianco su terra, figure a triangoli · 35s?"
+      - "🌀 Tessuto wax africano · motivi grandi, colori accesi · 35s?"
+      - "🌴 Pittura haitiana · giungla fitta, colori tropicali · 35s?"
+      - "🦜 Mola panamense · applicazione inversa, stoffe a strati · 35s?"
+      - "🦭 Stampa inuit · sagome nette, fondo bianco · 35s?"
+      - "🛕 Murale thailandese · tempio, oro e linee a zigzag · 35s?"
+      - "⚔️ Wuxia · arti marziali, volo e nebbia · 35s?"
+      - "🤠 Fumetto bonelliano · bianco e nero, tratteggio · 35s?"
+      - "💀 Horror a fumetti anni 50 · macabro, colori acidi · 35s?"
+      - "🕶 Graphic novel noir · bianco e nero estremo, rosso · 35s?"
+      - "📰 Striscia da quotidiano · vignette in fila, battuta · 35s?"
+      - "🍄 Fumetto underground · tratteggio ossessivo, satira · 35s?"
+      - "🦸 Fumetto di supereroi · pose dinamiche, colori saturi · 35s?"
+      - "📕 Copertina pulp · colori sgargianti, sensazionale · 35s?"
+      - "🍝 Fumetto umoristico italiano · caricatura, caos allegro · 35s?"
+      - "🌸 Shōjo manga · occhi scintillanti, romantico · 35s?"
+      - "🖋 Gekiga · realistico, crudo, inchiostro · 35s?"
+      - "🍡 Chibi · testoni, proporzioni buffe · 35s?"
+      - "🌿 Tavola botanica · precisione scientifica, acquerello · 35s?"
+      - "🫀 Tavola anatomica · spaccato, incisione · 35s?"
+      - "🐦 Tavola ornitologica · piumaggio, storia naturale · 35s?"
+      - "👗 Figurino di moda · figure allungate, tessuti · 35s?"
+      - "🗞 Illustrazione editoriale · metafora visiva, colori piatti · 35s?"
+      - "🌲 Fiaba nordica · boschi muschiosi, folklore · 35s?"
+      - "🎞 Cartone anni 30 · arti di gomma, bianco e nero · 35s?"
+      - "🛋 Animazione anni 50 · forme geometriche, colori sfalsati · 35s?"
+      - "✂ Animazione a ritagli · carta ritagliata, snodi · 35s?"
+      - "🗿 Render in argilla · grigio opaco, solo forme · 35s?"
+      - "🧸 Giocattolo in vinile · figura da collezione, lucido · 35s?"
+      - "🔺 Low poly · sfaccettature, triangoli · 35s?"
+      - "🧊 Voxel · cubetti, blocchi · 35s?"
+      - "📐 Isometrico · proiezione isometrica, ordinato · 35s?"
+      - "🎮 Cel shading · ombre nette, contorni neri · 35s?"
+      - "💿 3D anni 90 · texture sgranate, poligoni · 35s?"
+      - "👾 Grafica 8 bit · pochi colori, sprite · 35s?"
+      - "📱 Icona 3D · forme morbide, lucido · 35s?"
+      - "🍓 Kawaii · faccine, colori tenui, dolce · 35s?"
+      - "🧱 Mattoncini · mattoncini a incastro · 35s?"
+      - "📄 Carta ritagliata a strati · strati, profondità, ombre · 35s?"
+      - "✂️ Silhouette di carta · nero pieno, profilo · 35s?"
+      - "🦢 Origami · pieghe, sfaccettature · 35s?"
+      - "🌀 Quilling · strisce arrotolate, spirali · 35s?"
+      - "🧸 Feltro ad ago · lana, morbido, peloso · 35s?"
+      - "🧶 Lavoro a maglia · maglia, filato, punti · 35s?"
+      - "🪡 Punto croce · crocette, griglia, ricamo · 35s?"
+      - "🧵 Patchwork · toppe, stoffe, cuciture · 35s?"
+      - "🗿 Statua di marmo · marmo bianco, scultura classica · 35s?"
+      - "🥉 Bronzo · metallo fuso, patina · 35s?"
+      - "🏺 Porcellana bianca e blu · blu cobalto, smalto · 35s?"
+      - "🍽️ Maiolica · ceramica dipinta, colori vivi · 35s?"
+      - "💠 Terracotta robbiana · bianco su azzurro, ghirlande · 35s?"
+      - "🪵 Tarsia lignea · legni intarsiati, prospettiva · 35s?"
+      - "💎 Pietre dure · pietre intarsiate, lucido · 35s?"
+      - "🫧 Vetro di Murano · vetro soffiato, trasparenze · 35s?"
+      - "🪓 Legno intagliato · intaglio, venature, sgorbia · 35s?"
+      - "💡 Insegna al neon · tubi luminosi, linee · 35s?"
+      - "🧊 Scultura di ghiaccio · ghiaccio, trasparenza, gelo · 35s?"
+      - "🌺 Manifesto liberty italiano · linee floreali, litografia · 35s?"
+      - "🇨🇭 Poster svizzero · griglia, tipografia, rigore · 35s?"
+      - "🧳 Poster di viaggio retrò · turismo, forme piatte · 35s?"
+      - "🖌️ Insegna dipinta a mano · lettering, smalto, pennello · 35s?"
+      - "🏷️ Etichetta vintage · cornici ornate, cromolitografia · 35s?"
+      - "🔷 Grafica vettoriale piatta · forme piatte, colori pieni · 35s?"
+      - "🏷 Adesivo · bordo bianco, vinile lucido · 35s?"
+      - "🔺 Memphis design · forme pop, motivi a contrasto · 35s?"
+      - "🌅 Aerografo anni 80 · sfumature, cromature · 35s?"
+      - "📐 Disegno tecnico · proiezioni, quote, china · 35s?"
+      - "🗺️ Mappa antica · cartografia, pergamena · 35s?"
+      - "⚓ Tatuaggio old school · contorni spessi, colori pieni · 35s?"
+      - "🎷 Copertina jazz anni 50 · foto virata, tipografia · 35s?"
+      - "🍄 Poster psichedelico · colori vibranti, scritte fuse · 35s?"
+      - "🧷 Fanzine punk · fotocopia, collage, caos · 35s?"
+      - "🎬 Locandina dipinta · pittura, titolo, cinema · 35s?"
+      - "⭕ Logo piatto · simbolo, spazio negativo · 35s?"
+      - "🌿 Carta da parati Arts and Crafts · motivo ripetuto, foglie · 35s?"
+      - "🌃 Cyberpunk · neon, distopia hi-tech · 35s?"
+      - "⚙ Steampunk · ottone, ingranaggi, vapore · 35s?"
+      - "🌱 Solarpunk · futuro verde, ottimista · 35s?"
+      - "🏭 Dieselpunk · acciaio, motori, guerra · 35s?"
+      - "🐬 Vaporwave · nostalgia digitale, pastello · 35s?"
+      - "🌅 Synthwave · neon anni 80, griglia · 35s?"
+      - "🗡 Fantasy oscuro · cupo, minaccioso · 35s?"
+      - "🦇 Horror gotico · candele, castelli, inquietudine · 35s?"
+      - "🐙 Orrore cosmico · immensità, terrore · 35s?"
+      - "🚀 Fantascienza retrò · razzi, età atomica · 35s?"
+      - "👑 Afrofuturismo · tradizioni africane, futuro · 35s?"
+      - "🚪 Spazi liminali · luoghi vuoti, inquietudine · 35s?"
+      - "☢ Post-apocalittico · rovine, polvere, ruggine · 35s?"
+      - "🕯 Fiaba gotica · macabro tenero, fiaba · 35s?"
+      - "🎨 FLUX.3 klein - stili artistici, scritte · 35s"
+      - "🎨 FLUX.3 klein - FLUX, text, edits · 35s"
+      - "🖌 Pittura a olio · 40s?"
+      - "🖌 Dipinto fantasy epico · 40s?"
+      - "🖌 Dipinto fantasy epico ✅ · 40s?"
+      - "🖌 Manga in bianco e nero · 40s?"
+      - "🖌 Ritratto in studio · 40s?"
+      - "🖌 Illustrazione fantasy · 40s?"
+      - "🖌 Fumetto francese · 35s?"
+      - "🖌 Film Technicolor · 40s?"
+      - "🖌 Foto su pellicola 35mm · 35s?"
+      - "🖌 Scena da film · 40s?"
+      - "🖌 Fumetto americano vintage · 40s?"
+      - "🖌 Fumetto americano vintage ✅ · 40s?"
+      - "🖌 Fumetto alla Manara · 40s?"
+      - "🖌 Fumetto alla Pratt · 40s?"
+      - "🖌 Animazione 3D · 40s?"
+      - "🖌 Animazione 3D ✅ · 40s?"
+      - "🖌 Cartone animato classico · 40s?"
+      - "🖌 Pixel art · 40s?"
+      - "🖌 Pixel art ✅ · 40s?"
+      - "🖌 Manhwa · 40s?"
+      - "🖌 Inchiostro cinese · 40s?"
+      - "🖌 Sumi-e · 40s?"
+      - "🖌 Manifesto sovietico · 40s?"
+      - "🖌 Stampa risograph · 40s?"
+      - "🖌 Pittura egizia · 40s?"
+      - "🖌 Affresco pompeiano · 40s?"
+      - "🖌 Icona bizantina · 40s?"
+      - "🖌 Miniatura medievale · 35s?"
+      - "🖌 Pittura medievale · 40s?"
+      - "🖌 Fondo oro senese · 40s?"
+      - "🖌 Ricamo di Bayeux · 35s?"
+      - "🖌 Nodi celtici · 40s?"
+      - "🖌 Antichi maestri · 40s?"
+      - "🖌 Acquaforte · 40s?"
+      - "🖌 Pittura barocca · 40s?"
+      - "🖌 Chiaroscuro alla Caravaggio · 40s?"
+      - "🖌 Tenebrismo · 40s?"
+      - "🖌 Rococò · 40s?"
+      - "🖌 Apocalisse alla John Martin · 40s?"
+      - "🖌 Marina alla Aivazovsky · 40s?"
+      - "🖌 Realismo alla Courbet · 40s?"
+      - "🖌 Bosco alla Shishkin · 40s?"
+      - "🖌 Preraffaelliti · 40s?"
+      - "🖌 Waterhouse · 40s?"
+      - "🖌 Impressionismo · 40s?"
+      - "🖌 Olio impressionista · 40s?"
+      - "🖌 Van Gogh · 40s?"
+      - "🖌 Klimt · 40s?"
+      - "🖌 Illustrazione alla Anton Pieck · 40s?"
+      - "🖌 Munch · 40s?"
+      - "🖌 Espressionismo tedesco · 40s?"
+      - "🖌 Fauvismo · 40s?"
+      - "🖌 Cubismo · 40s?"
+      - "🖌 Surrealismo alla Magritte · 40s?"
+      - "🖌 Surrealismo simbolico · 40s?"
+      - "🖌 Distopia alla Beksinski · 40s?"
+      - "🖌 Retrofuturo Art Déco · 40s?"
+      - "🖌 Manifesto Art Déco · 40s?"
+      - "🖌 Suprematismo · 40s?"
+      - "🖌 Bauhaus e De Stijl · 40s?"
+      - "🖌 Dripping alla Pollock · 40s?"
+      - "🖌 Arte ottica · 40s?"
+      - "🖌 Inchiostro MoXin · 40s?"
+      - "🖌 Paesaggio cinese · 40s?"
+      - "🖌 Colorwater cinese · 40s?"
+      - "🖌 Gongbi · 40s?"
+      - "🖌 Affresco di Dunhuang · 40s?"
+      - "🖌 Lianhuanhua · 40s?"
+      - "🖌 Pittura di figure cinese · 40s?"
+      - "🖌 Dei delle porte · 40s?"
+      - "🖌 Kawase Hasui · 40s?"
+      - "🖌 Shin-hanga · 40s?"
+      - "🖌 Miniatura moghul · 40s?"
+      - "🖌 Pattachitra · 40s?"
+      - "🖌 Madhubani · 40s?"
+      - "🖌 Codice azteco · 40s?"
+      - "🖌 Pittura aborigena · 40s?"
+      - "🖌 Metal Hurlant · 40s?"
+      - "🖌 Carboncino · 45s?"
+      - "🖌 Ghibli cupo · 45s?"
+      - "🖌 Film fantasy anni 80 · 45s?"
+      - "🖌 Pellicola retrò · 45s?"
+      - "🖌 Schizzo a china · 45s?"
+      - "🖌 Opulenza oscura · 45s?"
+      - "🖌 Libro illustrato · 45s?"
+      - "🖌 Pastello · 45s?"
+      - "🖌 Ukiyo-e FLUX.3 · 40s?"
+      - "🖌 Art Nouveau FLUX.3 · 40s?"
+      - "🖌 Plastilina FLUX.3 · 40s?"
+      - "🖌 Vetrata gotica FLUX.3 · 40s?"
+      - "🖌 Pop Art FLUX.3 · 40s?"
+      - "🖌 Acquerello FLUX.3 · 40s?"
+      - "🖌 Pixel art da videogioco FLUX.3 · 40s?"
+      - "🖌 Bianco e nero da strada · 35s?"
+      - "🖌 Film noir · 35s?"
+      - "🖌 Polaroid · 35s?"
+      - "🖌 Foto con flash anni 2000 · 35s?"
+      - "🖌 Foto anni 80 · 35s?"
+      - "🖌 Dagherrotipo · 35s?"
+      - "🖌 Ferrotipo al collodio · 35s?"
+      - "🖌 Autocromia · 35s?"
+      - "🖌 Cianotipia · 35s?"
+      - "🖌 Infrarosso · 35s?"
+      - "🖌 Lunga esposizione · 35s?"
+      - "🖌 Macrofotografia · 35s?"
+      - "🖌 Diorama in miniatura · 35s?"
+      - "🖌 Foto di moda · 35s?"
+      - "🖌 Foto di cibo · 35s?"
+      - "🖌 Foto di prodotto · 35s?"
+      - "🖌 Documentario naturalistico · 35s?"
+      - "🖌 Reportage anni 60 · 35s?"
+      - "🖌 Neon notturno · 35s?"
+      - "🖌 Doppia esposizione · 35s?"
+      - "🖌 Luce bassa drammatica · 35s?"
+      - "🖌 Luce alta e chiara · 35s?"
+      - "🖌 Foto aerea · 35s?"
+      - "🖌 Foto subacquea · 35s?"
+      - "🖌 Lomografia · 35s?"
+      - "🖌 Foto di architettura · 35s?"
+      - "🖌 Spaghetti western · 35s?"
+      - "🖌 Neorealismo · 35s?"
+      - "🖌 Giallo all'italiana · 35s?"
+      - "🖌 Disegno a matita · 35s?"
+      - "🖌 Sanguigna · 35s?"
+      - "🖌 Pittura a spatola · 35s?"
+      - "🖌 Pastelli a cera · 35s?"
+      - "🖌 Penna a sfera · 35s?"
+      - "🖌 Gessetti su lavagna · 35s?"
+      - "🖌 Taccuino di viaggio · 35s?"
+      - "🖌 Pastelli morbidi · 35s?"
+      - "🖌 Matite colorate · 35s?"
+      - "🖌 Acrilico · 35s?"
+      - "🖌 Encausto · 35s?"
+      - "🖌 Grisaille · 35s?"
+      - "🖌 Disegno a linea continua · 35s?"
+      - "🖌 Pittura su vetro · 35s?"
+      - "🖌 Linoleografia · 35s?"
+      - "🖌 Xilografia · 35s?"
+      - "🖌 Incisione a bulino · 35s?"
+      - "🖌 Serigrafia · 35s?"
+      - "🖌 Litografia ottocentesca · 35s?"
+      - "🖌 Monotipo · 35s?"
+      - "🖌 Mezzatinta · 35s?"
+      - "🖌 Incisione vittoriana · 35s?"
+      - "🖌 Pittura rupestre · 35s?"
+      - "🖌 Vaso greco a figure nere · 35s?"
+      - "🖌 Vaso greco a figure rosse · 35s?"
+      - "🖌 Mosaico romano · 35s?"
+      - "🖌 Mosaico bizantino · 35s?"
+      - "🖌 Affresco etrusco · 35s?"
+      - "🖌 Affresco romanico · 35s?"
+      - "🖌 Rilievo assiro · 35s?"
+      - "🖌 Affresco minoico · 35s?"
+      - "🖌 Intaglio vichingo · 35s?"
+      - "🖌 Bestiario medievale · 35s?"
+      - "🖌 Ritratto del Fayyum · 35s?"
+      - "🖌 Affresco giottesco · 35s?"
+      - "🖌 Tempera fiorentina · 35s?"
+      - "🖌 Colore veneziano · 35s?"
+      - "🖌 Manierismo · 35s?"
+      - "🖌 Vedutismo veneziano · 35s?"
+      - "🖌 Paesaggio arcadico · 35s?"
+      - "🖌 Natura morta olandese · 35s?"
+      - "🖌 Romanticismo nordico · 35s?"
+      - "🖌 Luce alla Turner · 35s?"
+      - "🖌 Scuola dell'Hudson River · 35s?"
+      - "🖌 Pittura di storia · 35s?"
+      - "🖌 Macchiaioli · 35s?"
+      - "🖌 Divisionismo · 35s?"
+      - "🖌 Futurismo · 35s?"
+      - "🖌 Metafisica · 35s?"
+      - "🖌 Puntinismo · 35s?"
+      - "🖌 Postimpressionismo · 35s?"
+      - "🖌 Nabis · 35s?"
+      - "🖌 Simbolismo · 35s?"
+      - "🖌 Fotomontaggio dada · 35s?"
+      - "🖌 Espressionismo astratto · 35s?"
+      - "🖌 Pittura a campi di colore · 35s?"
+      - "🖌 Astrattismo lirico · 35s?"
+      - "🖌 Arte naïf · 35s?"
+      - "🖌 Realismo americano · 35s?"
+      - "🖌 Iperrealismo · 35s?"
+      - "🖌 Nuova oggettività · 35s?"
+      - "🖌 Realismo magico · 35s?"
+      - "🖌 Minimalismo · 35s?"
+      - "🖌 Spazialismo · 35s?"
+      - "🖌 Informale materico · 35s?"
+      - "🖌 Art brut · 35s?"
+      - "🖌 Street art a stencil · 35s?"
+      - "🖌 Graffiti · 35s?"
+      - "🖌 Pop surrealismo · 35s?"
+      - "🖌 Thangka tibetano · 35s?"
+      - "🖌 Miniatura persiana · 35s?"
+      - "🖌 Miniatura ottomana · 35s?"
+      - "🖌 Minhwa coreano · 35s?"
+      - "🖌 Emaki giapponese · 35s?"
+      - "🖌 Azulejos · 35s?"
+      - "🖌 Batik · 35s?"
+      - "🖌 Arte popolare messicana · 35s?"
+      - "🖌 Lacca di Palech · 35s?"
+      - "🖌 Lubok russo · 35s?"
+      - "🖌 Pittura etiope · 35s?"
+      - "🖌 Pittura Warli · 35s?"
+      - "🖌 Tessuto wax africano · 35s?"
+      - "🖌 Pittura haitiana · 35s?"
+      - "🖌 Mola panamense · 35s?"
+      - "🖌 Stampa inuit · 35s?"
+      - "🖌 Murale thailandese · 35s?"
+      - "🖌 Wuxia · 35s?"
+      - "🖌 Fumetto bonelliano · 35s?"
+      - "🖌 Horror a fumetti anni 50 · 35s?"
+      - "🖌 Graphic novel noir · 35s?"
+      - "🖌 Striscia da quotidiano · 35s?"
+      - "🖌 Fumetto underground · 35s?"
+      - "🖌 Fumetto di supereroi · 35s?"
+      - "🖌 Copertina pulp · 35s?"
+      - "🖌 Fumetto umoristico italiano · 35s?"
+      - "🖌 Shōjo manga · 35s?"
+      - "🖌 Gekiga · 35s?"
+      - "🖌 Chibi · 35s?"
+      - "🖌 Tavola botanica · 35s?"
+      - "🖌 Tavola anatomica · 35s?"
+      - "🖌 Tavola ornitologica · 35s?"
+      - "🖌 Figurino di moda · 35s?"
+      - "🖌 Illustrazione editoriale · 35s?"
+      - "🖌 Fiaba nordica · 35s?"
+      - "🖌 Cartone anni 30 · 35s?"
+      - "🖌 Animazione anni 50 · 35s?"
+      - "🖌 Animazione a ritagli · 35s?"
+      - "🖌 Render in argilla · 35s?"
+      - "🖌 Giocattolo in vinile · 35s?"
+      - "🖌 Low poly · 35s?"
+      - "🖌 Voxel · 35s?"
+      - "🖌 Isometrico · 35s?"
+      - "🖌 Cel shading · 35s?"
+      - "🖌 3D anni 90 · 35s?"
+      - "🖌 Grafica 8 bit · 35s?"
+      - "🖌 Icona 3D · 35s?"
+      - "🖌 Kawaii · 35s?"
+      - "🖌 Mattoncini · 35s?"
+      - "🖌 Carta ritagliata a strati · 35s?"
+      - "🖌 Silhouette di carta · 35s?"
+      - "🖌 Origami · 35s?"
+      - "🖌 Quilling · 35s?"
+      - "🖌 Feltro ad ago · 35s?"
+      - "🖌 Lavoro a maglia · 35s?"
+      - "🖌 Punto croce · 35s?"
+      - "🖌 Patchwork · 35s?"
+      - "🖌 Statua di marmo · 35s?"
+      - "🖌 Bronzo · 35s?"
+      - "🖌 Porcellana bianca e blu · 35s?"
+      - "🖌 Maiolica · 35s?"
+      - "🖌 Terracotta robbiana · 35s?"
+      - "🖌 Tarsia lignea · 35s?"
+      - "🖌 Pietre dure · 35s?"
+      - "🖌 Vetro di Murano · 35s?"
+      - "🖌 Legno intagliato · 35s?"
+      - "🖌 Insegna al neon · 35s?"
+      - "🖌 Scultura di ghiaccio · 35s?"
+      - "🖌 Manifesto liberty italiano · 35s?"
+      - "🖌 Poster svizzero · 35s?"
+      - "🖌 Poster di viaggio retrò · 35s?"
+      - "🖌 Insegna dipinta a mano · 35s?"
+      - "🖌 Etichetta vintage · 35s?"
+      - "🖌 Grafica vettoriale piatta · 35s?"
+      - "🖌 Adesivo · 35s?"
+      - "🖌 Memphis design · 35s?"
+      - "🖌 Aerografo anni 80 · 35s?"
+      - "🖌 Disegno tecnico · 35s?"
+      - "🖌 Mappa antica · 35s?"
+      - "🖌 Tatuaggio old school · 35s?"
+      - "🖌 Copertina jazz anni 50 · 35s?"
+      - "🖌 Poster psichedelico · 35s?"
+      - "🖌 Fanzine punk · 35s?"
+      - "🖌 Locandina dipinta · 35s?"
+      - "🖌 Logo piatto · 35s?"
+      - "🖌 Carta da parati Arts and Crafts · 35s?"
+      - "🖌 Cyberpunk · 35s?"
+      - "🖌 Steampunk · 35s?"
+      - "🖌 Solarpunk · 35s?"
+      - "🖌 Dieselpunk · 35s?"
+      - "🖌 Vaporwave · 35s?"
+      - "🖌 Synthwave · 35s?"
+      - "🖌 Fantasy oscuro · 35s?"
+      - "🖌 Horror gotico · 35s?"
+      - "🖌 Orrore cosmico · 35s?"
+      - "🖌 Fantascienza retrò · 35s?"
+      - "🖌 Afrofuturismo · 35s?"
+      - "🖌 Spazi liminali · 35s?"
+      - "🖌 Post-apocalittico · 35s?"
+      - "🖌 Fiaba gotica · 35s?"
+    description: "Black Forest Labs' open model (5.6B distilled; 8 steps here): prompt adherence, lettering, edits with references, boxes in the prompt; FLUX Kommunity License (non-commercial); ~35s at 768 px"
+    capacities:
+      ram: 15
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/flux3-klein/flux-3-image-klein-Q8_0.gguf
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --sampling-method euler --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+  img-sdxl-base:
+    name: "SDXL 1.0 base + DMD2"
+    aliases:
+      - "🧱 SDXL 1.0 base · classic, painting styles · 25s"
+      - "🖌 Arazzo medievale · fondi millefiori · 30s"
+      - "🖌 Pittura fiamminga · van Eyck · 30s"
+      - "🖌 Olio classico · ritratti e nature morte · 30s"
+      - "🖌 Picasso · volti scomposti · 30s"
+      - "🖌 Biomeccanico alla Giger · Alien · 30s"
+      - "🖌 Tamara de Lempicka · ritratti déco · 30s"
+      - "🖌 Guofeng · illustrazione cinese moderna · 30s"
+      - "🖌 Muralismo messicano · Diego Rivera · 30s"
+      - "🗯 Fumetto alla Moebius · Arzach · 30s"
+      - "🧱 SDXL 1.0 base - classico, stili pittorici · 25s"
+      - "🧱 SDXL 1.0 base - classic, painting styles · 25s"
+      - "🖌 Arazzo medievale · 30s"
+      - "🖌 Pittura fiamminga · 30s"
+      - "🖌 Olio classico · 30s"
+      - "🖌 Picasso · 30s"
+      - "🖌 Biomeccanico alla Giger · 30s"
+      - "🖌 Tamara de Lempicka · 30s"
+      - "🖌 Guofeng · 30s"
+      - "🖌 Muralismo messicano · 30s"
+      - "🖌 Fumetto alla Moebius · 30s"
+    description: "Stability's SDXL 1.0 base with the DMD2 LoRA at 8 steps, fixed area of about 0.6 MP; base of most painting styles; OpenRAIL++; ~25s"
+    capacities:
+      ram: 14
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/sdxl/base-1.0/sd_xl_base_1.0_0.9vae.safetensors
+      --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode forward
+  img-dreamshaper-xl:
+    name: "DreamShaper XL Lightning (SDXL)"
+    aliases:
+      - "🧱 DreamShaper XL · artistic, quick · 25s"
+      - "🧱 DreamShaper XL - artistico, rapido · 25s"
+      - "🧱 DreamShaper XL - artistic, quick · 25s"
+    description: "Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed area of about 0.6 MP; OpenRAIL++; ~25s"
+    capacities:
+      ram: 12
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    filters:
+      setParams:
+        size: "768x768"
+    cmd: >
+      ${sd} -m ${img}/sdxl/dreamshaper-xl-lightning/DreamShaperXL_Lightning-SFW.safetensors
+      --sampling-method dpm++2m --scheduler karras --cfg-scale 2.0 --steps 5 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode forward
+  img-sd15:
+    name: "Stable Diffusion 1.5 + LCM"
+    aliases:
+      - "🧱 SD 1.5 · old classic, 2 passes · 30s"
+      - "🖌 Pittura accademica · Bouguereau · 30s"
+      - "🖌 Pennellate impressioniste · colpi di pennello · 30s"
+      - "🗯 Xiaorenshu · fumetto cinese a linee · 30s"
+      - "🖌 Fantasy alla Frazetta · sword and sorcery · 30s"
+      - "🧱 SD 1.5 - vecchio classico, 2 passate · 30s"
+      - "🧱 SD 1.5 - old classic, 2 passes · 30s"
+      - "🖌 Pittura accademica · 30s"
+      - "🖌 Pennellate impressioniste · 30s"
+      - "🖌 Xiaorenshu · 30s"
+      - "🖌 Fantasy alla Frazetta · 30s"
+    description: "Stable Diffusion 1.5 with the LCM LoRA at 6 steps at 512 px, then always a second pass 1.5× larger: older quality, base of the SD 1.5 styles; ~30s"
+    capacities:
+      ram: 11
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    cmd: >
+      ${sd} -m ${img}/sd15/v1-5-pruned-emaonly.safetensors
+      --sampling-method lcm --cfg-scale 1.0 --steps 6 -W 512 -H 512
+      --hires --hires-upscaler Lanczos --hires-scale 1.5 --hires-denoising-strength 0.45
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode forward
   img-realarchvis:
     name: "RealArchvis XL v3 Lightning (SDXL)"
     aliases:
       - "🏛 RealArchvis XL · architecture, interiors · 45s"
+      - "🏛 RealArchvis XL - architettura, interni · 45s"
       - "🏛 RealArchvis XL - architecture, interiors · 45s"
     description: "Architecture and interiors (archviz), always 768x768; outputs not for sale; ~45s"
     capacities:
       ram: 12
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -174,13 +979,20 @@ models:
     name: "MOSS-Image SFT + 4-step LoRA"
     aliases:
       - "🔤 MOSS-Image · text, layouts, styles · 25s"
+      - "🖌 Guazzo · tempera opaca · 30s?"
+      - "👾 Icona pixel art · icone di gioco 16×16 · 30s?"
+      - "🔤 MOSS-Image - scritte, poster, stili · 25s"
+      - "🔤 MOSS-Image ✅ - scritte, poster, stili · 25s"
       - "🔤 MOSS-Image - text, layouts, styles · 25s"
       - "🔤 MOSS-Image ✅ - text, layouts, styles · 25s"
+      - "🖌 Guazzo · 30s?"
+      - "🖌 Icona pixel art · 30s?"
     description: "Images with correct lettering, layouts and many styles (photo, watercolor, anime, 3D), OpenMOSS 5B with the 4-step LoRA; Apache 2.0; ~25s at 768 px"
     capacities:
       ram: 13
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -197,12 +1009,14 @@ models:
     name: "Ming-Image 0.2 Design"
     aliases:
       - "🪧 Ming-Image Design · posters, graphic design · 1m25"
+      - "🪧 Ming-Image Design - poster, sfondo trasparente · 1m25"
       - "🪧 Ming-Image Design - posters, graphic design · 1m25"
     description: "A top open model for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT; ~1m25 at 768 px"
     capacities:
       ram: 20
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -217,13 +1031,15 @@ models:
   img-ideogram-4.6:
     name: "Ideogram 4.6 dev + TurboTime"
     aliases:
-      - "🔤 Ideogram 4.6 · typography, logos, newest · 1m05"
-      - "🔤 Ideogram 4.6 - typography, logos, newest · 1m05"
+      - "🔤 Ideogram 4.6 · typography, logos · 1m05"
+      - "🔤 Ideogram 4.6 - poster, titoli · 1m05"
+      - "🔤 Ideogram 4.6 - typography, logos · 1m05"
     description: "Typography, logos and posters (Ideogram 4.6 dev, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~1m05 at 768 px"
     capacities:
       ram: 19
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -237,12 +1053,14 @@ models:
     name: "MiniMax-H3-Image · 2-step pDMD"
     aliases:
       - "🧩 MiniMax-H3 2-step · references, quick · 10s"
+      - "🧩 MiniMax-H3 2-step - riferimenti, rapido · 10s"
       - "🧩 MiniMax-H3 2-step - references, quick · 10s"
     description: "Like MiniMax-H3-Image in 2 steps with the pDMD LoRA (experimental); MiniMax H3-Image license (excludes the EU); ~10s at 768 px"
     capacities:
       ram: 25
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -256,12 +1074,14 @@ models:
     name: "Qwen-Image 2.1 Turbo · texture-fix VAE"
     aliases:
       - "🏆 Qwen-Image 2.1 texture-fix · cleaner textures · 1m"
+      - "🏆 Qwen-Image 2.1 texture-fix - trame più pulite · 1m"
       - "🏆 Qwen-Image 2.1 texture-fix - cleaner textures · 1m"
     description: "Like Qwen-Image 2.1 with the community VAE that removes the grid artifacts (non-commercial); ~1m at 768 px"
     capacities:
       ram: 19
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -272,23 +1092,25 @@ models:
       --vae ${img}/qwen-image-2.1-turbo/texture_fix_vae_for_qwen_image_2.1_bf16.safetensors
       --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
       --sigmas qwen-image-2.1-turbo --sampling-method euler --cfg-scale 1.0 --steps 8 -W 512 -H 512
-  lfm2.5-8b-a1b-compiti:
-    name: "💧 LFM2.5 8B-A1B · tasks"
-    description: "Writes chat titles, tags, follow-ups and search queries for Open WebUI, without thinking (not a chat model)"
+  gemma-4-e2b-compiti:
+    name: "💧 Gemma 4 E2B · tasks"
+    description: "Writes chat titles, tags, follow-ups and search queries for Open WebUI, in Italian, without thinking (not a chat model)"
     capacities:
       ram: 7
       piccoli: 1
     evict_cost: 2
+    disableKeepAlives: true
     cmd: >
-      ${ik} ${c16} --reasoning-budget 0 --temp 0.2 --repeat-penalty 1.05
-      -m ${llm}/lfm2.5-8b-a1b/LFM2.5-8B-A1B-UD-Q4_K_XL.gguf
+      ${lc} ${c16} --chat-template-kwargs '{"enable_thinking":false}' --temp 0.2
+      -m ${llm}/gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf
   hy-mt3-30b-a3b:
-    name: "🌍 Hy-MT3 30B-A3B translator"
-    description: "Translations only (Tencent, 102 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~20 tokens/s."
+    name: "🌍 Hy-MT3 30B translator"
+    description: "Translations only (Tencent, 102 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~21 tokens/s."
     capacities:
       ram: 21
       chat: 1
     evict_cost: 10
+    disableKeepAlives: true
     cmd: >
       ${lc} -c 8192 --temp 0.7 --top-p 1.0 --top-k 0 --min-p 0 --repeat-penalty 1.0
       -m ${llm}/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf
@@ -298,6 +1120,7 @@ models:
     capacities:
       ram: 1
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     cmd: >
       ${lc} --embedding -c 8192 -b 8192 -ub 8192
@@ -308,6 +1131,7 @@ models:
     capacities:
       ram: 3
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /health
     cmd: >
@@ -320,54 +1144,88 @@ models:
       ram: 27
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /v1/models
     cmd: ${sd}
   qwen4-35b-a3b:
     name: "🐉 Qwen4 35B-A3B"
-    description: "Qwen4 (35B with 3B active): code, agents, analysis, long texts. Reads images. Thinks before answering (Reasoning selector). ~25 tokens/s, 32k context."
+    description: "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering (Reasoning selector). Text only. ~32 tokens/s, 32k context."
     capacities:
-      ram: 29
+      ram: 18
       chat: 1
     evict_cost: 10
+    disableKeepAlives: true
+    env:
+      - "JANAS_EXPERT_IO=buffered"
+    checkEndpoint: /health
     cmd: >
-      ${ik} ${c32} -np 1 -dple --spec-type mtp:n_max=1,p_min=0.0
-      --temp 0.7 --top-p 0.95 --top-k 20
-      -m ${llm}/qwen4-35b-a3b/Qwen4-35B-A3B-ik_llama-IQ4_KS.gguf
-      --mmproj ${llm}/qwen4-35b-a3b/mmproj-F16.gguf
-  qwen4-35b-a3b-gsq:
-    name: "🐲 Qwen4 35B-A3B GSQ"
-    description: "The same Qwen4 in a smaller quantization (GSQ, 3 bits): faster and lighter, slightly less accurate. Reads images. Thinks before answering (Reasoning selector). ~31 tokens/s, 32k context."
+      ${janas} --name qwen4-35b-a3b --ctx 32768 --kv 16 --reasoning-budget 2048 --sampling '{"temperature":0.7}'
+      --langfix ${llm}/qwen4-langfix/langfix_v4.pt
+      ${llm}/swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+  audio-magenta-rt3:
+    name: "🎷 Magenta RealTime 3 · music"
+    description: "Instrumental music 48 kHz stereo from a style description (Google DeepMind, CC-BY 4.0) (Sounds tool)"
     capacities:
-      ram: 23
-      chat: 1
-    evict_cost: 10
+      ram: 6
+      suoni: 1
+    evict_cost: 1
+    disableKeepAlives: true
+    unlisted: true
+    checkEndpoint: /health
+    cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q8_0.gguf
+  audio-ace-music:
+    name: "🎤 ACE-Music V1 Flash · songs"
+    description: "Songs with vocals from a style and lyrics (ACE-Music V1 Flash, audio.cpp) (Music tool, variant ace-music)"
+    capacities:
+      ram: 10
+      suoni: 1
+    evict_cost: 1
+    disableKeepAlives: true
+    unlisted: true
+    checkEndpoint: /health
     cmd: >
-      ${ik} ${c32} -np 1 -dple --spec-type mtp:n_max=1,p_min=0.0
-      --temp 0.7 --top-p 0.95 --top-k 20
-      -m ${llm}/qwen4-35b-a3b-gsq/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
-      --mmproj ${llm}/qwen4-35b-a3b/mmproj-F16.gguf
+      ${acpp} --task gen --family ace_music --model-id ace-music
+      --model ${mus}/ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf
+  img-ritocco:
+    name: "🩹 Fix faces and hands (YOLOv8 + RealVisXL)"
+    description: "Repairs faces and hands in photos with an SDXL inpaint of each detected area; called by fix_faces of the Retouch tool"
+    capacities:
+      ram: 12
+      immagini: 1
+    evict_cost: 3
+    disableKeepAlives: true
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: ${sd}
   svg-unlimited:
     name: "📐 Unlimited-SVG"
     description: "Turns an image (logo, icon, diagram, chart) into SVG code (Baidu, MIT); called by image_to_svg of the Retouch tool"
     capacities:
       ram: 7
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
+    ttl: 600
     cmd: >
       ${lc} -c 32768 -np 1 --temp 0
       -m ${llm}/unlimited-svg/Unlimited-SVG-Q8_0.gguf
       --mmproj ${llm}/unlimited-svg/mmproj-Unlimited-SVG-BF16.gguf
-  qwen3.6-35b-a3b:
-    name: "🦉 Qwen3.6 35B-A3B"
-    description: "The most thorough: code, analysis, tools, long texts. Thinks at length before answering (no limit by default, Reasoning selector), reads images. ~33 tokens/s, 32k context."
+  qwen3.6-35b-a3b-janas:
+    name: "🐲 Qwen3.6 35B-A3B"
+    description: "The most thorough: code, analysis, tools, long texts. Janas engine with a fix for words in the wrong language; thinks before answering (Reasoning selector, starts at High). Text only: for images use 💎 Gemma 4. ~41 tokens/s, 32k context."
     capacities:
-      ram: 27
+      ram: 21
       chat: 1
     evict_cost: 10
+    disableKeepAlives: true
+    env:
+      - "JANAS_EXPERT_IO=buffered"
+    checkEndpoint: /health
     cmd: >
-      ${ik} ${c32} --temp 1.0 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
-      --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
+      ${janas} --name qwen3.6-35b-a3b-janas --ctx 32768 --kv 16 --reasoning-budget 2048 --sampling '{"temperature":0.7,"min_p":0.05}'
+      --langfix ${llm}/qwen36-langfix/langfix_qwen36.pt
+      ${llm}/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns
   qwen3.6-35b-a3b-abliterated:
     name: "🔓 Qwen3.6 35B-A3B uncensored"
     description: "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~38 tokens/s, 32k context."
@@ -375,6 +1233,7 @@ models:
       ram: 26
       chat: 1
     evict_cost: 10
+    disableKeepAlives: true
     cmd: >
       ${ik} ${c32} --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf
       --mmproj ${llm}/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf
@@ -387,25 +1246,41 @@ models:
       ram: 35
       chat: 1
     evict_cost: 10
+    disableKeepAlives: true
     cmd: >
-      ${ik} ${c128} --temp 1.0 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
+      ${ik} ${c128} --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
       --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
 
   img-flux2-klein-4b:
     name: "FLUX.2 klein 4B"
     aliases:
-      - "⭐ FLUX.2 klein 4B · everyday, edits · 20s"
+      - "✏ FLUX.2 klein 4B · everyday, edits · 20s"
       - "🖌 Acquerello · dipinto leggero · 30s"
-      - "📷 Ritratto in studio · pelle realistica · 35s"
+      - "🖌 Art Nouveau · Liberty, Mucha · 25s"
+      - "🧸 Plastilina · stop motion · 25s"
+      - "🌸 Illustrazione anime · anime moderno · 22s?"
+      - "👾 Pixel art da videogioco · sprite · 22s?"
+      - "✏ FLUX.2 klein 4B - veloce, modifiche · 20s"
+      - "✏ FLUX.2 klein 4B ✅ - veloce, modifiche · 20s"
+      - "✏ FLUX.2 klein 4B - everyday, edits · 20s"
+      - "✏ FLUX.2 klein 4B ✅ - everyday, edits · 20s"
+      - "⭐ FLUX.2 klein 4B · everyday, edits · 20s"
+      - "⭐ FLUX.2 klein 4B - veloce, modifiche · 20s"
+      - "⭐ FLUX.2 klein 4B ✅ - veloce, modifiche · 20s"
       - "⭐ FLUX.2 klein 4B - everyday, edits · 20s"
       - "⭐ FLUX.2 klein 4B ✅ - everyday, edits · 20s"
       - "🖌 Acquerello · 30s"
-      - "🖌 Ritratto in studio · 35s"
+      - "🖌 Art Nouveau · 25s"
+      - "🖌 Plastilina · 25s"
+      - "🖌 Plastilina ✅ · 25s"
+      - "🖌 Illustrazione anime · 22s?"
+      - "🖌 Pixel art da videogioco · 22s?"
     description: "Images, fast and good for edits too: ~20s at 768 px"
     capacities:
       ram: 10
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -417,54 +1292,24 @@ models:
       --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
       --cfg-scale 1.0 --steps 4 -W 512 -H 512
       --lora-model-dir ${img}/lora
-  img-flux2-klein-4b-tae:
-    name: "FLUX.2 klein 4B · fast decode (TAE)"
-    aliases:
-      - "⭐ FLUX.2 klein 4B TAE · fast decode · 15s"
-    description: "Like klein 4B with fast decoding: ~15s at 768 px"
-    capacities:
-      ram: 10
-      immagini: 1
-    evict_cost: 5
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
-      --tae ${tae}/taef2/taef2.safetensors
-      --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
-      --cfg-scale 1.0 --steps 4 -W 512 -H 512
   img-z-image-turbo:
     name: "Z-Image Turbo"
     aliases:
       - "📷 Z-Image · best photos · 50s"
       - "📷 Foto realistica · foto di tutti i giorni · 1m05"
-      - "🎞 Film Technicolor · film d'epoca a colori · 1m05"
-      - "🏞 Foto su pellicola 35mm · paesaggi, natura · 1m05"
-      - "🎬 Scena da film · fotogramma · 1m05"
-      - "🗯 Fumetto americano vintage · anni 50-60 · 1m05"
-      - "🗯 Fumetto alla Manara · Milo Manara · 1m10"
-      - "🖌 Fumetto alla Pratt · Corto Maltese · 1m05"
-      - "🧸 Animazione 3D · stile Pixar · 1m10"
+      - "🖌 Egon Schiele · linee nervose · 1m05"
+      - "📷 Z-Image - le foto migliori · 50s"
+      - "📷 Z-Image ✅ - le foto migliori · 50s"
       - "📷 Z-Image - best photos · 50s"
       - "📷 Z-Image ✅ - best photos · 50s"
       - "🖌 Foto realistica · 1m05"
-      - "🖌 Film Technicolor · 1m05"
-      - "🖌 Foto su pellicola 35mm · 1m05"
-      - "🖌 Scena da film · 1m05"
-      - "🖌 Fumetto americano vintage · 1m05"
-      - "🖌 Fumetto americano vintage ✅ · 1m05"
-      - "🖌 Fumetto alla Manara · 1m10"
-      - "🖌 Fumetto alla Pratt · 1m05"
-      - "🖌 Animazione 3D · 1m10"
-      - "🖌 Animazione 3D ✅ · 1m10"
+      - "🖌 Egon Schiele · 1m05"
     description: "Photorealistic images: ~50s at 768 px"
     capacities:
       ram: 13
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -476,29 +1321,17 @@ models:
       --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
       --cfg-scale 1.0 --steps 8 -W 512 -H 512
       --lora-model-dir ${img}/lora
-  img-z-image-turbo-tae:
-    name: "Z-Image Turbo · fast decode (TAE)"
-    aliases:
-      - "📷 Z-Image TAE · fast decode · 45s"
-    description: "Like Z-Image Turbo with fast decoding: ~45s at 768 px"
-    capacities:
-      ram: 13
-      immagini: 1
-    evict_cost: 5
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q8_0.gguf
-      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
-      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
-      --cfg-scale 1.0 --steps 8 -W 512 -H 512
   img-z-image-turbo-nsfw:
     name: "Z-Image Turbo NSFW v2"
     aliases:
+      - "🔓 Z-Image NSFW · explicit, follows the prompt · 55s"
+      - "🔓 Z-Image NSFW - foto senza censura · 55s"
+      - "🔓 Z-Image NSFW ✅ - foto senza censura · 55s"
+      - "🔓 Z-Image NSFW - explicit, follows the prompt · 55s"
+      - "🔓 Z-Image NSFW ✅ - explicit, follows the prompt · 55s"
       - "🔞 Z-Image NSFW · explicit, follows the prompt · 55s"
+      - "🔞 Z-Image NSFW - foto senza censura · 55s"
+      - "🔞 Z-Image NSFW ✅ - foto senza censura · 55s"
       - "🔞 Z-Image NSFW - explicit, follows the prompt · 55s"
       - "🔞 Z-Image NSFW ✅ - explicit, follows the prompt · 55s"
     description: "Uncensored images (community version by lesliemore): ~55s at 768 px"
@@ -506,6 +1339,7 @@ models:
       ram: 13
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -516,41 +1350,30 @@ models:
       --vae ${img}/z-image-turbo/ae.safetensors
       --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
       --cfg-scale 1.0 --steps 8 -W 512 -H 512
-  img-z-image-turbo-nsfw-tae:
-    name: "Z-Image Turbo NSFW v2 · fast decode (TAE)"
-    aliases:
-      - "🔞 Z-Image NSFW TAE · fast decode · 45s"
-    description: "Like Z-Image NSFW with fast decoding: ~45s at 768 px"
-    capacities:
-      ram: 13
-      immagini: 1
-    evict_cost: 5
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q8_0.gguf
-      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
-      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
-      --cfg-scale 1.0 --steps 8 -W 512 -H 512
   img-flux2-klein-9b:
     name: "FLUX.2 klein 9B"
     aliases:
       - "🎨 FLUX.2 klein 9B · high quality · 40s"
-      - "🐉 Illustrazione fantasy · fantasy, concept art · 50s"
       - "🗯 Fumetto belga alla Tintin · linea chiara · 50s"
-      - "🗯 Fumetto francese · alla Giubbe Blu · 50s"
+      - "🖌 Vetrata gotica · vetro colorato · 45s"
+      - "🖌 Pop Art · Warhol, Lichtenstein · 45s"
+      - "🗯 Fantascienza alla Moebius · illustrazione · 50s"
+      - "🌸 Studio Ghibli · Miyazaki · 45s"
+      - "🎨 FLUX.2 klein 9B - alta qualità · 40s"
+      - "🎨 FLUX.2 klein 9B ✅ - alta qualità · 40s"
       - "🎨 FLUX.2 klein 9B - high quality · 40s"
-      - "🖌 Illustrazione fantasy · 50s"
+      - "🎨 FLUX.2 klein 9B ✅ - high quality · 40s"
       - "🖌 Fumetto belga alla Tintin · 50s"
-      - "🖌 Fumetto francese · 50s"
+      - "🖌 Vetrata gotica · 45s"
+      - "🖌 Pop Art · 45s"
+      - "🖌 Fantascienza alla Moebius · 50s"
+      - "🖌 Studio Ghibli · 45s"
     description: "Images, quality on par with Z-Image: ~40s at 768 px (non-commercial license)"
     capacities:
       ram: 20
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -562,35 +1385,18 @@ models:
       --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
       --cfg-scale 1.0 --steps 4 -W 512 -H 512
       --lora-model-dir ${img}/lora
-  img-flux2-klein-9b-tae:
-    name: "FLUX.2 klein 9B · fast decode (TAE)"
-    aliases:
-      - "🎨 FLUX.2 klein 9B TAE · fast decode · 30s"
-    description: "Like klein 9B with fast decoding: ~30s at 768 px"
-    capacities:
-      ram: 20
-      immagini: 1
-    evict_cost: 5
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf
-      --tae ${tae}/taef2/taef2.safetensors
-      --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
-      --cfg-scale 1.0 --steps 4 -W 512 -H 512
   img-mage-flow-turbo:
     name: "Mage-Flow Turbo"
     aliases:
       - "🔤 Mage-Flow · lettering, follows the prompt · 10s"
+      - "🔤 Mage-Flow - scritte, rapido · 10s"
       - "🔤 Mage-Flow - lettering, follows the prompt · 10s"
     description: "Images with good prompt adherence and lettering: ~10s at 768 px"
     capacities:
       ram: 10
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -605,13 +1411,14 @@ models:
     name: "Qwen-Image 2.1 Turbo"
     aliases:
       - "🏆 Qwen-Image 2.1 · top quality, text · 1m"
+      - "🏆 Qwen-Image 2.1 - qualità massima · 1m"
       - "🏆 Qwen-Image 2.1 - top quality, text · 1m"
-      - "🏆 Qwen-Image 2.1 ✅ - top quality, text · 1m"
     description: "Images, the best open model (lettering, transparent background): ~1m at 768 px (non-commercial)"
     capacities:
       ram: 19
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -623,36 +1430,21 @@ models:
       --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
       --sigmas qwen-image-2.1-turbo --sampling-method euler
       --cfg-scale 1.0 --steps 8 -W 512 -H 512
-  img-qwen-image-2.1-turbo-tae:
-    name: "Qwen-Image 2.1 Turbo · fast decode (TAE)"
-    aliases:
-      - "🏆 Qwen-Image 2.1 TAE · fast decode · 50s"
-    description: "Like Qwen-Image 2.1 with fast decoding: ~50s at 768 px (non-commercial)"
-    capacities:
-      ram: 19
-      immagini: 1
-    evict_cost: 5
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
-      --tae ${tae}/taeqi2_1/taeqi2_1.safetensors
-      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
-      --sigmas qwen-image-2.1-turbo --sampling-method euler
-      --cfg-scale 1.0 --steps 8 -W 512 -H 512
   img-lustify-endgame:
     name: "LUSTIFY ENDGAME DMD2 (SDXL)"
     aliases:
+      - "🔓 LUSTIFY · explicit photos, quick · 30s"
+      - "🔓 LUSTIFY - foto senza censura, rapido · 30s"
+      - "🔓 LUSTIFY - explicit photos, quick · 30s"
       - "🔞 LUSTIFY · explicit photos, quick · 30s"
+      - "🔞 LUSTIFY - foto senza censura, rapido · 30s"
       - "🔞 LUSTIFY - explicit photos, quick · 30s"
     description: "Uncensored photorealistic images, 8 steps, always 768x768: ~30s"
     capacities:
       ram: 11
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -661,36 +1453,21 @@ models:
         size: "768x768"
     cmd: >
       ${sd} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
-      --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
-  img-lustify-endgame-tae:
-    name: "LUSTIFY ENDGAME DMD2 (SDXL) · fast decode (TAE)"
-    aliases:
-      - "🔞 LUSTIFY TAE · fast decode · 20s"
-    description: "Like LUSTIFY with fast decoding, always 768x768: ~20s"
-    capacities:
-      ram: 11
-      immagini: 1
-    evict_cost: 5
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    filters:
-      setParams:
-        size: "768x768"
-    cmd: >
-      ${sd} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
-      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
       --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
   img-realvisxl-v5-lightning:
     name: "RealVisXL V5 Lightning (SDXL)"
     aliases:
       - "📷 RealVisXL · quick photos · 25s"
+      - "🖌 Vermeer · interni olandesi · 25s"
+      - "📷 RealVisXL - foto, rapido · 25s"
       - "📷 RealVisXL - quick photos · 25s"
+      - "🖌 Vermeer · 25s"
     description: "Photorealistic images, light censorship, 6 steps, always 768x768: ~25s"
     capacities:
       ram: 11
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -698,38 +1475,26 @@ models:
       setParams:
         size: "768x768"
     cmd: >
-      ${sd} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors
+      ${sd} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors --vae ${img}/realvisxl-v5-lightning/realvisxl-vae.safetensors
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
-  img-realvisxl-v5-lightning-tae:
-    name: "RealVisXL V5 Lightning (SDXL) · fast decode (TAE)"
-    aliases:
-      - "📷 RealVisXL TAE · fast decode · 15s"
-    description: "Like RealVisXL with fast decoding, always 768x768: ~15s"
-    capacities:
-      ram: 11
-      immagini: 1
-    evict_cost: 5
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    filters:
-      setParams:
-        size: "768x768"
-    cmd: >
-      ${sd} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors
-      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
-      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
+      --lora-model-dir ${img}/lora
+      --lora-apply-mode forward
 
   img-minimax-h3-image:
     name: "MiniMax-H3-Image"
     aliases:
+      - "🧷 MiniMax-H3-Image · up to 16 references · 30s"
+      - "🧷 MiniMax-H3-Image - immagini di riferimento · 30s"
+      - "🧷 MiniMax-H3-Image - up to 16 references · 30s"
       - "🧩 MiniMax-H3-Image · up to 16 references · 30s"
+      - "🧩 MiniMax-H3-Image - immagini di riferimento · 30s"
       - "🧩 MiniMax-H3-Image - up to 16 references · 30s"
     description: "Images and edits with up to 16 references, 20B distilled to 6 steps. MiniMax H3-Image license (excludes the EU); ~30s at 768 px"
     capacities:
       ram: 22
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -748,6 +1513,7 @@ models:
       ram: 10
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -758,35 +1524,41 @@ models:
       --llm_vision ${img}/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf
       --cfg-scale 1.0 --steps 4 -W 512 -H 512
   img-anima-turbo:
-    name: "Anima Turbo 1.1"
+    name: "Anima Turbo 1.2"
     aliases:
-      - "🌸 Anima Turbo · anime, older · 25s"
-      - "🌸 Anima Turbo - anime, older · 25s"
-    description: "Anime-style illustrations, 10 steps; CircleStone non-commercial license; ~25s at 768 px"
+      - "🌸 Anima Turbo · anime, the best · 20s"
+      - "🌸 Anima Turbo - anime, il migliore · 20s"
+      - "🌸 Anima Turbo ✅ - anime, il migliore · 20s"
+      - "🌸 Anima Turbo - anime, the best · 20s"
+      - "🌸 Anima Turbo ✅ - anime, the best · 20s"
+    description: "Anime-style illustrations, the best of the anime models, 8 steps; CircleStone non-commercial license; ~20s at 768 px"
     capacities:
       ram: 8
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
       - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
     cmd: >
-      ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.1-Q8_0.gguf
+      ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2-Q8_0.gguf
       --vae ${img}/anima/qwen_image_vae.safetensors
       --llm ${img}/anima/qwen_3_06b_base.safetensors
-      --sampling-method euler --cfg-scale 1.0 --steps 10 -W 768 -H 768
+      --sampling-method euler --cfg-scale 1.0 --steps 8 -W 768 -H 768
   img-ernie-image-turbo:
     name: "ERNIE-Image Turbo"
     aliases:
       - "📰 ERNIE-Image Turbo · long text, posters · 1m05"
+      - "📰 ERNIE-Image Turbo - testi lunghi · 1m05"
       - "📰 ERNIE-Image Turbo - long text, posters · 1m05"
     description: "Images with long text, posters and comics (Baidu, 8B), 8 steps; Apache 2.0; ~1m05 at 768 px"
     capacities:
       ram: 14
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -800,13 +1572,18 @@ models:
   img-iris-3b-turbo:
     name: "Iris-3B Turbo"
     aliases:
+      - "⭐ Iris-3B Turbo · always 1024 px · 50s"
+      - "⭐ Iris-3B Turbo - per tutti i giorni · 50s"
+      - "⭐ Iris-3B Turbo - always 1024 px · 50s"
       - "🔬 Iris-3B Turbo · always 1024 px · 50s"
+      - "🔬 Iris-3B Turbo - per tutti i giorni · 50s"
       - "🔬 Iris-3B Turbo - always 1024 px · 50s"
     description: "Images always at 1024x1024 (3B, no VAE), 4 steps; Apache 2.0; ~50s"
     capacities:
       ram: 11
       immagini: 1
     evict_cost: 5
+    disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -825,6 +1602,7 @@ models:
     capacities:
       ram: 3
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
@@ -839,6 +1617,7 @@ models:
       ram: 3
       suoni: 1
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /health
     env:
@@ -851,6 +1630,7 @@ models:
       ram: 3
       suoni: 1
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /health
     env:
@@ -864,21 +1644,12 @@ models:
       ram: 6
       suoni: 1
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /health
     env:
       - "SA3_MAX_DURATION=120"
     cmd: ${sa3} --model medium --encoding q4_k_m --ae-encoding q4_k_m
-  audio-magenta-rt2:
-    name: "🎷 Magenta RealTime 2 · music"
-    description: "Instrumental music 48 kHz stereo from a style description (Google DeepMind, CC-BY 4.0) (Sounds tool)"
-    capacities:
-      ram: 6
-      suoni: 1
-    evict_cost: 1
-    unlisted: true
-    checkEndpoint: /health
-    cmd: ${acpp} --task gen --family magenta_realtime_2 --model-id magenta --model ${mus}/magenta-rt2/magenta-rt2-base-q8_0.gguf
   audio-moss-sfx:
     name: "💥 MOSS-SoundEffect v2 · effects"
     description: "Sound effects 48 kHz mono, up to 30 s, English prompts (OpenMOSS, Apache 2.0) (Sounds tool)"
@@ -886,6 +1657,7 @@ models:
       ram: 6
       suoni: 1
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family moss_soundeffect --model-id moss --model ${mus}/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf
@@ -896,6 +1668,7 @@ models:
       ram: 6
       suoni: 1
     evict_cost: 1
+    disableKeepAlives: true
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family midashenglm_gen --model-id midasheng --model ${mus}/midashenglm-gen/midashenglm-gen-q8_0.gguf

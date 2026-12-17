@@ -40,8 +40,10 @@ def _adapter_presenti():
 # Gli id non vanno cambiati: li usano gli interruttori e le chat esistenti.
 STRUMENTI = [
     ("musica_ace_step", "musica_acestep.py", {"stili_musica": valvola_stili_musica(_adapter_presenti())}),   # LoRA (voci_en.py)
+    ("remix_ace_step", "remix_acestep.py", {"stili_musica": valvola_stili_musica(_adapter_presenti())}),
     ("immagini_sd_cpp", "immagini_sdcpp.py", valvole_immagini(_lora_presenti())),   # stili e LoRA (voci_en.py)
     ("ritocchi_sd_cpp", "ritocchi_sdcpp.py", valvole_immagini(_lora_presenti())),
+    ("scritte_sd_cpp", "scritte_sdcpp.py", valvole_immagini(_lora_presenti())),
     ("suoni_stable_audio", "suoni_stable_audio.py", None),
     ("documenti", "documenti.py", {"terminal_url": TERMINALE_URL, "terminal_key": TERMINALE_CHIAVE,
                                    "cartella": CARTELLA_LAVORI, "dove": DOVE, "home_host": HOME_HOST}),
@@ -60,6 +62,16 @@ INTERRUTTORI = {
     "attiva_immagini": ("🎨", "Images (Image button)", "Image tools when the Image button is on (sd.cpp)",
                         ["immagini_sd_cpp"], None, None, "image_generation"),
     # Retouch: al primo livello del menu «+», sopra Image, spento di serie
-    "attiva_ritocchi": ("🪄", "Retouch", "Remove the background of an image, upscale it or turn it into an SVG",
+    "attiva_ritocchi": ("🪄", "Retouch", "Upscale images, remove backgrounds, repair faces in photos, convert to SVG",
                         ["ritocchi_sd_cpp"], None, None),
+    "attiva_scritte": ("🔤", "Lettering", "Images with exact words: scene from any image model, words from a lettering model, checked by Gemma",
+                       ["scritte_sd_cpp"], None,
+                       "Lettering is on: the words in every image you make or edit are read and rewritten correctly afterwards, "
+                       "so add all the text the image needs (titles, labels, notes, signs, captions) even if the user did not ask: "
+                       "in generate_image's prompt describe where it goes and write the wanted texts in quotes, in the user's "
+                       "language and in the tone they asked for. Use image_with_text only for one exact title or caption "
+                       "drawn in a special lettering."),
+    "attiva_documenti": ("📄", "Documents", "Create PDF, Word, spreadsheets, slides, charts and diagrams to download",
+                         ["documenti"], None, None),
+    "attiva_web": ("🌐", "Web", "Search the web and read web pages (private SearXNG)", ["web"], None, None),
 }
