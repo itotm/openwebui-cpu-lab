@@ -1,21 +1,29 @@
-"""English names, aliases and descriptions of the llama-swap entries, used by modelli.py (Open WebUI model menu)
-and to write the aliases in the llama-swap configuration.
+"""English names, descriptions and tags of the llama-swap entries, used by modelli.py (Open WebUI model menu).
 CHAT: id -> (name, description, reads images, alias or None). IMMAGINI and ALTRE: id -> (name, description, alias or None).
-VARIANTI: Open WebUI cards based on a chat entry without thinking (⚡ fast; empty here). LIVELLI and RAGIONAMENTO: levels of the
-reasoning selector and the default level of each entry that offers it.
-Image aliases must contain the parts the Images tool looks for: LUSTIFY, RealVisXL, Illustrious, Iris,
-Mage-Flow Edit, MiniMax-H3-Image and "TAE" for the TAE entries."""
+TAG: what each chat entry is for, then how it behaves. VARIANTI: Open WebUI cards based on a chat entry without thinking
+(⚡ fast; empty here). LIVELLI and RAGIONAMENTO: levels of the reasoning selector and the default level of each entry that
+offers it. The names of the image menu are in catalogo/catalogo_immagini.py."""
 
 CHAT = {
-    "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B", "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~22 tokens/s, 32k context.", True, None),
-    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B", "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~23 tokens/s, 32k context.", False, None),
-    "janas-qwen3.6-35b-a3b": ("🏎️ Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context.", False, None),
-    "medgemma-2-26b-a4b": ("🩺 MedGemma 2 26B-A4B", "Google's medical Gemma 4: health questions, medicines, test results and medical images (X-rays, skin, pathology slides). Not a doctor: not for clinical decisions. Thinks before answering. ~16 tokens/s, 32k context.", True, None),
+    "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B", "The default: reads images (photos, screenshots, scanned documents). Janas engine; thinks before answering. ~24 tokens/s, 32k context.", True, None),
+    "qwen4-35b-a3b": ("🐲 Qwen4 35B-A3B", "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~23 tokens/s, 32k context.", False, None),
+    "janas-qwen3.6-35b-a3b": ("🐉 Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~30 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", "For long documents, up to about 100 pages (128k context): reading takes minutes (about 7 min for 30k tokens), then ~11 tokens/s (~18 with short texts). Thinks, reads images.", True, None),
     "inkling-2-mini": ("💻 Inkling 2 Mini 26B-A5B", "Thinking Machines, for code. Reads images. ~8 tokens/s, 32k context.", True, None),
     "qwen3-vl-30b-a3b-thinking": ("👁️ Qwen3-VL 30B-A3B Thinking", "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~18 tokens/s, 32k context.", True, None),
     "hy-mt3-30b": ("🌍 Hy-MT3 30B translator", "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~12 tokens/s, 8k context.", False, None),
+}
+
+TAG = {
+    "gemma-4-26b-a4b": ["everyday", "writing", "analysis", "reasoning"],
+    "qwen4-35b-a3b": ["newest", "code", "analysis", "translation", "long texts", "reasoning"],
+    "janas-qwen3.6-35b-a3b": ["fast", "code", "analysis", "translation", "long texts", "reasoning"],
+    "qwen3.6-35b-a3b-abliterated": ["uncensored", "fast", "reasoning"],
+    "qwen3.6-35b-a3b-documenti": ["documents", "128k", "reasoning", "slow"],
+    "inkling-2-mini": ["code", "slow"],
+    "qwen3-vl-30b-a3b-thinking": ["text in photos", "handwriting", "charts", "reasoning"],
+    "hy-mt3-30b": ["translation", "102 languages"],
 }
 
 IMMAGINI = {
@@ -47,7 +55,7 @@ IMMAGINI = {
     "img-minimax-h3-2passi": ("MiniMax-H3-Image · 2-step pDMD", "MiniMax-H3-Image with the pDMD LoRA at 2 steps (added by the Images tool): about 3 times faster than the 6-step entry. MiniMax H3-Image license (excludes the EU); ~45 s at 768 px (estimate)", "🧩 MiniMax-H3 2-step · references, quick · 45s"),
     "img-realarchvis": ("RealArchvis XL v3 Lightning (SDXL)", "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, always 768x768; images not for sale (license); ~2 min (estimate)", "🏛 RealArchvis XL · architecture, interiors · 2m"),
     "img-ming-image": ("Ming-Image 0.2 Design", "Graphic design: posters, logos, stickers, also with transparent background (Ant Group, Q8_0 + Ling-Mini Q3_K_M), 12 steps; ~4 min 30 s at 768 px (estimate)", "🪧 Ming-Image Design · posters, transparent bg · 4m30"),
-    "img-ideogram-4.6": ("Ideogram 4.6 dev + TurboTime", "Posters, titles and logos with large lettering (Ideogram 4.6 dev, December 2026), 4 steps with the TurboTime LoRA (added by the Images tool); Ideogram non-commercial license; ~3 min 40 s at 768 px", "🔤 Ideogram 4.6 · posters, titles · 3m40"),
+    "img-ideogram-4.6": ("Ideogram 4.6 dev + TurboTime", "Posters, titles and logos with large lettering (Ideogram 4.6 dev), 4 steps with the TurboTime LoRA (added by the Images tool); Ideogram non-commercial license; ~3 min 40 s at 768 px", "🔤 Ideogram 4.6 · posters, titles · 3m40"),
     "img-beyond-reality": ("BEYOND REALITY 3.0 (Z-Image Turbo)", "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~5 min 30 s at 768 px", "📷 BEYOND REALITY · very real photos · 5m30"),
     # solo modifiche: non va nell'elenco della connessione immagini di Open WebUI
     "img-mage-flow-edit": ("Mage-Flow Edit Turbo", "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo; ~40 s at 512 px", "🪄 Mage-Flow Edit · edits · 40s"),
@@ -80,7 +88,6 @@ LIVELLI = {
 }
 RAGIONAMENTO = {
     "gemma-4-26b-a4b": "medium",
-    "medgemma-2-26b-a4b": "medium",
     "janas-qwen3.6-35b-a3b": "medium",
     "qwen4-35b-a3b": "medium",
     "qwen3.6-35b-a3b-documenti": "medium",

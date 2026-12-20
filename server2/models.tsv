@@ -125,6 +125,7 @@ llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0
 llm/qwen36-langfix/langfix_qwen36.pt			local: derived from yi-sudo/qwen4-langfix	qwen3.6-35b-a3b-janas
 llm/qwen4-langfix/langfix_v4.pt			GitHub yi-sudo/qwen4-langfix (v4)	qwen4-35b-a3b
 llm/swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf	15537914080	f16bc2bd2fec98d1b9157920e7d02cd7aa7aa5f6d7fa950d97e5a02ca3ec1a8c	hf:ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
+llm/swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf	21760487616	537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e	hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
 llm/unlimited-svg/Unlimited-SVG-Q8_0.gguf	3125988640	a47f8708d3c2c3a1f66a028143d87d03d3a0a518e0c79516fe7ed31e66553843	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
 llm/unlimited-svg/mmproj-Unlimited-SVG-BF16.gguf	867582080	b2dbddb377e0da59512e471fa47851b0da8a4e684be088a2079146b2527831d8	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
 musica/ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf	6772986560	ba4214d5165a7868c36971936d96da79d521d120c6bbadaa79bf7952400ea485	hf:audio-cpp/ACE-Music-V1-Flash-GGUF	audio-ace-music

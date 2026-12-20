@@ -1,5 +1,6 @@
 """Site-specific values for strumenti.py and funzioni.py: addresses as seen from the open-webui container (stack
-network), stack .env file, tool list and toggle list. The only file to adapt to another installation."""
+network), stack .env file, tool list, toggle list and the valves of the image tools (catalogo/valvole-immagini.json,
+written by catalogo/strumenti_immagini.py). The only file to adapt to another installation."""
 import os
 
 OWUI = os.path.dirname(os.path.abspath(__file__))   # ~/owui: file degli strumenti e delle funzioni
@@ -16,12 +17,15 @@ DOVE = "Sul server"                         # etichetta del percorso nel pannell
 HOME_HOST = "/srv/open-terminal/home"   # /home/user del terminale visto dall'host
 ESEGUI_IN_STRUMENTI = ["docker", "exec", "-i", "open-terminal"]   # per generare le icone mancanti
 
+VALVOLE_IMMAGINI = __import__("json").load(open(os.path.join(OWUI, "catalogo", "valvole-immagini.json"), encoding="utf-8"))
+
 # Strumenti di strumenti.py: (id in Open WebUI, file in OWUI, valvole da impostare o None). Id di sempre.
 STRUMENTI = [
     ("musica_ace_step", "musica_acestep.py", None),
     ("remix_ace_step", "remix_acestep.py", None),
-    ("immagini_sd_cpp", "immagini_sdcpp.py", None),
-    ("ritocchi_sd_cpp", "ritocchi_sdcpp.py", None),
+    ("immagini_sd_cpp", "immagini_sdcpp.py", VALVOLE_IMMAGINI),
+    ("ritocchi_sd_cpp", "ritocchi_sdcpp.py", VALVOLE_IMMAGINI),
+    ("scritte_sd_cpp", "scritte_sdcpp.py", VALVOLE_IMMAGINI),
     ("suoni_stable_audio", "suoni_stable_audio.py", None),
     ("video_sd_cpp", "video_sdcpp.py", None),
     ("visi_photomaker", "visi_photomaker.py", None),
@@ -34,9 +38,18 @@ STRUMENTI_TOLTI = ["grafici"]
 # Interruttori di funzioni.py: id -> (emoji dell'icona, nome nel menu, descrizione, strumenti, machine, riga per il
 # prompt di sistema[, pulsante di Open WebUI da seguire invece di avere un interruttore proprio]).
 INTERRUTTORI = {
-    "attiva_immagini": ("🎨", "Images", "Image tools in every chat (sd.cpp); model from the Image menu, else picked by the tool",
-                        ["immagini_sd_cpp"], None, "", "sempre"),
+    "attiva_immagini": ("🎨", "Images (Image button)", "Image tools when the Image button is on (sd.cpp)",
+                        ["immagini_sd_cpp"], None, "", "image_generation"),
     "attiva_ritocchi": ("🪄", "Retouch", "Upscale images, remove backgrounds, repair faces in photos, convert to SVG", ["ritocchi_sd_cpp"], None, ""),
+    "attiva_scritte": ("🔤", "Lettering", "Images with exact words: labelled projects, machines and diagrams with explanations, titles and signs",
+                       ["scritte_sd_cpp"], None,
+                       "Lettering is on: for any image that should show words (projects, blueprints, machines, diagrams, maps, posters, "
+                       "signs) call image_with_text and write the words yourself in the user's language and tone: the title in "
+                       "text, and for projects and drawings one label with its explanation per part in labels. All explanations "
+                       "go in the image: in the chat answer with one short sentence. Never put words in generate_image's prompt."),
+    "attiva_documenti": ("📄", "Documents", "Create PDF, Word, spreadsheets, slides, charts and diagrams to download",
+                         ["documenti"], None, ""),
+    "attiva_web": ("🌐", "Web", "Search the web and read web pages (private SearXNG)", ["web"], None, ""),
 }
 FUNZIONI_TOLTE = ["strumento_musica", "strumento_suoni", "strumento_video", "strumento_visi", "strumento_documenti",
                   "strumento_grafici", "immagini_ponte"]

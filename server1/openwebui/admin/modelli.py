@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Chat models in the Open WebUI menu: English name and description (voci_en.py), capabilities (vision where a
-projector exists), tags, context length, default model, menu order and defaults for future entries without a card.
-- No tool is enabled by default (toolIds empty; tools are switched on from + → Tools; Images is added by its filter);
-  built-in tools off; the Image button on by default (the Images tool picks the model when none is chosen); attachment
-  text passed to the model (file_context); system prompt with the date only (the time is added by a filter).
+projector exists), tags (voci_en.TAG plus "default" and "vision" or "text only"), context length, default model, menu
+order and defaults for future entries without a card.
+- No tool is bound to a model (toolIds empty) and the Image button is off: the 🧰 Auto tools filter, on by default on the
+  chat entries (defaultFilterIds; not on the translator and the task model), switches on what each message needs. Built-in
+  tools off; attachment text passed to the model (file_context); system prompt with the date only (the time is added by a
+  filter); token usage asked to the servers (usage), which the ⏱ Timings filter needs with Janas.
 - Reasoning selector in the chat (Open WebUI params.model_controls) on the entries of voci_en.RAGIONAMENTO, with the
   levels of voci_en.LIVELLI: Off (enable_thinking false), Low / Medium / High (thinking_budget_tokens 1024 / 2048 /
   4096); every entry starts on Medium.
@@ -26,10 +28,10 @@ INTEGRATI = {c: False for c in ("automations", "calendar", "channels", "chats", 
 PREDEFINITO = "gemma-4-26b-a4b"
 SISTEMA = ("Today is {{CURRENT_WEEKDAY}}, {{CURRENT_DATE}}. The user is {{USER_NAME}}, in <COUNTRY> (<TIMEZONE>). "
            "Always answer in Italian, unless asked for another language.\n"
-           "Images are always available. Upscaling, background removal, face repair, SVG conversion, songs, music, sounds, videos, face pictures, "
+           "Images, upscaling, background removal, face repair, SVG conversion, songs, music, sounds, videos, face pictures, "
            "document files, charts and web search work only through their function. If that function is not in this "
            "request, do not write lyrics, a description or a fake result: answer only, in one sentence, that they can "
-           "switch it on from + (Retouch for upscaling, backgrounds, face repair and SVG; Tools → Music, Sounds, Video, Faces, Documents, "
+           "switch it on from + (Image for pictures; Retouch for upscaling, backgrounds, face repair and SVG; Tools → Music, Sounds, Video, Faces, Documents, "
            "Web) and resend the request.")
 conf = open("/home/user/owui/config-attuale.yaml").read()
 
@@ -48,8 +50,9 @@ base = dict(cfg.get("DEFAULT_MODEL_METADATA") or {})
 cap_base = dict(base.get("capabilities") or {})
 cap_base.update({"builtin_tools": False, "file_context": True, "web_search": False, "image_generation": True})
 TRADUTTORI = ("hy-mt", "traduzioni")
-base.update({"capabilities": cap_base, "toolIds": STRUMENTI, "builtinTools": dict(INTEGRATI), "defaultFeatureIds": ["image_generation"],
-             "defaultFilterIds": []})
+FILTRI = ["auto_strumenti"]
+base.update({"capabilities": cap_base, "toolIds": STRUMENTI, "builtinTools": dict(INTEGRATI), "defaultFeatureIds": [],
+             "defaultFilterIds": FILTRI})
 
 elenco = {m["id"]: m for m in api("GET", "/api/models")["data"]}
 for mid, (nome, descr, vede, _) in v.CHAT.items():
@@ -58,14 +61,12 @@ for mid, (nome, descr, vede, _) in v.CHAT.items():
     meta = dict(info.get("meta") or {})
     cap = dict(meta.get("capabilities") or cap_base)
     traduttore = mid.startswith(TRADUTTORI)
-    cap.update({"vision": vede, "builtin_tools": False, "file_context": True, "web_search": False, "image_generation": not traduttore})
-    icone = {"🐉": "qwen", "🏎️": "faster", "⭐": "default", "💎": "general", "⚡": "fast", "🔓": "uncensored", "📄": "128k", "🔍": "second opinion",
-             "💬": "short answers", "🪶": "light", "🧩": "reasoning", "💻": "code", "🩺": "medical"}
-    tag = (["default"] if mid == PREDEFINITO else []) + [t for i, t in icone.items() if nome.startswith(i)] + (["32k"] if nome.endswith("· 32k") else []) + \
-          (["vision"] if vede else []) + (["slow"] if mid.startswith(("nemotron", "inkling")) else [])
+    cap.update({"vision": vede, "builtin_tools": False, "file_context": True, "web_search": False, "image_generation": not traduttore,
+                "usage": True})
+    tag = (["default"] if mid == PREDEFINITO else []) + v.TAG[mid] + ["vision" if vede else "text only"]
     meta.update({"description": descr, "capabilities": cap, "toolIds": STRUMENTI,
                  "tags": [{"name": t} for t in tag]})
-    meta.update({"defaultFeatureIds": [] if traduttore else ["image_generation"], "defaultFilterIds": [], "builtinTools": dict(INTEGRATI)})
+    meta.update({"defaultFeatureIds": [], "defaultFilterIds": [] if traduttore else FILTRI, "builtinTools": dict(INTEGRATI)})
     if contesto(mid):
         meta["n_ctx"] = contesto(mid)
     params = dict(info.get("params") or {})
@@ -92,10 +93,11 @@ for vid, (nome, descr, base_id, vede, extra) in v.VARIANTI.items():
     info = (elenco.get(vid) or {}).get("info") or {}
     meta = dict(info.get("meta") or {})
     cap = dict(meta.get("capabilities") or cap_base)
-    cap.update({"vision": vede, "builtin_tools": False, "file_context": True, "web_search": False, "image_generation": True})
+    cap.update({"vision": vede, "builtin_tools": False, "file_context": True, "web_search": False, "image_generation": True,
+                "usage": True})
     tag = ["fast"] + (["vision"] if vede else [])
     meta.update({"description": descr, "capabilities": cap, "toolIds": STRUMENTI, "tags": [{"name": x} for x in tag],
-                 "defaultFeatureIds": ["image_generation"], "defaultFilterIds": [], "builtinTools": dict(INTEGRATI)})
+                 "defaultFeatureIds": [], "defaultFilterIds": FILTRI, "builtinTools": dict(INTEGRATI)})
     if contesto(base_id):
         meta["n_ctx"] = contesto(base_id)
     params = {"system": SISTEMA, "custom_params": extra}
@@ -109,14 +111,6 @@ for vid, (nome, descr, base_id, vede, extra) in v.VARIANTI.items():
         azione = "creata"
     print(f"{vid}: {azione} · {nome} · base {base_id} · visione {vede} · custom_params {extra}")
 
-for vecchia in ("qwen3.6-35b-a3b-veloce", "qwen3.6-35b-a3b", "ornith-1.5-35b-a3b", "qwen3.6-35b-a3b-bartowski", "nemotron-3.5-bolt", "nemotron-3.5-bolt-immagini",
-                "qwen4-35b-a3b-immagini", "inkling-2-mini-immagini", "lfm2.5-24b-a2b", "janas-qwen3.6-35b-a3b-fast", "gemma-4-26b-a4b-fast", "hy-mt2-7b", "minicpm5-15b-a2.5b",
-                "lfm2.5-8b-a1b"):
-    try:
-        api("POST", "/api/v1/models/model/delete", {"id": vecchia})
-        print(f"{vecchia}: scheda cancellata")
-    except SystemExit:
-        print(f"{vecchia}: nessuna scheda da cancellare")
 
 # modello dei compiti (compiti.py): se non è fra i modelli di Open WebUI, titoli e ricerche li scrive il modello della chat
 COMPITI = "gemma-4-e2b"

@@ -1,0 +1,14 @@
+{
+ "_nota": "Area massima di ogni modello (Mpx), dalle schede ufficiali (BFL, Hugging Face, Civitai); i fine-tune prendono quella del modello base. Mostrata come ultima riga delle descrizioni del menu Image.",
+ "img-flux2-klein-4b": "4", "img-flux2-klein-9b": "4", "img-flux3-klein": "16",
+ "img-mage-flow-turbo": "4", "img-mage-flow-edit": "4",
+ "img-minimax-h3-image": "16", "img-minimax-h3-2passi": "16",
+ "img-z-image-turbo": "4", "img-z-image-turbo-nsfw": "4", "img-zenith": "4", "img-beyond-reality": "4",
+ "img-qwen-image-2.1-turbo": "4", "img-qwen-image-2.1-texfix": "4",
+ "img-anima-turbo": "2,4", "img-anima-turbo-12b": "2,4", "img-one-obsession-anima": "2,4",
+ "img-iris-3b-turbo": "1", "img-ernie-image-turbo": "1",
+ "img-moss-image": "4", "img-ming-image": "4", "img-ideogram-4.6": "16",
+ "img-sdxl-base": "1", "img-realvisxl-v5-lightning": "1", "img-lustify-endgame": "1", "img-dreamshaper-xl": "1",
+ "img-realarchvis": "1", "img-wai-illustrious": "1", "img-raehoshi": "1,5", "img-one-obsession": "1,5",
+ "img-nova-comic": "1", "img-sd15": "0,3"
+}

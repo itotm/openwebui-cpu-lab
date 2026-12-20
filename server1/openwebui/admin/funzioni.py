@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Open WebUI functions (filters and action).
 
-- The filters listed in sito.INTERRUTTORI. **Images**: a global filter, always on ("sempre"), that adds the Images tool
-  to every chat request except task requests (titles, queries) and the translator. **🪄 Retouch**: a toggle in the +
-  menu, off by default, that adds the Retouch tool (upscale, remove background). The other tools are switched on per
-  chat from + → Tools; filters that are no longer in sito.INTERRUTTORI are deleted.
+- **🧰 Auto tools** (auto_strumenti.py.modello): toggle in the + menu, on by default (defaultFilterIds in modelli.py).
+  Before the answer Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for
+  the whole chat.
+- The toggles of sito.INTERRUTTORI in the + menu, off by default: 🪄 Retouch, 🔤 Lettering, 📄 Documents, 🌐 Web; **Images** has
+  no toggle of its own and follows the Image button of the chat. The other tools are switched on from + → Tools. Filters
+  that are no longer in sito.INTERRUTTORI are deleted.
 - The **current time** filter (global, always on, invisible): appends the current time at the end of the last user
   message. The date is in the system prompt ({{CURRENT_DATE}}, changes once a day); the time is not, because it would
   change the beginning of the prompt at every message and llama-server would re-read the whole conversation.
 - The **Translator** filter (filtro_traduzione.py, global, only for the hy-mt* entries): sends only the last message, inside
-  the official Hy-MT3 prompt. The Images and current-time filters skip those entries.
+  the official Hy-MT3 prompt. The other filters skip those entries.
 - The **Export files** action (button under every answer): generates esporta.py from esporta.py.modello with the
   shared part of documenti.py, then installs it.
 The ⏱ Timings filter is installed separately by installa_tempi.py.
@@ -43,7 +45,7 @@ def icone(emoji):
     return d
 
 
-ICONE = icone([v[0] for v in INTERRUTTORI.values()])
+ICONE = icone([v[0] for v in INTERRUTTORI.values()] + ["🧰"])
 
 FILTRO = '''"""
 title: {nome}
@@ -170,6 +172,11 @@ for f in api("GET", "/api/v1/functions/list"):
 installa("ora_corrente", "Current time", ORA, "Adds the current time to the user's last message")
 installa("traduzione_hy_mt", "Translator", open(f"{QUI}/filtro_traduzione.py").read(),
          "Prepares the request for the Hy-MT translator (target language from the first words, else Italian or English)")
+
+auto = open(f"{QUI}/auto_strumenti.py.modello").read()
+auto = auto.replace("@ICONA@", ICONE["🧰"]).replace("@RIGA@", repr(INTERRUTTORI["attiva_scritte"][5]))
+compile(auto, "auto_strumenti", "exec")
+installa("auto_strumenti", "Auto tools", auto, "Switches on the tools a message needs; they stay on for the whole chat")
 
 documenti = open(f"{QUI}/documenti.py").read()
 comune = documenti[documenti.index("ICONE = {"):documenti.index("class Tools:")]

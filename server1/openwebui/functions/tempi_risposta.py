@@ -1,7 +1,7 @@
 """
 title: ⏱ Timings
-description: Shows above every chat answer how long it took, from send to the end: model loading, waiting, prompt reading, thinking, tools, reading of the tool results, answer, tokens per second measured by the engine, draft acceptance, context used. Long answers also send an ntfy notification.
-version: 0.3.0
+description: Shows above every chat answer how long it took, from send to the end: model loading, choice of the tools (Auto tools), waiting, prompt reading, thinking, tools, reading of the tool results, answer, tokens per second measured by the engine, draft acceptance, context used. Long answers also send an ntfy notification.
+version: 0.4.0
 """
 import asyncio
 import re
@@ -116,7 +116,10 @@ class Filter:
 
     async def stream(self, event: dict, __event_emitter__=None, __message_id__=None, __metadata__=None) -> dict:
         try:
-            await self._pezzo(event, __event_emitter__, __message_id__ or (__metadata__ or {}).get("message_id"))
+            mid = __message_id__ or (__metadata__ or {}).get("message_id")
+            if mid in STATO and (__metadata__ or {}).get("auto_strumenti_s"):
+                STATO[mid]["auto"] = float(__metadata__["auto_strumenti_s"])
+            await self._pezzo(event, __event_emitter__, mid)
         except Exception:
             pass
         return event
@@ -238,6 +241,9 @@ class Filter:
     def _riga(self, s, ora):
         cs = s["c"] or [{"inizio": s["t0"], "primo": None, "carica": 0.0, "t": None, "u": None}]
         parti = [f"⏱ {durata(ora - s['t0'])}"]
+        auto = s.get("auto") or 0.0
+        if auto >= 0.05:
+            parti.append(f"scelta strumenti {durata(auto)}")
         carica = sum(c["carica"] for c in cs)
         volte = sum(1 for c in cs if c["carica"])
         if carica:
@@ -245,7 +251,7 @@ class Filter:
         # prima chiamata: attesa e lettura del prompt
         c0 = cs[0]
         pre = (c0["primo"] if c0["primo"] is not None else ora) - c0["inizio"]
-        resto = max(0.0, pre - c0["carica"])
+        resto = max(0.0, pre - c0["carica"] - auto)
         lettura = lettura_motore(c0)
         if lettura is not None:
             attesa = resto - lettura

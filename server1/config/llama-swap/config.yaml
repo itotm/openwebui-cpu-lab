@@ -3,6 +3,13 @@ healthCheckTimeout: 600
 globalTTL: 1800
 startPort: 10001
 sendLoadingState: true
+hooks:
+  on_startup:
+    preload:
+      - gemma-4-e4b
+      - gemma-4-e2b   # titles, tags and suggested questions
+      - gemma-4-26b-a4b   # default chat model of Open WebUI
+      - qwen3-vl-4b   # Lettering: finds the parts to label
 apiKeys:
   - "${env.LLAMA_API_KEY}"
 
@@ -62,7 +69,6 @@ routing:
             - qwen3-vl-30b-a3b-thinking
             - qwen3.6-35b-a3b-abliterated
             - gemma-4-26b-a4b
-            - medgemma-2-26b-a4b
             - janas-qwen3.6-35b-a3b
             - qwen3.6-35b-a3b-documenti
             - inkling-2-mini
@@ -71,21 +77,14 @@ routing:
           exclusive: false
           members:
             - img-flux2-klein-4b
-            - img-flux2-klein-4b-tae
             - img-z-image-turbo
-            - img-z-image-turbo-tae
             - img-z-image-turbo-nsfw
-            - img-z-image-turbo-nsfw-tae
             - img-flux2-klein-9b
-            - img-flux2-klein-9b-tae
             - img-flux3-klein
             - img-mage-flow-turbo
             - img-qwen-image-2.1-turbo
-            - img-qwen-image-2.1-turbo-tae
             - img-lustify-endgame
-            - img-lustify-endgame-tae
             - img-realvisxl-v5-lightning
-            - img-realvisxl-v5-lightning-tae
             - img-minimax-h3-image
             - img-mage-flow-edit
             - img-anima-turbo
@@ -112,11 +111,19 @@ routing:
             - gemma-4-e2b
             - hy-mt3-30b
             - embeddinggemma-2
+        aiutanti:
+          swap: false
+          exclusive: false
+          members:
+            - gemma-4-e4b
+            - qwen3-vl-4b
         ingrandimento:
           swap: false
           exclusive: false
           members:
             - img-upscale
+            - img-seedvr2
+            - img-ritocco
         suoni:
           swap: true
           exclusive: false
@@ -152,7 +159,7 @@ routing:
 models:
   qwen4-35b-a3b:
     disableKeepAlives: true
-    name: "🐉 Qwen4 35B-A3B"
+    name: "🐲 Qwen4 35B-A3B"
     description: "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~23 tokens/s, 32k context."
     checkEndpoint: /health
     env:
@@ -176,26 +183,16 @@ models:
     cmd: ${janas} --name qwen3.6-35b-a3b-abliterated --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns
   gemma-4-26b-a4b:
     disableKeepAlives: true
+    ttl: 0   # always in memory
     name: "💎 Gemma 4 26B-A4B"
-    description: "The default: reads images (photos, screenshots, scanned documents). Thinks before answering. ~22 tokens/s, 32k context."
+    description: "The default: reads images (photos, screenshots, scanned documents). Janas engine; thinks before answering. ~24 tokens/s, 32k context."
     checkEndpoint: /health
-    cmd: >
-      ${ik} ${c32} -ctk q8_0 -ctv q8_0 --temp 0.7 --spec-type mtp:n_max=3,p_min=0.6 -m ${llm}/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
-      -md ${llm}/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf -ctkd q8_0 -ctvd q8_0
-      --mmproj ${llm}/gemma-4-26b-a4b-qat/mmproj-F16.gguf
-  medgemma-2-26b-a4b:
-    disableKeepAlives: true
-    name: "🩺 MedGemma 2 26B-A4B"
-    description: "Google's medical Gemma 4: health questions, medicines, test results and medical images (X-rays, skin, pathology slides). Not a doctor: not for clinical decisions. Thinks before answering. ~16 tokens/s, 32k context."
-    checkEndpoint: /health
-    cmd: >
-      ${ik} ${c32} -ctk q8_0 -ctv q8_0 --temp 1.0 --top-p 0.95 --top-k 64 --spec-type mtp:n_max=3,p_min=0.6
-      -m ${llm}/medgemma-2-26b-a4b/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf
-      -md ${llm}/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf -ctkd q8_0 -ctvd q8_0
-      --mmproj ${llm}/medgemma-2-26b-a4b/mmproj-F16.gguf
+    env:
+      - "JANAS_EXPERT_IO=buffered"
+    cmd: ${janas} --name gemma-4-26b-a4b --ctx 32768 --kv 16 --think on --reasoning-budget 2048 --sampling '{"temperature":0.7,"top_k":64,"top_p":0.95,"min_p":0.05}' --mtp /srv/modelli/llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf /srv/modelli/llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
   janas-qwen3.6-35b-a3b:
     disableKeepAlives: true
-    name: "🏎️ Qwen3.6 35B-A3B"
+    name: "🐉 Qwen3.6 35B-A3B"
     description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context."
     checkEndpoint: /health
     env:
@@ -219,10 +216,29 @@ models:
       --mmproj ${llm}/inkling-2-mini/mmproj-F16.gguf
   gemma-4-e2b:
     disableKeepAlives: true
+    ttl: 0   # always in memory
     name: "💧 Gemma 4 E2B"
     description: "Small and quick (Google, 2B effective): writes the chat titles, tags, follow-ups and search queries of Open WebUI. Answers without thinking, text only. 16k context."
     cmd: >
       ${ik} ${c16} -ctk q8_0 -ctv q8_0 -rea off --temp 0.2 -m ${llm}/gemma-4-e2b/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+  gemma-4-e4b:
+    disableKeepAlives: true
+    name: "💧 Gemma 4 E4B"
+    description: "Small helper of the image tools (Google, 4B effective, reads images): picks the menu entries to offer and checks the text written in images."
+    unlisted: true
+    ttl: 0
+    cmd: >
+      ${lc} -c 16384 -ctk q8_0 -ctv q8_0 --temp 0.2 -m ${llm}/gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf
+      --mmproj ${llm}/gemma-4-e4b/mmproj-F16.gguf
+  qwen3-vl-4b:
+    disableKeepAlives: true
+    ttl: 0   # always in memory
+    name: "👁 Qwen3-VL 4B"
+    description: "Small helper of the image tools (Qwen3-VL 4B Instruct, the same file as the FLUX.3 text encoder, plus its projector): finds the parts to label in Lettering."
+    unlisted: true
+    cmd: >
+      ${lc} -c 16384 -ctk q8_0 -ctv q8_0 --temp 0.2 -m ${llm}/qwen3-vl-4b/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --mmproj ${llm}/qwen3-vl-4b/mmproj-Qwen3VL-4B-Instruct-F16.gguf
   hy-mt3-30b:
     disableKeepAlives: true
     name: "🌍 Hy-MT3 30B translator"
@@ -240,35 +256,17 @@ models:
     disableKeepAlives: true
     name: "FLUX.2 klein 4B"
     aliases:
-      - "✏️ FLUX.2 klein 4B - veloce, modifiche (45s)"
-      - "✏️ FLUX.2 klein 4B ✅ - veloce, modifiche (45s)"
-      - "🖌 Sumi-e a inchiostro (50s)"
-      - "🖌 Liberty (55s)"
-      - "🖌 Pupazzi di plastilina (55s)"
-      - "🖌 Pupazzi di plastilina ✅ (55s)"
-      - "🖌 Illustrazione anime (50s)"
-      - "🖌 Acquerello (50s)"
-      - "🖌 Ritratto in studio (55s)"
-      - "🖌 Pixel art da videogioco (45s)"
-      - "✏️ FLUX.2 klein 4B - fast, edits (1m30)"
-      - "✏️ FLUX.2 klein 4B ✅ - fast, edits (1m30)"
-      - "✏️ FLUX.2 klein 4B · fast, edits · 1m30"
-      - "⭐ FLUX.2 klein 4B · everyday, edits · 1m30"
-      - "⭐ FLUX.2 klein 4B · 1m30 · edits"
-      - "⭐ FLUX.2 klein 4B · 1m50 · edits"
-      - "🖌 klein Watercolor"
-      - "🖌 klein Studio Portrait"
-      - "🖌 klein Pixel art"
-      - "🖌 klein Anime"
-      - "🖌 Watercolor (1m30)"
-      - "🖌 Studio portrait photo (1m30)"
-      - "🖌 Pixel art sprite (1m30)"
-      - "🖌 Sumi-e ink wash (1m30)"
-      - "🖌 Art Nouveau (1m30)"
-      - "🖌 Claymation (1m30)"
-      - "🖌 Claymation ✅ (1m30)"
-      - "🖌 Anime illustration (1m30)"
-    description: "Images, fast and good for edits too: ~45 s at the default size"
+      - "🐇 FLUX.2 klein 4B - veloce, modifiche · 1m30"
+      - "🐇 FLUX.2 klein 4B ✅ - veloce, modifiche · 1m30"
+      - "Acquerello · 🐇🧬 · 1m35"
+      - "Ritratto in studio · 🐇🧬 · 1m45"
+      - "Sumi-e · 🐇🧬 · 1m35"
+      - "Art Nouveau · 🐇🧬 · 1m35"
+      - "Plastilina · 🐇🧬 · 1m35"
+      - "Plastilina ✅ · 🐇🧬 · 1m35"
+      - "Illustrazione anime · 🐇🧬 · 1m35"
+      - "Pixel art da videogioco · 🐇🧬 · 1m30"
+    description: "Images, fast and good for edits too: ~1 min 30 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -279,68 +277,19 @@ models:
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
       --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
       --cfg-scale 1.0 --steps 4 -W 512 -H 512 --lora-model-dir ${img}/lora
-  img-flux2-klein-4b-tae:
-    disableKeepAlives: true
-    name: "FLUX.2 klein 4B · fast decode (TAE)"
-    aliases:
-      - "⏩ FLUX.2 klein 4B TAE - fast decode (1m20)"
-      - "⏩ FLUX.2 klein 4B TAE · fast decode · 1m20"
-      - "⏩ FLUX.2 klein 4B TAE · 1m20"
-      - "⏩ FLUX.2 klein 4B TAE · 1m40"
-      - "FLUX.2 klein 4B TAE · 1m40"
-    description: "Like klein 4B with fast decoding: ~40 s at the default size (estimate)"
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
-      --tae ${tae}/taef2/taef2.safetensors
-      --llm ${img}/flux2-klein-4b/Qwen3-4B-Q8_0.gguf
-      --cfg-scale 1.0 --steps 4 -W 512 -H 512
   img-z-image-turbo:
     disableKeepAlives: true
     name: "Z-Image Turbo"
     aliases:
-      - "📷 Z-Image - le foto migliori (1m35)"
-      - "📷 Z-Image ✅ - le foto migliori (1m35)"
-      - "🖌 Fumetto ad acquerello alla Pratt (1m45)"
-      - "🖌 Antichi maestri (1m45)"
-      - "🖌 Tenebrismo (1m45)"
-      - "🖌 Preraffaelliti (1m45)"
-      - "🖌 Alla Egon Schiele (1m40)"
-      - "🖌 Cubismo (1m40)"
-      - "🖌 Surrealismo simbolico (1m45)"
-      - "🖌 Manifesto Art Déco (1m40)"
-      - "🖌 Bauhaus e De Stijl (1m40)"
-      - "🖌 Pittura murale di Dunhuang (1m40)"
-      - "🖌 Foto di tutti i giorni (1m45)"
-      - "🖌 Foto su pellicola 35 mm (1m45)"
-      - "🖌 Fotogramma da film (1m45)"
-      - "🖌 Film in Technicolor (1m45)"
-      - "📷 Z-Image - best photos (3m50)"
-      - "📷 Z-Image ✅ - best photos (3m50)"
-      - "📷 Z-Image · best photos · 3m50"
-      - "📷 Z-Image · 3m50 · best photos"
-      - "📷 Z-Image · 4m50 · best photos"
-      - "Z-Image · 4m50 · best photos"
-      - "🖌 Z-Image Vintage Comics"
-      - "🖌 Everyday realistic photo (3m50)"
-      - "🖌 35mm film photo (3m50)"
-      - "🖌 Cinematic movie still (3m50)"
-      - "🖌 Technicolor film look (3m50)"
-      - "🖌 Pratt-style watercolor comic (3m50)"
-      - "🖌 Old masters painting (3m50)"
-      - "🖌 Tenebrism (3m50)"
-      - "🖌 Pre-Raphaelite (3m50)"
-      - "🖌 Egon Schiele (3m50)"
-      - "🖌 Cubism (3m50)"
-      - "🖌 Symbolic surrealism (3m50)"
-      - "🖌 Art Deco poster (3m50)"
-      - "🖌 Bauhaus and De Stijl (3m50)"
-      - "🖌 Dunhuang mural (3m50)"
-    description: "Photorealistic images: ~1 min 35 s at the default size"
+      - "📷 Z-Image - le foto migliori · 3m35"
+      - "📷 Z-Image ✅ - le foto migliori · 3m35"
+      - "Foto realistica · 📷🧬 · 4m"
+      - "Fumetto americano vintage · 📷🧬 · 4m05"
+      - "Fumetto americano vintage ✅ · 📷🧬 · 4m05"
+      - "Klimt · 📷🧬 · 4m05"
+      - "Schiele · 📷🧬 · 4m"
+      - "Manifesto Art Déco · 📷🧬 · 4m"
+    description: "Photorealistic images: ~3 min 35 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -351,40 +300,13 @@ models:
       --vae ${img}/z-image-turbo/ae.safetensors
       --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
       --cfg-scale 1.0 --steps 8 -W 512 -H 512 --lora-model-dir ${img}/lora
-  img-z-image-turbo-tae:
-    disableKeepAlives: true
-    name: "Z-Image Turbo · fast decode (TAE)"
-    aliases:
-      - "⏩ Z-Image TAE - fast decode (3m40)"
-      - "⏩ Z-Image TAE · fast decode · 3m40"
-      - "⏩ Z-Image TAE · 3m40"
-      - "⏩ Z-Image TAE · 4m35"
-      - "Z-Image TAE · 4m35"
-    description: "Like Z-Image Turbo with fast decoding: ~1 min 30 s at the default size (estimate)"
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q4_0.gguf
-      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
-      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
-      --cfg-scale 1.0 --steps 8 -W 512 -H 512
   img-z-image-turbo-nsfw:
     disableKeepAlives: true
     name: "Z-Image Turbo NSFW v2"
     aliases:
-      - "🔓 Z-Image NSFW - foto senza censura (1m35)"
-      - "🔓 Z-Image NSFW ✅ - foto senza censura (1m35)"
-      - "🔓 Z-Image NSFW - uncensored photos (3m50)"
-      - "🔓 Z-Image NSFW ✅ - uncensored photos (3m50)"
-      - "🔞 Z-Image NSFW - explicit photos (3m50)"
-      - "🔞 Z-Image NSFW ✅ - explicit photos (3m50)"
-      - "🔞 Z-Image NSFW · explicit photos · 3m50"
-      - "🔞 Z-Image NSFW · 3m50"
-      - "🔞 Z-Image NSFW · 5m"
-    description: "Uncensored images (community version by lesliemore): ~1 min 35 s at the default size"
+      - "🔓 Z-Image NSFW - foto senza censura · 3m35"
+      - "🔓 Z-Image NSFW ✅ - foto senza censura · 3m35"
+    description: "Uncensored images (community version by lesliemore): ~3 min 35 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -395,74 +317,20 @@ models:
       --vae ${img}/z-image-turbo/ae.safetensors
       --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
       --cfg-scale 1.0 --steps 8 -W 512 -H 512
-  img-z-image-turbo-nsfw-tae:
-    disableKeepAlives: true
-    name: "Z-Image Turbo NSFW v2 · fast decode (TAE)"
-    aliases:
-      - "🔞 Z-Image NSFW TAE - explicit, fast decode (3m35)"
-      - "🔞 Z-Image NSFW TAE · explicit, fast decode · 3m35"
-      - "🔞 Z-Image NSFW TAE · 3m35"
-      - "🔞 Z-Image NSFW TAE · 4m45"
-    description: "Like Z-Image NSFW with fast decoding: ~1 min 30 s at the default size (estimate)"
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q4_0.gguf
-      --tae ${tae}/taef1/diffusion_pytorch_model.safetensors
-      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
-      --cfg-scale 1.0 --steps 8 -W 512 -H 512
   img-flux2-klein-9b:
     disableKeepAlives: true
     name: "FLUX.2 klein 9B"
     aliases:
-      - "🎨 FLUX.2 klein 9B - alta qualità (1m30)"
-      - "🎨 FLUX.2 klein 9B ✅ - alta qualità (1m30)"
-      - "🖌 Fumetto franco-belga (1m40)"
-      - "🖌 Fumetto a linea chiara (1m30)"
-      - "🖌 Manoscritto miniato (1m35)"
-      - "🖌 Pittura medievale (1m35)"
-      - "🖌 Vetrata gotica (1m35)"
-      - "🖌 Acquaforte (1m35)"
-      - "🖌 Pittura barocca (1m35)"
-      - "🖌 Chiaroscuro alla Caravaggio (1m45)"
-      - "🖌 Rococò da opera (1m45)"
-      - "🖌 Marina alla Aivazovsky (1m35)"
-      - "🖌 Impressionismo (1m35)"
-      - "🖌 Olio impressionista (1m30)"
-      - "🖌 Retrofuturo Art Déco (1m35)"
-      - "🖌 Arte pop (1m35)"
-      - "🖌 Fantascienza alla Moebius (1m35)"
-      - "🖌 Alla Studio Ghibli (1m35)"
-      - "🖌 Illustrazione fantasy (1m35)"
-      - "🎨 FLUX.2 klein 9B - high quality (2m30)"
-      - "🎨 FLUX.2 klein 9B ✅ - high quality (2m30)"
-      - "🎨 FLUX.2 klein 9B · high quality · 2m30"
-      - "🎨 FLUX.2 klein 9B · 2m30"
-      - "🎨 FLUX.2 klein 9B · 5m15"
-      - "FLUX.2 klein 9B · 5m15"
-      - "🖌 klein Fantasy"
-      - "🖌 klein Tuniques Bleues"
-      - "🖌 Fantasy illustration (2m30)"
-      - "🖌 Franco-Belgian comic (2m30)"
-      - "🖌 Ligne claire comic (2m30)"
-      - "🖌 Illuminated manuscript (2m30)"
-      - "🖌 Medieval painting (2m30)"
-      - "🖌 Stained glass (2m30)"
-      - "🖌 Etching (2m30)"
-      - "🖌 Baroque painting (2m30)"
-      - "🖌 Chiaroscuro fantasy (2m30)"
-      - "🖌 Rococo opera (2m30)"
-      - "🖌 Aivazovsky seascape (2m30)"
-      - "🖌 Impressionism (2m30)"
-      - "🖌 Impressionist oil painting (2m30)"
-      - "🖌 Art Deco retro-future (2m30)"
-      - "🖌 Pop Art (2m30)"
-      - "🖌 Moebius sci-fi illustration (2m30)"
-      - "🖌 Studio Ghibli (2m30)"
-    description: "Images, quality on par with Z-Image: ~1 min 30 s at the default size (non-commercial license)"
+      - "🎨 FLUX.2 klein 9B - alta qualità · 2m50"
+      - "Illustrazione fantasy · 🎨🧬 · 3m05"
+      - "Fumetto belga alla Tintin · 🎨🧬 · 3m"
+      - "Vetrata gotica · 🎨🧬 · 3m"
+      - "Aivazovsky · 🎨🧬 · 3m"
+      - "Retrofuturo Art Déco · 🎨🧬 · 3m05"
+      - "Pop Art · 🎨🧬 · 3m"
+      - "Moebius fantascienza · 🎨🧬 · 3m"
+      - "Studio Ghibli · 🎨🧬 · 3m"
+    description: "Images, quality on par with Z-Image: ~2 min 50 s at 880x672 (non-commercial license)"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -473,60 +341,491 @@ models:
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
       --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
       --cfg-scale 1.0 --steps 4 -W 512 -H 512 --lora-model-dir ${img}/lora
-  img-flux2-klein-9b-tae:
-    disableKeepAlives: true
-    name: "FLUX.2 klein 9B · fast decode (TAE)"
-    aliases:
-      - "⏩ FLUX.2 klein 9B TAE - fast decode (2m25)"
-      - "⏩ FLUX.2 klein 9B TAE · fast decode · 2m25"
-      - "⏩ FLUX.2 klein 9B TAE · 2m25"
-      - "⏩ FLUX.2 klein 9B TAE · 5m"
-      - "FLUX.2 klein 9B TAE · 5m"
-    description: "Like klein 9B with fast decoding: ~1 min 30 s at the default size (estimate)"
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf
-      --tae ${tae}/taef2/taef2.safetensors
-      --llm ${img}/flux2-klein-9b/Qwen3-8B-Q8_0.gguf
-      --cfg-scale 1.0 --steps 4 -W 512 -H 512
   img-flux3-klein:
     disableKeepAlives: true
     name: "FLUX.3 Klein"
     aliases:
-      - "🎨 FLUX.3 Klein - stili artistici, scritte (1m30)"
-      - "🎨 FLUX.3 Klein - art styles, lettering (1m30)"
-      - "🖌 Alla Van Gogh (1m30)"
-      - "🖌 Icona bizantina (1m30)"
-      - "🖌 Oro di Klimt (1m30)"
-      - "🖌 Fumetto americano d'epoca (1m30)"
-      - "🖌 Fumetto americano d'epoca ✅ (1m30)"
-      - "🖌 Pittura cinese a inchiostro (1m30)"
-      - "🖌 Stampa ukiyo-e FLUX.3 (1m30)"
-      - "🖌 Acquerello FLUX.3 (1m30)"
-      - "🖌 Liberty FLUX.3 (1m30)"
-      - "🖌 Pupazzi di plastilina FLUX.3 (1m30)"
-      - "🖌 Pixel art da videogioco FLUX.3 (1m30)"
-      - "🖌 Vetrata gotica FLUX.3 (1m30)"
-      - "🖌 Arte pop FLUX.3 (1m30)"
-      - "🖌 Carboncino (1m40)"
-      - "🖌 Ghibli cupo (1m40)"
-      - "🖌 Film fantasy anni '80 (1m40)"
-      - "🖌 Pellicola retrò (1m40)"
-      - "🖌 Schizzo a china (1m40)"
-      - "🖌 Opulenza oscura (1m40)"
-      - "🖌 Libro illustrato (1m40)"
-      - "🖌 Pastello (1m40)"
-      - "🖌 Van Gogh (1m20)"
-      - "🖌 Byzantine icon (3m50)"
-      - "🖌 Klimt gold (3m50)"
-      - "🖌 Vintage American comic (3m50)"
-      - "🖌 Vintage American comic ✅ (3m50)"
-      - "🖌 Chinese ink painting (3m50)"
-    description: "FLUX.3 Image Klein (Q8, 8 steps): many art styles from the prompt alone, correct lettering: ~1 min 30 s at the default size (non-commercial license)"
+      - "🌈 FLUX.3 klein - stili artistici, scritte · 3m20"
+      - "🌈 FLUX.3 klein ✅ - stili artistici, scritte · 3m20"
+      - "Pittura a olio · 🌈💬 · 3m30"
+      - "Dipinto fantasy epico · 🌈💬 · 3m30"
+      - "Dipinto fantasy epico ✅ · 🌈💬 · 3m30"
+      - "Fumetto francese · 🌈💬 · 3m30"
+      - "Film Technicolor · 🌈💬 · 3m30"
+      - "Foto su pellicola 35mm · 🌈💬 · 3m30"
+      - "Scena da film · 🌈💬 · 3m30"
+      - "Manara · 🌈💬 · 3m30"
+      - "Pratt · 🌈💬 · 3m30"
+      - "Animazione 3D · 🌈💬 · 3m30"
+      - "Animazione 3D ✅ · 🌈💬 · 3m30"
+      - "Cartone animato classico · 🌈💬 · 3m30"
+      - "Pixel art · 🌈💬 · 3m30"
+      - "Pixel art ✅ · 🌈💬 · 3m30"
+      - "Manhwa · 🌈💬 · 3m30"
+      - "Inchiostro cinese · 🌈💬 · 3m30"
+      - "Manifesto sovietico · 🌈💬 · 3m30"
+      - "Stampa risograph · 🌈💬 · 3m30"
+      - "Pittura egizia · 🌈💬 · 3m30"
+      - "Affresco pompeiano · 🌈💬 · 3m30"
+      - "Icona bizantina · 🌈💬 · 3m30"
+      - "Miniatura medievale · 🌈💬 · 3m30"
+      - "Pittura medievale · 🌈💬 · 3m30"
+      - "Fondo oro senese · 🌈💬 · 3m30"
+      - "Ricamo di Bayeux · 🌈💬 · 3m30"
+      - "Nodi celtici · 🌈💬 · 3m30"
+      - "Antichi maestri · 🌈💬 · 3m30"
+      - "Acquaforte · 🌈💬 · 3m30"
+      - "Pittura barocca · 🌈💬 · 3m30"
+      - "Caravaggio · 🌈💬 · 3m30"
+      - "Tenebrismo · 🌈💬 · 3m30"
+      - "Rococò · 🌈💬 · 3m30"
+      - "John Martin · 🌈💬 · 3m30"
+      - "Courbet · 🌈💬 · 3m30"
+      - "Preraffaelliti · 🌈💬 · 3m30"
+      - "Waterhouse · 🌈💬 · 3m30"
+      - "Impressionismo · 🌈💬 · 3m30"
+      - "Olio impressionista · 🌈💬 · 3m30"
+      - "Anton Pieck · 🌈💬 · 3m30"
+      - "Espressionismo tedesco · 🌈💬 · 3m30"
+      - "Cubismo · 🌈💬 · 3m30"
+      - "Magritte · 🌈💬 · 3m30"
+      - "Surrealismo simbolico · 🌈💬 · 3m30"
+      - "Beksiński · 🌈💬 · 3m30"
+      - "Bauhaus e De Stijl · 🌈💬 · 3m30"
+      - "Pollock · 🌈💬 · 3m30"
+      - "Inchiostro MoXin · 🌈💬 · 3m30"
+      - "Paesaggio cinese · 🌈💬 · 3m30"
+      - "Colorwater cinese · 🌈💬 · 3m30"
+      - "Gongbi · 🌈💬 · 3m30"
+      - "Affresco di Dunhuang · 🌈💬 · 3m30"
+      - "Lianhuanhua · 🌈💬 · 3m30"
+      - "Pittura di figure cinese · 🌈💬 · 3m30"
+      - "Dei delle porte · 🌈💬 · 3m30"
+      - "Shin-hanga · 🌈💬 · 3m30"
+      - "Miniatura moghul · 🌈💬 · 3m30"
+      - "Pattachitra · 🌈💬 · 3m30"
+      - "Madhubani · 🌈💬 · 3m30"
+      - "Codice azteco · 🌈💬 · 3m30"
+      - "Pittura aborigena · 🌈💬 · 3m30"
+      - "Metal Hurlant · 🌈💬 · 3m30"
+      - "Carboncino · 🌈🧬 · 3m45"
+      - "Ghibli cupo · 🌈🧬 · 3m45"
+      - "Film fantasy anni 80 · 🌈🧬 · 3m45"
+      - "Pellicola retrò · 🌈🧬 · 3m45"
+      - "Schizzo a china · 🌈🧬 · 3m45"
+      - "Opulenza oscura · 🌈🧬 · 3m45"
+      - "Libro illustrato · 🌈🧬 · 3m45"
+      - "Pastello · 🌈🧬 · 3m50"
+      - "Ukiyo-e FLUX.3 · 🌈💬 · 3m30"
+      - "Art Nouveau FLUX.3 · 🌈💬 · 3m30"
+      - "Plastilina FLUX.3 · 🌈💬 · 3m30"
+      - "Vetrata gotica FLUX.3 · 🌈💬 · 3m30"
+      - "Pop Art FLUX.3 · 🌈💬 · 3m30"
+      - "Acquerello FLUX.3 · 🌈💬 · 3m30"
+      - "Pixel art da videogioco FLUX.3 · 🌈💬 · 3m30"
+      - "Bianco e nero da strada · 🌈💬 · 3m30"
+      - "Film noir · 🌈💬 · 3m30"
+      - "Polaroid · 🌈💬 · 3m30"
+      - "Foto con flash anni 2000 · 🌈💬 · 3m30"
+      - "Foto anni 80 · 🌈💬 · 3m30"
+      - "Dagherrotipo · 🌈💬 · 3m30"
+      - "Ferrotipo al collodio · 🌈💬 · 3m30"
+      - "Autocromia · 🌈💬 · 3m30"
+      - "Cianotipia · 🌈💬 · 3m30"
+      - "Infrarosso · 🌈💬 · 3m30"
+      - "Lunga esposizione · 🌈💬 · 3m30"
+      - "Macrofotografia · 🌈💬 · 3m30"
+      - "Diorama in miniatura · 🌈💬 · 3m30"
+      - "Foto di moda · 🌈💬 · 3m30"
+      - "Foto di cibo · 🌈💬 · 3m30"
+      - "Foto di prodotto · 🌈💬 · 3m30"
+      - "Documentario naturalistico · 🌈💬 · 3m30"
+      - "Reportage anni 60 · 🌈💬 · 3m30"
+      - "Neon notturno · 🌈💬 · 3m30"
+      - "Doppia esposizione · 🌈💬 · 3m30"
+      - "Luce bassa drammatica · 🌈💬 · 3m30"
+      - "Luce alta e chiara · 🌈💬 · 3m30"
+      - "Foto aerea · 🌈💬 · 3m30"
+      - "Foto subacquea · 🌈💬 · 3m30"
+      - "Lomografia · 🌈💬 · 3m30"
+      - "Foto di architettura · 🌈💬 · 3m30"
+      - "Spaghetti western · 🌈💬 · 3m30"
+      - "Neorealismo · 🌈💬 · 3m40"
+      - "Giallo all'italiana · 🌈💬 · 3m30"
+      - "Disegno a matita · 🌈💬 · 3m30"
+      - "Sanguigna · 🌈💬 · 3m30"
+      - "Pittura a spatola · 🌈💬 · 3m30"
+      - "Pastelli a cera · 🌈💬 · 3m30"
+      - "Penna a sfera · 🌈💬 · 3m30"
+      - "Gessetti su lavagna · 🌈💬 · 3m30"
+      - "Taccuino di viaggio · 🌈💬 · 3m30"
+      - "Pastelli morbidi · 🌈💬 · 3m30"
+      - "Matite colorate · 🌈💬 · 3m30"
+      - "Acrilico · 🌈💬 · 3m30"
+      - "Encausto · 🌈💬 · 3m30"
+      - "Grisaille · 🌈💬 · 3m30"
+      - "Disegno a linea continua · 🌈💬 · 3m30"
+      - "Pittura su vetro · 🌈💬 · 3m30"
+      - "Linoleografia · 🌈💬 · 3m30"
+      - "Xilografia · 🌈💬 · 3m30"
+      - "Incisione a bulino · 🌈💬 · 3m30"
+      - "Serigrafia · 🌈💬 · 3m30"
+      - "Litografia ottocentesca · 🌈💬 · 3m30"
+      - "Monotipo · 🌈💬 · 3m30"
+      - "Mezzatinta · 🌈💬 · 3m30"
+      - "Incisione vittoriana · 🌈💬 · 3m30"
+      - "Pittura rupestre · 🌈💬 · 3m30"
+      - "Vaso greco a figure nere · 🌈💬 · 3m30"
+      - "Vaso greco a figure rosse · 🌈💬 · 3m30"
+      - "Mosaico romano · 🌈💬 · 3m40"
+      - "Mosaico bizantino · 🌈💬 · 3m40"
+      - "Affresco etrusco · 🌈💬 · 3m30"
+      - "Affresco romanico · 🌈💬 · 3m30"
+      - "Rilievo assiro · 🌈💬 · 3m30"
+      - "Affresco minoico · 🌈💬 · 3m30"
+      - "Intaglio vichingo · 🌈💬 · 3m30"
+      - "Bestiario medievale · 🌈💬 · 3m30"
+      - "Ritratto del Fayyum · 🌈💬 · 3m30"
+      - "Affresco giottesco · 🌈💬 · 3m30"
+      - "Tempera fiorentina · 🌈💬 · 3m30"
+      - "Colore veneziano · 🌈💬 · 3m30"
+      - "Manierismo · 🌈💬 · 3m30"
+      - "Vedutismo veneziano · 🌈💬 · 3m30"
+      - "Paesaggio arcadico · 🌈💬 · 3m30"
+      - "Natura morta olandese · 🌈💬 · 3m30"
+      - "Romanticismo nordico · 🌈💬 · 3m30"
+      - "Turner · 🌈💬 · 3m30"
+      - "Scuola dell'Hudson River · 🌈💬 · 3m30"
+      - "Pittura di storia · 🌈💬 · 3m30"
+      - "Macchiaioli · 🌈💬 · 3m30"
+      - "Divisionismo · 🌈💬 · 3m30"
+      - "Futurismo · 🌈💬 · 3m30"
+      - "Metafisica · 🌈💬 · 3m30"
+      - "Puntinismo · 🌈💬 · 3m30"
+      - "Postimpressionismo · 🌈💬 · 3m30"
+      - "Nabis · 🌈💬 · 3m30"
+      - "Simbolismo · 🌈💬 · 3m30"
+      - "Fotomontaggio dada · 🌈💬 · 3m30"
+      - "Espressionismo astratto · 🌈💬 · 3m30"
+      - "Pittura a campi di colore · 🌈💬 · 3m30"
+      - "Astrattismo lirico · 🌈💬 · 3m30"
+      - "Arte naïf · 🌈💬 · 3m30"
+      - "Realismo americano · 🌈💬 · 3m30"
+      - "Iperrealismo · 🌈💬 · 3m30"
+      - "Nuova oggettività · 🌈💬 · 3m30"
+      - "Realismo magico · 🌈💬 · 3m30"
+      - "Minimalismo · 🌈💬 · 3m30"
+      - "Spazialismo · 🌈💬 · 3m30"
+      - "Informale materico · 🌈💬 · 3m30"
+      - "Art brut · 🌈💬 · 3m30"
+      - "Street art a stencil · 🌈💬 · 3m30"
+      - "Graffiti · 🌈💬 · 3m30"
+      - "Pop surrealismo · 🌈💬 · 3m30"
+      - "Thangka tibetano · 🌈💬 · 3m30"
+      - "Miniatura persiana · 🌈💬 · 3m30"
+      - "Miniatura ottomana · 🌈💬 · 3m30"
+      - "Minhwa coreano · 🌈💬 · 3m30"
+      - "Emaki giapponese · 🌈💬 · 3m30"
+      - "Azulejos · 🌈💬 · 3m30"
+      - "Batik · 🌈💬 · 3m30"
+      - "Arte popolare messicana · 🌈💬 · 3m30"
+      - "Lacca di Palech · 🌈💬 · 3m30"
+      - "Lubok russo · 🌈💬 · 3m30"
+      - "Pittura etiope · 🌈💬 · 3m30"
+      - "Pittura Warli · 🌈💬 · 3m30"
+      - "Tessuto wax africano · 🌈💬 · 3m30"
+      - "Pittura haitiana · 🌈💬 · 3m30"
+      - "Mola panamense · 🌈💬 · 3m30"
+      - "Stampa inuit · 🌈💬 · 3m30"
+      - "Murale thailandese · 🌈💬 · 3m30"
+      - "Wuxia · 🌈💬 · 3m30"
+      - "Fumetto bonelliano · 🌈💬 · 3m30"
+      - "Horror a fumetti anni 50 · 🌈💬 · 3m30"
+      - "Striscia da quotidiano · 🌈💬 · 3m30"
+      - "Fumetto underground · 🌈💬 · 3m30"
+      - "Fumetto di supereroi · 🌈💬 · 3m30"
+      - "Copertina pulp · 🌈💬 · 3m30"
+      - "Fumetto umoristico italiano · 🌈💬 · 3m30"
+      - "Shōjo manga · 🌈💬 · 3m30"
+      - "Gekiga · 🌈💬 · 3m30"
+      - "Chibi · 🌈💬 · 3m30"
+      - "Tavola botanica · 🌈💬 · 3m30"
+      - "Tavola anatomica · 🌈💬 · 3m30"
+      - "Tavola ornitologica · 🌈💬 · 3m30"
+      - "Figurino di moda · 🌈💬 · 3m30"
+      - "Illustrazione editoriale · 🌈💬 · 3m30"
+      - "Fiaba nordica · 🌈💬 · 3m30"
+      - "Cartone anni 30 · 🌈💬 · 3m30"
+      - "Animazione anni 50 · 🌈💬 · 3m30"
+      - "Animazione a ritagli · 🌈💬 · 3m30"
+      - "Render in argilla · 🌈💬 · 3m30"
+      - "Giocattolo in vinile · 🌈💬 · 3m30"
+      - "Low poly · 🌈💬 · 3m30"
+      - "Voxel · 🌈💬 · 3m30"
+      - "Isometrico · 🌈💬 · 3m30"
+      - "Cel shading · 🌈💬 · 3m30"
+      - "3D anni 90 · 🌈💬 · 3m30"
+      - "Grafica 8 bit · 🌈💬 · 3m30"
+      - "Icona 3D · 🌈💬 · 3m30"
+      - "Kawaii · 🌈💬 · 3m30"
+      - "Mattoncini · 🌈💬 · 3m30"
+      - "Carta ritagliata a strati · 🌈💬 · 3m30"
+      - "Silhouette di carta · 🌈💬 · 3m30"
+      - "Origami · 🌈💬 · 3m30"
+      - "Quilling · 🌈💬 · 3m30"
+      - "Feltro ad ago · 🌈💬 · 3m30"
+      - "Lavoro a maglia · 🌈💬 · 3m30"
+      - "Punto croce · 🌈💬 · 3m30"
+      - "Patchwork · 🌈💬 · 3m30"
+      - "Statua di marmo · 🌈💬 · 3m30"
+      - "Bronzo · 🌈💬 · 3m30"
+      - "Porcellana bianca e blu · 🌈💬 · 3m30"
+      - "Maiolica · 🌈💬 · 3m30"
+      - "Terracotta robbiana · 🌈💬 · 3m30"
+      - "Tarsia lignea · 🌈💬 · 3m30"
+      - "Pietre dure · 🌈💬 · 3m30"
+      - "Vetro di Murano · 🌈💬 · 3m30"
+      - "Legno intagliato · 🌈💬 · 3m30"
+      - "Insegna al neon · 🌈💬 · 3m30"
+      - "Scultura di ghiaccio · 🌈💬 · 3m30"
+      - "Manifesto liberty italiano · 🌈💬 · 3m30"
+      - "Poster svizzero · 🌈💬 · 3m30"
+      - "Poster di viaggio retrò · 🌈💬 · 3m30"
+      - "Insegna dipinta a mano · 🌈💬 · 3m30"
+      - "Etichetta vintage · 🌈💬 · 3m30"
+      - "Grafica vettoriale piatta · 🌈💬 · 3m30"
+      - "Adesivo · 🌈💬 · 3m30"
+      - "Memphis design · 🌈💬 · 3m30"
+      - "Aerografo anni 80 · 🌈💬 · 3m30"
+      - "Disegno tecnico · 🌈💬 · 3m30"
+      - "Mappa antica · 🌈💬 · 3m30"
+      - "Tatuaggio old school · 🌈💬 · 3m30"
+      - "Copertina jazz anni 50 · 🌈💬 · 3m30"
+      - "Poster psichedelico · 🌈💬 · 3m30"
+      - "Fanzine punk · 🌈💬 · 3m30"
+      - "Locandina dipinta · 🌈💬 · 3m30"
+      - "Logo piatto · 🌈💬 · 3m30"
+      - "Carta da parati Arts and Crafts · 🌈💬 · 3m30"
+      - "Cyberpunk · 🌈💬 · 3m30"
+      - "Steampunk · 🌈💬 · 3m30"
+      - "Solarpunk · 🌈💬 · 3m30"
+      - "Dieselpunk · 🌈💬 · 3m30"
+      - "Vaporwave · 🌈💬 · 3m30"
+      - "Synthwave · 🌈💬 · 3m30"
+      - "Fantasy oscuro · 🌈💬 · 3m30"
+      - "Horror gotico · 🌈💬 · 3m30"
+      - "Orrore cosmico · 🌈💬 · 3m30"
+      - "Fantascienza retrò · 🌈💬 · 3m30"
+      - "Afrofuturismo · 🌈💬 · 3m30"
+      - "Spazi liminali · 🌈💬 · 3m30"
+      - "Post-apocalittico · 🌈💬 · 3m30"
+      - "Fiaba gotica · 🌈💬 · 3m30"
+      - "Mattoni smaltati babilonesi · 🌈💬 · 3m30"
+      - "Bronzetto nuragico · 🌈💬 · 3m30"
+      - "Oro degli Sciti · 🌈💬 · 3m30"
+      - "Ricalco su pietra · 🌈💬 · 3m30"
+      - "Ceramica Maya · 🌈💬 · 3m30"
+      - "Linee di Nazca · 🌈💬 · 3m30"
+      - "Scuola di Baghdad · 🌈💬 · 3m30"
+      - "Erbario medievale · 🌈💬 · 3m30"
+      - "Danza macabra · 🌈💬 · 3m30"
+      - "Smalto di Limoges · 🌈💬 · 3m30"
+      - "Bosch · 🌈💬 · 3m30"
+      - "Bruegel · 🌈💬 · 3m30"
+      - "Arcimboldo · 🌈💬 · 3m30"
+      - "Grottesche · 🌈💬 · 3m30"
+      - "El Greco · 🌈💬 · 3m30"
+      - "Rembrandt · 🌈💬 · 3m30"
+      - "Bodegón spagnolo · 🌈💬 · 3m30"
+      - "Affresco a soffitto · 🌈💬 · 3m30"
+      - "Trompe-l'œil · 🌈💬 · 3m30"
+      - "Piranesi · 🌈💬 · 3m30"
+      - "Neoclassicismo · 🌈💬 · 3m30"
+      - "Goya nero · 🌈💬 · 3m30"
+      - "William Blake · 🌈💬 · 3m30"
+      - "Romanticismo francese · 🌈💬 · 3m30"
+      - "Orientalismo · 🌈💬 · 3m30"
+      - "Scuola di Posillipo · 🌈💬 · 3m30"
+      - "Ambulanti russi · 🌈💬 · 3m30"
+      - "Scapigliatura · 🌈💬 · 3m30"
+      - "Gauguin · 🌈💬 · 3m30"
+      - "Odilon Redon · 🌈💬 · 3m30"
+      - "Beardsley · 🌈💬 · 3m30"
+      - "Toulouse-Lautrec · 🌈💬 · 3m30"
+      - "Modigliani · 🌈💬 · 3m30"
+      - "Chagall · 🌈💬 · 3m30"
+      - "Kandinsky · 🌈💬 · 3m30"
+      - "Paul Klee · 🌈💬 · 3m30"
+      - "Miró · 🌈💬 · 3m30"
+      - "Ritagli di Matisse · 🌈💬 · 3m30"
+      - "Vorticismo e dazzle · 🌈💬 · 3m30"
+      - "Precisionismo · 🌈💬 · 3m30"
+      - "Regionalismo americano · 🌈💬 · 3m30"
+      - "Novecento italiano · 🌈💬 · 3m30"
+      - "Morandi · 🌈💬 · 3m30"
+      - "Escher · 🌈💬 · 3m30"
+      - "Collage surreale da incisioni · 🌈💬 · 3m30"
+      - "Botero · 🌈💬 · 3m30"
+      - "Keith Haring · 🌈💬 · 3m30"
+      - "Modernismo brasiliano · 🌈💬 · 3m30"
+      - "Arte generativa · 🌈💬 · 3m30"
+      - "Yōkai · 🌈💬 · 3m30"
+      - "Gyotaku · 🌈💬 · 3m30"
+      - "Carta ritagliata cinese · 🌈💬 · 3m30"
+      - "Stampa Đông Hồ · 🌈💬 · 3m30"
+      - "Lacca vietnamita · 🌈💬 · 3m30"
+      - "Mongol zurag · 🌈💬 · 3m30"
+      - "Miniatura Pahari · 🌈💬 · 3m30"
+      - "Miniatura Rajput · 🌈💬 · 3m30"
+      - "Pittura Kalighat · 🌈💬 · 3m30"
+      - "Arte gond · 🌈💬 · 3m30"
+      - "Kalamkari · 🌈💬 · 3m30"
+      - "Oleografia indiana · 🌈💬 · 3m30"
+      - "Locandina Bollywood dipinta · 🌈💬 · 3m30"
+      - "Kantha · 🌈💬 · 3m30"
+      - "Rangoli · 🌈💬 · 3m30"
+      - "Mandala di sabbia · 🌈💬 · 3m30"
+      - "Ceramica di Iznik · 🌈💬 · 3m30"
+      - "Tappeto persiano · 🌈💬 · 3m30"
+      - "Al-Qatt Al-Asiri · 🌈💬 · 3m30"
+      - "Bronzi del Benin · 🌈💬 · 3m30"
+      - "Maschera africana · 🌈💬 · 3m30"
+      - "Intaglio maori · 🌈💬 · 3m30"
+      - "Arte Haida · 🌈💬 · 3m30"
+      - "Ceramica Mimbres · 🌈💬 · 3m30"
+      - "Tessitura navajo · 🌈💬 · 3m30"
+      - "Filo huichol · 🌈💬 · 3m30"
+      - "Carretto siciliano · 🌈💬 · 3m30"
+      - "Presepe napoletano · 🌈💬 · 3m30"
+      - "Cartapesta di carnevale · 🌈💬 · 3m30"
+      - "Merletto · 🌈💬 · 3m30"
+      - "Rosemaling · 🌈💬 · 3m30"
+      - "Vetrata Tiffany · 🌈💬 · 3m30"
+      - "Gustave Doré · 🌈💬 · 3m30"
+      - "Animali ad acquerello inglesi · 🌈💬 · 3m30"
+      - "Età d'oro americana · 🌈💬 · 3m30"
+      - "Copertina americana anni 40 · 🌈💬 · 3m30"
+      - "Caricatura satirica inglese · 🌈💬 · 3m30"
+      - "Pochoir di moda · 🌈💬 · 3m30"
+      - "Libri sovietici per bambini · 🌈💬 · 3m30"
+      - "Libretto americano anni 50 · 🌈💬 · 3m30"
+      - "Animali modernisti · 🌈💬 · 3m30"
+      - "Puntinato a china · 🌈💬 · 3m30"
+      - "Ex libris · 🌈💬 · 3m30"
+      - "Tavole di Haeckel · 🌈💬 · 3m30"
+      - "Paleoarte classica · 🌈💬 · 3m30"
+      - "Astronavi anni 70 · 🌈💬 · 3m30"
+      - "Spazio sovietico · 🌈💬 · 3m30"
+      - "Gioco di ruolo anni 80 · 🌈💬 · 3m30"
+      - "Cartolina di Natale antica · 🌈💬 · 3m30"
+      - "Domenica del Corriere · 🌈💬 · 3m30"
+      - "Copertina di fantascienza italiana · 🌈💬 · 3m30"
+      - "Pop-up · 🌈💬 · 3m30"
+      - "Mappa illustrata · 🌈💬 · 3m30"
+      - "Omini stilizzati · 🌈💬 · 3m30"
+      - "Fumetto nero italiano · 🌈💬 · 3m30"
+      - "Umorismo grafico argentino · 🌈💬 · 3m30"
+      - "Fumetto mitologico indiano · 🌈💬 · 3m30"
+      - "Vignette di Feng Zikai · 🌈💬 · 3m30"
+      - "Manhua di kung fu · 🌈💬 · 3m30"
+      - "Linea chiara valenciana · 🌈💬 · 3m30"
+      - "Stile Atom · 🌈💬 · 3m30"
+      - "Western franco-belga · 🌈💬 · 3m30"
+      - "Graphic memoir · 🌈💬 · 3m30"
+      - "Supereroi anni 90 · 🌈💬 · 3m30"
+      - "Manga anni 50 · 🌈💬 · 3m30"
+      - "Shōnen manga · 🌈💬 · 3m30"
+      - "Seinen dark fantasy · 🌈💬 · 3m30"
+      - "Manga dell'orrore · 🌈💬 · 3m30"
+      - "Manga cyberpunk · 🌈💬 · 3m30"
+      - "Animazione sovietica · 🌈💬 · 3m30"
+      - "Scuola di Zagabria · 🌈💬 · 3m30"
+      - "Pupazzi cechi · 🌈💬 · 3m30"
+      - "Cartone TV anni 60 · 🌈💬 · 3m30"
+      - "Fondali stilizzati anni 50 · 🌈💬 · 3m30"
+      - "Cartone anni 90 · 🌈💬 · 3m30"
+      - "Cartone moderno tondo · 🌈💬 · 3m30"
+      - "Animazione 3D pittorica · 🌈💬 · 3m30"
+      - "Super robot anni 70 · 🌈💬 · 3m30"
+      - "OVA anni 80 · 🌈💬 · 3m30"
+      - "Anime dai cieli luminosi · 🌈💬 · 3m30"
+      - "Rotoscopio · 🌈💬 · 3m30"
+      - "Pittura su vetro animata · 🌈💬 · 3m30"
+      - "Animazione di sabbia · 🌈💬 · 3m30"
+      - "Pupazzi di stoffa · 🌈💬 · 3m30"
+      - "Manifesto cinematografico ceco · 🌈💬 · 3m30"
+      - "Manifesto cubano · 🌈💬 · 3m30"
+      - "Manifesto costruttivista di cinema · 🌈💬 · 3m30"
+      - "Secessione viennese grafica · 🌈💬 · 3m30"
+      - "Grafica anni 60 alla Push Pin · 🌈💬 · 3m30"
+      - "Grafica giapponese moderna · 🌈💬 · 3m30"
+      - "Collage pop giapponese · 🌈💬 · 3m30"
+      - "Manifesto da circo · 🌈💬 · 3m30"
+      - "Manifesto in caratteri di legno · 🌈💬 · 3m30"
+      - "Locandina di film di serie B · 🌈💬 · 3m30"
+      - "Copertina heavy metal · 🌈💬 · 3m30"
+      - "Copertina prog rock · 🌈💬 · 3m30"
+      - "Pubblicità italiana anni 60 · 🌈💬 · 3m30"
+      - "Tipografia grunge · 🌈💬 · 3m30"
+      - "Volantino rave · 🌈💬 · 3m30"
+      - "Francobollo · 🌈💬 · 3m30"
+      - "Banconota · 🌈💬 · 3m30"
+      - "Araldica · 🌈💬 · 3m30"
+      - "Etichetta di fiammiferi · 🌈💬 · 3m30"
+      - "Mappa della metropolitana · 🌈💬 · 3m30"
+      - "Scatola di videogioco anni 80 · 🌈💬 · 3m30"
+      - "Frutiger Aero · 🌈💬 · 3m30"
+      - "Clip art anni 90 · 🌈💬 · 3m30"
+      - "Avventura grafica anni 90 · 🌈💬 · 3m30"
+      - "Grafica vettoriale arcade · 🌈💬 · 3m30"
+      - "Pixel art in scena 3D · 🌈💬 · 3m30"
+      - "Arte frattale · 🌈💬 · 3m30"
+      - "Primo ray tracing · 🌈💬 · 3m30"
+      - "Cammeo · 🌈💬 · 3m30"
+      - "Filigrana · 🌈💬 · 3m30"
+      - "Uovo imperiale · 🌈💬 · 3m30"
+      - "Giada scolpita · 🌈💬 · 3m30"
+      - "Scrimshaw · 🌈💬 · 3m30"
+      - "Pirografia · 🌈💬 · 3m30"
+      - "Scultura di filo metallico · 🌈💬 · 3m30"
+      - "Filo teso · 🌈💬 · 3m30"
+      - "Patch ricamata · 🌈💬 · 3m30"
+      - "Cartone riciclato · 🌈💬 · 3m30"
+      - "Meccano · 🌈💬 · 3m30"
+      - "Palloncini · 🌈💬 · 3m30"
+      - "Cibo scolpito · 🌈💬 · 3m30"
+      - "Pasta di zucchero · 🌈💬 · 3m30"
+      - "Topiaria · 🌈💬 · 3m30"
+      - "Castello di sabbia · 🌈💬 · 3m30"
+      - "Casa delle bambole · 🌈💬 · 3m30"
+      - "Fiori pressati · 🌈💬 · 3m30"
+      - "Pittorialismo · 🌈💬 · 3m30"
+      - "Nuova Visione · 🌈💬 · 3m30"
+      - "Fotografia spiritica · 🌈💬 · 3m30"
+      - "Kaiju · 🌈💬 · 3m30"
+      - "Cinema simmetrico pastello · 🌈💬 · 3m30"
+      - "VHS · 🌈💬 · 3m30"
+      - "Pittura di luce · 🌈💬 · 3m30"
+      - "Radiografia · 🌈💬 · 3m30"
+      - "Termografia · 🌈💬 · 3m30"
+      - "Astrofotografia · 🌈💬 · 3m30"
+      - "Monili nordici · 🌈💬 · 3m30"
+      - "Geometria islamica · 🌈💬 · 3m30"
+      - "Tingatinga · 🌈💬 · 3m30"
+      - "Calaveras · 🌈💬 · 3m30"
+      - "Libri cecoslovacchi per bambini · 🌈💬 · 3m30"
+      - "Spaccato illustrato · 🌈💬 · 3m30"
+      - "Colonie spaziali NASA · 🌈💬 · 3m30"
+      - "Fumetto argentino espressionista · 🌈💬 · 3m30"
+      - "Animazione nella nebbia · 🌈💬 · 3m30"
+      - "Giocattolo di latta · 🌈💬 · 3m30"
+      - "Foto colorata a mano · 🌈💬 · 3m30"
+      - "Espressionismo tedesco al cinema · 🌈💬 · 3m30"
+      - "Anaglifo 3D · 🌈💬 · 3m30"
+      - "Microscopio elettronico · 🌈💬 · 3m30"
+      - "Calligrafia araba · 🌈💬 · 3m30"
+      - "Carta marmorizzata · 🌈💬 · 3m30"
+    description: "FLUX.3 Image Klein (Q8, 8 steps): many art styles from the prompt alone, correct lettering: ~3 min 20 s at 880x672 (non-commercial license)"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -541,13 +840,8 @@ models:
     disableKeepAlives: true
     name: "Mage-Flow Turbo"
     aliases:
-      - "🔤 Mage-Flow - scritte, rapido (20s)"
-      - "🔤 Mage-Flow - lettering, quick (35s)"
-      - "🔤 Mage-Flow · lettering, quick · 35s"
-      - "🔤 Mage-Flow · 35s · lettering"
-      - "🔤 Mage-Flow · 55s · lettering"
-      - "Mage-Flow · 55s · lettering"
-    description: "Images with good prompt adherence and lettering: ~20 s at the default size"
+      - "🔮 Mage-Flow - scritte, rapido · 40s"
+    description: "Images with good prompt adherence and lettering: ~40 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -562,13 +856,8 @@ models:
     disableKeepAlives: true
     name: "Qwen-Image 2.1 Turbo"
     aliases:
-      - "🏆 Qwen-Image 2.1 - qualità massima (2m30)"
-      - "🏆 Qwen-Image 2.1 - top quality (5m40)"
-      - "🏆 Qwen-Image 2.1 ✅ - top quality (5m40)"
-      - "🏆 Qwen-Image 2.1 · top quality · 5m40"
-      - "🏆 Qwen-Image 2.1 · 5m40 · top"
-      - "Qwen-Image 2.1 · 5m40 · top"
-    description: "Images, the best open model (lettering, transparent background): ~2 min 30 s at the default size (non-commercial)"
+      - "🏆 Qwen-Image 2.1 - qualità massima · 5m40"
+    description: "Images, the best open model (lettering, transparent background): ~5 min 40 s at 880x672 (non-commercial)"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -580,37 +869,12 @@ models:
       --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
       --sigmas qwen-image-2.1-turbo --sampling-method euler
       --cfg-scale 1.0 --steps 8 -W 512 -H 512
-  img-qwen-image-2.1-turbo-tae:
-    disableKeepAlives: true
-    name: "Qwen-Image 2.1 Turbo · fast decode (TAE)"
-    aliases:
-      - "⏩ Qwen-Image 2.1 TAE - fast decode (5m15)"
-      - "⏩ Qwen-Image 2.1 TAE · fast decode · 5m15"
-      - "⏩ Qwen-Image 2.1 TAE · 5m15"
-      - "Qwen-Image 2.1 TAE · 5m15"
-    description: "Like Qwen-Image 2.1 with fast decoding: ~2 min 20 s at the default size (estimate) (non-commercial)"
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
-    cmd: >
-      ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
-      --tae ${tae}/taeqi2_1/taeqi2_1.safetensors
-      --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
-      --sigmas qwen-image-2.1-turbo --sampling-method euler
-      --cfg-scale 1.0 --steps 8 -W 512 -H 512
   img-lustify-endgame:
     disableKeepAlives: true
     name: "LUSTIFY ENDGAME DMD2 (SDXL)"
     aliases:
-      - "🔓 LUSTIFY - foto senza censura, rapido (1m)"
-      - "🔓 LUSTIFY - uncensored photos, quick (50s)"
-      - "🔞 LUSTIFY - explicit photos, quick (50s)"
-      - "🔞 LUSTIFY · explicit photos, quick · 50s"
-      - "🔞 LUSTIFY · 50s"
-      - "🔞 LUSTIFY · 1m05"
-    description: "Uncensored photorealistic images, 8 steps, fixed size of about 0.6 MP (880x672 at 4:3): ~1 min"
+      - "🔞 LUSTIFY - foto senza censura, rapido · 1m"
+    description: "Uncensored photorealistic images, 8 steps, fixed size of about 0.6 MP (880x672 at 4:3): ~1 min at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -621,45 +885,15 @@ models:
       - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
       ${sdu} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
-      --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
-      --type q4_0
-  img-lustify-endgame-tae:
-    disableKeepAlives: true
-    name: "LUSTIFY ENDGAME DMD2 (SDXL) · fast decode (TAE)"
-    aliases:
-      - "🔞 LUSTIFY TAE - explicit, fast decode (40s)"
-      - "🔞 LUSTIFY TAE · explicit, fast decode · 40s"
-      - "🔞 LUSTIFY TAE · 40s"
-      - "🔞 LUSTIFY TAE · 50s"
-    description: "Like LUSTIFY with fast decoding, fixed size of about 0.6 MP (880x672 at 4:3): ~50 s (estimate)"
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    filters:
-      setParams:
-        size: "768x768"
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
-    cmd: >
-      ${sdu} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
-      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
       --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
       --type q4_0
   img-realvisxl-v5-lightning:
     disableKeepAlives: true
     name: "RealVisXL V5 Lightning (SDXL)"
     aliases:
-      - "📷 RealVisXL - foto, rapido (45s)"
-      - "🖌 Interni alla Vermeer (50s)"
-      - "🖌 Apocalisse alla John Martin (50s)"
-      - "📷 RealVisXL - photos, quick (35s)"
-      - "📷 RealVisXL · photos, quick · 35s"
-      - "📷 RealVisXL · 35s · photos"
-      - "📷 RealVisXL · 50s · photos"
-      - "RealVisXL · 50s · photos"
-      - "🖌 Vermeer (55s)"
-      - "🖌 John Martin apocalyptic (55s)"
-    description: "Photorealistic images, light censorship, 6 steps, fixed size of about 0.6 MP (880x672 at 4:3): ~45 s"
+      - "📸 RealVisXL - foto, rapido · 45s"
+      - "Vermeer · 📸🧬 · 50s"
+    description: "Photorealistic images, light censorship, 6 steps, fixed size of about 0.6 MP (880x672 at 4:3): ~45 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -673,39 +907,13 @@ models:
       --vae ${img}/realvisxl-v5-lightning/realvisxl-vae.safetensors
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
       --lora-model-dir ${img}/lora
-  img-realvisxl-v5-lightning-tae:
-    disableKeepAlives: true
-    name: "RealVisXL V5 Lightning (SDXL) · fast decode (TAE)"
-    aliases:
-      - "⏩ RealVisXL TAE - fast decode (30s)"
-      - "⏩ RealVisXL TAE · fast decode · 30s"
-      - "⏩ RealVisXL TAE · 30s"
-      - "⏩ RealVisXL TAE · 40s"
-      - "RealVisXL TAE · 40s"
-    description: "Like RealVisXL with fast decoding, fixed size of about 0.6 MP (880x672 at 4:3): ~40 s (estimate)"
-    unlisted: true
-    useModelName: sd-cpp-local
-    checkEndpoint: /v1/models
-    filters:
-      setParams:
-        size: "768x768"
-    env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
-    cmd: >
-      ${sdu} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16-Q4_0.gguf
-      --tae ${tae}/taesdxl/diffusion_pytorch_model.safetensors
-      --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
 
   img-minimax-h3-image:
     disableKeepAlives: true
     name: "MiniMax-H3-Image"
     aliases:
-      - "🧷 MiniMax-H3-Image - immagini di riferimento (1m45)"
-      - "🧷 MiniMax-H3-Image - references (2m40)"
-      - "🧷 MiniMax-H3-Image · references · 2m40"
-      - "🧷 MiniMax-H3-Image · 2m40 · references"
-      - "MiniMax-H3-Image · 2m40 · references"
-    description: "Images and edits with up to 16 references, 20B distilled to 6 steps. MiniMax H3-Image license (excludes the EU); ~1 min 45 s at the default size"
+      - "🧷 MiniMax-H3-Image - immagini di riferimento · 3m20"
+    description: "Images and edits with up to 16 references, 20B distilled to 6 steps. MiniMax H3-Image license (excludes the EU); ~3 min 20 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -718,16 +926,7 @@ models:
   img-mage-flow-edit:
     disableKeepAlives: true
     name: "Mage-Flow Edit Turbo"
-    aliases:
-      - "🪄 Mage-Flow Edit - modifiche (40s)"
-      - "🪄 Mage-Flow Edit - edits (40s)"
-      - "🪄 Mage-Flow Edit · edits · 40s"
-      - "🪄 Mage-Flow Edit · 40s · edits"
-      - "🪄 Mage-Flow Edit · 45s · edits"
-      - "🪄 Mage-Flow Edit · 1m10 · edits"
-      - "Mage-Flow Edit · 1m10 · edits"
-      - "✏️ Mage-Flow Edit · 1m10 · edits"
-    description: "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo; ~40 s at 512 px"
+    description: "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -743,16 +942,9 @@ models:
     disableKeepAlives: true
     name: "Anima Turbo 1.2"
     aliases:
-      - "🌸 Anima Turbo 1.2 - anime, il migliore (45s)"
-      - "🌸 Anima Turbo 1.2 ✅ - anime, il migliore (45s)"
-      - "🌸 Anima Turbo 1.2 - anime, best (1m30)"
-      - "🌸 Anima Turbo 1.2 ✅ - anime, best (1m30)"
-      - "🌸 Anima Turbo 1.2 · anime, best · 1m30"
-      - "🌸 Anima Turbo · 1m25 · anime"
-      - "🌸 Anima Turbo · 3m05 · anime"
-      - "Anima Turbo · 3m05 · anime"
-      - "🎌 Anima Turbo · 3m05 · anime"
-    description: "Anime-style illustrations, Anima Turbo 1.2 (Q8_0), 8 steps; CircleStone non-commercial license; ~45 s at the default size"
+      - "🌸 Anima Turbo - anime, il migliore · 1m40"
+      - "🌸 Anima Turbo ✅ - anime, il migliore · 1m40"
+    description: "Anime-style illustrations, Anima Turbo 1.2 (Q8_0), 8 steps; CircleStone non-commercial license; ~1 min 40 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -767,13 +959,8 @@ models:
     disableKeepAlives: true
     name: "ERNIE-Image Turbo"
     aliases:
-      - "📰 ERNIE-Image Turbo - testi lunghi (2m15)"
-      - "📰 ERNIE-Image Turbo - long text (4m15)"
-      - "📰 ERNIE-Image Turbo · long text · 4m15"
-      - "📰 ERNIE-Image Turbo · 4m15 · long text"
-      - "📰 ERNIE-Image Turbo · 9m30 · long text"
-      - "ERNIE-Image Turbo · 9m30 · long text"
-    description: "Images with long text, posters and comics (Baidu, 8B), 8 steps; Apache 2.0; ~2 min 15 s at the default size"
+      - "📰 ERNIE-Image Turbo - testi lunghi · 5m"
+    description: "Images with long text, posters and comics (Baidu, 8B), 8 steps; Apache 2.0; ~5 min at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -788,15 +975,8 @@ models:
     disableKeepAlives: true
     name: "Iris-3B Turbo"
     aliases:
-      - "⭐ Iris-3B Turbo - per tutti i giorni (2m45)"
-      - "⭐ Iris-3B Turbo - everyday (2m40)"
-      - "⭐ Iris-3B Turbo · everyday · 2m40"
-      - "🔬 Iris-3B Turbo · 1024 px · 2m35"
-      - "🔬 Iris-3B Turbo · 2m35 · 1024"
-      - "🔬 Iris-3B Turbo · 4m20 · 1024"
-      - "Iris-3B Turbo · 4m20 · 1024"
-      - "🔲 Iris-3B Turbo · 4m20 · 1024"
-    description: "Images at a fixed size of about 1 MP (1024x1024, 1184x880 at 4:3; 3B, no VAE), 4 steps; Apache 2.0; ~2 min 45 s"
+      - "🪻 Iris-3B Turbo - per tutti i giorni · 1m30"
+    description: "Images at a fixed size of about 1 MP (1024x1024, 1184x880 at 4:3; 3B, no VAE), 4 steps; Apache 2.0; ~1 min 30 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -814,28 +994,11 @@ models:
     disableKeepAlives: true
     name: "Anima Turbo 1.2b"
     aliases:
-      - "🌸 Anima 1.2b - anime, colori piatti (50s)"
-      - "🖌 Manga in bianco e nero (1m)"
-      - "🖌 Anime retrò PC-98 (1m)"
-      - "🖌 Stampa ukiyo-e (45s)"
-      - "🖌 Stampa risograph (50s)"
-      - "🖌 Pittura fantasy epica (45s)"
-      - "🖌 Pittura fantasy epica ✅ (45s)"
-      - "🖌 Pittura a olio (45s)"
-      - "🌸 Anima 1.2b - anime, flat (1m30)"
-      - "🌸 Anima 1.2b · anime, flat · 1m30"
-      - "🖌 Anima PC-98"
-      - "🖌 Anima Rutkowski"
-      - "🖌 Anima Painterly"
-      - "🖌 Anima Urasawa manga"
-      - "🖌 Retro PC-98 anime (1m30)"
-      - "🖌 Ukiyo-e woodblock print (1m30)"
-      - "🖌 Risograph print (1m30)"
-      - "🖌 Epic fantasy painting (1m30)"
-      - "🖌 Epic fantasy painting ✅ (1m30)"
-      - "🖌 Oil painting (1m30)"
-      - "🖌 Black and white manga (1m30)"
-    description: "Anime illustrations, Anima Turbo 1.2b (Q8_0), 8 steps; base of the Anima styles; CircleStone non-commercial license; ~50 s at the default size"
+      - "🌷 Anima 1.2b - anime, colori piatti · 1m40"
+      - "Manga in bianco e nero · 🌷🧬 · 2m20"
+      - "Ukiyo-e · 🌷🧬 · 1m50"
+      - "Anime retrò PC-98 · 🌷🧬 · 1m50"
+    description: "Anime illustrations, Anima Turbo 1.2b (Q8_0), 8 steps; base of the Anima styles; CircleStone non-commercial license; ~1 min 40 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -849,20 +1012,11 @@ models:
     disableKeepAlives: true
     name: "MOSS-Image SFT + 4-step LoRA"
     aliases:
-      - "🔤 MOSS-Image - scritte, poster, stili (1m10)"
-      - "🔤 MOSS-Image ✅ - scritte, poster, stili (1m10)"
-      - "🖌 Guazzo (1m25)"
-      - "🖌 Icona pixel art (1m10)"
-      - "🖌 Icona pixel art ✅ (1m10)"
-      - "🔤 MOSS-Image - text, posters, styles (2m45)"
-      - "🔤 MOSS-Image ✅ - text, posters, styles (2m45)"
-      - "🔤 MOSS-Image · text, posters, styles · 2m45"
-      - "🖌 MOSS Pixel art"
-      - "🖌 MOSS Gouache"
-      - "🖌 Pixel art game icon (2m45)"
-      - "🖌 Pixel art game icon ✅ (2m45)"
-      - "🖌 Gouache painting (2m45)"
-    description: "Images with excellent lettering and layouts (posters), also photos, anime and 3D; 4-step distilled LoRA (added by the Images tool); ~1 min 10 s at the default size"
+      - "🌿 MOSS-Image - scritte, poster, stili · 2m45"
+      - "🌿 MOSS-Image ✅ - scritte, poster, stili · 2m45"
+      - "Guazzo · 🌿🧬 · 2m50"
+      - "Icona pixel art · 🌿🧬 · 2m40"
+    description: "Images with excellent lettering and layouts (posters), also photos, anime and 3D; 4-step distilled LoRA (added by the Images tool); ~2 min 45 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -876,22 +1030,9 @@ models:
     disableKeepAlives: true
     name: "WAI-Illustrious v17 + DMD2 (SDXL)"
     aliases:
-      - "🌸 WAI v17 - anime, il più diffuso (1m15)"
-      - "🖌 Manhwa e webtoon (1m20)"
-      - "🖌 Pittura murale egizia (1m20)"
-      - "🖌 Realismo alla Courbet (1m25)"
-      - "🖌 Miniatura moghul (1m20)"
-      - "🖌 Pittura pattachitra (1m20)"
-      - "🖌 Carta dei tarocchi (1m20)"
-      - "🌸 WAI v17 - anime, popular (1m10)"
-      - "🌸 WAI v17 · anime, popular · 1m10"
-      - "🖌 Manhwa webtoon (1m20)"
-      - "🖌 Ancient Egyptian mural (1m25)"
-      - "🖌 Courbet realism (1m25)"
-      - "🖌 Mughal miniature (1m25)"
-      - "🖌 Pattachitra (1m25)"
-      - "🖌 Tarot card (1m25)"
-    description: "Anime illustrations on SDXL (the most popular Illustrious fine-tune) with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); base of the Manhwa webtoon style; ~1 min 15 s"
+      - "🍡 WAI v17 - anime, il più diffuso · 1m15"
+      - "Carta dei tarocchi · 🍡🧬 · 1m20"
+    description: "Anime illustrations on SDXL (the most popular Illustrious fine-tune) with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); base of the Manhwa webtoon style; ~1 min 15 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -908,13 +1049,9 @@ models:
     disableKeepAlives: true
     name: "One Obsession v2.2 + DMD2 (SDXL)"
     aliases:
-      - "🌸 One Obsession - anime, retrò (1m15)"
-      - "🖌 Anime anni '90 (1m10)"
-      - "🌸 One Obsession - anime, retro (1m10)"
-      - "🌸 One Obsession · anime, retro · 1m10"
-      - "🖌 One Obsession Retro"
-      - "🖌 1990s retro anime (1m10)"
-    description: "Anime illustrations on SDXL with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); base of the One Obsession Retro style (1990s anime); ~1 min 15 s"
+      - "📼 One Obsession XL - anime, retrò · 1m15"
+      - "Anime anni 90 · 📼🧬 · 1m10"
+    description: "Anime illustrations on SDXL with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); base of the One Obsession Retro style (1990s anime); ~1 min 15 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -931,10 +1068,8 @@ models:
     disableKeepAlives: true
     name: "Raehoshi-illust-XL 12 + DMD2 (SDXL)"
     aliases:
-      - "🌸 Raehoshi XL - anime, colori puliti (1m15)"
-      - "🌸 Raehoshi XL - anime, clean colours (1m10)"
-      - "🌸 Raehoshi XL · anime, clean colours · 1m10"
-    description: "Anime illustrations on SDXL (Raelina's Illustrious XL 1.1 fine-tune, less oversaturation and noise) with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); ~1 min 15 s"
+      - "🌠 Raehoshi XL - anime, colori puliti · 1m15"
+    description: "Anime illustrations on SDXL (Raelina's Illustrious XL 1.1 fine-tune, less oversaturation and noise) with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); ~1 min 15 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -951,12 +1086,8 @@ models:
     disableKeepAlives: true
     name: "Nova Comic XL v2 + DMD2 (SDXL)"
     aliases:
-      - "🗯 Nova Comic XL - fumetto occidentale (1m35)"
-      - "🖌 Manifesto sovietico (1m50)"
-      - "🗯 Nova Comic XL - western comics (1m35)"
-      - "🗯 Nova Comic XL · western comics · 1m35"
-      - "🖌 Soviet propaganda poster (1m45)"
-    description: "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); ~1 min 35 s"
+      - "💥 Nova Comic XL - fumetto occidentale · 1m45"
+    description: "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); ~1 min 45 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -971,57 +1102,22 @@ models:
     disableKeepAlives: true
     name: "SDXL 1.0 base + DMD2"
     aliases:
-      - "🧱 SDXL 1.0 base - classico, stili pittorici (1m10)"
-      - "🖌 Affresco pompeiano (1m25)"
-      - "🖌 Arazzo medievale (1m20)"
-      - "🖌 Ricamo di Bayeux (1m20)"
-      - "🖌 Pittura fiamminga alla van Eyck (1m20)"
-      - "🖌 Pittura a olio classica (1m20)"
-      - "🖌 Dame alla Waterhouse (1m20)"
-      - "🖌 Alla Munch (1m20)"
-      - "🖌 Espressionismo tedesco (1m20)"
-      - "🖌 Fauvismo (1m20)"
-      - "🖌 Alla Picasso (1m25)"
-      - "🖌 Surrealismo alla Magritte (1m20)"
-      - "🖌 Biomeccanico alla Giger (1m25)"
-      - "🖌 Alla Tamara de Lempicka (1m20)"
-      - "🖌 Suprematismo (1m20)"
-      - "🖌 Dripping alla Pollock (1m20)"
-      - "🖌 Arte ottica (1m20)"
-      - "🖌 Paesaggio cinese shanshui (1m15)"
-      - "🖌 Pittura gongbi (1m30)"
-      - "🖌 Illustrazione guofeng (1m20)"
-      - "🖌 Fumetto cinese a inchiostro (1m20)"
-      - "🖌 Stampa alla Kawase Hasui (1m20)"
-      - "🖌 Muralismo messicano (1m20)"
-      - "🖌 Pittura aborigena a punti (1m20)"
-      - "🖌 Fumetto alla Moebius (1m20)"
-      - "🧱 SDXL 1.0 base - classic, painting styles (1m20)"
-      - "🖌 Pompeian fresco (1m20)"
-      - "🖌 Medieval tapestry (1m20)"
-      - "🖌 Bayeux tapestry embroidery (1m20)"
-      - "🖌 Van Eyck Flemish painting (1m20)"
-      - "🖌 Classical oil painting (1m20)"
-      - "🖌 Waterhouse (1m20)"
-      - "🖌 Munch (1m20)"
-      - "🖌 German Expressionism (1m20)"
-      - "🖌 Fauvism (1m20)"
-      - "🖌 Picasso (1m20)"
-      - "🖌 Magritte surrealism (1m20)"
-      - "🖌 Giger biomechanical (1m20)"
-      - "🖌 Tamara de Lempicka (1m20)"
-      - "🖌 Suprematism (1m20)"
-      - "🖌 Drip painting (1m20)"
-      - "🖌 Op Art (1m20)"
-      - "🖌 Chinese landscape painting (1m20)"
-      - "🖌 Gongbi painting (1m20)"
-      - "🖌 Guofeng illustration (1m20)"
-      - "🖌 Chinese ink comic (1m20)"
-      - "🖌 Kawase Hasui print (1m20)"
-      - "🖌 Mexican muralism (1m20)"
-      - "🖌 Aboriginal dot painting (1m20)"
-      - "🖌 Moebius comic (1m20)"
-    description: "SDXL 1.0 base (Stability AI) with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3): base of the painting styles trained on SDXL 1.0; ~1 min 10 s"
+      - "🧱 SDXL 1.0 base - classico, stili pittorici · 1m15"
+      - "Arazzo medievale · 🧱🧬 · 1m20"
+      - "Pittura fiamminga · 🧱🧬 · 1m20"
+      - "Olio classico · 🧱🧬 · 1m20"
+      - "Van Gogh · 🧱🧬 · 1m30"
+      - "Munch · 🧱🧬 · 1m20"
+      - "Fauvismo · 🧱🧬 · 1m20"
+      - "Picasso · 🧱🧬 · 1m25"
+      - "Giger · 🧱🧬 · 1m25"
+      - "Tamara de Lempicka · 🧱🧬 · 1m20"
+      - "Suprematismo · 🧱🧬 · 1m20"
+      - "Arte ottica · 🧱🧬 · 1m20"
+      - "Guofeng · 🧱🧬 · 1m20"
+      - "Muralismo messicano · 🧱🧬 · 1m20"
+      - "Moebius · 🧱🧬 · 1m20"
+    description: "SDXL 1.0 base (Stability AI) with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3): base of the painting styles trained on SDXL 1.0; ~1 min 15 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1038,11 +1134,8 @@ models:
     disableKeepAlives: true
     name: "DreamShaper XL Lightning (SDXL)"
     aliases:
-      - "🧱 DreamShaper XL - artistico, rapido (1m15)"
-      - "🖌 Pittura senese su fondo oro (1m25)"
-      - "🧱 DreamShaper XL - artistic, quick (1m25)"
-      - "🖌 Sienese gold-ground painting (1m25)"
-    description: "Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed size of about 0.6 MP (880x672 at 4:3); base for SDXL painting styles; ~1 min 15 s"
+      - "💭 DreamShaper XL - artistico, rapido · 1m15"
+    description: "Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed size of about 0.6 MP (880x672 at 4:3); base for SDXL painting styles; ~1 min 15 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1059,41 +1152,13 @@ models:
     disableKeepAlives: true
     name: "Stable Diffusion 1.5 + LCM"
     aliases:
-      - "🧱 SD 1.5 - vecchio classico, 2 passate (1m15)"
-      - "🖌 Intrecci celtici (1m25)"
-      - "🖌 Pittura accademica alla Bouguereau (1m25)"
-      - "🖌 Bosco alla Shishkin (1m25)"
-      - "🖌 Pennellata impressionista (1m20)"
-      - "🖌 Illustrazione alla Anton Pieck (1m25)"
-      - "🖌 Distopia alla Beksinski (1m20)"
-      - "🖌 Inchiostro cinese MoXin (1m25)"
-      - "🖌 Acquerello cinese (1m25)"
-      - "🖌 Fumetto tascabile cinese (1m25)"
-      - "🖌 Eroi del Margine dell'acqua (1m20)"
-      - "🖌 Dei delle porte cinesi (1m20)"
-      - "🖌 Stampa shin-hanga (1m25)"
-      - "🖌 Pittura madhubani (1m25)"
-      - "🖌 Codice azteco (1m20)"
-      - "🖌 Fumetto alla Métal Hurlant (1m25)"
-      - "🖌 Fantasy alla Frazetta (1m25)"
-      - "🧱 SD 1.5 - old classic, 2 passes (1m25)"
-      - "🖌 Celtic knotwork (1m25)"
-      - "🖌 Bouguereau academic painting (1m25)"
-      - "🖌 Shishkin forest landscape (1m25)"
-      - "🖌 Impressionist brushwork (1m25)"
-      - "🖌 Anton Pieck illustration (1m25)"
-      - "🖌 Beksinski dystopian (1m25)"
-      - "🖌 MoXin ink painting (1m25)"
-      - "🖌 Chinese watercolor (1m25)"
-      - "🖌 Xiaorenshu line comic (1m25)"
-      - "🖌 Water Margin figure painting (1m25)"
-      - "🖌 Chinese door gods (1m25)"
-      - "🖌 Shin-hanga print (1m25)"
-      - "🖌 Madhubani painting (1m25)"
-      - "🖌 Aztec codex (1m25)"
-      - "🖌 Metal Hurlant comic (1m25)"
-      - "🖌 Frazetta fantasy painting (1m25)"
-    description: "Stable Diffusion 1.5 base with the LCM LoRA at 6 steps at about 0.27 MP (592x448 at 4:3), then always a second pass 1.5x larger (about 960x704): older quality, base of the SD 1.5 styles; ~1 min 15 s at the default size"
+      - "🦕 SD 1.5 - vecchio classico, 2 passate · 3m15"
+      - "Pittura accademica · 🦕🧬 · 3m30"
+      - "Shishkin · 🦕🧬 · 3m35"
+      - "Pennellate impressioniste · 🦕🧬 · 3m25"
+      - "Xiaorenshu · 🦕🧬 · 3m30"
+      - "Frazetta · 🦕🧬 · 3m30"
+    description: "Stable Diffusion 1.5 base with the LCM LoRA at 6 steps at about 0.27 MP (592x448 at 4:3), then always a second pass 1.5x larger (about 960x704): older quality, base of the SD 1.5 styles; ~3 min 15 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1111,10 +1176,8 @@ models:
     disableKeepAlives: true
     name: "MiniMax-H3-Image · 2-step pDMD"
     aliases:
-      - "🧩 MiniMax-H3 2 passi - riferimenti, rapido (50s)"
-      - "🧩 MiniMax-H3 2-step - references, quick (45s)"
-      - "🧩 MiniMax-H3 2-step · references, quick · 45s"
-    description: "MiniMax-H3-Image with the pDMD LoRA at 2 steps (added by the Images tool): about 3 times faster than the 6-step entry. MiniMax H3-Image license (excludes the EU); ~50 s at the default size"
+      - "🧩 MiniMax-H3 2-step - riferimenti, rapido · 1m25"
+    description: "MiniMax-H3-Image with the pDMD LoRA at 2 steps (added by the Images tool): about 3 times faster than the 6-step entry. MiniMax H3-Image license (excludes the EU); ~1 min 25 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1126,10 +1189,8 @@ models:
     disableKeepAlives: true
     name: "RealArchvis XL v3 Lightning (SDXL)"
     aliases:
-      - "🏛 RealArchvis XL - architettura, interni (2m40)"
-      - "🏛 RealArchvis XL - architecture, interiors (2m)"
-      - "🏛 RealArchvis XL · architecture, interiors · 2m"
-    description: "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); images not for sale (license); ~2 min 40 s"
+      - "🏢 RealArchvis XL - architettura, interni · 2m40"
+    description: "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); images not for sale (license); ~2 min 40 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1143,9 +1204,8 @@ models:
     disableKeepAlives: true
     name: "Ideogram 4.6 dev + TurboTime"
     aliases:
-      - "🔤 Ideogram 4.6 - poster, titoli (3m40)"
-      - "🔤 Ideogram 4.6 - posters, titles (3m40)"
-    description: "Posters, titles and logos with large lettering (Ideogram 4.6 dev, December 2026), 4 steps with the TurboTime LoRA (added by the Images tool); Ideogram non-commercial license; ~3 min 40 s at 768 px"
+      - "🔤 Ideogram 4.6 - poster, titoli · 3m45"
+    description: "Posters, titles and logos with large lettering (Ideogram 4.6 dev), 4 steps with the TurboTime LoRA (added by the Images tool); Ideogram non-commercial license; ~3 min 45 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1158,10 +1218,8 @@ models:
     disableKeepAlives: true
     name: "Ming-Image 0.2 Design"
     aliases:
-      - "🪧 Ming-Image Design - poster, sfondo trasparente (3m25)"
-      - "🪧 Ming-Image Design - posters, transparent bg (4m30)"
-      - "🪧 Ming-Image Design · posters, transparent bg · 4m30"
-    description: "Graphic design: posters, logos, stickers, also with transparent background (Ant Group, Q8_0 + Ling-Mini Q3_K_M), 12 steps; ~3 min 25 s at the default size"
+      - "🪧 Ming-Image Design - poster, sfondo trasparente · 7m"
+    description: "Graphic design: posters, logos, stickers, also with transparent background (Ant Group, Q8_0 + Ling-Mini Q3_K_M), 12 steps; ~7 min at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1175,10 +1233,8 @@ models:
     disableKeepAlives: true
     name: "BEYOND REALITY 3.0 (Z-Image Turbo)"
     aliases:
-      - "📷 BEYOND REALITY - foto ancora più vere (2m35)"
-      - "📷 BEYOND REALITY - very real photos (5m30)"
-      - "📷 BEYOND REALITY · very real photos · 5m30"
-    description: "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~2 min 35 s at the default size"
+      - "🌅 BEYOND REALITY - foto ancora più vere · 5m35"
+    description: "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~5 min 35 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
@@ -1192,6 +1248,26 @@ models:
     disableKeepAlives: true
     name: "Upscale x4 (MoSR/ESRGAN)"
     description: "Enlarges an image without redrawing it; called by upscale_image of the Images tool"
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      nice -n 19 /home/user/src/stable-diffusion.cpp-1248/build/bin/sd-server
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --hires-upscalers-dir ${upscaler}
+  img-seedvr2:
+    disableKeepAlives: true
+    name: "Fine upscale x2 (SeedVR2 3B)"
+    description: "Upscales x2 redrawing fine detail (skin, hair, textures), several minutes; called by upscale_image (quality fine) of the Retouch tool"
+    unlisted: true
+    checkEndpoint: /v1/models
+    cmd: >
+      nice -n 19 /home/user/src/stable-diffusion.cpp-1248/build/bin/sd-server
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --hires-upscalers-dir ${upscaler}
+  img-ritocco:
+    disableKeepAlives: true
+    name: "Fix faces and hands (YOLOv8 + RealVisXL)"
+    description: "Repairs faces and hands in photos with an SDXL inpaint of each detected area; called by fix_faces of the Retouch tool"
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
@@ -1320,15 +1396,13 @@ models:
 
   img-sfondo:
     disableKeepAlives: true
-    name: "Remove background (BiRefNet)"
-    description: "Transparent-background PNG of an image; called by remove_background of the Images tool"
+    name: "Remove background (BiRefNet lite)"
+    description: "Cuts out the subject and makes the background transparent; called by remove_background of the Retouch tool"
     unlisted: true
     checkEndpoint: /health
-    env:
-      - "U2NET_HOME=/srv/modelli/immagini/sfondo"
     cmd: >
-      nice -n 19 /home/user/venv-sfondo/bin/python /home/user/servizio-utilita/servizio_utilita.py
-      --modo sfondo --port ${PORT} --threads 10
+      nice -n 19 /home/user/venv-sfondo/bin/python /home/user/servizio-utilita/sfondo_server.py
+      --port ${PORT} --threads 10 --model ${img}/sfondo/models/birefnet-general-lite/birefnet-general-lite.onnx
   svg-unlimited:
     disableKeepAlives: true
     name: "Image to SVG (Unlimited-SVG)"

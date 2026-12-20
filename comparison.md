@@ -16,7 +16,8 @@ DDR5-6000. Each server's own pages hold only its own data; this page puts the tw
 6. [Long document](#long-document)
 7. [Janas versions](#janas-versions)
 8. [Chat quality](#chat-quality)
-9. [Settings that differ](#settings-that-differ)
+9. [Open WebUI](#open-webui)
+10. [Settings that differ](#settings-that-differ)
 
 ## Speed
 
@@ -131,6 +132,24 @@ together. The order and the differences within one machine can be compared:
   depends on the model and the machine.
 - Task model: both use Gemma 4 E2B without thinking (about 2 s per task).
 
+## Open WebUI
+
+The image catalogue and the tools Images, Retouch and Lettering have the same source, in different versions:
+
+| | server2 | server1 |
+| --- | --- | --- |
+| Images, Retouch, Lettering | 1.3.0 | 1.6.1 |
+| Image styles (Italian names and synonyms) | 319 | 522 |
+| Image entries | 30 | 28 (no One Obsession Anima and Qwen-Image texfix) |
+| Styles on FLUX.3 klein | 287 | 475; 15 of those of server2 run here on their LoRA for another model |
+| Names in the menu | one icon for all the styles | a symbol per model, then 🧬 LoRA or 💬 prompt only |
+| Image menu | 16 groups plus 12 FLUX.3 submenus | 17 groups |
+| Default image model | FLUX.2 klein 9B | FLUX.3 klein |
+| Nothing named in the request | multiple choice | Gemma 4 E4B reads the catalogue and proposes 6–8 fitting entries |
+| Lettering | the words of every image are read by OCR and written again by Gemma 4 26B | the scene is made without words in one of 12 project styles or in an invented one, asked for in a window; labels, explanations and arrows placed by the tool on the parts found by Qwen3-VL 4B; title drawn by MOSS-Image and read back |
+| Tools switched on by | hand; Images on by default | 🧰 Auto tools (Gemma 4 E4B reads the message), Images included |
+| Music | 45 genres | 47 genres (Blues and Reggae converted from DoRA, Country from a description alone) |
+
 ## Settings that differ
 
 | Setting | server2 | server1 |
@@ -139,11 +158,12 @@ together. The order and the differences within one machine can be compared:
 | ik_llama.cpp threads and batch | `-t 6 -tb 12 -b 2048 -ub 2048` for every ik entry | `-t 6 -tb 20`, default batch |
 | llama.cpp threads | 12 | 10 generate, 20 read the prompt |
 | llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools | `group` router |
-| Preloaded chat model | none (chat models load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | `gemma-4-26b-a4b`, never unloaded |
-| Gemma 4 MTP | `n_max=2,p_min=0` | `n_max=3,p_min=0.6` |
+| Preloaded model | none (chat models load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | Gemma 4 26B, the helpers Gemma 4 E4B and Qwen3-VL 4B and the task model, never unloaded; the other chat models unload after 30 minutes |
+| MedGemma 2 | offered | not offered |
+| Gemma 4 26B engine | ik_llama.cpp, MTP `n_max=2,p_min=0` | Janas with the same GGUF, its MTP file and a `.vision.jns` for images |
 | Qwen4 file on Janas (Swift GSQ-RCO IQ3_XXS) | the GGUF opened directly | converted to `.jns` |
 | Inkling 2 Mini file | IQ4_NL, reads images | UD-Q4_K_XL, reads images |
-| Janas KV cache | `--kv 16` (8 bits was slower here) | `--kv 8` |
+| Janas KV cache | `--kv 16` (8 bits was slower here) | `--kv 8`, Gemma 4 26B `--kv 16` |
 | Reasoning selector default (levels Off, Low 1024, Medium 2048, High 4096 on both) | Medium, High for the Qwen3.6 entries | Medium for every entry |
 | sd.cpp threads | Unsloth build 12, leejet build 24 | Unsloth build 20, leejet build 10 |
 | Video, faces | not offered | offered |

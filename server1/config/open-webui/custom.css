@@ -94,10 +94,10 @@ html:not(.dark) .tippy-box[data-theme~="dark"] > .tippy-content { padding: 7px 1
 html:not(.dark) .owx-tip.owx-tip { font-size: 15px; padding: 8px 12px; }
 
 /* Nella pagina di una chat nuova il blocco centrale (nome del modello, casella,
-   attività) sta circa 240 px più in alto, così il menu «+» che si apre verso il basso ha più spazio. Open WebUI 0.14
+   attività) sta circa 120 px più in alto, così il menu «+» che si apre verso il basso ha più spazio. Open WebUI 0.14
    lo centra con m-auto e py-24: qui si allarga solo lo spazio sotto. Niente transform (sposterebbe i menu a posizione fissa). */
 .m-auto.py-24.text-center.max-w-\[58rem\] {
-  padding-bottom: calc(6rem + min(480px, 36vh));   /* blocco circa 240 px più in alto */
+  padding-bottom: calc(6rem + min(240px, 18vh));   /* blocco circa 120 px più in alto */
 }
 
 /* Nel tooltip bianco qui sopra i tag di Open WebUI
@@ -106,3 +106,64 @@ html:not(.dark) .tippy-box [id^="tags-"] { display: flex; flex-wrap: wrap; gap: 
 html:not(.dark) .tippy-box [id^="tags-"] .text-white {
   color: #0b2c50; background: #dcebfa; border: 1px solid #b5d2ef; border-radius: 4px; padding: 0 6px; font-weight: 550;
 }
+
+/* Classi del loader (.ow-tempo, .ow-doppio, .ow-info, .ow-riquadro con miniatura ed esempio). */
+.ow-tempo {
+  margin-left: 0.5em;
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+/* ⧉ delle voci che stanno in più gruppi, ⓘ con la descrizione e il suo riquadro (loader.js) */
+.ow-doppio {
+  margin-left: 0.4em;
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+.ow-info {
+  margin-left: auto;
+  padding: 0 0.35em 0 0.6em;
+  opacity: 0.55;
+  cursor: help;
+}
+.ow-info:hover { opacity: 1; }
+.ow-riquadro {
+  position: fixed;
+  z-index: 99999;
+  display: none;
+  pointer-events: none; /* non prende il mouse, così non «salta» passandoci sopra */
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: pre-line;
+  background: #fff;
+  color: #1f1f23;
+  border: 1px solid rgb(128 128 128 / 0.3);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+.dark .ow-riquadro { background: #2a2a30; color: #eee; }
+/* esempio nel riquadro (miniatura e frase «es.: …») */
+.ow-riquadro .ow-mini { display: block; width: 504px; max-width: 100%; height: auto; border-radius: 0.35rem; margin-bottom: 0.45rem; }
+.ow-riquadro .ow-esempio { font-weight: 600; margin-bottom: 0.3rem; }
+html:not(.dark) .ow-riquadro {
+  background: #fff; color: #000; border: 1.5px solid #7aa9de; border-radius: 6px; padding: 7px 11px;
+  box-shadow: 0 4px 12px -2px rgb(20 50 100 / .25); font-size: 14px; line-height: 1.5; font-weight: 500;
+}
+html:not(.dark) .ow-tempo, html:not(.dark) .ow-doppio { opacity: 1; color: var(--app-base-400); }
+
+/* simboli degli stili («🌈💬») col tooltip */
+.ow-segni span { cursor: help; }
+
+/* niente «Activity» sotto la chat nuova (OWUI 0.14 non ha un'opzione per toglierla) */
+div:has(> div > h3#activity-heading) { display: none !important; }
+
+/* Le emoji sempre con Noto Color Emoji, se il computer ce l'ha. La lista di
+   Open WebUI mette prima Segoe UI Emoji, che, se è installato, dà il disegno di Windows. Solo i
+   caratteri che sono emoji (unicode-range); senza Noto resta l'ordine di Open WebUI. */
+@font-face {
+  font-family: "Emoji OWUI"; src: local("Noto Color Emoji"), local("NotoColorEmoji"); font-weight: 100 900;
+  unicode-range: U+1F000-1FAFF, U+E0020-E007F, U+231A-23FF, U+25FB-25FE, U+2600-27BF, U+2B05-2B55;
+}
+html:root { --app-font-family: "Emoji OWUI", -apple-system; }
+html:root:not(.dark) { --app-font-family: "Inter OWUI", "Emoji OWUI"; }

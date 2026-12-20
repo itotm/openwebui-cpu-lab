@@ -17,7 +17,7 @@ reach the host).
    │ llama-swap :8080 ─┬─ llama-server (ik_llama.cpp, llama.cpp), janas-server          │
    │                   ├─ sd-server (leejet build, Unsloth build)                       │
    │                   ├─ sa3-server, audiocpp_server                                   │
-   │                   └─ face service, utility service       (ports 10001 and up)      │
+   │                   └─ face service, utility services      (ports 10001 and up)      │
    │ ace-server :8085 (songs)                                                           │
    │ voice service :8086 (text-to-speech, OpenAI API) ── audiocpp_server 127.0.0.1:8087 │
    │ transcription service :8088 (speech-to-text) ── audiocpp_server 127.0.0.1:8089     │
@@ -30,7 +30,7 @@ reach the host).
 | Port | Service | Who calls it |
 | --- | --- | --- |
 | 3000 | Open WebUI | the browser |
-| ai-host:8080 | llama-swap (API key `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections) and the tools |
+| ai-host:8080 | llama-swap (API key `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections), the tools and the Auto tools filter |
 | ai-host:8085 | ace-server | Music and Remix tools |
 | ai-host:8086 | voice service | Open WebUI text-to-speech |
 | 127.0.0.1:8087 | audiocpp_server for Kokoro, Kitten, Reverb and Libra | voice service only |
@@ -42,8 +42,8 @@ reach the host).
 
 ## llama-swap
 
-[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 62 entries (chat, vision, embeddings, translation,
-images, upscaling, video, faces, sounds, utilities). Every model is an entry with its own command line; llama-swap
+[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 58 entries (chat, vision, embeddings, translation,
+small helpers, images, upscaling, video, faces, sounds, utilities). Every model is an entry with its own command line; llama-swap
 starts the right server on demand and stops it after `globalTTL` (30 min).
 
 ### Groups (router `group`)
@@ -52,21 +52,28 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | --- | --- | --- |
 | `chat` | yes | large chat and vision models: one loaded at a time |
 | `immagini` | yes | image models: one at a time |
-| `piccoli` | no | Gemma 4 E2B (task model and prompt translation for Images), Hy-MT3 30B (translator), EmbeddingGemma 2: stay loaded beside the chat model |
-| `ingrandimento` | no | upscaler, beside an image model |
+| `piccoli` | no | Gemma 4 E2B (task model), Hy-MT3 30B (translator), EmbeddingGemma 2: stay loaded beside the chat model |
+| `aiutanti` | no | helpers of the tools: Gemma 4 E4B (picks tools and image entries, reads words back) and Qwen3-VL 4B (finds the parts of a drawing to label); they unload nothing |
+| `ingrandimento` | no | upscaler, fine upscaler (SeedVR2), face and hand repair: `sd-server` without a model, the tool names the files in each job; they work beside an image model |
 | `suoni`, `video`, `volti` | yes | sound, video and PhotoMaker entries |
-| `utilita` | no | background removal, track separation |
+| `utilita` | no | background removal, track separation, image to SVG |
 
-- The default chat model `gemma-4-26b-a4b` is preloaded at start (`hooks.on_startup.preload`) and has `ttl: 0`.
-- Qwen4, Qwen3.6 and the uncensored Qwen3.6 run on Janas, text only: they can call the image tools but do not read
-  pictures. Qwen4 is the Swift fine-tune in the GSQ-RCO IQ3_XXS quantization, with the Q8_0 n-gram table inside the
-  `.jns`; Janas loads `langfix_v4.pt` (`--langfix`), which keeps Chinese and Cyrillic characters out of the Italian
-  answers. Inkling 2 Mini reads images on ik_llama.cpp with the projector (`--mmproj`) in its own entry; llama.cpp runs only Hy-MT3 and EmbeddingGemma 2.
+- Four entries are preloaded at start (`hooks.on_startup.preload`) and have `ttl: 0`: the default chat model Gemma 4 26B,
+  the helpers Gemma 4 E4B (every message goes through it) and Qwen3-VL 4B, and the task model Gemma 4 E2B. Picking another
+  chat model unloads Gemma 4 26B, which comes back at its next message.
+- Gemma 4 26B, Qwen4, Qwen3.6 and the uncensored Qwen3.6 run on Janas. Gemma 4 uses the GGUF as it is and reads pictures
+  through the `.vision.jns` beside it ([how it is made](models.md#converted-quantized-or-modified-locally)); the others
+  are text only: they can call the image tools but do not read pictures. Qwen4 is the Swift fine-tune in the GSQ-RCO
+  IQ3_XXS quantization, with the Q8_0 n-gram table inside the `.jns`; Janas loads `langfix_v4.pt` (`--langfix`), which
+  keeps Chinese and Cyrillic characters out of the Italian answers. Inkling 2 Mini reads images on ik_llama.cpp with the
+  projector (`--mmproj`) in its own entry; llama.cpp runs the two helpers, Hy-MT3, EmbeddingGemma 2 and, in a patched
+  build, Unlimited-SVG.
 - Chat entries run at temperature 0.7. Inkling 2 Mini (1536 tokens) and Qwen3-VL (4096) have a fixed thinking cap on
   the command line (`--reasoning-budget`); Janas has 2048 as its default and follows the cap sent with each request;
-  Gemma 4 and the Qwen3.6 documents entry on ik_llama.cpp get the cap only from the reasoning selector of Open WebUI
+  the Qwen3.6 documents entry on ik_llama.cpp gets the cap only from the reasoning selector of Open WebUI
   (see below).
-- Every text entry keeps its KV cache in 8 bits: `-ctk q8_0 -ctv q8_0` on ik_llama.cpp and llama.cpp, `--kv 8` on Janas.
+- Every text entry keeps its KV cache in 8 bits: `-ctk q8_0 -ctv q8_0` on ik_llama.cpp and llama.cpp, `--kv 8` on Janas;
+  Gemma 4 26B alone has `--kv 16`.
 - Every entry has `disableKeepAlives: true`.
 - With `-watch-config`, saving the configuration reloads it and stops every loaded model.
 
@@ -93,14 +100,15 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | voice service | [voci.service](config/systemd/voci.service) | [services/voices/](services/voices/README.md) | 27 voices: Kokoro 8, Kitten 4, Reverb 3 and Libra 8 through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora 1 (torch) and Piper 3 (onnx) in process; loaded at first use, unloaded after 15 minutes idle. Open WebUI lists the voices without sending a key, so the service is not behind llama-swap |
 | transcription service | [trascrizione.service](config/systemd/trascrizione.service) | [services/transcription/](services/transcription/README.md) | dictation: Fluid Speech Pro (verbatim and clean, the default) and Cohere Transcribe 2.0 Nano through a child `audiocpp_server` ([audiocpp.json](services/transcription/audiocpp.json)); ffmpeg turns the browser recording (webm, ogg, mp4) into 16 kHz mono WAV, the only input audio.cpp takes; one transcription at a time, model unloaded after 15 minutes idle |
 
-Two small services are started by llama-swap like any other entry: the face service
-([services/faces/](services/faces/README.md), entry `img-photomaker`) and the utility service
-([services/utilities/](services/utilities/README.md), entries `img-sfondo` and `audio-tracce`).
+Three small services are started by llama-swap like any other entry: the face service
+([services/faces/](services/faces/README.md), entry `img-photomaker`), background removal
+([sfondo_server.py](services/utilities/sfondo_server.py), BiRefNet lite, entry `img-sfondo`) and track separation
+([servizio_utilita.py](services/utilities/servizio_utilita.py), entry `audio-tracce`).
 
 ## Model files
 
-- One folder, `/srv/modelli`, with subfolders `llm`, `immagini`, `video`, `musica`, `voce`, `trascrizione`; the complete list with
-  sha256 is in [models.md](models.md).
+- One folder, `/srv/modelli`, with subfolders `llm`, `immagini`, `video`, `musica`, `voce`, `trascrizione`; the complete
+  list with sha256 is in [models.md](models.md).
 - Every file is checked against the sha256 published by Hugging Face (LFS oid) or Civitai before use.
 
 ## Open WebUI
@@ -109,42 +117,72 @@ Two small services are started by llama-swap like any other entry: the face serv
   [open-terminal/Dockerfile](config/open-webui/open-terminal/Dockerfile)) and SearXNG
   ([settings.yml](config/open-webui/searxng/settings.yml)). Secrets come from the stack `.env`: `LLAMA_API_KEY`,
   `TERMINAL_API_KEY`.
-- [custom.css](config/open-webui/custom.css) and [loader.js](config/open-webui/loader.js) are mounted into the
-  container: a wider image-model menu with a description (ⓘ) for each entry and style, status lines shown whole, and, in
-  the light theme only, darker and larger small text, tables with a grid and black-on-white tooltips. Open WebUI serves a copy of
-  `custom.css` made when it starts: restart the container after a change.
-- **Configured through the API.** The scripts in [openwebui/admin/](openwebui/admin/README.md) install tools and functions and
-  write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
+- [custom.css](config/open-webui/custom.css) and [loader.js](config/open-webui/loader.js) are mounted into the container:
+  an image-model menu with groups that open and close, a hover box with description, example and thumbnail for each entry
+  and style (also on the options the Images tool proposes) and a tooltip on every symbol; the block of a new chat a little
+  above the centre, status lines shown whole, and, in the light theme only, darker and larger small text, tables with a
+  grid and black-on-white tooltips. Open WebUI serves a copy of both files made when it starts: restart the container
+  after a change, or copy them into it as [pubblica.sh](openwebui/admin/catalogo/pubblica.sh) does.
+- **Configured through the API.** The scripts in [openwebui/admin/](openwebui/admin/README.md) install tools and functions
+  and write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
   the values of the installation. The order is in [setup.md](setup.md).
-- **Chats start with no tools except Images.** Built-in tools are off; 🪄 Retouch (upscale, background, faces, SVG) has
-  its own switch in the *+* menu; Music, Remix, Sounds, Video, Faces, Documents and Web are switched on per chat from
-  *+ → Tools*, and Open Terminal is chosen as a *Machine* from the same menu. The system prompt tells the model to say
-  so in one sentence (naming Retouch or the Tools entry) instead of faking a song, a document, an upscale or a search. With nothing
-  switched on a "hello" costs under 800 prompt tokens on Gemma 4 (system prompt and the Images tool).
-- **Images are always available**: a global filter adds the Images tool to every chat request (not to task requests or
-  to the translator), and the *Image* button is on by default. An entry picked in the image-model menu wins over
-  everything, also over a model named in the message; with *Auto* the tool takes the model or style named in the message
-  (from the last user message if the chat model does not pass it), and when nothing is named it asks with a multiple
-  choice of 10 entries, FLUX.2 klein 9B first; edits default to FLUX.2 klein 4B. A style that the user did not write
-  never counts. Doubtful cases (a name that fits several models, a style that does not run on the named model, an edit
-  asked of a model that cannot edit) also bring up the choice. Image entries appear in the image-model menu grouped by
-  use, with Italian names, the recommended entry of each group marked and approximate times in the names; the 117 styles
-  (LoRA and prompt words) are named by genre ("Fumetto franco-belga", "Manga in bianco e nero"), the English names
-  ("Franco-Belgian comic") still match, and synonyms ("fumetto francese", "Corto Maltese") let a request in plain words
-  find them: the tool compares normalised text (no case, accents or punctuation), first an exact name or synonym, then
-  the most specific one contained in the request; generic words alone ("photo", "painting") choose no style. A style
-  picked in the 🖌 menu wins over one written in the message; negated styles ("non in stile fumetto", "senza stile
-  manga") and names that can be the subject ("disegna Tintin", "un ritratto di Raffaello") choose nothing.
-- **Image prompts in English**: image models understand English best. When the prompt written by the chat model still
-  looks non-English, the tool has it translated by the small Gemma 4 E2B entry (valve `modello_traduzione`, 1–2 s);
-  names and quoted text stay as they are.
+- **Chats start with no tools; 🧰 Auto tools switches them on.** Every tool costs tokens of description in every message,
+  so none is tied to a model and the built-in ones are off. The Auto tools filter, on by default on the chat models (not
+  on the translator), gives the last message, the one before and the kind of the attachments to Gemma 4 E4B, which answers
+  with the tools needed: Images, Lettering, Retouch, Faces, Video, Music and Sounds (always together), Remix, Documents,
+  Web. They stay on for the whole chat, because a change of tools makes the model read the whole prompt again. Web also
+  needs a link or a search request in the message; the Open Terminal *Machine* is always switched on by hand. What is
+  switched on by hand is never switched off. A line above the answer says what was added ("Auto tools: Music, Sounds on").
+  If the helper fails or takes more than 20 s, the chat goes on without extra tools and the line says so. Cost: 1.5–1.7 s
+  per message ([tests](tests/README.md#small-helper-models)).
+- **By hand**: 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web have a switch in the *+* menu, the other tools are under
+  *+ → Tools*. The *Image* button switches on Images and opens the menu of the image models; it is off by default. The
+  system prompt tells the model to name the switch instead of faking a song, a document, an upscale or a search.
+- **Image catalogue.** Models, styles, groups, names, synonyms, LoRA files and prompt words are in
+  [catalogo_immagini.py](openwebui/admin/catalogo/catalogo_immagini.py) and the files beside it; the scripts of that
+  [folder](openwebui/admin/catalogo/README.md) write from it the image connections, the hover texts, the valves of the
+  tools and the thumbnails, and it gives the aliases of the llama-swap entries. The menu has 17 groups (one connection
+  each, all to the same llama-swap): ⭐ Consigliati, 🧱 Modelli base, 📷 Foto, 🎨 Arte e pittura, 🏺 Antichità e Medioevo, 🖼
+  Dal Rinascimento al Romanticismo, 🌻 Arte moderna, 🌏 Asia e arte del mondo, 🧵 Materiali e artigianato, 🧪 Stili insoliti,
+  🌸 Anime e manga, 🗯 Fumetti, 🧸 Cartoni e 3D, 🔤 Scritte, poster, loghi, 🕹 Pixel art e icone, ✏️ Modifiche e riferimenti, 🔓
+  Sbloccati. In each the recommended entry ✅ comes first, then the models from the fastest, then the styles in
+  alphabetical order. An entry can be in more than one group; the number above the menu counts the different styles.
+- **Names in the image menu**: models are "🌈 FLUX.3 klein - stili artistici, scritte · *time*", with one symbol per
+  model; styles are "Van Gogh · 🧱🧬 · *time*": the symbol of the model they run on, then 🧬 for a LoRA or 💬 for prompt only.
+  Styles of artists carry only the artist's name. The times come from
+  [tempi.json](openwebui/admin/catalogo/tempi.json) and are indicative.
+- **522 styles**: 475 run on FLUX.3 klein (467 as a long English description of the style, 8 with a LoRA), the others on a
+  LoRA for SDXL 1.0 base (14), FLUX.2 klein 9B (8) and 4B (7), Z-Image (5), Stable Diffusion 1.5 (5), Anima 1.2b (3),
+  MOSS-Image (2), RealVisXL, WAI-Illustrious and One Obsession (1 each). 15 of them have a FLUX.3 description too, but
+  their LoRA is better.
+- **Which image model is used**: an entry picked in the menu wins over everything, also over a model named in the
+  message. With *Auto* the tool takes the model or style named in the message; a name that fits several entries ("flux")
+  brings up a choice among them. When nothing is named, Gemma 4 E4B reads the catalogue (about 550 lines, kept in its
+  prompt cache) and either finds the one entry plainly asked for or proposes 6–8 in a multiple choice; for a generic
+  request FLUX.3 klein, the default, is the first. The default size is the area of 768×768 (880×672 at 4:3); edits use
+  FLUX.2 klein 4B at 0.59 megapixels. Names are compared without case, accents or punctuation; generic words alone
+  ("photo", "painting") choose no style, and neither do negated styles ("non in stile fumetto") or names that can be the
+  subject ("un ritratto di Raffaello").
+- **Image prompts in English**: image models understand English best. A prompt in another language is rejected with an
+  error that asks the chat model to write it again in English; quoted words do not count.
+- **Lettering**: for a project the chat model writes the title, a note and 8–10 lines "part in English | name |
+  explanation"; a call in the wrong form is sent back to it once. FLUX.3 klein draws the scene without words in one of 12
+  project styles; when the message names none, a window asks which one, or lets Gemma 4 E4B invent a new one. Qwen3-VL 4B
+  finds each part with a box; MOSS-Image draws the title, which Gemma 4 E4B reads back and has drawn once more if it is
+  wrong; the tool adds the margins, names and explanations, arrows and the note where there is room, with the fonts and
+  colours of the style. A part that is not in the drawing keeps its label without an arrow. A title alone is written into
+  the scene by a lettering model (Ideogram 4.6, then FLUX.3 klein) and read back by Gemma 4 E4B; after two failed
+  attempts, or beyond 80 characters, it is typeset with a font ([list](software.md#fonts-of-the-lettering-tool)). Full
+  description with diagrams: [lettering.md](lettering.md).
 - **Music and Remix share one source**: [remix.py](openwebui/admin/remix.py) writes 🎵 Music (new songs) and 🎛️ Remix
-  (remix, cover, a part redone, extension, track separation) from the full Music source, so with Music on the model
-  reads fewer instructions; Remix finds the source song in the chat and works with Music off.
-- **Images and Retouch share one source**: [ritocchi.py](openwebui/admin/ritocchi.py) writes both tools from the full
-  Images file, making `upscale_image`, `remove_background`, `fix_faces` and `image_to_svg` private in Images and `generate_image` and `edit_image`
-  private in Retouch. Open WebUI shows the model only public methods, so the Retouch
-  descriptions are sent only when Retouch is on, and the code stays one.
+  (remix, cover, a part redone, extension, track separation) from the full Music source, so with Music on the model reads
+  fewer instructions; Remix finds the source song in the chat and works with Music off. The 🎸 Stile menu of Music holds 47
+  genres and nothing else: Country is a description without an adapter; Blues and Reggae are DoRA adapters rewritten as
+  LoKr by [converti_dora.py](scripts/converti_dora.py), because ace-server does not read DoRA.
+- **Images, Retouch and Lettering share one source**:
+  [strumenti_immagini.py](openwebui/admin/catalogo/strumenti_immagini.py) writes the three tools and makes private, in
+  each, the methods of the other two. Open WebUI shows the model only public methods, so a chat carries only the
+  descriptions it needs, and the code stays one. All three have the same valves, taken from the catalogue.
 - **Image to SVG**: Unlimited-SVG draws on a square canvas, so the tool crops the drawing to the proportions of the image.
   It stops the model when it repeats the same code, closes an unfinished drawing instead of failing and delivers only valid
   XML (a browser shows nothing for a single repeated attribute). The request switches the prompt cache off, so the same image
@@ -160,14 +198,14 @@ Two small services are started by llama-swap like any other entry: the face serv
   timings), thinking, tools and answer, with tokens and tokens/s. The model does not see it.
 - **Translator**: Hy-MT3 has no chat and no system prompt, and follows only its own request format. A global filter that
   acts on that entry alone keeps the last message, finds the target language and writes the official prompt around the
-  text; the filters that add the time and the Images tool skip it.
+  text; the filters that add the time and the tools skip it.
 - **Date and time**: the system prompt contains only the date (`{{CURRENT_WEEKDAY}} {{CURRENT_DATE}}`); the time is
   appended by a filter at the end of the last user message, so the beginning of the prompt stays the same and
   llama-server reuses its prompt cache.
-- **Task model** (chat titles, tags, follow-up questions, search queries): Gemma 4 E2B, without thinking. Open WebUI uses it only if it is in
-  its own model list, otherwise it falls back to the chat model without saying so: the llama-swap entry is therefore not
-  `unlisted`, and a hidden model card keeps it out of the menu. The title, follow-up and tag prompts are in Italian. **Embeddings**: EmbeddingGemma 2, both through
-  llama-swap.
+- **Task model** (chat titles, tags, follow-up questions, search queries): Gemma 4 E2B, without thinking. Open WebUI uses
+  it only if it is in its own model list, otherwise it falls back to the chat model without saying so: the llama-swap
+  entry is therefore not `unlisted`, and a hidden model card keeps it out of the menu. The title, follow-up and tag
+  prompts are in Italian. **Embeddings**: EmbeddingGemma 2, both through llama-swap.
 - **Open Terminal** is used by the Documents tool (converter in `/opt/documenti`) and is offered to the models as a
   "Machine" (🖥️ Terminal) chosen from the + menu of the chat. Its home is `/srv/open-terminal/home`.
 - **Text-to-speech**: OpenAI engine at `http://ai-host:8086/v1`, model `voci`, default voice `kokoro-if_sara`. In

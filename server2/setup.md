@@ -86,8 +86,8 @@ cd ~/.local/share/ai
 python3 bin/scarica-manifest.py --anche-incerti config/manifest-modelli.tsv
 ```
 
-[scarica-manifest.py](scripts/scarica-manifest.py) downloads the 406 files of
-[manifest-modelli.tsv](scripts/manifest-modelli.tsv) (about 459 GB, without the 28 Civitai files whose size the list
+[scarica-manifest.py](scripts/scarica-manifest.py) downloads the 407 files of
+[manifest-modelli.tsv](scripts/manifest-modelli.tsv) (about 481 GB, without the 28 Civitai files whose size the list
 does not give) into `modelli/`, resumes interrupted files and checks each one against its sha256. `--anche-incerti`
 also fetches the bf16 sources of the image models that are converted locally in step 4. A group name after the
 manifest (first column) downloads only that group. Re-running skips the files already verified. When a single

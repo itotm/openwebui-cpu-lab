@@ -25,7 +25,7 @@ def nascondi(testo, metodi):
     return testo
 
 
-src = re.sub(r"^version: .*$", "version: 0.11.1", src, count=1, flags=re.M)
+src = re.sub(r"^version: .*$", "version: 0.11.5", src, count=1, flags=re.M)
 src = src.replace('"""\n\n', '"""\n\n' + NOTA, 1)
 musica = nascondi(src, ("rifai_canzone", "separa_tracce"))
 musica = re.sub(r"^description: .*$", "description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 "

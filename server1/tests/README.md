@@ -85,8 +85,8 @@ Speed axis: 10 to 30 tokens/s; grade axis: 5.5 to 8.5.
   (literary prizes, a book that does not exist).
 - Facts are the weak point of every model: the best average in that area is 6.12. For facts the Web
   tool is needed.
-- Gemma 4 was measured with MTP `n_max=2`; with the configuration's `n_max=3, p_min=0.6` it generates 20.9 tokens/s on
-  the speed set below.
+- Gemma 4 was measured on ik_llama.cpp with MTP `n_max=2`; the configuration runs the same file on Janas, 23.1 tokens/s on
+  the speed set ([comparison](#ik_llamacpp-and-janas)).
 - Qwen3.6 UD-Q4_K_XL on ik_llama.cpp is the file and engine of the 📄 documents entry (there with a 128k context).
 
 **Conversation** (5 turns, planning a school trip, blind grade): Gemma 4 7.5, Qwen4 (UD-Q4_K_XL file) 6, Qwen3.6
@@ -111,9 +111,9 @@ little more (see [engine versions](#engine-versions)).
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Generation speed, mean of P1 and P2"
-    x-axis ["Qwen3.6 35B-A3B uncensored", "Qwen3.6 35B-A3B", "Qwen4 35B-A3B (Swift GSQ)", "Gemma 4 26B-A4B", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 35B-A3B · documents 128k", "MedGemma 2 26B-A4B", "Hy-MT3 30B (translator)", "Inkling 2 Mini 26B-A5B"]
+    x-axis ["Qwen3.6 35B-A3B uncensored", "Qwen3.6 35B-A3B", "Qwen4 35B-A3B (Swift GSQ)", "Gemma 4 26B-A4B", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 35B-A3B · documents 128k", "Hy-MT3 30B (translator)", "Inkling 2 Mini 26B-A5B"]
     y-axis "tokens/s" 0 --> 35
-    bar [29.6, 27.9, 23, 21.7, 18.3, 17.8, 15.8, 11.6, 7.6]
+    bar [29.6, 27.9, 23, 21.7, 18.3, 17.8, 11.6, 7.6]
 ```
 
 | Entry | Engine | P1 tokens/s | P2 tokens/s | Mean | Prompt reading P3 (tokens/s) | Generation after P3 | First token P1 (s) | Drafts accepted |
@@ -124,7 +124,6 @@ xychart-beta horizontal
 | Gemma 4 26B-A4B | ik_llama.cpp, MTP | 20.8 | 22.5 | **21.7** | 122.5 | 16.8 | 0.7 | 72 % |
 | Qwen3-VL 30B-A3B Thinking | ik_llama.cpp | 18.4 | 18.3 | **18.3** | 93.2 | 11.7 | 0.6 | – |
 | Qwen3.6 35B-A3B · documents 128k | ik_llama.cpp, MTP | 17.0 | 18.6 | **17.8** | 128.3 | 15.0 | 0.7 | 71 % |
-| MedGemma 2 26B-A4B | ik_llama.cpp, MTP | 15.1 | 16.6 | **15.8** | 126.4 | 12.2 | 1.0 | 63 % |
 | Hy-MT3 30B (translator) | llama.cpp | 11.6 | – | **11.6** | 78.6 | 7.5 | 2.2 | – |
 | Inkling 2 Mini 26B-A5B | ik_llama.cpp | 7.6 | 7.6 | **7.6** | 75.7 | 6.9 | 1.5 | – |
 
@@ -141,7 +140,6 @@ does not show in its resident size.
 | Qwen3.6 35B-A3B | 22.3 | 21.8 | 21.8 | 0.0 | – |
 | Qwen3.6 35B-A3B uncensored | 21.7 | 21.3 | 21.3 | 0.0 | – |
 | Gemma 4 26B-A4B | 15.7 | 19.0 | 5.5 | 13.5 | 3740 |
-| MedGemma 2 26B-A4B | 18.5 | 21.6 | 5.5 | 16.1 | 3740 |
 | Qwen3-VL 30B-A3B Thinking | 18.8 | 19.4 | 2.9 | 16.5 | 1632 |
 | Qwen3.6 35B-A3B · documents 128k | 23.8 | 28.4 | 7.1 | 21.3 | 1632 |
 | Inkling 2 Mini 26B-A5B | 18.3 | 20.9 | 20.9 | 0.0 | 3264 |
@@ -157,7 +155,6 @@ right after, with the file in memory.
 | Qwen3.6 35B-A3B | 1.5 | 25.5 | 1.0 |
 | Qwen3.6 35B-A3B uncensored | 1.0 | 32.8 | 1.0 |
 | Gemma 4 26B-A4B | 14.2 | 16.7 | 4.1 |
-| MedGemma 2 26B-A4B | 15.6 | 19.5 | 4.3 |
 | Qwen3-VL 30B-A3B Thinking | 14.4 | 18.1 | 2.5 |
 | Qwen3.6 35B-A3B · documents 128k | 28.0 | 31.5 | 11.6 |
 | Inkling 2 Mini 26B-A5B | 11.5 | 20.4 | 11.5 |
@@ -168,7 +165,6 @@ right after, with the file in memory.
 | Entry | KV cache f16 → q8_0 (MiB) | Resident max (GiB) | Prompt reading P3 | Generation P1 | Generation after P3 |
 | --- | --- | --- | --- | --- | --- |
 | Gemma 4 26B-A4B | 7040 → 3740 | 22.2 → 19.0 | 111.4 → 122.5 (+10 %) | 20.7 → 20.8 | 16.6 → 16.8 |
-| MedGemma 2 26B-A4B | 7040 → 3740 | 24.8 → 21.6 | 116.3 → 126.4 (+9 %) | 14.9 → 15.1 | 11.6 → 12.2 (+6 %) |
 | Qwen3-VL 30B-A3B Thinking | 3072 → 1632 | 20.8 → 19.4 | 80.1 → 93.2 (+16 %) | 17.9 → 18.4 | 9.8 → 11.7 (+19 %) |
 | Qwen3.6 35B-A3B · documents 128k | 3072 → 1632 | 29.7 → 28.4 | 123.6 → 128.3 (+4 %) | 17.0 → 17.0 | 14.2 → 15.0 (+5 %) |
 | Inkling 2 Mini 26B-A5B | 6144 → 3264 | 23.7 → 20.9 | 72.6 → 75.7 (+4 %) | 7.5 → 7.6 | 6.8 → 6.9 |
@@ -219,6 +215,20 @@ xychart-beta horizontal
 - In the configuration Qwen4 starts with the reasoning selector on Medium (2048 tokens), the cap of this test; High
   (4096) lets the hardest answers think longer.
 
+The same repository has an IQ3_S file, 1.1 GB larger and closer to the full model (KL divergence about 20 % lower by its
+author's figures). Both files converted with the same Janas v2026.12.16, a fresh calibration, runs in alternating order
+and the command of the configuration:
+
+| Swift Qwen4 GSQ-RCO on Janas | Blind grade | Questions won | Prompt reading | Generation, no drafts | with MTP, greedy | with MTP, sampled | Chat tokens/s | s for 10 answers | Memory (GiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **IQ3_XXS** (the configuration) | **7.20** | **6** | 104.9 | **13.45** | **22.8** | **23.5** | **23.1** | 767 | 39.4 |
+| IQ3_S | 6.83 | 3 | 104.9 | 13.1 (−2.6 %) | 21.9 (−3.9 %) | 21.65 (−7.9 %) | 22.4 (−3.1 %) | 763 | 40.4 |
+
+- One question was a tie. The gap comes from a single question, where the Python program written by IQ3_S does not start;
+  without it the grades are 7.28 and 7.03: equal quality within the noise, at a slightly lower speed. IQ3_XXS is used.
+- On the 6 questions that draw Chinese and Japanese words IQ3_XXS wrote 26 characters of other scripts, all original
+  names of teas and processing steps; IQ3_S none. Both call the image tool correctly.
+
 **Long document**: a document of about 95k tokens with 4 hidden facts and 3 real questions, one request per entry, machine
 otherwise idle:
 
@@ -268,7 +278,6 @@ cell: mean thinking tokens · mean seconds per question.
 | Qwen4 35B-A3B (Swift GSQ) | 0 · 14 s (**6/7**) | 172 · 12 s | 172 · 12 s | 172 · 12 s | 172 · 14 s |
 | Qwen3.6 35B-A3B (Janas) | 0 · 16 s | 1065 · 42 s | 1830 · 68 s | 2981 · 107 s | 1724 · 64 s |
 | Qwen3.6 35B-A3B uncensored | 0 · 19 s | 1030 · 41 s | 1797 · 63 s | 2420 · 81 s | 1845 · 63 s |
-| MedGemma 2 26B-A4B | 0 · 20 s | 681 · 62 s | 924 · 65 s | 924 · 65 s | 966 · 69 s |
 
 Every level answers 7 out of 7 except Qwen4 without thinking (6 out of 7): these questions are too easy to separate the
 levels, and show where the cap cuts. The cap is honoured by every engine; Qwen3.6 on Janas fills it almost every time
@@ -287,6 +296,37 @@ short conversations (car, recipe, a question in English, a Bash script, blood pr
 
 Titles are short ("Ricetta pasta alla Norma", "Script backup /etc"), follow-up questions are natural and in the
 language of the chat.
+
+### Small helper models
+
+Two small models serve the tools, not the chat. **Choosing the tools** (🧰 Auto tools filter): the helper reads the message
+and names the tools to switch on, with the instructions of
+[auto_strumenti.py.modello](../openwebui/admin/auto_strumenti.py.modello). 90 messages in Italian with a known answer: 60
+used while writing the instructions, 30 new; plain image requests count as "no other tool":
+
+| Model | First 60 | 30 new ones | Median (s) | Slowest (s) |
+| --- | --- | --- | --- | --- |
+| **Gemma 4 E4B Q8_0** (the configuration) | **58/60** | **28/30** | 1.3 | 3.4 |
+| Gemma 4 E2B UD-Q4_K_XL | 46/60 | 22/30 | **0.35** | 0.7 |
+
+In a real chat the filter adds 1.5–1.7 s to a message, 3.7 s when the chat model has just been loaded. It switches on
+nothing for a plain question; it keeps the tools of the earlier turns and adds the new one; if the helper does not answer
+within 20 s the chat goes on without extra tools.
+
+**Choosing the image styles** (Images tool): 20 requests in Italian with known right entries, the catalogue of 346 lines in
+the prompt. "Clear" = the model says whether one entry was plainly asked for. **Seeing** (Lettering tool): pointing at a
+part of a picture, on sheets of thumbnails (24 cells) and on two labelled drawings (15 parts):
+
+| Model (Q8_0, projector F16) | Right entries | "Clear" right | Median (s) | Sheets | Drawings | s per picture |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Gemma 4 E4B** (chooses) | 19/20 | **20/20** | 8.3 | 24/24 | 9/15 | 29 |
+| **Qwen3-VL 4B** (sees) | 20/20 | 19/20 | 16.7 | 24/24 | **15/15** | 28 |
+| Qwen3.5 4B | 20/20 | 19/20 | 15.3 | 24/24 | 13/15 | 29 |
+| Ministral 3 3B | 18/20 | 19/20 | 11.5 | 6/24 | 3/15 | 31 |
+| Gemma 4 E2B UD-Q4_K_XL | 20/20 | 18/20 | 3.8 | – | – | – |
+
+Gemma 4 E4B chooses the tools and the image entries, reads drawn words back and invents styles for Lettering; Qwen3-VL 4B
+finds the parts of the drawings. Both stay loaded.
 
 ## Inference engines on the CPU
 
@@ -362,8 +402,26 @@ Part of the shorter wait comes from the thinking cap, which the ik_llama.cpp run
 | Qwen3.6 abliterated, ik_llama.cpp 0af42f7cc, no cap | 22.9 | 173 | 3940 | yes |
 | Qwen3.6 35B-A3B, Janas, same two questions | 30.8 | 60 | 1816 | no |
 
-In the configuration Qwen4 and Qwen3.6 run on Janas (Qwen3.6 also on ik_llama.cpp for the 128k documents entry), Gemma 4 on
-ik_llama.cpp.
+**Gemma 4 26B on the two engines, same GGUF.** Janas opens the GGUF of ik_llama.cpp directly; for images it needs a
+`.vision.jns` beside it, made from the projector. 28 answers on three tasks with a checkable result (a book that does not
+exist, a backup script run for 20 simulated nights, a systemd unit with a time limit), then reading of pictures with known
+content (a receipt, a chart, a dense page):
+
+| Test | ik_llama.cpp + MTP | Janas + MTP |
+| --- | --- | --- |
+| Right answers (book, script, unit) | 10 of 28 (1/10, 4/8, 5/10) | 9 of 28 (2/10, 6/8, 1/10) |
+| Speed in those answers (tokens/s) | 20.7 | **22.2** |
+| Distance from the F16 weights on 9 texts | same | same |
+| Pictures at 280 tokens: receipt, chart, dense page | 6/6, 8/8, 11/12 | 6/6, 8/8, 11/12 |
+| Dense page at 1120 tokens | 12/12 in 70 s | 12/12 in **47 s** |
+| First question on the receipt / second question | **10.9 s / 1.8 s** | 22.1 s / 19.5 s |
+
+The two engines make the same mistakes and the totals are equal, so the lower blind grade above is within chance. Janas
+generates a little faster, but takes twice as long for the first answer on a picture and reads the picture again at every
+further question.
+
+In the configuration Gemma 4, Qwen4 and Qwen3.6 run on Janas; ik_llama.cpp runs the 128k documents entry of Qwen3.6,
+Inkling 2 Mini, Qwen3-VL 30B and the task model.
 
 ### Engine versions
 
@@ -373,7 +431,6 @@ Same entries and parameters on two builds of each engine: chat with 6 questions 
 | Entry | Builds compared | Generation P1 (tokens/s) | Prompt reading P3 (tokens/s) | Generation after P3 |
 | --- | --- | --- | --- | --- |
 | Gemma 4 26B-A4B | ik_llama.cpp 3fb19c50 → 30df28a3f | 20.8 → **22.3** | 122.5 → 122.3 | 16.8 → 17.3 |
-| MedGemma 2 26B-A4B | ik_llama.cpp 3fb19c50 → 30df28a3f | 15.1 → 15.4 | 126.4 → 128.3 | 12.2 → 12.8 |
 | Qwen3-VL 30B-A3B Thinking | ik_llama.cpp 3fb19c50 → 30df28a3f | 18.4 → 18.3 | 93.2 → 93.5 | 11.7 → 11.7 |
 | Qwen3.6 · documents 128k | ik_llama.cpp 3fb19c50 → 30df28a3f | 17.0 → 17.3 | 128.3 → 129.4 | 15.0 → 15.3 |
 | Inkling 2 Mini 26B-A5B | ik_llama.cpp 3fb19c50 → 30df28a3f | 7.6 → 7.5 | 75.7 → 73.2 | 6.9 → 6.9 |
@@ -594,9 +651,6 @@ xychart-beta horizontal
 | --- | --- | --- | --- |
 | Black and white manga | Anima Turbo 1.2b | 219 | excellent |
 | Retro PC-98 anime | Anima Turbo 1.2b | 219 | good |
-| Epic fantasy painting | Anima Turbo 1.2b | 222 | good |
-| Oil painting | Anima Turbo 1.2b | 222 | medium |
-| Franco-Belgian comic | FLUX.2 klein 9B | 312 | good |
 | Fantasy illustration | FLUX.2 klein 9B | 312 | light |
 | Vintage American comic | Z-Image Turbo | 486 | good |
 | Gouache painting | MOSS-Image | 342 | good |
@@ -604,8 +658,52 @@ xychart-beta horizontal
 | Watercolor, Studio portrait photo, Anime illustration | FLUX.2 klein 4B | 156–180 | light |
 | Pixel art sprite, Pixel art game icon | FLUX.2 klein 4B, MOSS-Image | 156–318 | not pixel art |
 
-Style names say the genre, so a request in the chat finds the style by itself: "a French comic" makes the model choose
-FLUX.2 klein 9B with the Franco-Belgian comic style.
+LoRA styles only. Most styles of the menu are long descriptions for FLUX.3 klein; 15 styles for which a description exists
+run on their LoRA instead, because the LoRA was better in a side-by-side comparison (Van Gogh, Munch, Klimt, Sumi-e,
+black and white manga, vintage American comic, …: `ALLA_LORA` in
+[stili_scelte.py](../openwebui/admin/catalogo/stili_scelte.py)).
+
+### Every entry of the menu at 880×672
+
+One image per entry and per style (346 in all, no errors), all at the area of 768×768 (880×672 at 4:3), fixed seed,
+loading excluded: one size for every model, so the times compare. These are the times written in the Image menu, rounded
+to 5 s:
+
+| Model | Seconds | Styles measured | Styles, median (s) |
+| --- | --- | --- | --- |
+| Mage-Flow Turbo | 40 | – | – |
+| RealVisXL V5 Lightning | 46 | 1 | 52 |
+| LUSTIFY ENDGAME | 62 | – | – |
+| DreamShaper XL Lightning | 76 | – | – |
+| One Obsession v2.2 | 76 | 1 | 72 |
+| Raehoshi illust XL 1.2 | 76 | – | – |
+| SDXL 1.0 base + DMD2 | 76 | 14 | 80 |
+| WAI-Illustrious v17 | 76 | 1 | 80 |
+| MiniMax-H3 2-step | 84 | – | – |
+| FLUX.2 klein 4B | 88 | 7 | 96 |
+| Iris-3B Turbo | 90 | – | – |
+| Anima Turbo 1.2 | 102 | – | – |
+| Anima Turbo 1.2b | 102 | 3 | 112 |
+| Nova Comic XL v2 | 104 | – | – |
+| RealArchvis XL v3 | 160 | – | – |
+| MOSS-Image | 166 | 2 | 165 |
+| FLUX.2 klein 9B | 168 | 8 | 180 |
+| SD 1.5 + LCM, two passes | 196 | 5 | 210 |
+| MiniMax-H3-Image | 198 | – | – |
+| FLUX.3 klein | 202 | 272 | 210 |
+| Z-Image Turbo | 214 | 5 | 242 |
+| Z-Image Turbo NSFW | 216 | – | – |
+| Ideogram 4.6 | 226 | – | – |
+| ERNIE-Image Turbo | 300 | – | – |
+| BEYOND REALITY 3.0 | 334 | – | – |
+| Qwen-Image 2.1 Turbo | 338 | – | – |
+| Ming-Image 0.2 | 418 | – | – |
+
+The time depends on the base model and hardly on the prompt: 261 of 273 FLUX.3 klein entries are within 5 s of their median.
+The LoRA of a style usually adds 5–30 s. In use two entries draw at another size: SD 1.5 starts from 592×448 and makes a
+second pass (80 s), Iris-3B draws at about 1 megapixel. The styles of
+[stili_raccolta.py](../openwebui/admin/catalogo/stili_raccolta.py), all on FLUX.3 klein with the prompt alone, are not in the
+table.
 
 ### FLUX.3 Image Klein
 
@@ -621,7 +719,7 @@ Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses Q8_0 at 8 steps:
   add a second, garbled line. Photos are good at every setting.
 - At 8 steps it costs as much as FLUX.2 klein 9B (about 90 s). The Base model needs 2.5 times the distilled one for images
   that are not better; 16 steps add nothing visible to 8.
-- Styles from the prompt alone, against the styles of the other models: better for Ukiyo-e, Byzantine icon, Klimt gold and
+- Styles from the prompt alone, against the styles of the other models: better for Ukiyo-e, Byzantine icon and
   Chinese ink painting; equal for watercolor, Art Nouveau, claymation, pixel art, stained glass and Pop Art.
 - LoRAs made for FLUX.3 Klein work (charcoal sketch, dark Ghibli, 80s fantasy movie, retro film, sketchator, opulent
   darkness, storybook; the pastel one comes out washed out); FLUX.2 LoRAs do not load.
@@ -641,6 +739,43 @@ Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses Q8_0 at 8 steps:
 | image with 1 reference (768²) | MiniMax-H3-Image | 747 | works |
 | image with 2 references | MiniMax-H3-Image | 1426 | works |
 | image with 4 references | MiniMax-H3-Image | 3142 | works |
+
+Through the Retouch tool, with the model to load: fine upscaling (SeedVR2) 592×448 → 1184×896 in 3 min 18 s, background
+removal 1 min 40 s (mask 7 s), face and hand repair 2 min 44 s.
+
+### Lettering
+
+`image_with_text` with labels: the image model draws the scene without words (FLUX.3 klein, 880×672), Qwen3-VL 4B
+finds each part with a box ([why](#small-helper-models)), MOSS-Image draws the title, the tool typesets names, explanations,
+arrows and note. A
+box per part works better than a point: 4 of the 4 parts drawn, against 1 of 8. With only a title, a lettering model writes it into the
+scene and Gemma 4 E4B reads it back:
+
+| Request | Minutes | Result |
+| --- | --- | --- |
+| project with 8 labels and explanations, simple title | 4:36 | 8 of 8 arrows on their part (drawing about 3:40, finding the parts about 0:50) |
+| project with 5 labels, invented style, drawn title | 9:36 | 5 of 5 arrows on their part; first title misspelt, noticed by Gemma 4 E4B and drawn again right (4 minutes for the two titles) |
+| poster with a title (Ideogram 4.6) | 8:22 | title right at the first attempt |
+
+**Who draws the title.** The same 12 titles with subtitle, in Italian, on a plain background (1280×320, two lines 1280×400),
+checked by eye; "read back as right" is the verdict of Gemma 4 E4B, which is not told the expected text:
+
+| Model | Right by eye | Read back as right | Median (s) | Look |
+| --- | --- | --- | --- | --- |
+| Ideogram 4.6 | **12/12** | 11/12 | 159 | most precise; fine but small |
+| FLUX.3 klein | 11/12 | 9/12 | 144 | nearly as precise, larger and richer |
+| Qwen-Image 2.1 | 10/12 | 11/12 | 222 | large and good, slow |
+| **MOSS-Image** (the configuration) | 8/12 | 6/12 | 116 | the most inventive; mistakes mostly in the subtitles |
+| Z-Image | 7/12 | 9/12 | 151 | clean, frequent mistakes |
+| FLUX.2 klein 9B | 6/12 | 6/12 | 120 | lively, small |
+| Ming-Image Design | 6/12 | 7/12 | 304 | good drawings, slow |
+| MiniMax-H3 | 6/12 | 6/12 | 159 | tiny titles, blurred subtitles |
+| Mage-Flow | 2/12 | 3/12 | 28 | very fast, broken text |
+| ERNIE-Image | 1/12 | 2/12 | 212 | repeats words, cuts the drawing |
+
+MOSS-Image was chosen for its looks; the check and the second drawing make up for part of its mistakes. Over the 120 titles
+Gemma 4 E4B accepts 57 of the 69 right ones and stops 38 of the 51 wrong ones. Between a right and a wrong version of a title
+the reading picks the right one 196 times, ties 60 and is wrong 11; looking at the two without reading, 21 times out of 35.
 
 ### Ideogram 4.6
 
@@ -859,16 +994,15 @@ PhotoMaker v1 and v2 on RealVisXL Lightning, from one synthetic face photo: 2–
 
 ## Open WebUI
 
-- **Prompt size**: a "hello" in a new chat with no tool switched on costs under 800 prompt tokens on Gemma 4: the system
-  prompt with the date and the Images tool, which is always on. Upscaling and background removal are in the separate
-  🪄 Retouch tool and remixing in the separate 🎛️ Remix tool, switched on from the + menu, so their descriptions are not in
-  every request. Each tool switched on adds its description; built-in tools are off.
-- **Tool descriptions** (tokens added to the prompt when the tool is on, Gemma 4 tokenizer and chat format; with the Qwen
-  format the same tools cost about 20–60 % more). They sit at the head of the prompt and stay in the engine's cache:
+- **Prompt size**: with nothing switched on, a message carries only the system prompt with the date and the line with the
+  time. 🧰 Auto tools adds the description of a tool only in the chats that need it; built-in tools are off.
+- **Tool descriptions** (approximate tokens added to the prompt when the tool is on, Gemma 4 tokenizer and chat format; with
+  the Qwen format the same tools cost about 20–60 % more; 🔤 Lettering not measured). They sit at the head of the prompt and
+  stay in the engine's cache:
 
 | Tool | Functions | Tokens |
 | --- | --- | --- |
-| 🎨 Images (always on) | 2 | ~345 |
+| 🎨 Images | 2 | ~345 |
 | 🪄 Retouch | 4 | 416 |
 | 🎵 Music | 1 | 390 |
 | 🎛️ Remix | 2 | 545 |
@@ -878,18 +1012,21 @@ PhotoMaker v1 and v2 on RealVisXL Lightning, from one synthetic face photo: 2–
 | 📄 Documents | 4 | 462 |
 | 🌐 Web | 2 | 145 |
 | 💻 Machine (Open Terminal) | 7 | 1138 (about 163 of them system prompt) |
-| **All on** | 25 | **~4317** |
+| **All of these** | 25 | **~4317** |
 
   Open Terminal shows the model 7 of its functions (searches go through `run_command` with grep and find) with shorter
   descriptions, both patched in its image ([Dockerfile](../config/open-webui/open-terminal/Dockerfile)).
 - **Reasoning selector**: the per-request cap (`thinking_budget_tokens`) is honoured by Janas, and by ik_llama.cpp when
   the command line has no `--reasoning-budget`; see [reasoning levels](#reasoning-levels). With Off there is no reasoning
   and no extra process.
-- **Image prompts in English**: image models understand English best. Qwen4 tends to pass the user's Italian to
-  `generate_image`; with the parameter described as "Always in English, also when the user writes another language" it
-  wrote 5 prompts out of 6 in English (3 Italian requests, 2 seeds; Gemma 4 writes them in English anyway). A prompt
-  that still looks non-English is translated by the small `gemma-4-e2b` entry (valve `modello_traduzione` of the Images
-  tool, 2–3 s) before the image is made.
+- **Image prompts in English**: image models understand English best. The parameter is described as "ENGLISH ONLY, also
+  when the user writes Italian: translate it yourself, other languages are rejected", and a prompt in another language
+  comes back as an error that asks for it in English. The check is right on 30 hand-written cases out of 30 and on 81 real
+  prompts out of 81 (quoted words do not count). Qwen4 and Qwen3.6 write the prompt in English at the first call 12 times
+  out of 12; after a rejected call Qwen4 and Gemma 4 call again in English 18 times out of 18.
+- **Choice of the image model**: 27 cases (entry picked in the menu, name in the message, ambiguous name, unknown style,
+  edits, …) without the helper: no error. With the helper 4 out of 4: it takes 45–57 s the first time, when it reads the
+  catalogue, then 5–16 s.
 - **Timings**: the ⏱ Timings filter shows a line like "9.6 s · reading 0.1 s (1 new, 778 cached) · thinking 8.8 s ·
   answer 0.6 s · 194 tokens, 20.4 tokens/s" above an answer of Gemma 4; a cold start of a small model adds "loading 3.3 s".
 - **Tool calls**: see [chat models](#chat-models): 8 out of 8 for the main chat models.

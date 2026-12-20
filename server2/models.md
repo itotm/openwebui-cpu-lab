@@ -36,7 +36,7 @@ bin/converti-q8.sh                                                           # t
 | BEYOND REALITY 3.0 (Z-Image Turbo) | the published bf16 safetensors | no file: quantized to Q8_0 when the entry loads (`--type q8_0`) |
 | LUSTIFY, RealVisXL, WAI-Illustrious, RealArchvis and the other SDXL models | the published safetensors | no file: used as published (16 bit) |
 
-<!-- generated; files: 416, total 459 GB -->
+<!-- generated; files: 417, total 481 GB -->
 
 ## Chat and language models
 
@@ -60,6 +60,7 @@ bin/converti-q8.sh                                                           # t
 | `qwen36-langfix/langfix_qwen36.pt` |  | local: derived from yi-sudo/qwen4-langfix |  | `qwen3.6-35b-a3b-janas` |
 | `qwen4-langfix/langfix_v4.pt` |  | GitHub yi-sudo/qwen4-langfix (v4) |  | `qwen4-35b-a3b` |
 | `swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 15.54 | HF `ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF` | f16bc2bd2fec… | `qwen4-35b-a3b` |
+| `swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf` | 21.76 | HF `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` | 537fac733dd3… | `qwen4-35b-a3b` |
 | `unlimited-svg/Unlimited-SVG-Q8_0.gguf` | 3.13 | HF `Xylolabs/Unlimited-SVG-GGUF` | a47f8708d3c2… | `svg-unlimited` |
 | `unlimited-svg/mmproj-Unlimited-SVG-BF16.gguf` | 0.87 | HF `Xylolabs/Unlimited-SVG-GGUF` | b2dbddb377e0… | `svg-unlimited` |
 

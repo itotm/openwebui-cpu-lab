@@ -73,7 +73,8 @@ git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp
 
 Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.16`, check out `v2026.12.16`
 and run `./build.sh release build`, so that `bin/x86_64-linux/janas-server` exists. The same
-folder has `gguf2jns`, `jns_planes` and `jns_check`, used to convert the uncensored Qwen3.6 and Swift Qwen4 ([models.md](models.md#converted-quantized-or-modified-locally)).
+folder has `gguf2jns`, `jns_planes` and `jns_check`, used to convert the uncensored Qwen3.6 and Swift Qwen4, and
+`hf2jns_vision`, for the image encoder of Gemma 4 ([models.md](models.md#converted-quantized-or-modified-locally)).
 After a conversion, start the entry once and run the Janas calibration (`POST /janas/calibration` on the port of
 `janas-server`, about 30 s; `GET` on the same path shows when it has finished): it chooses the threads of each phase
 for that model on this machine.
@@ -91,7 +92,7 @@ Create `/srv/modelli` (readable by `user`) and download every file listed in [mo
 awk -F'\t' 'NR > 1 && $3 != "" {print $3 "  /srv/modelli/" $1}' models.tsv | sha256sum -c --quiet
 ```
 
-The few files made locally (Q4_0 image models, one corrected LoRA, the renamed ACE-Step sliders) are
+The few files made locally (Q4_0 image models, the Janas files, one corrected LoRA, the Blues and Reggae adapters) are
 described at the top of [models.md](models.md).
 
 ## 4. Python services
@@ -100,7 +101,7 @@ described at the top of [models.md](models.md).
 python3 -m venv ~/venv-tts    && ~/venv-tts/bin/pip install kokoro==0.7.16 piper-tts==1.8.0 \
     torch==2.15.0+cpu --extra-index-url https://download.pytorch.org/whl/cpu transformers==5.24.1 onnxruntime==1.32.0 soundfile==0.14.0
 python3 -m venv ~/venv-volti  && ~/venv-volti/bin/pip install insightface==0.7.3 onnxruntime==1.32.0 pillow==13.0.0
-python3 -m venv ~/venv-sfondo && ~/venv-sfondo/bin/pip install rembg==2.0.88 onnxruntime==1.32.0
+python3 -m venv ~/venv-sfondo && ~/venv-sfondo/bin/pip install rembg==2.0.88 onnxruntime==1.32.0 pillow
 python3 -m venv ~/venv-stems  && ~/venv-stems/bin/pip install demucs==4.1.0 \
     torch==2.15.0+cpu torchaudio==2.11.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu
 
@@ -108,7 +109,7 @@ mkdir -p ~/voci ~/trascrizione ~/servizio-volti ~/servizio-utilita
 cp services/voices/voci_server.py services/voices/audiocpp.json ~/voci/
 cp services/transcription/trascrizione_server.py services/transcription/audiocpp.json ~/trascrizione/
 cp services/faces/servizio_volti.py ~/servizio-volti/
-cp services/utilities/servizio_utilita.py ~/servizio-utilita/
+cp services/utilities/*.py ~/servizio-utilita/
 ```
 
 ## 5. llama-swap and the services (systemd)
@@ -124,7 +125,8 @@ sudo systemctl enable --now llama-swap ace-server voci trascrizione
 curl -s -H "Authorization: Bearer <llama-swap key>" http://localhost:8080/v1/models | head
 ```
 
-The first start loads the preloaded chat model (`gemma-4-26b-a4b`).
+The first start loads only the small helper `gemma-4-e4b`; the chat models load at the first message. ace-server reads its
+adapters when it starts: restart it after adding one.
 
 ## 6. Open WebUI stack
 
@@ -143,8 +145,9 @@ docker build -t localhost/open-terminal-custom:0.19.3-2 config/open-webui/open-t
 cd /srv/open-webui/stack && docker compose up -d
 ```
 
-`/srv/open-webui/esempi` holds the example pictures that `loader.js` shows beside image models and styles; it can
-stay empty. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
+`/srv/open-webui/esempi` holds the thumbnails that `loader.js` shows beside image models and styles; it can stay empty, and
+[miniature.py](openwebui/admin/catalogo/miniature.py) makes them. The fonts of the Lettering tool
+([list](software.md#fonts-of-the-lettering-tool)) go in `/srv/open-webui/data/caratteri`. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
 and keeps logins valid for 52 weeks (`JWT_EXPIRES_IN`).
 
 Replace `ai-host` in `compose.yaml` with the real address before the first start. Open `http://<server>:3000` and
@@ -159,13 +162,16 @@ create the admin account.
    `.env` path, Open Terminal home on the host):
 
    ```sh
-   mkdir -p ~/owui/filtri && cp openwebui/admin/* openwebui/tools/*.py openwebui/functions/filtro_traduzione.py ~/owui/ && cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml
+   mkdir -p ~/owui/filtri && cp -r openwebui/admin/* openwebui/tools/*.py openwebui/functions/filtro_traduzione.py ~/owui/ && cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml
+   cp config/llama-swap/config.yaml ~/owui/catalogo/config.yaml
+   ls /srv/modelli/immagini/lora > ~/owui/catalogo/lora.txt      # styles without their LoRA file are left out
    cp openwebui/functions/tempi_risposta.py openwebui/admin/installa_tempi.py ~/owui/filtri/
    ```
 
-   [immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py) and [ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)
-   are the same code with different methods private, written by [ritocchi.py](openwebui/admin/ritocchi.py) from the
-   full Images file: change both, or keep one full file and run `python3 ritocchi.py <file>` after each change.
+   [immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py), [ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py) and
+   [scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py) are the same code with different methods private: change
+   [the source](openwebui/admin/catalogo/originali/openwebui-tool-immagini_sdcpp.py), then run
+   `python3 strumenti_immagini.py lora.txt` in `~/owui/catalogo`.
    [musica_acestep.py](openwebui/tools/musica_acestep.py) and [remix_acestep.py](openwebui/tools/remix_acestep.py) work
    the same way: `python3 remix.py <full Music file>` writes both.
 
@@ -174,16 +180,30 @@ create the admin account.
    | Script | What it sets |
    |---|---|
    | `python3 owui.py backup` | a copy of the database and the current settings, before any change |
-   | `python3 strumenti.py` | the nine tools, with their valves |
-   | `python3 funzioni.py` | Images filter (always on), 🪄 Retouch switch, current-time filter, Translator filter, "Export files" action |
+   | `python3 catalogo/strumenti_immagini.py catalogo/lora.txt` | writes the three image tools and `catalogo/valvole-immagini.json`, which `sito.py` needs |
+   | `python3 strumenti.py` | the ten tools, with their valves |
+   | `python3 funzioni.py` | 🧰 Auto tools, the Images filter (Image button), the switches 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web, current-time filter, Translator filter, "Export files" action |
    | `python3 filtri/installa_tempi.py` | the ⏱ Timings filter |
    | `python3 modelli.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector; hidden card of the task model |
-   | `python3 immagini_conn.py` | the image connection: model list and default |
-   | `python3 immagini_gruppi.py config-attuale.yaml` | the image-model menu split into groups by use |
+   | `python3 catalogo/connessioni.py` | the image connections: one per group of the image-model menu, and the default model |
+   | `bash catalogo/pubblica.sh` | `loader.js` with the hover texts, published with `custom.css` (it uses `podman`: replace it with `docker` if needed) |
    | `python3 compiti.py` | task model (Gemma 4 E2B) with its title, follow-up and tag prompts, embedding model (EmbeddingGemma 2) |
    | `python3 voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
 
 5. Optional: [guida_strumenti.py](openwebui/admin/guida_strumenti.py) writes the in-app tool guide from the tools'
    valves; it runs inside the open-webui container and its output is pasted into a Note.
+
+6. In *Admin Panel → Settings → Images* set the size to `768x768`: a 4:3 image comes out at 880×672.
+
+### Times and thumbnails of the image menu
+
+The times in the menu names are part of the llama-swap aliases, so they change together:
+
+1. [miniature.py](openwebui/admin/catalogo/miniature.py) (where llama-swap runs) makes one image per entry at the area
+   of 768×768, saves the thumbnails and writes the seconds in `esempi.json`; the whole menu takes most of a day.
+2. [aggiorna_tempi.py](openwebui/admin/catalogo/aggiorna_tempi.py) `esempi.json` copies the seconds into `tempi.json`.
+3. Write the aliases given by `catalogo_immagini.alias_voce(entry)` into the `img-*` entries of the llama-swap
+   configuration and copy the file again to `~/owui/catalogo/config.yaml`.
+4. Run again `strumenti_immagini.py`, `strumenti.py`, `connessioni.py` and `pubblica.sh`.
 
 Every script can be run again: it updates what already exists.

@@ -16,7 +16,8 @@ The configuration is sized for about 100 GiB available to the AI services (a cha
 | --- | --- |
 | one large chat model (group `chat`) | 19–28 GiB; Qwen4 on Janas about 44 GiB |
 | one image model (group `immagini`) | 3–25 GiB |
-| small models that stay loaded beside it (group `piccoli`): task model and embeddings | about 4 GiB |
+| small models beside it (group `piccoli`): task model, always loaded, and embeddings | about 4 GiB |
+| helpers of the tools (group `aiutanti`): Gemma 4 E4B and Qwen3-VL 4B, always loaded | about 11 GiB |
 | the translator (group `piccoli`), only while it is used | up to about 31 GiB, part of it mapped weights that can be dropped |
 | one sound, video, face or utility model (groups `suoni`, `video`, `volti`, `utilita`, `ingrandimento`) | 1–30 GiB |
 | ace-server (songs) and the voice service, outside llama-swap | up to about 10 GiB while working |

@@ -1,0 +1,208 @@
+"""
+title: Auto tools
+description: Switches on the tools a message needs (images, music, sounds, video, lettering, documents, web…); they stay on for the whole chat
+version: 0.3.1
+icon_url: @ICONA@
+"""
+
+# Written by ~/owui/funzioni.py from auto_strumenti.py.modello: do not edit it in Open WebUI.
+# Before the chat model starts, the helper (Gemma 4 E4B, always loaded) reads the last message and picks the tools; the
+# filter adds them to body["tool_ids"].
+# - They stay on for the whole chat (a change of tools makes the model read the whole prompt again): state per chat in
+#   FILE_STATO.
+# - Toggles switched on by hand always count: the filter only adds.
+# - Web only if the message has a link or asks for a search (CERCA): checked here too, besides the helper.
+# - Music and Sounds together: the helper mixes them up when the music is instrumental.
+# - Images too: the Image button is off by default and serves to pick the model from the menu. The Terminal is left out.
+# - If the helper does not answer within "attesa" seconds, or fails, the chat goes on without extra tools.
+# Priority 10: after the manual toggles (0) and before the time of day (100).
+
+import asyncio
+import json
+import os
+import re
+import time
+
+import aiohttp
+from pydantic import BaseModel, Field
+
+SCELTE = {  # parola dell'aiutante -> strumenti di Open WebUI
+    "image": ["immagini_sd_cpp"],
+    "lettering": ["scritte_sd_cpp"],
+    "retouch": ["ritocchi_sd_cpp"],
+    "faces": ["visi_photomaker"],
+    "video": ["video_sd_cpp"],
+    "music": ["musica_ace_step", "suoni_stable_audio"],
+    "sounds": ["musica_ace_step", "suoni_stable_audio"],
+    "remix": ["remix_ace_step"],
+    "documents": ["documenti"],
+    "web": ["web"],
+}
+NOMI = {"immagini_sd_cpp": "Images", "scritte_sd_cpp": "Lettering", "ritocchi_sd_cpp": "Retouch", "visi_photomaker": "Faces", "video_sd_cpp": "Video",
+        "musica_ace_step": "Music", "suoni_stable_audio": "Sounds", "remix_ace_step": "Remix", "documenti": "Documents", "web": "Web"}
+RIGA_SCRITTE = @RIGA@  # la stessa riga dell'interruttore Lettering (sito.py)
+ESCLUSI = ("hy-mt", "traduzioni")
+CERCA = re.compile(r"https?://|\bwww\.|\b[\w-]+\.(?:it|com|org|net|eu|cz|io|dev|info)\b|\bcerc|\bricerc|\btrova|\binternet\b|\bweb\b|"
+                   r"\bon[ -]?line\b|\b(?:in|sulla|dalla) rete\b|\bgoogl|\bsito\b|\bsiti\b|\bsearch|\blook (?:it )?up\b|\bfind\b", re.I)
+FILE_STATO = "/app/backend/data/auto_strumenti.json"
+MASSIMO_CHAT = 500
+
+ISTRUZIONI = """You route the last message of a chat (usually Italian) to the right tools. You do not answer it.
+Choices:
+- answer: the assistant just writes: questions, general knowledge, advice, explanations, translations, correcting or writing text, lyrics or code, summaries, describing an attached picture or document
+- image: new picture, drawing, painting or photo in any style or format, or a change to what a picture shows
+- lettering: picture that must show exact words: sign, poster with a title, logo with a name, blueprint or drawing with labelled parts, comic with captions
+- retouch: enlarge or upscale a picture, remove its background, repair faces or hands, convert it to SVG
+- faces: picture of a real person that keeps the face of an attached photo
+- video: video clip, or animate a picture
+- music: new song or sung piece
+- remix: change an existing song: other genre or version, separate voice and instruments
+- sounds: sound effects, ambience, loops, instrumental music without singing
+- documents: make a file to download: PDF, Word, Excel, slides, chart
+- web: the user asks to search, look online, or gives a link
+Pick the choice for what the user wants made now, more than one only if the message asks for more than one thing. A short follow-up ("again", "longer", "another one") refers to the previous message. If unsure, pick answer.
+Reply with JSON only, for example {"tools": ["answer"]}"""
+
+
+def _testo(contenuto) -> str:
+    if isinstance(contenuto, list):
+        contenuto = "\n".join(str(p.get("text") or "") for p in contenuto if isinstance(p, dict) and p.get("type") == "text")
+    return str(contenuto or "").strip()
+
+
+def _corto(t: str, inizio: int, fine: int) -> str:
+    return t if len(t) <= inizio + fine else f"{t[:inizio]} […] {t[-fine:]}"
+
+
+def _allegati(messaggio: dict, utente: dict) -> str:
+    tipi = set()
+    c = messaggio.get("content")
+    if isinstance(c, list) and any(isinstance(p, dict) and p.get("type") == "image_url" for p in c):
+        tipi.add("image")
+    for f in (utente.get("files") or []) + (messaggio.get("files") or []):
+        if not isinstance(f, dict):
+            continue
+        dentro = f.get("file") if isinstance(f.get("file"), dict) else {}
+        mime = str(f.get("content_type") or (dentro.get("meta") or {}).get("content_type") or "")
+        if f.get("type") == "image" or mime.startswith("image/"):
+            tipi.add("image")
+        elif mime.startswith("audio/"):
+            tipi.add("audio")
+        else:
+            tipi.add("document")
+    return "".join(f" [attached: {t}]" for t in ("image", "audio", "document") if t in tipi)
+
+
+class Filter:
+    class Valves(BaseModel):
+        priority: int = Field(default=10)
+        modello: str = Field(default="gemma-4-e4b", description="Modello di llama-swap che sceglie gli strumenti")
+        attesa: float = Field(default=20, description="Secondi al massimo per la scelta; poi la chat va avanti senza")
+
+    def __init__(self):
+        self.valves = self.Valves()
+        self.toggle = True
+
+    # ---- stato per chat ----
+    @staticmethod
+    def _leggi() -> dict:
+        try:
+            with open(FILE_STATO, encoding="utf-8") as f:
+                d = json.load(f)
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _scrivi(self, chat_id: str, ids: list):
+        d = self._leggi()
+        d.pop(chat_id, None)
+        d[chat_id] = ids
+        d = dict(list(d.items())[-MASSIMO_CHAT:])
+        with open(FILE_STATO + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        os.replace(FILE_STATO + ".tmp", FILE_STATO)
+
+    # ---- scelta ----
+    async def _scegli(self, domanda: str, request, utente, metadata) -> list:
+        from open_webui.utils.images.connections import get_requested_image_model, resolve_image_model
+
+        # indirizzo e chiave di llama-swap: la connessione delle immagini, come fa lo strumento Images
+        c, _ = await resolve_image_model(request, utente, "image_generation", get_requested_image_model(metadata))
+        base = re.sub(r"/v1$", "", str(c.get("url") or "").rstrip("/"))
+        corpo = {"model": self.valves.modello, "temperature": 0, "max_tokens": 40, "stream": False,
+                 "chat_template_kwargs": {"enable_thinking": False},
+                 "messages": [{"role": "system", "content": ISTRUZIONI}, {"role": "user", "content": domanda}]}
+        async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {c.get('key') or ''}"}) as s:
+            async with s.post(f"{base}/v1/chat/completions", json=corpo) as r:
+                r.raise_for_status()
+                d = await r.json()
+        m = re.search(r"\{[\s\S]*\}", str(d["choices"][0]["message"].get("content") or ""))
+        scelte = json.loads(m.group(0)).get("tools") if m else []
+        return [x for x in scelte if isinstance(x, str)] if isinstance(scelte, list) else []
+
+    async def _nuovi(self, body, accesi, request, utente, metadata) -> list:
+        messaggi = [m for m in body.get("messages") or [] if m.get("role") == "user"]
+        if not messaggi:
+            return []
+        di_chat = metadata.get("user_message") or {}
+        testo = _testo(di_chat.get("content")) or _testo(messaggi[-1].get("content"))
+        allegati = _allegati(messaggi[-1], di_chat)
+        if not testo:
+            return []
+        prima = _testo(messaggi[-2].get("content")) if len(messaggi) > 1 else ""
+        domanda = (f"Previous user message: «{_corto(prima, 300, 100)}»\n" if prima else "") + \
+            f"Last user message: «{_corto(testo, 1000, 500)}»{allegati}"
+        scelte = await asyncio.wait_for(self._scegli(domanda, request, utente, metadata), timeout=self.valves.attesa)
+        if "web" in scelte and not CERCA.search(testo):
+            scelte.remove("web")
+        nuovi = []
+        for s in scelte:
+            nuovi += [t for t in SCELTE.get(s, []) if t not in accesi and t not in nuovi]
+        return nuovi
+
+    async def inlet(self, body: dict, __metadata__=None, __request__=None, __user__=None, __event_emitter__=None) -> dict:
+        metadata = __metadata__ or {}
+        if metadata.get("task") or metadata.get("subagent") or str(body.get("model") or "").startswith(ESCLUSI):
+            return body
+        try:
+            from open_webui.models.users import UserModel
+
+            chat_id = str(metadata.get("chat_id") or "")
+            a_mano = list(body.get("tool_ids") or [])
+            tenuti = [t for t in self._leggi().get(chat_id, []) if t in NOMI] if chat_id else []
+            accesi = a_mano + [t for t in tenuti if t not in a_mano]
+            nuovi = []
+            if any(t not in accesi for t in NOMI):
+                avvio = time.monotonic()
+                try:
+                    utente = UserModel(**{k: v for k, v in (__user__ or {}).items() if k != "valves"})
+                    nuovi = await self._nuovi(body, accesi, __request__, utente, metadata)
+                except Exception as e:
+                    print(f"auto_strumenti: scelta saltata ({type(e).__name__}: {str(e)[:200]})", flush=True)
+                    if __event_emitter__:
+                        motivo = "no answer in time" if isinstance(e, asyncio.TimeoutError) else "the choice failed"
+                        await __event_emitter__({"type": "status", "data": {
+                            "description": f"Auto tools: {motivo}, no tools added. Resend the message if it needs one", "done": True}})
+                metadata["auto_strumenti_s"] = time.monotonic() - avvio
+            if nuovi and chat_id:
+                self._scrivi(chat_id, tenuti + nuovi)
+            accesi += nuovi
+            if accesi != a_mano:
+                body["tool_ids"] = accesi
+            if "scritte_sd_cpp" in tenuti + nuovi:
+                self._riga(body)
+            if nuovi and __event_emitter__:
+                nomi = ", ".join(NOMI[t] for t in nuovi)
+                await __event_emitter__({"type": "status", "data": {"description": f"Auto tools: {nomi} on", "done": True}})
+        except Exception as e:
+            print(f"auto_strumenti: {type(e).__name__}: {str(e)[:200]}", flush=True)
+        return body
+
+    @staticmethod
+    def _riga(body):
+        messaggi = body.setdefault("messages", [])
+        if messaggi and messaggi[0].get("role") == "system" and isinstance(messaggi[0].get("content"), str):
+            if RIGA_SCRITTE not in messaggi[0]["content"]:
+                messaggi[0]["content"] = messaggi[0]["content"].rstrip() + "\n" + RIGA_SCRITTE
+        else:
+            messaggi.insert(0, {"role": "system", "content": RIGA_SCRITTE})

@@ -27,7 +27,8 @@ versions, configuration files, models with their origin and sha256, setup steps 
 | Configuration files | [config/](server1/config/README.md) | [config/](server2/config/README.md) |
 | Open WebUI tools, functions and admin scripts | [openwebui/tools/](server1/openwebui/tools/README.md), [openwebui/functions/](server1/openwebui/functions/README.md), [openwebui/admin/](server1/openwebui/admin/README.md) | [openwebui/tools/](server2/openwebui/tools/README.md), [openwebui/functions/](server2/openwebui/functions/README.md), [openwebui/admin/](server2/openwebui/admin/README.md) |
 | Services | [services/](server1/services/README.md) | [services/](server2/services/README.md) |
-| Scripts | – | [scripts/](server2/scripts/README.md) (model download, local conversions) |
+| Scripts | [scripts/](server1/scripts/README.md) (local conversions) | [scripts/](server2/scripts/README.md) (model download, local conversions) |
+| Image catalogue | [openwebui/admin/catalogo/](server1/openwebui/admin/catalogo/README.md) | [openwebui/admin/](server2/openwebui/admin/README.md) |
 | Chat entries | [config.yaml](server1/config/llama-swap/config.yaml) | [config.yaml](server2/config/llama-swap/config.yaml) |
 | Tests | [tests/](server1/tests/README.md) | [tests/](server2/tests/README.md) |
 

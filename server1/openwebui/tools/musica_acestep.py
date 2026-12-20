@@ -1,7 +1,7 @@
 """
 title: 🎵 Music (ACE-Step)
 description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server on server1) or ACE-Music V1 Flash (audio.cpp), and played in the chat (remix, cover, repaint, extend and track separation: 🎛️ Remix tool).
-version: 0.11.1
+version: 0.11.5
 """
 
 
@@ -247,6 +247,72 @@ def _mmss(secondi: float) -> str:
     return f"{secondi // 60}:{secondi % 60:02d}"
 
 
+def _ultimo_messaggio(messaggi) -> str:
+    """Il testo dell'ultimo messaggio dell'utente ('' se non c'è)."""
+    for m in reversed(messaggi or []):
+        if isinstance(m, dict) and m.get("role") == "user":
+            contenuto = m.get("content")
+            if isinstance(contenuto, list):
+                contenuto = " ".join(str(x.get("text") or "") for x in contenuto
+                                     if isinstance(x, dict) and x.get("type") == "text")
+            return str(contenuto or "")
+    return ""
+
+
+_NUMERI = {"un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8,
+           "nove": 9, "dieci": 10, "undici": 11, "dodici": 12, "quindici": 15, "venti": 20, "trenta": 30,
+           "quaranta": 40, "cinquanta": 50, "novanta": 90, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4,
+           "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+_N = r"(\d+(?:[.,]\d+)?|" + "|".join(sorted(_NUMERI, key=len, reverse=True)) + r")"
+_MIN = r"(?:minuti|minuto|minutes|minute|mins|min)\b\.?"
+_SEC = r"(?:secondi|secondo|seconds|second|secs|sec|s)\b\.?"
+
+
+def _numero(s: str) -> float:
+    s = s.lower()
+    return float(_NUMERI[s]) if s in _NUMERI else float(s.replace(",", "."))
+
+
+def _durata_nel_messaggio(testo: str) -> int:
+    """Durata chiesta nel messaggio dell'utente, in secondi (0 se non c'è): «2 minuti e 30 secondi», «2 min 30»,
+    «2m30s», «da 2:30», «2:30 minuti», «un minuto e mezzo», «mezzo minuto», «90 secondi», «2,5 minuti»."""
+    t = " ".join((testo or "").lower().split())
+    totale = 0.0
+    m = re.search(r"\b(\d+)m(?:(\d{1,2})s)?\b", t)                                   # 2m30s, 3m
+    if m:
+        totale = int(m.group(1)) * 60 + int(m.group(2) or 0)
+    if not totale:                                                                     # da 2:30, 2:30 minuti
+        for m in re.finditer(r"\b(\d{1,2}):([0-5]\d)\b", t):
+            prima, dopo = t[max(0, m.start() - 14):m.start()], t[m.end():m.end() + 6]
+            if re.search(r"(?:\bda|\bdi|durata|lung[aoh]\w*|\bdura|circa|long)\s*$", prima) or dopo.strip().startswith("min"):
+                totale = int(m.group(1)) * 60 + int(m.group(2))
+                break
+    if not totale:
+        m = re.search(rf"\b{_N}\s*{_MIN}(?:\s*(?:e|and|,)?\s*(?:(mezzo|half)\b|{_N}\s*{_SEC}|"
+                      rf"(\d{{1,2}})(?=\s*(?:$|[,.;:!?)]))))?", t)
+        if m:
+            totale = _numero(m.group(1)) * 60 + (30 if m.group(2) else 0)
+            if m.group(3):
+                totale += _numero(m.group(3))
+            elif m.group(4):
+                totale += int(m.group(4))
+    if not totale and re.search(r"\bmezzo minuto\b|\bhalf a minute\b", t):
+        totale = 30
+    if not totale:
+        m = re.search(rf"\b{_N}\s*{_SEC}", t)
+        if m:
+            totale = _numero(m.group(1))
+    return int(round(totale)) if 5 <= totale <= 7200 else 0
+
+
+def _durata_dal_testo(testo: str) -> int:
+    """Durata stimata dalle righe cantate (circa 4 righe ogni 15 s), a decine di secondi; 0 per i brani strumentali."""
+    if not testo or testo == "[Instrumental]":
+        return 0
+    righe = [r for r in testo.splitlines() if r.strip() and not re.fullmatch(r"\s*[\[(].*[\])]\s*", r)]
+    return max(30, int(round(len(righe) * 3.75 / 10.0)) * 10) if righe else 0
+
+
 def _pulisci_testo(lyrics: str) -> str:
     testo = (lyrics or "").replace("\r\n", "\n").replace("\r", "\n")
     # Alcuni modelli mandano "\n" letterali invece degli a capo veri.
@@ -449,8 +515,8 @@ def _pagina_html(titolo: str, meta: str, stile: str, testo: str, piede: str, mp3
 
 # Stili (LoRA di ACE-Step): "Nome=file dell'adapter:forza|famiglia|parole in testa allo stile", separati da ";".
 # Famiglia: 2b, xl, 2b-base, xl-base (le ultime due fanno usare la DiT base). Lo stesso nome due volte (2b e xl) = una
-# Forza negativa = cursore all'indietro. Licenze: generi ryanontheinside e cursori senza licenza dichiarata; Regrind
-# CC BY-NC-SA, Naija CC BY-NC, Eurobeat XL non commerciale; gli altri Apache, MIT o OpenRAIL-M.
+# Solo generi. Licenze: generi ryanontheinside senza licenza dichiarata; Naija CC BY-NC, Eurobeat XL non
+# commerciale; gli altri Apache, MIT o OpenRAIL-M.
 _STILI_PREDEFINITI = (
     "Genere · Acustico=roti-acoustic-2b:1.0|2b|roti-4custic;"
     "Genere · Acustico=roti-acoustic-xl:1.0|xl|roti-4custic;"
@@ -460,6 +526,9 @@ _STILI_PREDEFINITI = (
     "Genere · Alternative rock=roti-alternative-rock-xl:1.0|xl|roti-4lt-r0kk;"
     "Genere · Ambient=roti-ambient-2b:1.0|2b|roti-4mbnt;"
     "Genere · Ambient=roti-ambient-xl:1.0|xl|roti-4mbnt;"
+    "Genere · Blues=blues-2b-base.safetensors:1.1|2b-base|blues;"
+    "Genere · Country=||Traditional Nashville country song, 1970s honky-tonk style, banjo picking, crying pedal steel guitar, fiddle fills, "
+    "acoustic guitar boom-chicka strumming, upright bass, brushed train-beat drums, Southern twang, storytelling;"
     "Genere · Deep house=roti-deep-house-2b:1.0|2b|roti-d33ph0us;"
     "Genere · Deep house=roti-deep-house-xl:1.0|xl|roti-d33ph0us;"
     "Genere · Dream pop=roti-dream-pop-2b:1.0|2b|roti-drmp0p;"
@@ -520,6 +589,7 @@ _STILI_PREDEFINITI = (
     "Genere · Rap=roti-rap-xl:1.0|xl|roti-r4pz;"
     "Genere · R&B=roti-r-b-2b:1.0|2b|roti-rrnbb;"
     "Genere · R&B=roti-r-b-xl:1.0|xl|roti-rrnbb;"
+    "Genere · Reggae=reggae-2b-base.safetensors:1.0|2b-base|reggae;"
     "Genere · Rock=roti-rock-2b:1.0|2b|roti-r0kkk;"
     "Genere · Rock=roti-rock-xl:1.0|xl|roti-r0kkk;"
     "Genere · Shoegaze=roti-shoegaze-2b:1.0|2b|roti-sh0gz;"
@@ -537,53 +607,6 @@ _STILI_PREDEFINITI = (
     "Genere · Minimal techno=minimal-techno-xl:0.85|xl|;"
     "Genere · Naija (afrobeat anni 70)=naija-2b:1.0|2b-base|afroNaijaOldaStyle;"
     "Genere · Capodanno cinese=capodanno-cinese-2b:1.0|2b|;"
-    "Voce · a cappella=acappella-2b:1.0|2b-base|;"
-    "Voce · roca (mix)=roca-mix-2b:1.0|2b|;"
-    "Voce · roca maschile=roca-male-vocals-2b:1.0|2b|;"
-    "Voce · roca più voce=roca-voc-14-inst-06-2b:1.0|2b|;"
-    "Suono · strumentale roco=roca-instrumental-2b:1.0|2b|;"
-    "Suono · roco più strumenti=roca-voc-06-inst-14-2b:1.0|2b|;"
-    "Suono · chitarra acustica=chitarra-acustica-2b:1.0|2b|;"
-    "Suono · chitarra e voce=chitarra-voce-2b:1.0|2b|;"
-    "Suono · Regrind XL=regrind-xl.safetensors:0.5|xl|;"
-    "Cursore · tempo +=cursore-tempo.safetensors:1.0|xl|;"
-    "Cursore · tempo −=cursore-tempo.safetensors:-1.0|xl|;"
-    "Cursore · energia ↔ calma +=cursore-energetic-calm.safetensors:1.0|xl|;"
-    "Cursore · energia ↔ calma −=cursore-energetic-calm.safetensors:-1.0|xl|;"
-    "Cursore · allegria +=cursore-happiness.safetensors:1.0|xl|;"
-    "Cursore · allegria −=cursore-happiness.safetensors:-1.0|xl|;"
-    "Cursore · ballabilità +=cursore-danceability.safetensors:1.0|xl|;"
-    "Cursore · ballabilità −=cursore-danceability.safetensors:-1.0|xl|;"
-    "Cursore · aggressivo ↔ delicato +=cursore-aggressive-gentle.safetensors:1.0|xl|;"
-    "Cursore · aggressivo ↔ delicato −=cursore-aggressive-gentle.safetensors:-1.0|xl|;"
-    "Cursore · voce maschile ↔ femminile +=cursore-male-female.safetensors:1.0|xl|;"
-    "Cursore · voce maschile ↔ femminile −=cursore-male-female.safetensors:-1.0|xl|;"
-    "Cursore · voce profonda +=cursore-deepvoice.safetensors:1.0|xl|;"
-    "Cursore · voce profonda −=cursore-deepvoice.safetensors:-1.0|xl|;"
-    "Cursore · età della voce +=cursore-age.safetensors:1.0|xl|;"
-    "Cursore · età della voce −=cursore-age.safetensors:-1.0|xl|;"
-    "Cursore · parlato ↔ cantato +=cursore-talking-singing.safetensors:1.0|xl|;"
-    "Cursore · parlato ↔ cantato −=cursore-talking-singing.safetensors:-1.0|xl|;"
-    "Cursore · coro ↔ solista +=cursore-choir-solo.safetensors:1.0|xl|;"
-    "Cursore · coro ↔ solista −=cursore-choir-solo.safetensors:-1.0|xl|;"
-    "Cursore · voce morbida ↔ spinta +=cursore-soft-projected.safetensors:1.0|xl|;"
-    "Cursore · voce morbida ↔ spinta −=cursore-soft-projected.safetensors:-1.0|xl|;"
-    "Cursore · vicinanza +=cursore-closeness.safetensors:1.0|xl|;"
-    "Cursore · vicinanza −=cursore-closeness.safetensors:-1.0|xl|;"
-    "Cursore · bassi +=cursore-bass.safetensors:1.0|xl|;"
-    "Cursore · bassi −=cursore-bass.safetensors:-1.0|xl|;"
-    "Cursore · batteria +=cursore-drum.safetensors:1.0|xl|;"
-    "Cursore · batteria −=cursore-drum.safetensors:-1.0|xl|;"
-    "Cursore · digitale ↔ acustico +=cursore-digital-acoustic.safetensors:1.0|xl|;"
-    "Cursore · digitale ↔ acustico −=cursore-digital-acoustic.safetensors:-1.0|xl|;"
-    "Cursore · studio ↔ lo-fi +=cursore-studio-lofi.safetensors:1.0|xl|;"
-    "Cursore · studio ↔ lo-fi −=cursore-studio-lofi.safetensors:-1.0|xl|;"
-    "Cursore · vecchia radio +=cursore-oldradio.safetensors:1.0|xl|;"
-    "Cursore · vecchia radio −=cursore-oldradio.safetensors:-1.0|xl|;"
-    "Cursore · riverbero +=cursore-reverb.safetensors:1.0|xl|;"
-    "Cursore · riverbero −=cursore-reverb.safetensors:-1.0|xl|;"
-    "Cursore · largo ↔ stretto +=cursore-wide-narrow.safetensors:1.0|xl|;"
-    "Cursore · largo ↔ stretto −=cursore-wide-narrow.safetensors:-1.0|xl|;"
 )
 _NESSUNO_STILE = "nessuno · il suono di base di ACE-Step"
 
@@ -726,8 +749,8 @@ class Tools:
             description="Durata in secondi quando il modello della chat non la indica.",
         )
         max_duration: int = Field(title="🕒 Durata massima", 
-            default=300,
-            description="Durata massima in secondi: le richieste più lunghe vengono accorciate.",
+            default=600,
+            description="Durata massima in secondi (fino a 600, il limite dei motori): le richieste più lunghe vengono accorciate.",
         )
         mp3_bitrate: int = Field(title="💾 Bitrate dell'MP3", 
             default=128,
@@ -787,7 +810,7 @@ class Tools:
         )
         stili: str = Field(title="🎸 Stili",
             default=_STILI_PREDEFINITI,
-            description="Stili come LoRA di ACE-Step: 'Nome=file dell'adapter:forza|2b o xl|parole in testa allo stile', separati da punto e virgola. I file stanno nella cartella --adapters di ace-server. Uno stile 2b fa passare le varianti XL all'equivalente 2B (alta → veloce, massima → finale) e viceversa.",
+            description="Stili come LoRA di ACE-Step: 'Nome=file dell'adapter:forza|2b o xl|parole in testa allo stile', separati da punto e virgola. Senza file ('Nome=||parole') mette solo le parole, per tutte le varianti. I file stanno nella cartella --adapters di ace-server. Uno stile 2b fa passare le varianti XL all'equivalente 2B (alta → veloce, massima → finale) e viceversa.",
         )
         correzione_stima: float = Field(title="🧮 Correzione della stima", 
             default=1.0,
@@ -845,13 +868,14 @@ class Tools:
         __request__=None,
         __chat_id__=None,
         __message_id__=None,
+        __messages__=None,
     ):
         """Song with sung vocals, played in the chat (~3.5 min per 60 s). Call once; on error report it, no retry; then one short sentence, no lyrics or links.
 
         :param caption: English style, 1-2 sentences: genre, instruments, mood, voice. No lyrics.
         :param lyrics: Full lyrics in the sung language, sections [Verse 1], [Chorus], [Bridge] split by a blank line, ~4 short lines per 15 s; "[Instrumental]" = no vocals.
         :param language: it, en, fr, es, de or cs.
-        :param duration: Seconds 10-300 (0 = 60).
+        :param duration: Seconds 10-600 (0 = from the lyrics).
         :param bpm: Always: 30-300.
         :param title: Short title.
         :param variante: Only if asked for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima; ace-music (slow) only if named.
@@ -887,8 +911,13 @@ class Tools:
             except (TypeError, ValueError):
                 durata = 0
             massimo = max(10, int(v.max_duration))
-            if durata <= 0:
-                durata = int(v.default_duration)
+            nel_messaggio = _durata_nel_messaggio(_ultimo_messaggio(__messages__))
+            if nel_messaggio:
+                durata = nel_messaggio
+            elif durata <= 0:
+                durata = _durata_dal_testo(testo) or int(v.default_duration)
+            nota_durata = (f"Chiesti {_mmss(durata)} minuti, ma i modelli arrivano al massimo a {_mmss(massimo)}: "
+                           "canzone accorciata. Dillo all'utente." if durata > massimo else "")
             durata = max(10, min(durata, massimo))
 
             try:
@@ -901,8 +930,11 @@ class Tools:
             utente = _chiave_opzione(_valvola_utente(__user__, "variante"))
             scelta = _variante(variante) or _variante(utente) or _variante(v.variante_predefinita) or "veloce"
             if scelta in _ACPP:
-                return await self._canzone_acpp(stile, testo, lingua, durata, titolo, bool(style), stato,
-                                                __request__, __user__, __chat_id__, __message_id__)
+                risultato = await self._canzone_acpp(stile, testo, lingua, durata, titolo, bool(style), stato,
+                                                     __request__, __user__, __chat_id__, __message_id__)
+                if nota_durata and isinstance(risultato, tuple) and isinstance(risultato[-1], dict):
+                    risultato[-1]["nota_durata"] = nota_durata
+                return risultato
             stile_lora, nota_stile = self._stile(style or _valvola_utente(__user__, "stile"), scelta), ""
             if stile_lora:
                 scelta, nota_stile = self._variante_per_stile(scelta, stile_lora)
@@ -945,7 +977,8 @@ class Tools:
                 "shift": float(shift),
             }
             if stile_lora:
-                richiesta["adapter"], richiesta["adapter_scale"] = stile_lora["file"], stile_lora["forza"]
+                if stile_lora["file"]:
+                    richiesta["adapter"], richiesta["adapter_scale"] = stile_lora["file"], stile_lora["forza"]
                 avvisi.append(f"stile {stile_lora['nome']}" + (f" ({nota_stile})" if nota_stile else ""))
             if battiti:
                 richiesta["bpm"] = battiti
@@ -1075,6 +1108,7 @@ class Tools:
                 "variante": scelta,
                 "passi_sintesi": int(passi),
                 **({"stile": stile_lora["nome"]} if stile_lora else {}),
+                **({"nota_durata": nota_durata} if nota_durata else {}),
                 **({"audio_url": indirizzo} if indirizzo else {}),
             }
             return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
@@ -1181,7 +1215,7 @@ class Tools:
                          "mp3_bitrate": int(v.mp3_bitrate)}
             if testo == "[Instrumental]":
                 richiesta["vocal_language"] = "unknown"
-            if stile_lora:
+            if stile_lora and stile_lora["file"]:
                 richiesta["adapter"], richiesta["adapter_scale"] = stile_lora["file"], stile_lora["forza"]
             riferimento = False
             if modo == "remix":
@@ -1395,9 +1429,9 @@ class Tools:
                 forza = float(forza)
             except ValueError:
                 file, forza = parti[0].strip(), 1.0
-            famiglia = parti[1].strip().lower()
+            famiglia = parti[1].strip().lower() if file.strip() else "tutte"
             voci.append({"nome": nome.strip(), "file": file.strip(), "forza": forza,
-                         "famiglia": famiglia if famiglia in ("xl", "2b-base", "xl-base") else "2b", "parole": parti[2].strip().strip(",").strip()})
+                         "famiglia": famiglia if famiglia in ("xl", "2b-base", "xl-base", "tutte") else "2b", "parole": parti[2].strip().strip(",").strip()})
         r = richiesto.lower()
         esatti = [s for s in voci if s["nome"].lower() == r]
         if not esatti:  # parte del nome, senza il gruppo («jazz», «eurobeat», «a cappella»)
