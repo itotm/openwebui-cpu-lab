@@ -5,7 +5,6 @@
   light) that the Images tool puts at the start of the prompt.
 - DESCRITTI: long description for the other prompt-only FLUX.3 styles (it replaces their short prefix).
 - SPOSTATI: styles that use FLUX.3 klein with the long description instead of a LoRA.
-- SOTTOGRUPPI: the image connections of the "🎨 Stili FLUX.3" category (loader.js shows them as submenus).
 - GRUPPI_STILI: the thematic groups of voci_en.GRUPPI where each style also appears (⧉ duplicates).
 - ESEMPI: Italian sentence and English subject of each thumbnail. PERSONE: names among the synonyms (they count only
   with "stile X")."""

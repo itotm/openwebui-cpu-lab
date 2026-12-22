@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Open WebUI functions (filters and action).
 
+- **🧰 Auto tools** (auto_strumenti.py.modello): toggle in the "+" menu, on by default (defaultFilterIds in modelli.py).
+  Before the answer Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for
+  the whole chat.
 - The **Images** filter (sito.INTERRUTTORI, global and active, not a toggle): when the Image button of the chat is on
-  (features.image_generation, on by default in new chats, see modelli.py) it adds the Images tool to the request
-  (body["tool_ids"]).
+  (features.image_generation, off by default) it adds the Images tool to the request (body["tool_ids"]).
 - The **Retouch**, **Lettering**, **Documents** and **Web** toggles (first level of the "+" menu, off by default) add
-  their tool; Lettering also adds a line to the system prompt (sixth field of sito.INTERRUTTORI). Every toggle filter
-  writes its id into __metadata__["interruttori_attivi"], which reaches the tools too: the Images tool rewrites the
-  text in its images when Lettering is on. Music, Remix and Sounds have no filter: they are switched on from the Tools
-  submenu, the terminal from the Machine entry. Filters missing from sito.INTERRUTTORI are deleted from Open WebUI.
+  their tool; Lettering and Documents also add a line to the system prompt (sixth field of sito.INTERRUTTORI), and
+  Lettering a note with the number of labels for projects at the end of the last message. Every toggle filter writes its
+  id into __metadata__["interruttori_attivi"], which reaches the tools too. Music, Remix and Sounds have no toggle: Auto
+  tools or the Tools submenu switch them on, the terminal has the Machine entry. Filters missing from
+  sito.INTERRUTTORI are deleted from Open WebUI.
 - The **current time** filter (global, always on, invisible): appends the current time at the end of the last user
   message. The date is in the system prompt ({{CURRENT_DATE}}, changes once a day); the time is not, because it would
   change the beginning of the prompt at every message and llama-server would re-read the whole conversation.
@@ -49,7 +52,44 @@ def icone(emoji):
     return d
 
 
-ICONE = icone([v[0] for v in INTERRUTTORI.values()] + ["📥"])
+ICONE = icone([v[0] for v in INTERRUTTORI.values()] + ["📥", "🧰"])
+
+ETICHETTE = r'''
+SEGNO_ETICHETTE = "[Automatic note for Lettering"
+
+
+def _nota_etichette(body, metadata):
+    import math
+    import random
+
+    metadata = metadata if isinstance(metadata, dict) else {}
+    if metadata.get("task"):
+        return
+    ultimo = next((m for m in reversed(body.get("messages") or []) if m.get("role") == "user"), None)
+    if ultimo is None:
+        return
+    c = ultimo.get("content")
+    testo = c if isinstance(c, str) else " ".join(str(p.get("text") or "") for p in c or [] if isinstance(p, dict))
+    if SEGNO_ETICHETTE in testo:
+        return
+    caso = random.Random(str(metadata.get("message_id") or "") or None)
+    n = min(20, max(2, round(caso.lognormvariate(math.log(6.8), 0.42))))
+    spiegate = min(n, caso.randint(max(2, (n + 1) // 2), 10))
+    brevi = n - spiegate
+    nota = (f"\n\n{SEGNO_ETICHETTE}, not written by the user: only if you call image_with_text for a labelled project or drawing, "
+            f"write {n} labels this time, "
+            + (f"{spiegate} as 'english part | name | explanation' and {brevi} short ones as 'english part | name |' (no explanation)."
+               if brevi else "each one 'english part | name | explanation'.")
+            + " Choose parts to match that number.]")
+    if isinstance(c, str):
+        ultimo["content"] = c + nota
+    elif isinstance(c, list):
+        testi = [p for p in c if isinstance(p, dict) and p.get("type") == "text"]
+        if testi:
+            testi[-1]["text"] = (testi[-1].get("text") or "") + nota
+        else:
+            c.append({"type": "text", "text": nota.strip()})
+'''
 
 FILTRO = '''"""
 title: {nome}
@@ -69,6 +109,7 @@ STRUMENTI = {strumenti!r}
 MACCHINA = {macchina!r}
 RIGA = {riga!r}
 NATIVO = {nativo!r}
+@ETICHETTE@
 
 
 class Filter:
@@ -99,6 +140,8 @@ class Filter:
                     messaggi[0]["content"] = messaggi[0]["content"].rstrip() + "\\n" + RIGA
             else:
                 messaggi.insert(0, {{"role": "system", "content": RIGA}})
+        if "_nota_etichette" in globals() and "scritte_sd_cpp" in STRUMENTI:
+            _nota_etichette(body, __metadata__)
         return body
 '''
 
@@ -243,6 +286,8 @@ for fid, (emoji, nome, descr, strumenti, macchina, riga, *resto) in INTERRUTTORI
     cosa = ", ".join(strumenti) if strumenti else f"la Machine {macchina}"
     codice = FILTRO.format(nome=nome, descr=descr, icona=ICONE[emoji], cosa=cosa,
                            strumenti=strumenti, macchina=macchina, riga=riga, nativo=nativo)
+    codice = codice.replace("@ETICHETTE@\n", ETICHETTE if "scritte_sd_cpp" in strumenti else "")
+    compile(codice, fid, "exec")
     installa(fid, nome, codice, descr)
 
 # interruttori che non sono in sito.INTERRUTTORI: si cancellano anche da Open WebUI
@@ -253,6 +298,13 @@ for f in api("GET", "/api/v1/functions/list"):
 
 installa("ora_corrente", "Current time", ORA, "Adds the current time to the user's last message")
 installa("traduzione_hy_mt", "Hy-MT3 translation prompt", TRADUZIONE, "Hy-MT3 translators only: wraps the message in Hy-MT3's translation request")
+
+auto = open(f"{QUI}/auto_strumenti.py.modello").read()
+auto = auto.replace("@ICONA@", ICONE["🧰"]).replace("@RIGA@", repr(INTERRUTTORI["attiva_scritte"][5]))
+auto = auto.replace("@RIGA_DOC@", repr(INTERRUTTORI["attiva_documenti"][5]))
+auto = auto.replace("@ETICHETTE@\n", ETICHETTE)
+compile(auto, "auto_strumenti", "exec")
+installa("auto_strumenti", "Auto tools", auto, "Switches on the tools a message needs; they stay on for the whole chat")
 
 documenti = open(f"{QUI}/documenti.py").read()
 comune = documenti[documenti.index("ICONE = {"):documenti.index("class Tools:")]

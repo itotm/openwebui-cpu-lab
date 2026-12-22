@@ -119,7 +119,20 @@ segni = {simbolo: f"stile su {chiave(v.menu_alias(k))}" for k, simbolo in v.SIMB
 segni[v.SEGNO_LORA] = "LoRA: stile addestrato su immagini"
 segni[v.SEGNO_PROMPT] = "solo istruzioni nel prompt, nessuna LoRA"
 js = js.replace("/*SEGNI*/{}", json.dumps(segni, ensure_ascii=False))
+import ast  # noqa: E402
+sorgente = open(os.path.join(D, "originali", "openwebui-tool-immagini_sdcpp.py"), encoding="utf-8").read()
+valori = {}
+for nodo in ast.parse(sorgente).body:
+    if isinstance(nodo, ast.Assign) and len(nodo.targets) == 1 and getattr(nodo.targets[0], "id", "") in ("_PROGETTI", "_USI_PROGETTO"):
+        valori[nodo.targets[0].id] = ast.literal_eval(nodo.value)
+progetti = {}
+for k, p in valori.get("_PROGETTI", {}).items():
+    mini = os.path.join(CARTELLA_ESEMPI, f"progetto-{k}.webp")
+    progetti[p["nome"]] = {"d": p.get("scena", ""), "e": valori.get("_USI_PROGETTO", {}).get(k, ""),
+                           "m": f"/static/esempi/progetto-{k}.webp?v={int(os.path.getmtime(mini))}" if os.path.exists(mini) else ""}
+js = js.replace("/*PROGETTI*/{}", json.dumps(progetti, ensure_ascii=False, indent=0))
 open(os.path.join(D, "loader.js"), "w", encoding="utf-8").write(js)
+print(f"stili dei progetti: {len(progetti)} ({sum(1 for x in progetti.values() if x['m'])} con la miniatura)")
 print(f"loader.js: {len(descr)} descrizioni, {len(esempi)} esempi ({sum(1 for e in esempi.values() if e['m'])} con la miniatura), "
       f"{len(doppi)} voci in più gruppi: {', '.join(doppi)}")
 mancano = [k for k in dove if k not in descr]

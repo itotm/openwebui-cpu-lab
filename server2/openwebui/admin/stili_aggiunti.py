@@ -4,7 +4,8 @@ prompt only. On MOSS-Image the 4-step LoRA of the entry is part of the style's L
 the style alias); on WAI the DMD2, as for the other SDXL styles.
 Styles named "… FLUX.3" are the FLUX.3 klein twins (prompt only) of an existing style: with FLUX.3 chosen in the menu
 or named, the Images tool uses the twin (_gemello). A twin's name is the style's name + " FLUX.3".
-SPOSTATI: styles that run on FLUX.3 klein with a prompt only instead of their LoRA. Times are estimates."""
+SPOSTATI: styles that run on FLUX.3 klein with a prompt only instead of their LoRA, except those of
+stili_scelte.ALLA_LORA. Times are estimates until measured."""
 
 _F3 = "img-flux3-klein"
 _MOSS4 = "moss_sft_4step_rank_64_lora.safetensors:1.0+"

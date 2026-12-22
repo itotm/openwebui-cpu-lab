@@ -27,7 +27,7 @@ services:
     oom_score_adj: 800
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.14.0
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     container_name: open-webui
     restart: unless-stopped
     depends_on:
@@ -37,6 +37,7 @@ services:
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
       DEFAULT_LOCALE: en-US
       ENABLE_VERSION_UPDATE_CHECK: "false"
+      CORS_ALLOW_ORIGIN: "http://127.0.0.1:3000;http://localhost:3000;https://server2.example.ts.net"
       ANONYMIZED_TELEMETRY: "false"
       DO_NOT_TRACK: "true"
       SCARF_NO_ANALYTICS: "true"
@@ -67,6 +68,7 @@ services:
       - ./owui/custom.css:/app/build/static/custom.css:ro
       - ./owui/loader.js:/app/build/static/loader.js:ro
       - ./esempi/mini:/app/build/static/esempi:ro
+      - ./monitor/uscita:/app/backend/open_webui/static/stato:ro
     ports:
       - "127.0.0.1:3000:8080"
     networks:

@@ -62,7 +62,7 @@ Both were measured with the same small C program (pure reads and non-temporal st
 
 Generation is limited by memory bandwidth on both machines, but not in the same way:
 
-- server2: from 4 to 12 threads generation changes by less than 2–3 % on every entry, Qwen4 included; every
+- server2, on ik_llama.cpp: from 4 to 12 threads generation changes by less than 2–3 % on every entry, Qwen4 included; every
   ik_llama.cpp entry uses `-t 6`.
 - server1: Qwen4 on ik_llama.cpp is faster with more threads (`-t 10` or `-t 20`); the other entries use 6.
 
@@ -83,7 +83,7 @@ Speed set at temperature 1.0, tokens/s:
 | Janas: Q4_0 assistant / normal Q8 / QAT Q8 / none | 42.8 / 35.8 / 37.7 / 27.0 | 23.1 / 18.9 / 21.4 / – |
 
 Dropping `-mtprot` gains 9 % on server2 and nothing on server1. MTP 3 shortens the time per answer on server1 and
-lengthens it on server2: each server keeps the variant that is faster per answer on it (server1 MTP 3, server2 MTP 2).
+lengthens it on server2. Both servers run Gemma 4 on Janas with the Q4_0 assistant.
 
 ## Qwen4 GSQ IQ3_XXS
 
@@ -134,21 +134,16 @@ together. The order and the differences within one machine can be compared:
 
 ## Open WebUI
 
-The image catalogue and the tools Images, Retouch and Lettering have the same source, in different versions:
+The interface, the image catalogue and the tools are the same on both: Images, Retouch and Lettering 1.7.5 (the guide to
+Lettering is in [server1/lettering.md](server1/lettering.md)), 522 styles, 17 groups in the image menu, a symbol per model,
+FLUX.3 klein as the default, Gemma 4 E4B that proposes image entries and switches the tools on, the status bar. What
+differs:
 
 | | server2 | server1 |
 | --- | --- | --- |
-| Images, Retouch, Lettering | 1.3.0 | 1.6.1 |
-| Image styles (Italian names and synonyms) | 319 | 522 |
 | Image entries | 30 | 28 (no One Obsession Anima and Qwen-Image texfix) |
-| Styles on FLUX.3 klein | 287 | 475; 15 of those of server2 run here on their LoRA for another model |
-| Names in the menu | one icon for all the styles | a symbol per model, then 🧬 LoRA or 💬 prompt only |
-| Image menu | 16 groups plus 12 FLUX.3 submenus | 17 groups |
-| Default image model | FLUX.2 klein 9B | FLUX.3 klein |
-| Nothing named in the request | multiple choice | Gemma 4 E4B reads the catalogue and proposes 6–8 fitting entries |
-| Lettering | the words of every image are read by OCR and written again by Gemma 4 26B | the scene is made without words in one of 12 project styles or in an invented one, asked for in a window; labels, explanations and arrows placed by the tool on the parts found by Qwen3-VL 4B; title drawn by MOSS-Image and read back |
-| Tools switched on by | hand; Images on by default | 🧰 Auto tools (Gemma 4 E4B reads the message), Images included |
-| Music | 45 genres | 47 genres (Blues and Reggae converted from DoRA, Country from a description alone) |
+| 🧰 Auto tools | waits up to 30 s, because Gemma 4 E4B may have to load; no faces or video among the choices | Gemma 4 E4B is always loaded; faces and video too |
+| Music | 48 genres | 47 genres |
 
 ## Settings that differ
 
@@ -157,13 +152,12 @@ The image catalogue and the tools Images, Retouch and Lettering have the same so
 | Containers | Docker, everything in containers (supervisord in the `ai` container) | engines and services as systemd units on the host, Open WebUI stack in containers |
 | ik_llama.cpp threads and batch | `-t 6 -tb 12 -b 2048 -ub 2048` for every ik entry | `-t 6 -tb 20`, default batch |
 | llama.cpp threads | 12 | 10 generate, 20 read the prompt |
-| llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools | `group` router |
-| Preloaded model | none (chat models load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | Gemma 4 26B, the helpers Gemma 4 E4B and Qwen3-VL 4B and the task model, never unloaded; the other chat models unload after 30 minutes |
-| MedGemma 2 | offered | not offered |
-| Gemma 4 26B engine | ik_llama.cpp, MTP `n_max=2,p_min=0` | Janas with the same GGUF, its MTP file and a `.vision.jns` for images |
+| llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools: one chat model, one image model and two helpers at a time | `capacity` router with 84 GiB: up to 3 chat and 2 image models together |
+| Preloaded model | none (chat models and helpers load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | Gemma 4 26B, the helpers Gemma 4 E4B and Qwen3-VL 4B and the task model; no model has a time limit, each stays until its memory is needed |
+| Two Janas models at once | not possible (one chat slot) | possible, with `--no-store` in the common command |
 | Qwen4 file on Janas (Swift GSQ-RCO IQ3_XXS) | the GGUF opened directly | converted to `.jns` |
 | Inkling 2 Mini file | IQ4_NL, reads images | UD-Q4_K_XL, reads images |
-| Janas KV cache | `--kv 16` (8 bits was slower here) | `--kv 8`, Gemma 4 26B `--kv 16` |
+| Janas KV cache | `--kv 16` for every entry (8 bits was slower here) | `--kv 8`, Gemma 4 26B `--kv 16` |
 | Reasoning selector default (levels Off, Low 1024, Medium 2048, High 4096 on both) | Medium, High for the Qwen3.6 entries | Medium for every entry |
 | sd.cpp threads | Unsloth build 12, leejet build 24 | Unsloth build 20, leejet build 10 |
 | Video, faces | not offered | offered |

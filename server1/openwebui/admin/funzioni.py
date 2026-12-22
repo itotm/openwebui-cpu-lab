@@ -47,6 +47,46 @@ def icone(emoji):
 
 ICONE = icone([v[0] for v in INTERRUTTORI.values()] + ["🧰"])
 
+# Quante etichette nei progetti, a caso a ogni messaggio: nota in fondo all'ultimo messaggio dell'utente, come l'ora, così il
+# prompt di sistema resta uguale e la cache di llama-server vale. Lognormale con mediana 6,8, da 2 a 20; con più di 4-5
+# etichette alcune sono brevi (nome senza spiegazione), le spiegate sono al massimo 10.
+ETICHETTE = r'''
+SEGNO_ETICHETTE = "[Automatic note for Lettering"
+
+
+def _nota_etichette(body, metadata):
+    import math
+    import random
+
+    metadata = metadata if isinstance(metadata, dict) else {}
+    if metadata.get("task"):
+        return
+    ultimo = next((m for m in reversed(body.get("messages") or []) if m.get("role") == "user"), None)
+    if ultimo is None:
+        return
+    c = ultimo.get("content")
+    testo = c if isinstance(c, str) else " ".join(str(p.get("text") or "") for p in c or [] if isinstance(p, dict))
+    if SEGNO_ETICHETTE in testo:
+        return
+    caso = random.Random(str(metadata.get("message_id") or "") or None)
+    n = min(20, max(2, round(caso.lognormvariate(math.log(6.8), 0.42))))
+    spiegate = min(n, caso.randint(max(2, (n + 1) // 2), 10))
+    brevi = n - spiegate
+    nota = (f"\n\n{SEGNO_ETICHETTE}, not written by the user: only if you call image_with_text for a labelled project or drawing, "
+            f"write {n} labels this time, "
+            + (f"{spiegate} as 'english part | name | explanation' and {brevi} short ones as 'english part | name |' (no explanation)."
+               if brevi else "each one 'english part | name | explanation'.")
+            + " Choose parts to match that number.]")
+    if isinstance(c, str):
+        ultimo["content"] = c + nota
+    elif isinstance(c, list):
+        testi = [p for p in c if isinstance(p, dict) and p.get("type") == "text"]
+        if testi:
+            testi[-1]["text"] = (testi[-1].get("text") or "") + nota
+        else:
+            c.append({"type": "text", "text": nota.strip()})
+'''
+
 FILTRO = '''"""
 title: {nome}
 description: {descr}
@@ -63,6 +103,7 @@ STRUMENTI = {strumenti!r}
 MACCHINA = {macchina!r}
 RIGA = {riga!r}
 NATIVO = {nativo!r}
+@ETICHETTE@
 SEMPRE = NATIVO == "sempre"
 ESCLUSI = ("hy-mt", "traduzioni")
 
@@ -94,6 +135,8 @@ class Filter:
                     messaggi[0]["content"] = messaggi[0]["content"].rstrip() + "\\n" + RIGA
             else:
                 messaggi.insert(0, {{"role": "system", "content": RIGA}})
+        if "_nota_etichette" in globals() and "scritte_sd_cpp" in STRUMENTI:   # quante etichette (ETICHETTE di funzioni.py)
+            _nota_etichette(body, __metadata__)
         return body
 '''
 
@@ -162,6 +205,8 @@ for fid, (emoji, nome, descr, strumenti, macchina, riga, *resto) in INTERRUTTORI
     cosa = ", ".join(strumenti) if strumenti else f"la Machine {macchina}"
     codice = FILTRO.format(nome=nome, descr=descr, icona=ICONE[emoji], cosa=cosa,
                            strumenti=strumenti, macchina=macchina, riga=riga, nativo=nativo)
+    codice = codice.replace("@ETICHETTE@\n", ETICHETTE if "scritte_sd_cpp" in strumenti else "")
+    compile(codice, fid, "exec")
     installa(fid, nome, codice, descr)
 
 for f in api("GET", "/api/v1/functions/list"):
@@ -175,6 +220,8 @@ installa("traduzione_hy_mt", "Translator", open(f"{QUI}/filtro_traduzione.py").r
 
 auto = open(f"{QUI}/auto_strumenti.py.modello").read()
 auto = auto.replace("@ICONA@", ICONE["🧰"]).replace("@RIGA@", repr(INTERRUTTORI["attiva_scritte"][5]))
+auto = auto.replace("@RIGA_DOC@", repr(INTERRUTTORI["attiva_documenti"][5]))   # riga di Documents
+auto = auto.replace("@ETICHETTE@\n", ETICHETTE)   # quante etichette nei progetti di Lettering
 compile(auto, "auto_strumenti", "exec")
 installa("auto_strumenti", "Auto tools", auto, "Switches on the tools a message needs; they stay on for the whole chat")
 

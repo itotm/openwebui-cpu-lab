@@ -28,6 +28,11 @@ def _lora_presenti():
         return set()
 
 
+def _valvole_immagini():
+    """Valvole del catalogo; le modifiche lavorano all'area di ~768x768 come le immagini nuove (megapixel_modifica 0,59)."""
+    return {**valvole_immagini(_lora_presenti()), "megapixel_modifica": 0.59}
+
+
 def _adapter_presenti():
     """Le LoRA di ace-server (cartelle in modelli/musica/adapters)."""
     try:
@@ -41,9 +46,9 @@ def _adapter_presenti():
 STRUMENTI = [
     ("musica_ace_step", "musica_acestep.py", {"stili_musica": valvola_stili_musica(_adapter_presenti())}),   # LoRA (voci_en.py)
     ("remix_ace_step", "remix_acestep.py", {"stili_musica": valvola_stili_musica(_adapter_presenti())}),
-    ("immagini_sd_cpp", "immagini_sdcpp.py", valvole_immagini(_lora_presenti())),   # stili e LoRA (voci_en.py)
-    ("ritocchi_sd_cpp", "ritocchi_sdcpp.py", valvole_immagini(_lora_presenti())),
-    ("scritte_sd_cpp", "scritte_sdcpp.py", valvole_immagini(_lora_presenti())),
+    ("immagini_sd_cpp", "immagini_sdcpp.py", _valvole_immagini()),   # stili e LoRA (voci_en.py)
+    ("ritocchi_sd_cpp", "ritocchi_sdcpp.py", _valvole_immagini()),
+    ("scritte_sd_cpp", "scritte_sdcpp.py", _valvole_immagini()),
     ("suoni_stable_audio", "suoni_stable_audio.py", None),
     ("documenti", "documenti.py", {"terminal_url": TERMINALE_URL, "terminal_key": TERMINALE_CHIAVE,
                                    "cartella": CARTELLA_LAVORI, "dove": DOVE, "home_host": HOME_HOST}),
@@ -64,14 +69,18 @@ INTERRUTTORI = {
     # Retouch: al primo livello del menu «+», sopra Image, spento di serie
     "attiva_ritocchi": ("🪄", "Retouch", "Upscale images, remove backgrounds, repair faces in photos, convert to SVG",
                         ["ritocchi_sd_cpp"], None, None),
-    "attiva_scritte": ("🔤", "Lettering", "Images with exact words: scene from any image model, words from a lettering model, checked by Gemma",
+    "attiva_scritte": ("🔤", "Lettering", "Images with exact words: labelled projects, machines and diagrams with explanations, titles and signs",
                        ["scritte_sd_cpp"], None,
-                       "Lettering is on: the words in every image you make or edit are read and rewritten correctly afterwards, "
-                       "so add all the text the image needs (titles, labels, notes, signs, captions) even if the user did not ask: "
-                       "in generate_image's prompt describe where it goes and write the wanted texts in quotes, in the user's "
-                       "language and in the tone they asked for. Use image_with_text only for one exact title or caption "
-                       "drawn in a special lettering."),
+                       "Lettering is on: call image_with_text for projects, blueprints and labelled drawings, and when the user asks for "
+                       "words in the image. For titles and signs use the user's own words. For projects and labelled drawings "
+                       "write them yourself in the user's language and tone: the title in text, and one label with its "
+                       "explanation per part in labels. All explanations go in the image: in the chat answer with one short "
+                       "sentence. If the user asked for no words, add none. Never put words in generate_image's prompt."),
     "attiva_documenti": ("📄", "Documents", "Create PDF, Word, spreadsheets, slides, charts and diagrams to download",
-                         ["documenti"], None, None),
+                         ["documenti"], None,
+                         "Documents is on: draw every chart, graph, diagram, flowchart or geometric figure the user asks for by "
+                         "calling create_chart or create_diagram (language svg for exact geometry: points, lines, angles, circles, "
+                         "triangles, with labels), one call per figure. Never write mermaid, svg or chart code in the chat answer: "
+                         "the user sees only the code."),
     "attiva_web": ("🌐", "Web", "Search the web and read web pages (private SearXNG)", ["web"], None, None),
 }

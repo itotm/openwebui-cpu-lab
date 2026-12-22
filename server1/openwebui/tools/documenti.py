@@ -1,8 +1,9 @@
 """
 title: 📄 Documents
-description: Creates documents (PDF, DOCX, ODT, HTML, Markdown, PPTX), spreadsheets (XLSX, ODS, CSV), charts and diagrams (Mermaid, Graphviz) in the Open Terminal container, with a download panel in the chat. Switched on with the 📄 Documents toggle.
-version: 0.2.0
+description: Creates documents (PDF, DOCX, ODT, HTML, Markdown, PPTX), spreadsheets (XLSX, ODS, CSV), charts and diagrams (Mermaid, Graphviz, SVG for exact figures) in the Open Terminal container, with a download panel in the chat. Switched on with the 📄 Documents toggle.
+version: 0.3.1
 """
+
 
 #
 # Il lavoro lo fa /opt/documenti/converti.py nel container `open-terminal` (Open Terminal + pandoc, LibreOffice,
@@ -123,7 +124,7 @@ class Tools:
                              __request__=None, __user__=None, __metadata__=None):
         """
         Draw a diagram and give it as SVG, PNG and source file.
-        :param language: mermaid or graphviz
+        :param language: mermaid or graphviz; svg = you write the full <svg> yourself, for exact figures (geometry, theorems, labelled shapes): pixel coordinates in viewBox=\"0 0 800 600\", font-size 22 or more, every point computed exactly (a square on a side shares that whole side and lies outside the shape)
         """
         return await self._lavoro({"kind": "diagram", "title": title, "source": source, "language": language},
                                   title or "diagramma", __event_emitter__, __request__, __user__, __metadata__)
@@ -179,7 +180,7 @@ class Tools:
             nota = "; ".join(avvisi)[:300]
             await stato(f"📄 Fatto in {time.monotonic() - inizio:.0f} s: {', '.join(f['name'] for f in file)}", True)
             contesto = {"ok": True, "files": [f["name"] for f in file],
-                        "note": "The user already sees a download panel with these files; don't write links or repeat the content."}
+                        "note": "The user already sees a download panel with these files (and the picture); don't write links, don't repeat the content and don't call the tool again for the same thing."}
             if avvisi:
                 contesto["warnings"] = avvisi
             if schede:

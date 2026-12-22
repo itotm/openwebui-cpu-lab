@@ -2075,10 +2075,11 @@ STILI = [('img-flux3-klein',
   '3m30',
   'palloncini lucidi annodati',
   '',
-  'Balloon-twisting sculpture: the whole form made of long glossy latex balloons twisted into segments, loops and bubbles, tight knots between '
+  'Balloon-twisting sculpture: the requested subject itself, animal, person or object, is built entirely from long glossy latex balloons '
+  'twisted into segments, loops and bubbles, never a real one standing next to balloons, no fur, no skin, no real materials, tight knots between '
   'swollen rounded sections, bright solid colours in red, yellow, blue, green, pink and orange, smooth stretched rubber with strong window-like '
-  'reflections and slight translucency at the thin ends, tiny wrinkled nozzles, simplified comic proportions, floating lightly on a clean bright '
-  'studio background with soft shadows, festive birthday silliness and airy fragility.',
+  'reflections and slight translucency at the thin ends, tiny wrinkled nozzles, simplified comic proportions, on a clean bright studio '
+  'background with soft shadows, festive birthday silliness.',
   'Forme gonfie e lucide annodate, riflessi da palloncino; su FLUX.3 klein, solo prompt',
   ['balloon animal', 'balloon art', 'palloncini', 'sculture di palloncini', 'palloncino']),
  ('img-flux3-klein',

@@ -1,7 +1,7 @@
 """
 title: 🎬 Video (sd.cpp)
 description: Short videos (with audio when the model supports it) from text, from a start (and end) image or with reference people and objects, made with stable-diffusion.cpp sd-server via llama-swap; progress, preview and timings in the chat.
-version: 0.3.2
+version: 0.3.3
 """
 
 
@@ -977,9 +977,9 @@ class Tools:
         if scritto_male and not url.startswith(("http://", "https://", "data:", "/api/v1/files/")):
             url = f"/api/v1/files/{scritto_male.group(1)}/content"
         if url.startswith("/") and not url.startswith("/api/v1/files/"):
-            from open_webui.utils.terminals import get_terminal_file
+            from open_webui.utils.machines import get_machine_file
 
-            dati = await get_terminal_file(request, utente, metadata or {}, url, max_bytes=50 * 1024 * 1024)
+            dati = await get_machine_file(request, utente, metadata or {}, url, max_bytes=50 * 1024 * 1024)
         else:
             risolto = await load_url_image(url, utente)
             if not isinstance(risolto, str) or not risolto.startswith("data:") or "," not in risolto:

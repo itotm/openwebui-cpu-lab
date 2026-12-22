@@ -15,18 +15,21 @@ where it matters the 95 % interval (bootstrap over the questions) is given.
 1. [Memory bandwidth](#memory-bandwidth)
 2. [Chat models](#chat-models)
 3. [Threads](#threads)
-4. [Gemma 4 options](#gemma-4-options)
-5. [Qwen4: files and options](#qwen4-files-and-options)
-6. [Engine versions](#engine-versions)
-7. [Reasoning selector](#reasoning-selector)
-8. [Long document, tools and long context](#long-document-tools-and-long-context)
-9. [Task model](#task-model)
-10. [Translator](#translator)
-11. [Images](#images)
-12. [Lettering](#lettering)
-13. [Image to SVG](#image-to-svg)
-14. [Open WebUI prompt size and style names](#open-webui-prompt-size-and-style-names)
-15. [Open WebUI timings](#open-webui-timings)
+4. [Threads and engine of the chat entries](#threads-and-engine-of-the-chat-entries)
+5. [Gemma 4 options](#gemma-4-options)
+6. [Qwen4: files and options](#qwen4-files-and-options)
+7. [Engine versions](#engine-versions)
+8. [Reasoning selector](#reasoning-selector)
+9. [Long document, tools and long context](#long-document-tools-and-long-context)
+10. [Task model](#task-model)
+11. [Helpers and Auto tools](#helpers-and-auto-tools)
+12. [Translator](#translator)
+13. [Images](#images)
+14. [Lettering](#lettering)
+15. [Image to SVG](#image-to-svg)
+16. [Songs](#songs)
+17. [Open WebUI prompt size and style names](#open-webui-prompt-size-and-style-names)
+18. [Open WebUI timings](#open-webui-timings)
 
 ## Memory bandwidth
 
@@ -52,7 +55,7 @@ answer are medians; peak memory is the peak resident size of the server.
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
-    title "Blind grade at temperature 0.7, entries of the configuration"
+    title "Blind grade at temperature 0.7, on ik_llama.cpp"
     x-axis ["Qwen4 35B-A3B", "Inkling 2 Mini", "Gemma 4 26B-A4B", "Qwen3.6 35B-A3B", "Qwen3.6 uncensored", "LFM2.5 8B-A1B"]
     y-axis "grade (0-10)" 0 --> 10
     bar [7.8, 7.6, 7.53, 7.4, 6.27, 2.9]
@@ -67,8 +70,9 @@ xychart-beta horizontal
 | 🔓 Qwen3.6 35B-A3B uncensored | 6.27 | 5.97 | 39.5 | 79 | 29.1 |
 | LFM2.5 8B-A1B | 2.90 | 3.13 | 55.0 | 15 | 5.7 |
 
-All on ik_llama.cpp. The GSQ file of the 🐉 Qwen4 entry is in [Qwen4](#qwen4-files-and-options); the 🌍 Hy-MT3
-translator ([below](#translator)) and 🩺 MedGemma 2 are not graded on these questions.
+All on ik_llama.cpp. The configuration runs Gemma 4, Qwen4 and Qwen3.6 on Janas; the speed there is
+[below](#threads-and-engine-of-the-chat-entries). The GSQ file of the 🐲 Qwen4 entry is in
+[Qwen4](#qwen4-files-and-options); the 🌍 Hy-MT3 translator ([below](#translator)) is not graded on these questions.
 
 Alternatives measured for the same entries in the same round:
 
@@ -99,7 +103,7 @@ Pairwise differences, mean of the two temperatures, with the 95 % interval:
   ([Qwen4](#qwen4-files-and-options)) and grades better.
 - Janas, another CPU engine, was measured on the same questions with Qwen3.6, without its language fix: it generates
   faster (51 tokens/s) but grades lower (−0.50, interval −0.88 … −0.12) and reads long prompts about 1.5 times as
-  slowly ([tools and long context](#long-document-tools-and-long-context)). The 🐉 Qwen4 and 🐲 Qwen3.6 entries run on
+  slowly ([tools and long context](#long-document-tools-and-long-context)). The 🐲 Qwen4 and 🐉 Qwen3.6 entries run on
   Janas with `--langfix`, which removes words in the wrong language from the answers.
 
 **Fine-tuned variants**: the same 30 questions in a round of their own (grades of different rounds are not comparable),
@@ -147,14 +151,54 @@ brackets:
 - Two things lose: the 24 SMT threads (`-tb 24`) cost 12–17 % even in generation, because the MTP draft check runs on
   them too; everything on the V-Cache CCD costs about 40 % of prompt reading.
 
+## Threads and engine of the chat entries
+
+Same questions on an idle machine, medians. "CPUs" are the ones the server may use: "cores" are physical cores without
+their second thread, and Janas chooses its own threads among them. The prompt has about 6000 tokens; the photo column is
+the whole answer to a question about a photo.
+
+**Gemma 4**, same GGUF and MTP file on both engines:
+
+| Engine and CPUs | No thinking (tokens/s) | Thinking (tokens/s) | Prompt reading (tokens/s) | Photo |
+| --- | --- | --- | --- | --- |
+| ik_llama.cpp, `-t 6 -tb 12` | 32.8 | 47.2 | **624** | **3.4 s** |
+| ik_llama.cpp, `-t 12 -tb 12` | 34.3 | 47.5 | 620 | 3.4 s |
+| ik_llama.cpp, `-t 6 -tb 6`, 6 cores | 33.5 | 46.7 | 354 | 5.6 s |
+| Janas, all CPUs (**the entry**) | **34.6** | **61.3** | 360 | 7.0 s |
+| Janas, 12 cores | 34.0 | 60.1 | 353 | 6.8 s |
+| Janas, 8 cores | 33.5 | 58.0 | 274 | 8.3 s |
+| Janas, 6 cores | 32.8 | 55.6 | 216 | 9.2 s |
+| Janas, 6 cores of CCD0 | 30.0 | 53.8 | 220 | 8.9 s |
+| Janas, CCD0 with SMT (12 CPUs) | 30.6 | 54.0 | 233 | 8.8 s |
+
+**The two Qwen on Janas**:
+
+| Entry | CPUs | No thinking (tokens/s) | Thinking (tokens/s) | Prompt reading (tokens/s) |
+| --- | --- | --- | --- | --- |
+| 🐉 Qwen3.6 | all (**the entry**) | **34.9** | **59.2** | **357** |
+| | 12 cores | 33.5 | 55.2 | 342 |
+| | 6 cores | 33.2 | 53.5 | 231 |
+| 🐲 Qwen4 | all (**the entry**) | **30.2** | **58.5** | **225** |
+| | 12 cores | 29.9 | 54.7 | 222 |
+| | 6 cores | 24.7 | 45.4 | 143 |
+
+- Gemma 4 writes at the same speed on both engines without thinking and 30 % faster on Janas while thinking;
+  ik_llama.cpp reads the prompt 1.7 times as fast and answers about a photo in half the time. The answers were right on
+  both (7 of 7).
+- In real chats, with the machine in use, Janas gives 38–44 tokens/s and ik_llama.cpp 40–43. Janas keeps no image cache:
+  the images of a chat are encoded again at every message.
+- Fewer cores cost Janas mostly prompt reading (−40 % with 6), so the entries have no CPU limit.
+- Peak memory: Gemma 4 20.6 GiB on ik_llama.cpp and 18.8 on Janas; Qwen3.6 22.6; Qwen4 36.6, of which a large part is
+  the memory-mapped n-gram table (a file of 21.8 GB).
+
 ## Gemma 4 options
 
-Speed set at temperature 1.0, tokens/s:
+On ik_llama.cpp, except where the engine is named. Speed set at temperature 1.0, tokens/s:
 
 | Variant | Tokens/s |
 | --- | --- |
 | MTP 2 with `-mtprot iq4_ks` | 37.1 |
-| a: without `-mtprot` (**the entry of the configuration**) | **40.6** (+9 %) |
+| a: without `-mtprot` (the best on this engine) | **40.6** (+9 %) |
 | b: + `--swa-compress` | 40.1, longer answers |
 | c: `--cpu-range 0-11` (12 physical cores, `-t`/`-tb` 12) | 40.9 |
 | c: 6 threads on CCD0 only / CCD1 only | 36.3 / 36.0 |
@@ -165,7 +209,8 @@ Speed set at temperature 1.0, tokens/s:
 | h: `-ser 6,1` | 40.5 |
 
 Variant e gives more tokens/s but longer answers, so more time per answer, and no better grade (−0.27). `--cpu-range`
-works only when `-t` and `-tb` stay inside the range. The Q4_0 assistant of the entry is faster than both Q8_0 ones.
+works only when `-t` and `-tb` stay inside the range. The Q4_0 assistant, used on
+Janas too, is faster than both Q8_0 ones.
 
 ## Qwen4: files and options
 
@@ -225,7 +270,7 @@ reference entries (7.03–7.50) it came last with 6.73, below three of them beyo
 graders noticed garbled words mixed with other languages. With MTP 1 and a Q8_0 n-gram table: 30.6 tokens/s, 35 s
 per answer, prompt reading 361 tokens/s, peak memory 21.9 GiB; with MTP 3, 29.8 tokens/s and 32 s.
 
-The 🐉 Qwen4 entry uses the Swift version of the GSQ-RCO IQ3_XXS file on Janas, where the language fix removes the
+The 🐲 Qwen4 entry uses the Swift version of the GSQ-RCO IQ3_XXS file on Janas, where the language fix removes the
 garbled words: 18 GiB declared, 16.7 GiB resident; speed in [Engine versions](#engine-versions).
 
 ## Engine versions
@@ -246,8 +291,8 @@ The builds in use ([software.md](../software.md)) are newer than the ones in thi
 
 | Entry | `--kv 16` (**used**) | `--kv 8` |
 | --- | --- | --- |
-| 🐉 Qwen4 (Swift GSQ IQ3_XXS) | **40.8** tokens/s | 35.1 |
-| 🐲 Qwen3.6 (Q4_K_M, `.jns`) | **40.9** tokens/s | 36.7 |
+| 🐲 Qwen4 (Swift GSQ IQ3_XXS) | **40.8** tokens/s | 35.1 |
+| 🐉 Qwen3.6 (Q4_K_M, `.jns`) | **40.9** tokens/s | 36.7 |
 
 The ik_llama.cpp and llama.cpp entries keep the KV cache in 8 bits (`q8_0`), which halves its memory.
 
@@ -304,6 +349,24 @@ Gemma 4 E2B thinks in the answer and breaks the JSON, so thinking is switched of
 
 With the default Open WebUI templates, LFM2.5 8B-A1B gave 31/32 valid JSON in 37.8 s in all, and LFM3 1.7B 31/32 in
 80.3 s (it thinks in English before answering).
+
+## Helpers and Auto tools
+
+The two small models the tools call, on llama.cpp:
+
+| Helper | Loading | Warm | Resident memory |
+| --- | --- | --- | --- |
+| Gemma 4 E4B Q8_0 (choice of tools and image entries, notes, reading words back) | 2.7 s | 0.7–1.3 s per choice | 9.1 GiB |
+| Qwen3-VL 4B Q8_0 (parts of a drawing) | 3.6 s | 32–38 s per drawing | 6.3 GiB |
+
+🧰 Auto tools with Gemma 4 E4B, tools expected against tools chosen: 51 of 54 and 28 of 28 on the two sets of test
+messages, 9 of 10 on new geometry cases, median 0.7 s per choice (measured with instructions slightly shorter than the
+current ones). In a chat the choice takes 0.8–2.9 s, loading included.
+
+**Known limit**: Gemma 4 26B sometimes writes the call of the image tool in its answer instead of making it, so no image
+comes. With "fammi un adesivo per…" (make me a sticker for…) it called the tool 1 time out of 4, with "disegna una volpe…"
+(draw a fox…) 4 out of 4. ik_llama.cpp does the same, so it does not depend on the engine. Asking to *draw* the
+sticker is the wording to try first.
 
 ## Translator
 
@@ -385,18 +448,18 @@ styles are recognisable.
 
 ## Lettering
 
-Rewriting the words of an image with 🔤 Lettering on, on a technical drawing with many labels:
+🔤 Lettering in real chats, with Gemma 4 26B as the chat model and the scene on FLUX.3 klein:
 
-| Step | Result |
-| --- | --- |
-| Text lines found by RapidOCR (PP-OCRv6 small, CPU) | about 1.5 s for an 880×672 image |
-| 27 blocks rewritten (texts by Gemma 4 without thinking, erase, typeset) | 11–16 s in all |
-| The same with Gemma 4 thinking | over 80 s and out of tokens, so thinking is off |
+| Request | Result | Time |
+| --- | --- | --- |
+| 9 projects in 7 styles | all drawn, 6–8 of 8 parts found | 2:10–2:51 each |
+| 7 projects, one per style | all drawn, notes and captions in Italian | 171–237 s each |
+| a sock-ironing machine | title in the bottom right corner, 7 of 7 parts | project 2:17, whole answer 3:18 at 43.4 tokens/s |
+| a cat with the caption "CIAO" | caption laid under the scene, spelled right | 1:27 |
 
-The texts came out in Italian and in the tone asked for when the prompt carried them in quotes; without quoted texts
-Gemma 4 alone wrote correct but plain ones. Without Lettering, FLUX.3 klein fills such a drawing with made-up,
-unreadable labels. The scene flow of `image_with_text` (positions, stitching, 8 fonts, 9 cases with stand-in models)
-passed every offline check.
+Where the time of a project goes: the scene and the title take most of it; Gemma 4 E4B writes captions and side notes in
+16–20 s, Qwen3-VL finds the parts in 32–38 s, and placing 2, 5, 14 or 20 labels takes 0.2–3.3 s. The models run one after
+the other on purpose: with other models at work Qwen3-VL needs 3 minutes instead of 43 s.
 
 ## Image to SVG
 
@@ -418,18 +481,30 @@ The difference in the error is small; seen side by side, the bicubic drawings ar
 "another version" a different one. When asked to convert the same image again Gemma 4 also asks for another version (3
 of 3). It sometimes makes up an external image address; the tool then uses the image of the chat.
 
+## Songs
+
+30 seconds of song in the genres added last, from the Music tool: Blues 44 s and Reggae 46 s (their adapters run on the
+base variant, 50 steps), Country 28 s (a description without an adapter).
+
 ## Open WebUI prompt size and style names
 
-A first message ("ciao") on Gemma 4 with the Image button off is a prompt of 76 tokens, counted by ik_llama.cpp: system
-prompt, message and the time note. The tool descriptions come on top of it, counted with tiktoken `o200k_base`:
+A first message ("ciao") on Gemma 4 with no tools is a prompt of 75 tokens. The descriptions of the tools come on top of it
+when they are on, counted with the chat template and the tokenizer of Gemma 4:
 
-| Tool | Functions | Characters | Tokens |
-| --- | --- | --- | --- |
-| 🎨 Images (on by default) | `generate_image`, `edit_image` | 1742 | 480 |
-| 🪄 Retouch (off by default) | `remove_background`, `upscale_image`, `image_to_svg` | 1323 | 353 |
+| Tool | Tokens |
+| --- | --- |
+| 🎨 Images | 394 |
+| 🪄 Retouch | 302 |
+| 🎵 Music | 418 |
+| 🎛️ Remix | 331 |
+| 🔊 Sounds | 414 |
+| 📄 Documents | 462 |
+| 🌐 Web | 145 |
+| 💻 Machine (Open Terminal) | 1457 |
+| all of these | 3923 |
 
-With 🔤 Lettering on, the Images and Lettering tools together take about 860 tokens, against about 440 for Images
-alone; `image_with_text` alone is about 380.
+Measured on slightly older versions of the tools; 🔤 Lettering was not in this count. This is why the chats start with no
+tools and Auto tools adds only the ones a message needs.
 
 Style names: 36 requests passed to the real Images code with the real `stili` valve. "fumetto francese", "un fumetto
 francese", "French comic", "bande dessinée" and "BD" give Fumetto francese; "come Tintin" and "ligne claire" give

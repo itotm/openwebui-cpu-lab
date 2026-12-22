@@ -1,0 +1,44 @@
+{
+  "_comment": "Trascrizione (STT) per trascrizione_server.py. audiocpp_server ascolta solo su 127.0.0.1:8089; carica un modello alla prima richiesta e lo scarica dopo 15 minuti senza lavoro.",
+  "host": "127.0.0.1",
+  "port": 8089,
+  "backend": "cpu",
+  "threads": 12,
+  "lazy_load": true,
+  "max_loaded_models": 0,
+  "idle_unload_ms": 900000,
+  "ui": false,
+  "models": [
+    {
+      "id": "fluid",
+      "family": "fluid_speech",
+      "path": "/srv/modelli/trascrizione/Fluid-Speech-Pro-GGUF/fluid-speech-pro-q8_0.gguf",
+      "task": "asr",
+      "mode": "offline"
+    },
+    {
+      "id": "fluid-clean",
+      "family": "fluid_speech",
+      "path": "/srv/modelli/trascrizione/Fluid-Speech-Pro-Clean-GGUF/fluid-speech-pro-clean-q8_0.gguf",
+      "task": "asr",
+      "mode": "offline"
+    },
+    {
+      "id": "cohere-nano",
+      "family": "cohere_asr2",
+      "path": "/srv/modelli/trascrizione/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf",
+      "task": "asr",
+      "mode": "offline"
+    },
+    {
+      "id": "cohere-nano-clean",
+      "family": "cohere_asr2",
+      "path": "/srv/modelli/trascrizione/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf",
+      "task": "asr",
+      "mode": "offline",
+      "default_request_options": {
+        "transcript_mode": "clean"
+      }
+    }
+  ]
+}

@@ -10,16 +10,24 @@
 
 ## Memory budget of the AI services
 
-The configuration is sized for about 100 GiB available to the AI services (a chat model, an image model and the small models together take 65–70 GiB; a large chat model with the translator and an image model, or chat with video and image, reaches 95–100 GiB; the rest of the 128 GB is left to the host, its file-system cache and the other services):
+The configuration is sized for about 100 GiB available to the AI services; the rest of the 128 GB is left to the host, its
+file-system cache and the other services. llama-swap may use 84 GiB of them ([router](architecture.md#router-capacity)), the
+servers outside it the rest.
 
-| What can be loaded at the same time | Approximate size |
+| What can be loaded at the same time | GiB declared in the router |
 | --- | --- |
-| one large chat model (group `chat`) | 19–28 GiB; Qwen4 on Janas about 44 GiB |
-| one image model (group `immagini`) | 3–25 GiB |
-| small models beside it (group `piccoli`): task model, always loaded, and embeddings | about 4 GiB |
-| helpers of the tools (group `aiutanti`): Gemma 4 E4B and Qwen3-VL 4B, always loaded | about 11 GiB |
-| the translator (group `piccoli`), only while it is used | up to about 31 GiB, part of it mapped weights that can be dropped |
-| one sound, video, face or utility model (groups `suoni`, `video`, `volti`, `utilita`, `ingrandimento`) | 1–30 GiB |
-| ace-server (songs) and the voice service, outside llama-swap | up to about 10 GiB while working |
+| up to 3 chat models | 18–35 each; the default Gemma 4 26B 18 |
+| up to 2 image models | 6–27 each |
+| task model Gemma 4 E2B, always loaded | 5 |
+| helpers of the tools Gemma 4 E4B and Qwen3-VL 4B, always loaded | 10 and 7 |
+| embeddings | 1 |
+| one sound model | 3–8 |
+| one video model | 28–30 |
+| upscaling, background removal, track separation, image to SVG | 3–7 |
+| **all of them together** | **84** |
+| ace-server (songs) and the voice service, outside llama-swap | up to about 10 while working |
+
+The four models loaded at start take 40 GiB. What does not fit makes room by unloading the models that cost least to bring
+back.
 
 Model weights are read with `mmap`, so they live in the page cache and are shared by every process that maps them.

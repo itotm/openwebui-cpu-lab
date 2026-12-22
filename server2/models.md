@@ -11,14 +11,15 @@ Every model file used by the configuration. The full list with complete sha256 v
   published sha256; `local: converted or derived` = produced on this server (see below).
 - **Used by**: the llama-swap entries whose command line references the file (or its folder), the image entries
   whose styles or fixed LoRA use it, or the services outside llama-swap: `(ace-server)` for songs,
-  `(voice service)` for text-to-speech; `(source of a local conversion)` = downloaded only to be converted.
+  `(voice service)` for text-to-speech, `(dictation service)` for speech-to-text; `(source of a local conversion)` = downloaded only to be converted.
 - LoRA adapters of the songs are shown as one row per kind.
+- The dictation models are not in the manifest: the model manager of audio.cpp downloads them ([setup.md](setup.md#3-models)).
 
 ## Download
 
 ```sh
 cd ~/.local/share/ai
-python3 bin/scarica-manifest.py --anche-incerti bin/manifest-modelli.tsv     # resumes, checks sha256, skips what is there
+python3 bin/scarica-manifest.py --anche-incerti config/manifest-modelli.tsv  # resumes, checks sha256, skips what is there
 bin/converti-q8.sh                                                           # the local conversions below
 ```
 
@@ -29,14 +30,16 @@ bin/converti-q8.sh                                                           # t
 | `immagini/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf`, `mage_flow_edit_turbo-Q8_0.gguf`, `immagini/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf`, `immagini/anima/anima-turbo-v1.2b-Q8_0.gguf`, `immagini/anima-finetune/one-obsession-anima-v5-Q8_0.gguf` | the published bf16 safetensors (rows marked "source of a local conversion") | `sd-cli -M convert --type q8_0`, run by [converti-q8.sh](scripts/converti-q8.sh); the source can be deleted afterwards |
 | `immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | the text `alpha` in the safetensors metadata is moved to `alpha_nota` by [correggi-lora-metadati.py](scripts/correggi-lora-metadati.py) (sd.cpp rejects the published header); size and sha256 change |
 | `immagini/iris/iris-3b-turbo.safetensors` | the file published by speridlabs | renamed only |
+| `llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | the image encoder of `google/gemma-4-26B-A4B-it-qat-q4_0-unquantized`, the original QAT model (its last layer differs from the one of the normal Gemma 4) | [estrai_visione.py](../server1/scripts/estrai_visione.py), then `hf2jns_vision` of Janas; Janas finds the file beside the GGUF and reads images with it (it does not use the `mmproj` file) |
 | `llm/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` | `Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf` of `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF` | converted to the Janas format with the Janas tools; the GGUF can be deleted afterwards |
 | `llm/qwen36-langfix/langfix_qwen36.pt` | `langfix_v4.pt` of [yi-sudo/qwen4-langfix](https://github.com/yi-sudo/qwen4-langfix) (Apache-2.0) | rebuilt for Qwen3.6, which has the same tokenizer and hidden size as Qwen4: the table of penalties for words in other scripts, used by Janas `--langfix` |
 | `immagini/detectors/face_yolov8n.safetensors`, `hand_yolov8n.safetensors` | `face_yolov8n.pt`, `hand_yolov8n.pt` of `Bingsu/adetailer` | `scripts/convert_yolov8_to_safetensors.py` of stable-diffusion.cpp; used by the face and hand repair of the Retouch tool |
 | `musica/adapters/eurobeat-2b/` | `adapter_model.originale.safetensors` of `tarn59/super_eurobeats_ACE_STEP-1.5-lora` | tensor names fixed (the `base_model.model.` prefix repeated four times becomes one) and an `adapter_config.json` written like the other genre adapters (r 128, alpha 256) |
+| `musica/adapters/blues-2b-base.safetensors`, `reggae-2b-base.safetensors` | the Blues and Reggae DoRA adapters of ryanontheinside on Civitai (modelVersion 2999441 and 3024671) | rewritten as LyCORIS LoKr by [converti_dora.py](scripts/converti_dora.py), because ace-server does not read DoRA |
 | BEYOND REALITY 3.0 (Z-Image Turbo) | the published bf16 safetensors | no file: quantized to Q8_0 when the entry loads (`--type q8_0`) |
 | LUSTIFY, RealVisXL, WAI-Illustrious, RealArchvis and the other SDXL models | the published safetensors | no file: used as published (16 bit) |
 
-<!-- generated; files: 417, total 481 GB -->
+<!-- generated; files: 438, total 475 GB -->
 
 ## Chat and language models
 
@@ -44,14 +47,14 @@ bin/converti-q8.sh                                                           # t
 | --- | ---: | --- | --- | --- |
 | `embeddinggemma-2/embeddinggemma-2-Q8_0.gguf` | 0.31 | HF `unsloth/embeddinggemma-2-GGUF` | 6f1bd4ac6c5d… | `embeddinggemma-2` |
 | `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf` | 14.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | a7c5bc715f5f… | `gemma-4-26b-a4b` |
-| `gemma-4-26b-a4b-qat/mmproj-F16.gguf` | 1.19 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | d00f211a7d4f… | `gemma-4-26b-a4b` |
-| `gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf` | 0.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | 7272d97595f0… | `gemma-4-26b-a4b`, `medgemma-2-26b-a4b` |
+| `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | 1.15 | local: made with hf2jns_vision of Janas | ba9ee2638a25… | `gemma-4-26b-a4b` |
+| `gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf` | 0.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | 7272d97595f0… | `gemma-4-26b-a4b` |
 | `gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf` | 5.05 | HF `unsloth/gemma-4-E2B-it-GGUF` | 605d3c2647d7… | `gemma-4-e2b-compiti` |
+| `gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf` | 8.19 | HF `unsloth/gemma-4-E4B-it-GGUF` | f8854aa4480d… | `gemma-4-e4b` |
+| `gemma-4-e4b/mmproj-F16.gguf` | 0.99 | HF `unsloth/gemma-4-E4B-it-GGUF` | ddf46c21d707… | `gemma-4-e4b` |
 | `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `hy-mt3-30b-a3b` |
 | `inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf` | 17.63 | HF `ggml-org/Inkling-2-Mini-GGUF` | cbdf3fa9dc50… | `inkling-2-mini` |
 | `inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf` | 0.35 | HF `ggml-org/Inkling-2-Mini-GGUF` | 233287272ec5… | `inkling-2-mini` |
-| `medgemma-2-26b-a4b/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf` | 17.01 | HF `unsloth/medgemma-2-26B-A4B-it-GGUF` | 9744ed7f62c5… | `medgemma-2-26b-a4b` |
-| `medgemma-2-26b-a4b/mmproj-F16.gguf` | 1.19 | HF `unsloth/medgemma-2-26B-A4B-it-GGUF` | abd56fabc56a… | `medgemma-2-26b-a4b` |
 | `qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf` | 21.71 | HF `huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF` | 63b75afb4b68… | `qwen3.6-35b-a3b-abliterated` |
 | `qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf` | 0.90 | HF `mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-GGUF` | 284a01871fea… | `qwen3.6-35b-a3b-abliterated` |
 | `qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` |  | local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M) |  | `qwen3.6-35b-a3b-janas` |
@@ -91,7 +94,8 @@ bin/converti-q8.sh                                                           # t
 | `iris/iris-3b-turbo.safetensors` | 5.98 | HF `speridlabs/iris-3b` | 7148dbba3117… | `img-iris-3b-turbo` |
 | `lora/anima_hiroshige.safetensors` |  | Civitai modelVersion 2969752 | 75e103e03ae2… | `img-anima-turbo-12b` (Ukiyo-e) |
 | `lora/anima_pc98.safetensors` | 0.09 | HF `Melon-Bread/anima-pc98-gal-style-v0.2` | 5d37e2a32652… | `img-anima-turbo-12b` (Anime retrò PC-98) |
-| `lora/dmd2_sdxl_4step_lora_fp16.safetensors` | 0.39 | HF `tianweiy/DMD2` | b3d9173815a4… | `img-nova-comic`, `img-one-obsession`, `img-one-obsession` (Anime anni 90), `img-raehoshi`, `img-sdxl-base`, `img-sdxl-base` (Arazzo medievale) +10 |
+| `lora/anima_urasawa_manga.safetensors` |  | Civitai modelVersion 3445857 | b9b696306262… | `img-anima-turbo-12b` (Manga in bianco e nero) |
+| `lora/dmd2_sdxl_4step_lora_fp16.safetensors` | 0.39 | HF `tianweiy/DMD2` | b3d9173815a4… | `img-nova-comic`, `img-one-obsession`, `img-one-obsession` (Anime anni 90), `img-raehoshi`, `img-sdxl-base`, `img-sdxl-base` (Arazzo medievale) +15 |
 | `lora/f3_80s_fantasy_movie.safetensors` | 0.16 | Civitai modelVersion 3411299 | b3985ead999d… | `img-flux3-klein` (Film fantasy anni 80) |
 | `lora/f3_artgainz_storybook.safetensors` | 0.16 | Civitai modelVersion 3455793 | ab91a06aa8ad… | `img-flux3-klein` (Libro illustrato) |
 | `lora/f3_charcoal_sketch.safetensors` | 0.16 | Civitai modelVersion 3409279 | 32a0b09d6cdf… | `img-flux3-klein` (Carboncino) |
@@ -102,45 +106,60 @@ bin/converti-q8.sh                                                           # t
 | `lora/f3base_retro_film.safetensors` | 0.16 | Civitai modelVersion 3517358 | 0299cb75975c… | `img-flux3-klein` (Pellicola retrò) |
 | `lora/ideogram_4_turbotime_v1.safetensors` | 0.85 | HF `ostris/ideogram_4_turbotime_lora` | e44a95e54b41… | `img-ideogram-4.6` |
 | `lora/il_ep_tarot.safetensors` |  | Civitai modelVersion 1360079 | 5f835adc0e6d… | `img-wai-illustrious` (Carta dei tarocchi) |
+| `lora/klein4b_anatomy_fixer.safetensors` |  | Civitai modelVersion 2617474 | e035a00e6679… | `img-flux2-klein-4b` (Ritratto in studio) |
 | `lora/klein4b_anime_koni.safetensors` | 0.18 | HF `Sawata97/flux2_4b_koni_animestyle` | c5f8fef8610f… | `img-flux2-klein-4b` (Illustrazione anime) |
 | `lora/klein4b_ars_art_nouveau.safetensors` |  | Civitai modelVersion 2760649 | 45fff703c79f… | `img-flux2-klein-4b` (Art Nouveau) |
+| `lora/klein4b_ars_sumie.safetensors` |  | Civitai modelVersion 2727562 | 20f58cac2220… | `img-flux2-klein-4b` (Sumi-e) |
 | `lora/klein4b_ars_watercolor.safetensors` |  | Civitai modelVersion 2761149 | 59689b5e28d9… | `img-flux2-klein-4b` (Acquerello) |
 | `lora/klein4b_claymation.safetensors` |  | Civitai modelVersion 2689803 | dca2517820db… | `img-flux2-klein-4b` (Plastilina) |
 | `lora/klein4b_pixel_art.safetensors` | 0.37 | HF `adirik/pixel-art-lora-flux.2-klein-4B` | eec52255dd06… | `img-flux2-klein-4b` (Pixel art da videogioco) |
+| `lora/klein4b_realistic_skin_face.safetensors` |  | Civitai modelVersion 3108164 | 4510bb289527… | `img-flux2-klein-4b` (Ritratto in studio) |
+| `lora/klein9b_ep_aivazovsky.safetensors` |  | Civitai modelVersion 2823548 | ed222f51c75e… | `img-flux2-klein-9b` (Aivazovsky) |
+| `lora/klein9b_ep_art_deco_vf.safetensors` |  | Civitai modelVersion 3392126 | 4a24787b88c5… | `img-flux2-klein-9b` (Retrofuturo Art Déco) |
 | `lora/klein9b_ep_ghibli.safetensors` |  | Civitai modelVersion 2932509 | d91b9ab57e2a… | `img-flux2-klein-9b` (Studio Ghibli) |
-| `lora/klein9b_ep_moebius.safetensors` |  | Civitai modelVersion 3313752 | a35abf7af621… | `img-flux2-klein-9b` (Fantascienza alla Moebius) |
+| `lora/klein9b_ep_moebius.safetensors` |  | Civitai modelVersion 3313752 | a35abf7af621… | `img-flux2-klein-9b` (Moebius fantascienza) |
 | `lora/klein9b_ep_stained_glass.safetensors` |  | Civitai modelVersion 3402831 | d69c4dd21965… | `img-flux2-klein-9b` (Vetrata gotica) |
+| `lora/klein9b_painterly_fantasy.safetensors` |  | Civitai modelVersion 2922113 | f723989d6af3… | `img-flux2-klein-9b` (Illustrazione fantasy) |
 | `lora/klein9b_tintin_comic.safetensors` |  | Civitai modelVersion 2826724 | af3e9113a4b6… | `img-flux2-klein-9b` (Fumetto belga alla Tintin) |
 | `lora/klein9bbase_ep_pop_art.safetensors` |  | Civitai modelVersion 2973981 | fab97c113185… | `img-flux2-klein-9b` (Pop Art) |
-| `lora/lcm_lora_sd15.safetensors` | 0.13 | HF `latent-consistency/lcm-lora-sdv1-5` | 8f90d840e075… | `img-sd15`, `img-sd15` (Fantasy alla Frazetta), `img-sd15` (Pennellate impressioniste), `img-sd15` (Pittura accademica), `img-sd15` (Xiaorenshu) |
+| `lora/lcm_lora_sd15.safetensors` | 0.13 | HF `latent-consistency/lcm-lora-sdv1-5` | 8f90d840e075… | `img-sd15`, `img-sd15` (Frazetta), `img-sd15` (Pennellate impressioniste), `img-sd15` (Pittura accademica), `img-sd15` (Shishkin), `img-sd15` (Xiaorenshu) |
 | `lora/lenovo_ultrareal_zit.safetensors` | 0.09 | HF `Danrisi/Lenovo_UltraReal_Z_Image` | b77465f098a6… | `img-z-image-turbo` (Foto realistica) |
 | `lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | 1.96 | HF `akhaliq/minimax-h3-image-pdmd-2step` | 5feaeef13df3… | `img-minimax-h3-2passi` |
 | `lora/moss_gouache.safetensors` | 0.07 | HF `axiomofmind/Moss-image-gouache-lora` | 136736fd02a9… | `img-moss-image` (Guazzo) |
 | `lora/moss_pixelart16.safetensors` | 0.15 | HF `Angais/MOSS-Image-PixelArt-16x16` | 955900cd3774… | `img-moss-image` (Icona pixel art) |
 | `lora/moss_sft_4step_rank_64_lora.safetensors` | 0.59 | HF `lvladikov/MOSS-SFT-Distill-4step-LoRA` | 34fc05f0add5… | `img-moss-image`, `img-moss-image` (Guazzo), `img-moss-image` (Icona pixel art) |
 | `lora/sd15_ep_bouguereau.safetensors` |  | Civitai modelVersion 96372 | 979cc1e02fb5… | `img-sd15` (Pittura accademica) |
-| `lora/sd15_ep_frazetta.safetensors` |  | Civitai modelVersion 114765 | e88a7317c89b… | `img-sd15` (Fantasy alla Frazetta) |
+| `lora/sd15_ep_frazetta.safetensors` |  | Civitai modelVersion 114765 | e88a7317c89b… | `img-sd15` (Frazetta) |
 | `lora/sd15_ep_oil_brush.safetensors` |  | Civitai modelVersion 94277 | bc79e88ff5ea… | `img-sd15` (Pennellate impressioniste) |
+| `lora/sd15_ep_shishkin.safetensors` |  | Civitai modelVersion 127407 | 3b3e973e2f10… | `img-sd15` (Shishkin) |
 | `lora/sd15_ep_xiaorenshu.safetensors` |  | Civitai modelVersion 25661 | 50d66bdc578e… | `img-sd15` (Xiaorenshu) |
 | `lora/sdxl_ep_classipeint.safetensors` |  | Civitai modelVersion 356771 | 74b377ee2785… | `img-sdxl-base` (Olio classico) |
+| `lora/sdxl_ep_derain.safetensors` |  | Civitai modelVersion 153693 | aaa65d4c588e… | `img-sdxl-base` (Fauvismo) |
 | `lora/sdxl_ep_diego_rivera.safetensors` |  | Civitai modelVersion 535785 | 496c62dcc661… | `img-sdxl-base` (Muralismo messicano) |
-| `lora/sdxl_ep_giger.safetensors` |  | Civitai modelVersion 133736 | ef3fab768f22… | `img-sdxl-base` (Biomeccanico alla Giger) |
+| `lora/sdxl_ep_giger.safetensors` |  | Civitai modelVersion 133736 | ef3fab768f22… | `img-sdxl-base` (Giger) |
 | `lora/sdxl_ep_guofeng.safetensors` |  | Civitai modelVersion 130709 | 5bc9ce5e0767… | `img-sdxl-base` (Guofeng) |
 | `lora/sdxl_ep_lempicka.safetensors` |  | Civitai modelVersion 154259 | f6feedc18212… | `img-sdxl-base` (Tamara de Lempicka) |
-| `lora/sdxl_ep_moebius.safetensors` |  | Civitai modelVersion 154071 | 905f783d8ae5… | `img-sdxl-base` (Fumetto alla Moebius) |
+| `lora/sdxl_ep_malevich.safetensors` |  | Civitai modelVersion 209316 | 267e745e607d… | `img-sdxl-base` (Suprematismo) |
+| `lora/sdxl_ep_moebius.safetensors` |  | Civitai modelVersion 154071 | 905f783d8ae5… | `img-sdxl-base` (Moebius) |
+| `lora/sdxl_ep_munch.safetensors` |  | Civitai modelVersion 204378 | 45e7e6952d31… | `img-sdxl-base` (Munch) |
+| `lora/sdxl_ep_op_art.safetensors` |  | Civitai modelVersion 154128 | 58046c0e7c26… | `img-sdxl-base` (Arte ottica) |
 | `lora/sdxl_ep_picasso.safetensors` |  | Civitai modelVersion 182554 | 1bd36f18f8c2… | `img-sdxl-base` (Picasso) |
 | `lora/sdxl_ep_tapestry.safetensors` |  | Civitai modelVersion 413269 | d4d81e616b1b… | `img-sdxl-base` (Arazzo medievale) |
 | `lora/sdxl_ep_van_eyck.safetensors` |  | Civitai modelVersion 153789 | ef3335b5f40d… | `img-sdxl-base` (Pittura fiamminga) |
+| `lora/sdxl_ep_van_gogh.safetensors` |  | Civitai modelVersion 177248 | d93cee0b0e6c… | `img-sdxl-base` (Van Gogh) |
 | `lora/sdxl_ep_vermeer.safetensors` |  | Civitai modelVersion 210686 | 68895f38ca80… | `img-realvisxl-v5-lightning` (Vermeer) |
-| `lora/zit_ep_schiele.safetensors` |  | Civitai modelVersion 2540951 | 7ae460e9c7f4… | `img-z-image-turbo` (Egon Schiele) |
+| `lora/zit_ep_art_deco_ce.safetensors` |  | Civitai modelVersion 2488279 | 6276e72a5319… | `img-z-image-turbo` (Manifesto Art Déco) |
+| `lora/zit_ep_klimt.safetensors` |  | Civitai modelVersion 2518166 | ca01fd247555… | `img-z-image-turbo` (Klimt) |
+| `lora/zit_ep_schiele.safetensors` |  | Civitai modelVersion 2540951 | 7ae460e9c7f4… | `img-z-image-turbo` (Schiele) |
+| `lora/zit_retro_vintage_comics.safetensors` |  | Civitai modelVersion 2550274 | 10556fae3427… | `img-z-image-turbo` (Fumetto americano vintage) |
 | `lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors` | 6.94 | HF `vvv111/lustifySDXLNSFW_endgameDMD2` | d65072108837… | `img-lustify-endgame` |
-| `mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf` | 4.28 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 054721f478bc… | `img-flux3-klein`, `img-iris-3b-turbo`, `img-mage-flow-edit`, `img-mage-flow-turbo` |
+| `mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf` | 4.28 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 054721f478bc… | `img-flux3-klein`, `img-iris-3b-turbo`, `img-mage-flow-edit`, `img-mage-flow-turbo`, `qwen3-vl-4b` |
 | `mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf` |  | local: converted or derived |  | `img-mage-flow-edit` |
 | `mage-flow-turbo/mage_flow_edit_turbo_bf16.safetensors` | 8.23 | HF `Comfy-Org/Mage-Flow` | 29c3726ecd64… | `(source of a local conversion)` |
 | `mage-flow-turbo/mage_flow_turbo-Q8_0.gguf` |  | local: converted or derived |  | `img-mage-flow-turbo` |
 | `mage-flow-turbo/mage_flow_turbo_bf16.safetensors` | 8.23 | HF `Comfy-Org/Mage-Flow` | 6df47df3d7ef… | `(source of a local conversion)` |
 | `mage-flow-turbo/mage_flow_vae_bf16.safetensors` | 0.35 | HF `Comfy-Org/Mage-Flow` | 34e076dc1e8a… | `img-mage-flow-edit`, `img-mage-flow-turbo` |
-| `mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 256f3a43bd42… | `img-mage-flow-edit` |
+| `mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 256f3a43bd42… | `img-mage-flow-edit`, `qwen3-vl-4b` |
 | `ming-image/Ming-Image-0.2-Design-Q8_0.gguf` | 7.22 | HF `realrebelai/Ming-Image-Design-0.2_GGUFs` | 5c892e08dacd… | `img-ming-image` |
 | `ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf` | 9.69 | HF `Abiray/Ming-Image-0.2-Design-GGUF` | 021e02f2b967… | `img-ming-image` |
 | `ming-image/ming_image_vae_bf16.safetensors` | 0.25 | HF `Comfy-Org/Ming-Image` | 7f5bed402dc8… | `img-ming-image` |
@@ -201,7 +220,9 @@ bin/converti-q8.sh                                                           # t
 | `acestep/acestep-v15-xl-turbo-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 475e60e8644b… | `(ace-server)` |
 | `acestep/vae-BF16.gguf` | 0.34 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 0599862ac5d1… | `(ace-server)` |
 | `adapters/` (genre LoRA) | 10.94 | 85 HF repositories (see models.tsv) | 247 files | `(ace-server)`, `(source of a local conversion)` |
+| `adapters/blues-2b-base.safetensors` | 0.17 | local: converted from civitai:modelVersion 2999441 (DoRA) | 790991a8a0fe… | `(ace-server)` |
 | `adapters/eurobeat-xl.safetensors` | 1.28 | Civitai modelVersion 3034855 | e373f059bac5… | `(ace-server)` |
+| `adapters/reggae-2b-base.safetensors` | 0.17 | local: converted from civitai:modelVersion 3024671 (DoRA) | e73181c9c377… | `(ace-server)` |
 | `magenta-rt3/magenta-rt3-base-q8_0.gguf` | 3.59 | HF `audio-cpp/Magenta-RealTime-3-GGUF` | a2446c79d8da… | `audio-magenta-rt3` |
 | `midashenglm-gen/midashenglm-gen-q8_0.gguf` | 3.38 | HF `audio-cpp/audio.cpp-gguf` | 1b0ec63a3e1c… | `audio-midasheng` |
 | `moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf` | 4.00 | HF `audio-cpp/audio.cpp-gguf` | 99feab80176e… | `audio-moss-sfx` |
@@ -225,3 +246,11 @@ bin/converti-q8.sh                                                           # t
 | `Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf` | 0.19 | HF `audio-cpp/audio.cpp-gguf` | 9a4ca6176460… | `(voice service)` |
 | `canora-italian/` | 0.33 | HF `empiriolabsai/canora-italian` | 4 files | `(voice service)` |
 | `piper/` | 0.15 | HF `rhasspy/piper-voices` | 6 files | `(voice service)` |
+
+## Dictation (STT)
+
+| File (under `/srv/modelli/trascrizione`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| --- | ---: | --- | --- | --- |
+| `Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf` | 0.54 | audio.cpp tools/model_manager_v2.py, package cohere_transcribe_2_nano_q8_0 | c2df7d2113cb… | `(dictation service)` |
+| `Fluid-Speech-Pro-Clean-GGUF/fluid-speech-pro-clean-q8_0.gguf` | 0.92 | audio.cpp tools/model_manager_v2.py, package fluid_speech_pro_clean_q8_0 | 0c9a3b641651… | `(dictation service)` |
+| `Fluid-Speech-Pro-GGUF/fluid-speech-pro-q8_0.gguf` | 0.92 | audio.cpp tools/model_manager_v2.py, package fluid_speech_pro_q8_0 | 2e60fe75f946… | `(dictation service)` |

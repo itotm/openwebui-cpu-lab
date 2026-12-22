@@ -3,10 +3,10 @@ immagini_conn.py (Open WebUI menus) and to write names and aliases in the llama-
 CHAT: id -> (name, description, reads images, alias or None). IMMAGINI and ALTRE: id -> (name, description, alias or None).
 VARIANTI: optional Open WebUI cards based on a chat entry with fixed parameters (none). LIVELLI and RAGIONAMENTO: levels of the
 reasoning selector and the default level of each entry that offers it. STILI (with the styles of stili_epoche.py,
-stili_aggiunti.py and stili_flux3.py), SINONIMI_STILI, FAMIGLIE_STILI, LORA_VOCI, PROMPT_VOCI, DIMENSIONI_FISSE: image
+stili_aggiunti.py, stili_flux3.py and stili_raccolta.py, and the choices of stili_scelte.py), SINONIMI_STILI, FAMIGLIE_STILI, LORA_VOCI, PROMPT_VOCI, DIMENSIONI_FISSE: image
 styles (LoRA or a prompt description, named in Italian), the other names a style can be asked by, the models each
-style applies to, the LoRA and prompt words of the entries, the models with a fixed size. GRUPPI: the 16 groups of the
-image menu plus the 12 submenus of 🎨 Stili FLUX.3. TIPI, GENERI, SCELTE_GENERI: the model for each kind of image and
+style applies to, the LoRA and prompt words of the entries, the models with a fixed size. SIMBOLI: one symbol per base model, shown in
+the names of its styles with 🧬 (LoRA) or 💬 (prompt only). GRUPPI: the 17 groups of the image menu. TIPI, GENERI, SCELTE_GENERI: the model for each kind of image and
 the entries offered for a generic word ("manga", "fumetto"). ESEMPI: example sentence of each menu entry.
 STILI_MUSICA: the LoRA styles of the Music tool. The valves of the image tools are built here (valvole_immagini).
 Speeds and times come from config/tempi.json (measured on this server); a value not measured yet is an estimate
@@ -29,13 +29,11 @@ def v(voce, stima):
 
 CHAT = {
     "gemma-4-26b-a4b": ("💎 Gemma 4 26B-A4B",
-        f"The default: general purpose, writing, analysis, everyday questions. Reads images (photos, screenshots, scanned pages). Thinks before answering (Reasoning selector). ~{v('gemma-4-26b-a4b', '21')} tokens/s, 32k context.", True, None),
-    "qwen4-35b-a3b": ("🐉 Qwen4 35B-A3B",
+        f"The default: general purpose, writing, analysis, everyday questions. Reads images (photos, screenshots, scanned pages). Janas engine; thinks before answering (Reasoning selector). ~{v('gemma-4-26b-a4b', '21')} tokens/s, 32k context.", True, None),
+    "qwen4-35b-a3b": ("🐲 Qwen4 35B-A3B",
         f"Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering (Reasoning selector). Text only. ~{v('qwen4-35b-a3b', '?')} tokens/s, 32k context.", False, None),
-    "qwen3.6-35b-a3b-janas": ("🐲 Qwen3.6 35B-A3B",
+    "qwen3.6-35b-a3b-janas": ("🐉 Qwen3.6 35B-A3B",
         f"The most thorough: code, analysis, tools, long texts. Janas engine with a fix for words in the wrong language; thinks before answering (Reasoning selector, starts at High). Text only: for images use 💎 Gemma 4. ~{v('qwen3.6-35b-a3b-janas', '?')} tokens/s, 32k context.", False, None),
-    "medgemma-2-26b-a4b": ("🩺 MedGemma 2 26B-A4B",
-        f"Google's medical Gemma 4: health questions, medicines, test results and medical images (X-rays, skin, pathology slides). Not a doctor: not for clinical decisions. Thinks before answering (Reasoning selector). ~{v('medgemma-2-26b-a4b', '15')} tokens/s, 32k context.", True, None),
     "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored",
         f"No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Thinks, reads images. ~{v('qwen3.6-35b-a3b-abliterated', '18')} tokens/s, 32k context.", True, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B documents 128k",
@@ -60,10 +58,9 @@ LIVELLI = {
     "medium": ("Medium", {"thinking_budget_tokens": 2048}),
     "high": ("High", {"thinking_budget_tokens": 4096}),
 }
-# voce -> livello predefinito: Medium per Gemma 4, MedGemma 2 e Qwen4; High per le voci Qwen3.6.
+# voce -> livello predefinito: Medium per Gemma 4 e Qwen4; High per le voci Qwen3.6.
 RAGIONAMENTO = {
     "gemma-4-26b-a4b": "medium",
-    "medgemma-2-26b-a4b": "medium",
     "qwen4-35b-a3b": "medium",
     "qwen3.6-35b-a3b-janas": "high",
     "qwen3.6-35b-a3b-documenti": "high",
@@ -146,6 +143,9 @@ STILI = [
 import stili_epoche as _ep   # noqa: E402
 STILI += [t[:8] for t in _ep.STILI]
 import stili_aggiunti as _n   # noqa: E402
+import stili_scelte as _o   # noqa: E402
+for _k in _o.ALLA_LORA:
+    del _n.SPOSTATI[_k]
 STILI += [t[:8] for t in _n.STILI]
 STILI = [(_n.SPOSTATI[x[2]][0], x[1], x[2], _n.SPOSTATI[x[2]][1], x[4], *_n.SPOSTATI[x[2]][2:]) if x[2] in _n.SPOSTATI else x
          for x in STILI]
@@ -153,6 +153,9 @@ import stili_flux3 as _f3   # noqa: E402
 STILI = [("img-flux3-klein", x[1], x[2], "35s", _f3.SPOSTATI[x[2]][0], "", x[6], _f3.SPOSTATI[x[2]][1])
          if x[2] in _f3.SPOSTATI else x for x in STILI]
 STILI += [t[:8] for t in _f3.STILI]
+STILI += [t[:8] for t in _o.STILI]
+import stili_raccolta as _q   # noqa: E402
+STILI = [x for x in STILI if x[2] not in _q.TOLTI] + [t[:8] for t in _q.STILI]
 STILI = [(*x[:6], _f3.DESCRITTI[x[2]], x[7]) if x[0] == "img-flux3-klein" and not x[5] and x[2] in _f3.DESCRITTI else x
          for x in STILI]
 
@@ -189,6 +192,12 @@ SINONIMI_STILI = {
 SINONIMI_STILI.update({t[2]: ", ".join(t[8]) for t in _ep.STILI})
 SINONIMI_STILI.update({t[2]: ", ".join(t[8]) for t in _n.STILI})
 SINONIMI_STILI.update({t[2]: ", ".join(t[8]) for t in _f3.STILI})
+SINONIMI_STILI.update({t[2]: ", ".join(t[8]) for t in _o.STILI})
+for _k, _a in _q.TOLTI.items():
+    _s = SINONIMI_STILI.pop(_k, "")
+    if _a:
+        SINONIMI_STILI[_a] = ", ".join(x for x in (SINONIMI_STILI[_a], _k, _s) if x)
+SINONIMI_STILI.update({t[2]: ", ".join(t[8]) for t in _q.STILI})
 _nomi_stili = {x[2].lower(): x[2] for x in STILI}
 _visti = {}
 for _k in list(SINONIMI_STILI):
@@ -244,26 +253,59 @@ DIMENSIONI_FISSE += ", SDXL 1.0 base=768x768, DreamShaper XL=768x768, SD 1.5=512
 # ---- menu delle immagini di Open WebUI ----
 # Gruppi per uso («cosa vuoi fare»), doppioni ammessi (ogni modello e ogni stile compare almeno una volta), il
 # consigliato del gruppo segnato «!» va per primo con ✅, gli altri dal più rapido al più lento.
-# Nomi del menu: «icona Nome ✅ - uso · tempo», stili «🖌 Stile ✅ · tempo»:
-# il tempo in fondo lo mostra in grigio owui/loader.js. Il menu raggruppa i modelli per connessione: immagini_conn.py fa
+# Nomi del menu: «icona Nome ✅ - uso · tempo», stili «Stile ✅ · <simbolo del modello><🧬 LoRA | 💬 solo istruzioni> · tempo»:
+# il tempo in fondo lo mostra in grigio loader.js. Il menu raggruppa i modelli per connessione: connessioni.py fa
 # una connessione per gruppo verso lo stesso llama-swap.
-# Gli alias di prima («icona nome · uso · tempo») restano tutti in llama-swap, così le chat salvate funzionano ancora.
-PREDEFINITA = "img-flux2-klein-9b"
+PREDEFINITA = "img-flux3-klein"
+
+
+SIMBOLI = {
+    "img-flux2-klein-4b": "🐇", "img-flux2-klein-9b": "🎨", "img-flux3-klein": "🌈", "img-mage-flow-turbo": "🔮",
+    "img-realvisxl-v5-lightning": "📸", "img-z-image-turbo": "📷", "img-beyond-reality": "🌅",
+    "img-minimax-h3-image": "🧷", "img-minimax-h3-2passi": "🧩", "img-qwen-image-2.1-turbo": "🏆",
+    "img-anima-turbo": "🌸", "img-anima-turbo-12b": "🌷", "img-wai-illustrious": "🍡", "img-raehoshi": "🌠",
+    "img-one-obsession": "📼", "img-iris-3b-turbo": "🪻", "img-ernie-image-turbo": "📰", "img-lustify-endgame": "🔞",
+    "img-z-image-turbo-nsfw": "🔓", "img-moss-image": "🌿", "img-ming-image": "🪧", "img-ideogram-4.6": "🔤",
+    "img-sdxl-base": "🧱", "img-dreamshaper-xl": "💭", "img-sd15": "🦕", "img-nova-comic": "💥", "img-realarchvis": "🏢",
+    "img-one-obsession-anima": "🍥", "img-qwen-image-2.1-texfix": "🥇", "img-zenith": "👤", "img-mage-flow-edit": "🪄",
+}
+SEGNO_LORA, SEGNO_PROMPT = "🧬", "💬"
+assert len(set(SIMBOLI.values())) == len(SIMBOLI), "simbolo doppio"
+assert not ({SEGNO_LORA, SEGNO_PROMPT} & set(SIMBOLI.values()))
+# i 10 stili FLUX.3 grafici che stavano solo nella categoria «🎨 Stili FLUX.3»
+SOLO_FLUX3_GRAFICA = ["Aerografo anni 80", "Carta da parati Arts and Crafts", "Copertina jazz anni 50", "Etichetta vintage",
+                      "Fanzine punk", "Insegna dipinta a mano", "Locandina dipinta", "Logo piatto", "Poster di viaggio retrò",
+                      "Poster svizzero"]
+
+
+MATERIALI = ['Plastilina FLUX.3', 'Giocattolo di latta', 'Diorama in miniatura', 'Carta ritagliata a strati', 'Silhouette di carta',
+ 'Origami', 'Quilling', 'Feltro ad ago', 'Lavoro a maglia', 'Punto croce', 'Patchwork', 'Statua di marmo', 'Bronzo',
+ 'Porcellana bianca e blu', 'Maiolica', 'Terracotta robbiana', 'Tarsia lignea', 'Pietre dure', 'Vetro di Murano',
+ 'Legno intagliato', 'Insegna al neon', 'Scultura di ghiaccio', 'Smalto di Limoges', 'Carta ritagliata cinese', 'Kantha',
+ 'Rangoli', 'Mandala di sabbia', 'Ceramica di Iznik', 'Tappeto persiano', 'Bronzi del Benin', 'Maschera africana',
+ 'Intaglio maori', 'Tessitura navajo', 'Filo huichol', 'Carretto siciliano', 'Presepe napoletano', 'Cartapesta di carnevale',
+ 'Merletto', 'Vetrata Tiffany', 'Pop-up', 'Pupazzi di stoffa', 'Cammeo', 'Filigrana', 'Uovo imperiale', 'Giada scolpita',
+ 'Scrimshaw', 'Pirografia', 'Scultura di filo metallico', 'Filo teso', 'Patch ricamata', 'Cartone riciclato', 'Meccano',
+ 'Palloncini', 'Cibo scolpito', 'Pasta di zucchero', 'Topiaria', 'Castello di sabbia', 'Casa delle bambole',
+ 'Fiori pressati', 'Monili nordici', 'Carta marmorizzata']
 
 
 def _di(gruppo, primo=None):
     """Gli stili delle epoche di un gruppo (owui/stili_epoche.py), il consigliato per primo con «!»."""
-    nomi = [n for n, g in {**_ep.GRUPPI_STILI, **_n.GRUPPI_STILI, **_f3.GRUPPI_STILI}.items() if gruppo in g]
+    nomi = [n for n, g in {**_ep.GRUPPI_STILI, **_n.GRUPPI_STILI, **_f3.GRUPPI_STILI, **_o.GRUPPI_STILI, **_q.GRUPPI_STILI}.items()
+            if gruppo in g and n not in _q.TOLTI
+            and not (gruppo == "immagini-insoliti" and n in MATERIALI)]
     return ([primo + "!"] if primo else []) + [n for n in nomi if n != primo]
 
 
 GRUPPI = [
-    ("immagini-generali", "⭐ Consigliati", ["img-flux2-klein-9b!", "img-qwen-image-2.1-turbo", "img-qwen-image-2.1-texfix",
-        "img-flux2-klein-4b", "img-flux3-klein", "img-mage-flow-turbo", "img-z-image-turbo", "img-iris-3b-turbo"]),
-    ("immagini-base", "🧱 Modelli di base", ["img-sd15", "img-mage-flow-turbo", "img-sdxl-base", "img-dreamshaper-xl",
-        "img-flux2-klein-4b", "img-flux2-klein-9b", "img-flux3-klein", "img-iris-3b-turbo", "img-moss-image",
+    ("immagini-generali", "⭐ Consigliati", ["img-flux3-klein!", "img-flux2-klein-9b", "img-qwen-image-2.1-turbo", "img-qwen-image-2.1-texfix",
+        "img-flux2-klein-4b", "img-mage-flow-turbo", "img-z-image-turbo", "img-iris-3b-turbo"]),
+    ("immagini-base", "🧱 Modelli base", ["img-sd15", "img-mage-flow-turbo", "img-sdxl-base", "img-dreamshaper-xl",
+        "img-flux2-klein-4b", "img-flux2-klein-9b", "img-flux3-klein!", "img-iris-3b-turbo", "img-moss-image",
         "img-ernie-image-turbo", "img-z-image-turbo", "img-qwen-image-2.1-turbo"]),
-] + _f3.SOTTOGRUPPI + [   # categoria «🎨 Stili FLUX.3» dopo i modelli di base, sottomenu nel loader
+] + [
+        # altri gruppi; i 10 stili grafici che erano solo lì passano a «🔤 Scritte, poster, loghi»
     ("immagini-foto", "📷 Foto", ["img-z-image-turbo!", "img-beyond-reality", "img-zenith", "img-realvisxl-v5-lightning",
         "img-realarchvis", "Ritratto in studio", "Foto realistica", "Foto su pellicola 35mm",
         "Scena da film", "Film Technicolor", "img-iris-3b-turbo"] + _di("immagini-foto")),
@@ -273,7 +315,8 @@ GRUPPI = [
     ("immagini-rinascimento", "🖼 Dal Rinascimento al Romanticismo", _di("immagini-rinascimento")),
     ("immagini-moderno", "🌻 Arte moderna", _di("immagini-moderno") + ["Art Nouveau", "Manifesto sovietico"]),
     ("immagini-mondo", "🌏 Asia e arte del mondo", ["Inchiostro cinese", "Sumi-e", "Ukiyo-e"] + _di("immagini-mondo")),
-    ("immagini-insoliti", "🧪 Stili insoliti", ["Plastilina!", "Art Nouveau", "Manifesto sovietico", "Stampa risograph",
+    ("immagini-materiali", "🧵 Materiali e artigianato", ["Plastilina!"] + MATERIALI),
+    ("immagini-insoliti", "🧪 Stili insoliti", ["Art Nouveau", "Manifesto sovietico", "Stampa risograph",
         "Ukiyo-e"] + _di("immagini-insoliti")),
     ("immagini-anime", "🌸 Anime e manga", ["img-anima-turbo!", "img-anima-turbo-12b", "img-wai-illustrious",
         "img-raehoshi", "img-one-obsession", "img-one-obsession-anima",
@@ -282,7 +325,7 @@ GRUPPI = [
         "Fumetto francese", "Fumetto alla Manara", "Fumetto alla Pratt", "img-nova-comic", "img-ernie-image-turbo"] + _di("immagini-fumetti")),
     ("immagini-cartoni", "🧸 Cartoni e 3D", ["Animazione 3D!", "Cartone animato classico", "Plastilina", "Studio Ghibli"] + _di("immagini-cartoni")),
     ("immagini-scritte", "🔤 Scritte, poster, loghi", ["img-moss-image!", "img-mage-flow-turbo", "img-ideogram-4.6",
-        "img-ming-image", "img-ernie-image-turbo", "img-flux3-klein", "img-qwen-image-2.1-turbo"]),
+        "img-ming-image", "img-ernie-image-turbo", "img-flux3-klein", "img-qwen-image-2.1-turbo"] + list(dict.fromkeys(SOLO_FLUX3_GRAFICA + _di("immagini-scritte")))),
     ("immagini-pixel", "🕹 Pixel art e icone", ["Pixel art!"] + _di("immagini-pixel")),
     ("immagini-modifiche", "✏️ Modifiche e riferimenti", ["img-flux2-klein-4b!", "img-minimax-h3-2passi", "img-minimax-h3-image"]),
     ("immagini-esplicite", "🔓 Sbloccati", ["img-z-image-turbo-nsfw!", "img-lustify-endgame"]),
@@ -345,8 +388,10 @@ ESEMPI = {
         "a still life of lemons in a ceramic bowl on a wooden table, morning light"),
     "img-minimax-h3-image": ("es.: immagini e modifiche con fino a 16 riferimenti",
         "a still life of lemons in a ceramic bowl on a wooden table, morning light"),
-    "img-z-image-turbo-nsfw": ("es.: immagini senza censura che seguono la descrizione", ""),
-    "img-lustify-endgame": ("es.: foto senza censura, rapide e quadrate", ""),
+    "img-z-image-turbo-nsfw": ("es.: immagini senza censura che seguono la descrizione",
+        "photo of a smiling woman in her fifties wearing a blue raincoat and a wool scarf, holding an umbrella in a rainy Madrid street, natural light"),
+    "img-lustify-endgame": ("es.: foto senza censura, rapide",
+        "photo of a smiling woman in her fifties wearing a blue raincoat and a wool scarf, holding an umbrella in a rainy Madrid street, natural light"),
     "Pittura a olio": ("es.: quadro a olio con pennellate visibili", "a harbor with fishing boats at sunset"),
     "Dipinto fantasy epico": ("es.: pittura fantasy epica, alla Greg Rutkowski", "a knight facing a dragon on a mountain"),
     "Manga in bianco e nero": ("es.: tavola manga in bianco e nero con retini", "a detective in a trench coat on a rainy street at night"),
@@ -355,7 +400,7 @@ ESEMPI = {
     "Illustrazione fantasy": ("es.: concept art fantasy dipinta", "a floating castle above the clouds"),
     "Fumetto belga alla Tintin": ("es.: fumetto a linea chiara, come Tintin", "a young reporter and his dog in front of an old car in a European town"),
     "Fumetto francese": ("es.: fumetto franco-belga, alla Giubbe Blu", "two cavalry soldiers riding through a desert canyon"),
-    "Foto realistica": ("es.: foto di tutti i giorni, come col telefono", "a family having breakfast in a kitchen, morning light"),
+    "Foto realistica": ("es.: foto di tutti i giorni, come col telefono", "an elderly couple with a small dog sitting on a park bench, green trees behind, soft bright overcast daylight, everything in sharp focus"),
     "Film Technicolor": ("es.: fotogramma di un film a colori degli anni '50", "a woman in a red dress at a train station"),
     "Foto su pellicola 35mm": ("es.: paesaggio su pellicola, con la grana", "a mountain lake with pine trees"),
     "Scena da film": ("es.: fotogramma cinematografico", "a man in a coat walking in a neon-lit city at night"),
@@ -377,6 +422,10 @@ ESEMPI = {
 ESEMPI.update(_ep.ESEMPI)
 ESEMPI.update(_n.ESEMPI)
 ESEMPI.update(_f3.ESEMPI)
+ESEMPI.update(_o.ESEMPI)
+ESEMPI.update(_q.ESEMPI)
+for _k in _q.TOLTI:
+    ESEMPI.pop(_k, None)
 
 GENERI = {
     "manga": "manga", "anime": "manga",
@@ -406,6 +455,85 @@ SOLO_CON_STILE = ["foto", "fotografia", "photo", "fotorealistico", "realistico",
 GENERI_TIPI = {"anime": "manga", "manga": "manga", "comics": "fumetto", "francobelgian": "fumetto", "bd": "fumetto",
                "bandedessinee": "fumetto", "europeancomics": "fumetto", "frenchcomics": "fumetto", "cartoon": "cartone",
                "photo": "foto"}
+
+_r = lambda x: _o.RINOMINATI.get(x.rstrip("!"), x.rstrip("!")) + ("!" if x.endswith("!") else "")   # noqa: E731
+STILI = [(*x[:2], _r(x[2]), *x[3:]) for x in STILI]
+GRUPPI = [(g, n, [_r(x) for x in voci]) for g, n, voci in GRUPPI]
+RITOCCHI = {'Mosaico romano': [('+', 'immagini-materiali')],
+ 'Mosaico bizantino': [('+', 'immagini-materiali')],
+ 'Arazzo medievale': [('+', 'immagini-materiali')],
+ 'Ricamo di Bayeux': [('+', 'immagini-materiali')],
+ 'Vetrata gotica': [('+', 'immagini-materiali')],
+ 'Vetrata gotica FLUX.3': [('+', 'immagini-materiali')],
+ 'Vaso greco a figure nere': [('+', 'immagini-materiali')],
+ 'Vaso greco a figure rosse': [('+', 'immagini-materiali')],
+ 'Mattoni smaltati babilonesi': [('+', 'immagini-materiali')],
+ 'Bronzetto nuragico': [('+', 'immagini-materiali')],
+ 'Oro degli Sciti': [('+', 'immagini-materiali')],
+ 'Ceramica Maya': [('+', 'immagini-materiali')],
+ 'Intaglio vichingo': [('+', 'immagini-materiali')],
+ 'Rilievo assiro': [('+', 'immagini-materiali')],
+ 'Azulejos': [('+', 'immagini-materiali')],
+ 'Batik': [('+', 'immagini-materiali')],
+ 'Tessuto wax africano': [('+', 'immagini-materiali')],
+ 'Mola panamense': [('+', 'immagini-materiali')],
+ 'Lacca di Palech': [('+', 'immagini-materiali')],
+ 'Lacca vietnamita': [('+', 'immagini-materiali')],
+ 'Kalamkari': [('+', 'immagini-materiali')],
+ 'Ceramica Mimbres': [('+', 'immagini-materiali')],
+ 'Rosemaling': [('+', 'immagini-materiali')],
+ 'Arte popolare messicana': [('+', 'immagini-materiali')],
+ 'Mattoncini': [('+', 'immagini-materiali')],
+ 'Giocattolo in vinile': [('+', 'immagini-materiali')],
+ 'Pupazzi cechi': [('+', 'immagini-materiali')],
+ 'Giger': [('+', 'immagini-insoliti')],
+ 'Beksiński': [('+', 'immagini-insoliti')],
+ 'Retrofuturo Art Déco': [('+', 'immagini-insoliti')],
+ 'Spazi liminali': [('+', 'immagini-foto')],
+ 'Wuxia': [('+', 'immagini-foto')],
+ 'Acquaforte': [('+', 'immagini-arte')],
+ 'Anton Pieck': [('+', 'immagini-arte')],
+ 'Stampa risograph': [('+', 'immagini-arte')],
+ 'Fantascienza retrò': [('+', 'immagini-arte')],
+ 'Fiaba gotica': [('+', 'immagini-arte')],
+ 'Aerografo anni 80': [('+', 'immagini-arte')],
+ 'Pochoir di moda': [('+', 'immagini-moderno')],
+ 'Carta da parati Arts and Crafts': [('+', 'immagini-moderno')],
+ 'Manifesto Art Déco': [('+', 'immagini-scritte')],
+ 'Carta dei tarocchi': [('+', 'immagini-scritte')],
+ 'Graffiti': [('+', 'immagini-scritte')],
+ 'Ghibli cupo': [('+', 'immagini-cartoni')],
+ 'Chibi': [('+', 'immagini-cartoni')],
+ 'Icona 3D': [('+', 'immagini-cartoni')],
+ 'Pixel art in scena 3D': [('+', 'immagini-cartoni')],
+ 'Cel shading': [('+', 'immagini-pixel')],
+ 'Manifesto sovietico': [('+', 'immagini-scritte'), ('-', 'immagini-insoliti')],
+ 'Art Nouveau': [('+', 'immagini-scritte'), ('-', 'immagini-insoliti')],
+ 'Art Nouveau FLUX.3': [('+', 'immagini-scritte'), ('-', 'immagini-insoliti')],
+ 'Ukiyo-e': [('+', 'immagini-arte'), ('-', 'immagini-insoliti')],
+ 'Ukiyo-e FLUX.3': [('+', 'immagini-arte'), ('-', 'immagini-insoliti')],
+ 'Disegno tecnico': [('+', 'immagini-arte'), ('-', 'immagini-insoliti')],
+ 'Mappa antica': [('+', 'immagini-arte'), ('-', 'immagini-insoliti')],
+ 'Geometria islamica': [('+', 'immagini-materiali')],
+ 'Giocattolo di latta': [('+', 'immagini-cartoni')],
+ 'Libri cecoslovacchi per bambini': [('+', 'immagini-cartoni')],
+ 'Colonie spaziali NASA': [('+', 'immagini-insoliti')],
+ 'Animazione nella nebbia': [('+', 'immagini-insoliti')],
+ 'Anaglifo 3D': [('+', 'immagini-insoliti')],
+ 'Microscopio elettronico': [('+', 'immagini-insoliti')]}
+for _x, _l in RITOCCHI.items():
+    for _s, _g in _l:
+        _v = next(v for g, _, v in GRUPPI if g == _g)
+        assert (_x in _v) == (_s == "-"), (_x, _g)
+        _v.append(_x) if _s == "+" else _v.remove(_x)
+ESEMPI = {_r(k): x for k, x in ESEMPI.items()}
+SCELTE_GENERI = {g: [_r(x) for x in voci] for g, voci in SCELTE_GENERI.items()}
+TIPI = {t: _r(x) for t, x in TIPI.items()}
+for _a, _b in _o.RINOMINATI.items():
+    DIMENSIONI_FISSE = DIMENSIONI_FISSE.replace(f", {_a}=", f", {_b}=")
+_nuovi = {x.lower() for x in _o.PRIMA}
+SINONIMI_STILI = {_r(k): ", ".join(([k] if k in _o.RINOMINATI else []) + [x for x in s.split(", ") if x and x.lower() not in _nuovi and x != k])
+                  for k, s in SINONIMI_STILI.items()}
 
 
 def scelte_generi(voce_presente, lora_presenti=None):
@@ -464,16 +592,23 @@ USO_IT = {
 }
 
 
-def menu_alias(chiave, consigliato=False, italiano=True):
-    """Nome nel menu D2 di una voce di immagini o di uno stile (nome corto)."""
+def menu_alias(chiave, consigliato=False, italiano=True, vecchio=False):
+    """Nome nel menu D2 di una voce di immagini o di uno stile (nome corto): voci col simbolo del modello
+    (SIMBOLI), stili «Nome · <simbolo del modello><🧬|💬> · tempo»; vecchio=True = la forma
+    «🖌 Nome · tempo», alias per le chat salvate."""
     segno = " ✅" if consigliato else ""
     if chiave in IMMAGINI:
         icona, corto, uso, t = _parti(IMMAGINI[chiave][2])
+        if not vecchio:
+            icona = SIMBOLI.get(chiave, icona)
         if italiano:
             uso = USO_IT.get(chiave, uso)
         return f"{icona} {corto}{segno}" + (f" - {uso}" if uso else "") + f" · {t}"
-    b, _, corto, tempo, *_ = _stile(chiave)
-    return f"🖌 {corto}{segno} · {v(f'{b}·{corto}', tempo)}"
+    b, _, corto, tempo, _, file, *_ = _stile(chiave)
+    t = v(f'{b}·{corto}', tempo)
+    if vecchio:
+        return f"🖌 {corto}{segno} · {t}"
+    return f"{corto}{segno} · {SIMBOLI.get(b, '🖌')}{SEGNO_LORA if file else SEGNO_PROMPT} · {t}"
 
 
 def _consigliati():
@@ -505,7 +640,25 @@ def alias_voce(voce):
         alias.append(menu_alias(x[2]))
         if x[2] in cons:
             alias.append(menu_alias(x[2], True))
-    return alias
+    for k in ([voce] if voce not in NEL_MENU_NO else []) + [x[2] for x in stili]:
+        for c in (False, True):
+            a = menu_alias(k, c, vecchio=True)
+            if a not in alias:
+                alias.append(a)
+    for x in stili:
+        prima = _o.PRIMA.get(x[2])
+        if prima:
+            alias += [a.replace(x[2], prima, 1) for a in (alias_stile(*x[:5]), *(menu_alias(x[2], c, vecchio=w)
+                      for c in (False, True) for w in (False, True)))]
+    for x in stili:
+        prima = _o.PRIMA.get(x[2], x[2])
+        if prima in _o.ALLA_LORA:
+            b = "img-flux3-klein"
+            t = v(f"{b}·{x[2]}", "40s")
+            for nome in dict.fromkeys((x[2], prima)):
+                alias += [f"{x[1]} {nome} · {x[4]} · {t}"] + [f"{p}{nome}{c} · {m}{t}" for c in ("", " ✅")
+                          for p, m in (("", f"{SIMBOLI[b]}{SEGNO_PROMPT} · "), ("🖌 ", ""))]
+    return list(dict.fromkeys(alias))
 
 
 def _secondi(alias):
@@ -515,8 +668,20 @@ def _secondi(alias):
     return int(m.group(3)) if m.group(3) else int(m.group(1)) * 60 + int(m.group(2) or 0)
 
 
+def _alfabetico(alias):
+    """Chiave alfabetica di un nome del menu: il nome prima di « · », senza accenti né maiuscole («Shōjo» = «shojo»)."""
+    import unicodedata
+    nome = alias.split(" · ")[0]
+    return "".join(c for c in unicodedata.normalize("NFKD", nome) if not unicodedata.combining(c)).casefold()
+
+
+def _e_modello(alias):
+    """Vero per i nomi del menu dei modelli («🌈 FLUX.3 klein - …»), falso per gli stili («Van Gogh · 🌈💬 · 1m30»)."""
+    return any(alias == menu_alias(k) or alias == menu_alias(k, True) for k in IMMAGINI)
+
+
 def gruppi_immagini(voce_presente, lora_presenti=None):
-    """[(id, nome, [nomi del menu, ...]), ...] per immagini_conn.py: solo voci in config e stili con i file LoRA;
+    """[(id, nome, [nomi del menu, ...]), ...] per connessioni.py: solo voci in config e stili con i file LoRA;
     il consigliato per primo, gli altri dal più rapido al più lento."""
     def presente(x):
         if x in IMMAGINI:
@@ -534,7 +699,9 @@ def gruppi_immagini(voce_presente, lora_presenti=None):
             visti.add(x)
             if presente(x):
                 (primo if cons else altri).append(menu_alias(x, cons))
-        alias = primo + sorted(altri, key=_secondi)
+        modelli = [a for a in altri if _e_modello(a)]
+        stili = [a for a in altri if not _e_modello(a)]
+        alias = primo + sorted(modelli, key=_secondi) + sorted(stili, key=_alfabetico)
         if alias:
             uscita.append((gid, nome, alias))
     dimenticati = [k for k in IMMAGINI if k not in visti and k not in NEL_MENU_NO] + \
@@ -553,6 +720,11 @@ def valvole_immagini(presenti=None):
         lora.append(f"{c}={file}")   # anche vuota: lo stile col solo prompt non prende le LoRA di un altro
         if parole:
             prompt.append(f"{c}={parole}")
+        prima = _o.PRIMA.get(c)
+        if prima and c.lower() not in prima.lower():
+            lora.append(f"{prima}={file}")
+            if parole:
+                prompt.append(f"{prima}={parole}")
     lora.sort(key=lambda x: -len(x.split("=", 1)[0]))
     prompt.sort(key=lambda x: -len(x.split("=", 1)[0]))
     for voce, file in LORA_VOCI.items():
@@ -642,6 +814,10 @@ STILI_MUSICA = [
     ("Minimal techno", "genere, XL", {"xl": ("minimal-techno-xl", 0.85)}, ""),
     ("Naija", "afrobeat anni 70, 2B base", {"2b-base": ("naija-2b", 1)}, "afroNaijaOldaStyle,"),
     ("Capodanno cinese", "voce folk cinese, 2B", {"2b": ("capodanno-cinese-2b", 1)}, ""),
+    ("Blues", "genere, 2B base", {"2b-base": ("blues-2b-base.safetensors", 1.1)}, "blues"),
+    ("Reggae", "genere, 2B base", {"2b-base": ("reggae-2b-base.safetensors", 1.0)}, "reggae"),
+    ("Country", "genere, senza LoRA", {}, "Traditional Nashville country song, 1970s honky-tonk style, banjo picking, crying pedal "
+     "steel guitar, fiddle fills, acoustic guitar boom-chicka strumming, upright bass, brushed train-beat drums, Southern twang, storytelling"),
 ]
 
 
@@ -649,7 +825,7 @@ def _stili_musica_presenti(presenti=None):
     uscita = []
     for nome, uso, versioni, parole in STILI_MUSICA:
         tenute = {f: x for f, x in versioni.items() if presenti is None or x[0] in presenti}
-        if tenute:
+        if tenute or not versioni:   # uno stile senza LoRA (Country) c'è sempre
             uscita.append((nome, uso, tenute, parole))
     return uscita
 
@@ -666,6 +842,8 @@ def opzioni_stile_musica(presenti=None):
 
 
 ALTRE = {
+    "gemma-4-e4b": ("💧 Gemma 4 E4B", "Small helper of the image tools and Auto tools (Google, 4B effective, reads images): picks the menu entries to offer, switches tools on, checks the text written in images.", None),
+    "qwen3-vl-4b": ("👁 Qwen3-VL 4B", "Small helper of the image tools (Qwen3-VL 4B Instruct, the same file as the FLUX.3 text encoder, plus its projector): finds the parts to label in Lettering.", None),
     "gemma-4-e2b-compiti": ("💧 Gemma 4 E2B · tasks", "Writes chat titles, tags, follow-ups and search queries for Open WebUI, in Italian, without thinking (not a chat model)", None),
     "embeddinggemma-2": ("🧮 EmbeddingGemma 2", "Embeddings for Open WebUI's Knowledge and document search (llama.cpp, not a chat model)", None),
     "img-ritocco": ("🩹 Fix faces and hands (YOLOv8 + RealVisXL)", "Repairs faces and hands in photos with an SDXL inpaint of each detected area; called by fix_faces of the Retouch tool", None),

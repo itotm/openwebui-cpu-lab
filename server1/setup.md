@@ -119,19 +119,19 @@ sudo install -d /etc/llama-swap /etc/llama
 sudo cp config/llama-swap/config.yaml /etc/llama-swap/config.yaml
 echo "LLAMA_API_KEY=$(openssl rand -hex 32)" | sudo tee /etc/llama/llama-swap.env > /dev/null
 sudo chmod 600 /etc/llama/llama-swap.env
-sudo cp config/systemd/*.service /etc/systemd/system/
+sudo cp config/systemd/{llama-swap,ace-server,voci,trascrizione}.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now llama-swap ace-server voci trascrizione
 curl -s -H "Authorization: Bearer <llama-swap key>" http://localhost:8080/v1/models | head
 ```
 
-The first start loads only the small helper `gemma-4-e4b`; the chat models load at the first message. ace-server reads its
+The first start loads four models (Gemma 4 26B, E4B and E2B, Qwen3-VL 4B); the others load at the first request. ace-server reads its
 adapters when it starts: restart it after adding one.
 
 ## 6. Open WebUI stack
 
 ```sh
-sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-webui/esempi /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
+sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-webui/esempi /srv/open-webui/stato /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
 cp config/open-webui/compose.yaml /srv/open-webui/stack/
 cp config/open-webui/custom.css config/open-webui/loader.js /srv/open-webui/
 cp config/open-webui/searxng/settings.yml /srv/searxng/config/     # then set server.secret_key
@@ -141,7 +141,7 @@ sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time
 printf 'LLAMA_API_KEY=%s\nTERMINAL_API_KEY=%s\n' "<llama-swap key>" "$(openssl rand -hex 32)" > /srv/open-webui/stack/.env
 chmod 600 /srv/open-webui/stack/.env
 
-docker build -t localhost/open-terminal-custom:0.19.3-2 config/open-webui/open-terminal
+docker build -t localhost/open-terminal-custom:0.19.3-4 config/open-webui/open-terminal
 cd /srv/open-webui/stack && docker compose up -d
 ```
 
@@ -150,7 +150,19 @@ cd /srv/open-webui/stack && docker compose up -d
 ([list](software.md#fonts-of-the-lettering-tool)) go in `/srv/open-webui/data/caratteri`. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
 and keeps logins valid for 52 weeks (`JWT_EXPIRES_IN`).
 
-Replace `ai-host` in `compose.yaml` with the real address before the first start. Open `http://<server>:3000` and
+The status bar needs its service, which runs as the user (no root). Set in `stato_ai.py` the address of llama-swap (`LLAMA`),
+the stack `.env` with the key (`ENV`) and, if the engines do not run in an Incus container called `ai`, the cgroup of the
+AI services (`CG_AI`); without the service the bar does not appear and nothing else changes.
+
+```sh
+mkdir -p ~/owui/stato ~/.config/systemd/user
+cp services/status/stato_ai.py ~/owui/stato/ && cp config/systemd/stato-ai.service ~/.config/systemd/user/
+sudo loginctl enable-linger $USER
+systemctl --user daemon-reload && systemctl --user enable --now stato-ai
+```
+
+Replace `ai-host` in `compose.yaml` with the real address before the first start. List in
+`CORS_ALLOW_ORIGIN` every address you open Open WebUI from, separated by `;`. Open `http://<server>:3000` and
 create the admin account.
 
 ## 7. Open WebUI configuration (through the API)

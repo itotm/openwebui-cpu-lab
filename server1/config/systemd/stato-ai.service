@@ -1,0 +1,12 @@
+[Unit]
+Description=📊 Stato dell AI locale per la barra di Open WebUI (~/owui/stato/stato_ai.py → /srv/open-webui/stato)
+After=default.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/owui/stato/stato_ai.py
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=default.target

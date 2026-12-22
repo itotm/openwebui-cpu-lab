@@ -23,7 +23,7 @@ import icone_valvole as ic  # noqa: E402
 
 presenti = set(open(sys.argv[1], encoding="utf-8").read().split())
 testo = open(os.path.join(QUI, "originali", "openwebui-tool-immagini_sdcpp.py"), encoding="utf-8").read()
-assert re.search(r"^version: 1\.6\.1$", testo, re.M), "attesa la 1.6.1"
+assert re.search(r"^version: 1\.7\.5$", testo, re.M), "attesa la 1.7.5"
 icona, titolo = ic.STRUMENTI["immagini_sdcpp.py"]
 assert re.search(r"^title: " + re.escape(titolo) + "$", testo, re.M)
 testo = re.sub(r"^title: .*$", f"title: {icona} {titolo}", testo, count=1, flags=re.M)
@@ -78,7 +78,7 @@ valvole["ritocco_vae_foto"] = ""
 valvole["megapixel_modifica"] = 0.59
 json.dump(valvole, open(os.path.join(QUI, "valvole-immagini.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 stili = [x for x in valvole["stili"].split("; ") if x]
-print(f"immagini_sdcpp.py, {file_r} e {file_s} 1.6.1: {n - len(senza)} valvole con icona" + (f", SENZA icona: {senza}" if senza else "")
+print(f"immagini_sdcpp.py, {file_r} e {file_s} 1.7.5: {n - len(senza)} valvole con icona" + (f", SENZA icona: {senza}" if senza else "")
       + f"; stili {len(stili)} (catalogo {len(c.STILI)}), menu «🖌 Stile» {len(c.opzioni_stile(presenti))} voci")
 saltati = [x[2] for x in c.STILI if x not in c._stili_presenti(presenti)]
 if saltati:

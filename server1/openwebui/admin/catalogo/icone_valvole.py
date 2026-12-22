@@ -55,6 +55,7 @@ PARAMETRI = {
     "modello_titolo": ("🌿", "Progetti: modello che disegna il titolo"),
     "progetto": ("📐", "Stile dei progetti"),
     "margine_didascalie": ("↔️", "Didascalie: larghezza dei margini"),
+    "impaginazione": ("🧩", "Progetti: impaginazione (libera o margini)"),
     "ritocco_rilevatori": ("🩹", "Ritocco: cartella dei rilevatori"),
     "ritocco_lato": ("🩹", "Ritocco: lato della zona ridisegnata"),
     "ritocco_megapixel": ("🩹", "Ritocco: megapixel massimi"),

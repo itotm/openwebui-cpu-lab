@@ -2,7 +2,7 @@
 name: open-webui
 services:
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.14.0
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     container_name: open-webui
     restart: always
     ports:
@@ -12,6 +12,7 @@ services:
       - /srv/open-webui/custom.css:/app/build/static/custom.css:ro
       - /srv/open-webui/loader.js:/app/build/static/loader.js:ro
       - /srv/open-webui/esempi:/app/backend/open_webui/static/esempi:ro
+      - /srv/open-webui/stato:/app/backend/open_webui/static/stato:ro
     environment:
       TZ: <TIMEZONE>
       WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
@@ -27,12 +28,13 @@ services:
       IMAGE_SIZE: 512x512
       DEFAULT_LOCALE: en-US
       ENABLE_VERSION_UPDATE_CHECK: "false"
+      CORS_ALLOW_ORIGIN: "http://localhost:3000;http://server1.lan:3000;http://server1:3000;http://server1.local:3000;https://ai.example.ts.net"
       ANONYMIZED_TELEMETRY: "false"
       DO_NOT_TRACK: "true"
       SCARF_NO_ANALYTICS: "true"
 
   open-terminal:
-    image: localhost/open-terminal-custom:0.19.3-2
+    image: localhost/open-terminal-custom:0.19.3-4
     pull_policy: never
     container_name: open-terminal
     restart: always

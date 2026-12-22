@@ -21,6 +21,7 @@
   const DESCR = /*DESCR*/{};
   const DOPPI = /*DOPPI*/{};
   const ESEMPI = /*ESEMPI*/{};
+  const PROGETTI = /*PROGETTI*/{};   // stili della finestra «✍️ Project style» del Lettering (scena, uso, miniatura)
   const SEGNI = /*SEGNI*/{};   // simbolo -> tooltip (modello dello stile, 🧬 LoRA, 💬 solo istruzioni)
   const CODA_SEGNI = /\s·\s([\p{Extended_Pictographic}\u200d\ufe0f]+)$/u;
   const TEMPO = /\s·\s((?:\d+m(?:\d{2})?|\d+s)\??)$/;
@@ -72,8 +73,8 @@
   }
   function posiziona(ancora) {
     const r = (ancora.closest('button') || ancora).getBoundingClientRect();
-    // con la miniatura il riquadro arriva a 530 px, quanto ne stanno a destra del menu e in altezza; mai meno di 360
-    const posto = Math.min(530, window.innerWidth - bordoDestro(ancora) - 20, Math.round(window.innerHeight * 0.75));
+    // con la miniatura il riquadro arriva a 530 px, quanto ne stanno a destra del menu e in altezza; mai meno di 360 né più di 640
+    const posto = Math.min(640, window.innerWidth - bordoDestro(ancora) - 20, Math.round(window.innerHeight * 0.75));
     const w = Math.min(riquadro.querySelector('.ow-mini') ? Math.max(360, posto) : 360, window.innerWidth - 16);
     riquadro.style.maxWidth = w + 'px';
     const largo = Math.min(w, riquadro.offsetWidth || w);
@@ -159,8 +160,12 @@
     const etichetta = bottone.querySelector(':scope > span.text-xs');
     if (!etichetta) return;
     const k = chiave(etichetta.textContent || '');
-    const descr = DESCR[k];
-    const es = ESEMPI[k];
+    // nella finestra degli stili dei progetti valgono le loro schede
+    const sezione = bottone.closest('section');
+    const progetto = sezione && /Project style/.test(sezione.textContent || '') ? PROGETTI[(etichetta.textContent || '').trim()] : null;
+    if (sezione && /Project style/.test(sezione.textContent || '') && !progetto) return;
+    const descr = progetto ? progetto.d : DESCR[k];
+    const es = progetto ? { e: progetto.e, m: progetto.m } : ESEMPI[k];
     if (!descr && !es) return;
     // il riquadro si apre col mouse sull'opzione
     let attesa = null;
@@ -422,4 +427,145 @@
   new MutationObserver(() => { if (!attesa) { attesa = true; setTimeout(() => { attesa = false; cerca(); }, 50); } })
     .observe(document.documentElement, { childList: true, subtree: true });
   setInterval(() => { if (document.querySelector(CAMPO)) cerca(); }, 700);   // Svelte cambia .value senza mutazioni
+})();
+
+// 6. barra di stato dell'AI locale: legge ogni 5 s /static/stato/stato.json, scritto da services/status/stato_ai.py. Mostra
+//    RAM, memoria del container ai, CPU e modelli caricati (✍️ al lavoro, ⏳ si carica); un clic apre il dettaglio. Sul telefono
+//    (≤ 700 px) il riquadro è più piccolo, con solo RAM e modelli.
+(() => {
+  const URL_STATO = '/static/stato/stato.json';
+  const GIB = 2 ** 30;
+  const g = (b) => (b / GIB).toFixed(b >= 10 * GIB ? 0 : 1);
+  const mem = (b) => b < GIB ? `${Math.round(b / 2 ** 20)} MiB` : `${g(b)} GiB`;
+  const breve = (nome) => nome.split(' · ')[0].replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const mmss = (s) => s == null ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null;
+
+  function stile() {
+    const s = document.createElement('style');
+    s.textContent = `
+#owx-stato{position:fixed;right:8px;bottom:8px;z-index:45;font:500 13px/1.45 ui-sans-serif,system-ui,sans-serif;
+  display:grid;grid-template-columns:auto auto;column-gap:10px;padding:4px 9px;border-radius:9px;cursor:pointer;
+  user-select:none;white-space:nowrap;max-width:min(280px,40vw);background:rgba(245,245,245,.88);color:#444;
+  border:1px solid rgba(0,0,0,.08);backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(0,0,0,.08);opacity:.85;transition:opacity .2s}
+#owx-stato .owx-e{opacity:.6}
+#owx-stato .owx-v{text-align:right;font-variant-numeric:tabular-nums}
+#owx-stato .owx-r{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis}
+#owx-stato .owx-v+.owx-r{margin-top:2px}
+#owx-stato .owx-avv{font-weight:600}
+#owx-stato:hover{opacity:1}
+html.dark #owx-stato{background:rgba(38,38,38,.88);color:#ccc;border-color:rgba(255,255,255,.08)}
+#owx-stato.owx-par{background:rgba(253,230,138,.95);color:#5b4300}
+html.dark #owx-stato.owx-par{background:rgba(120,90,10,.9);color:#fde68a}
+#owx-stato.owx-vecchio{opacity:.45}
+#owx-stato-p{position:fixed;right:8px;z-index:46;font:14px/1.45 ui-sans-serif,system-ui,sans-serif;
+  padding:10px 12px;border-radius:12px;min-width:380px;max-width:min(640px,92vw);max-height:70vh;overflow:auto;
+  background:rgba(250,250,250,.97);color:#333;border:1px solid rgba(0,0,0,.1);box-shadow:0 6px 24px rgba(0,0,0,.15)}
+html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgba(255,255,255,.1)}
+#owx-stato-p h4{margin:8px 0 3px;font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.6}
+#owx-stato-p h4:first-child{margin-top:0}
+#owx-stato-p table{border-collapse:collapse;width:100%}
+#owx-stato-p td{padding:1px 6px 1px 0;vertical-align:top}
+#owx-stato-p td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#owx-stato-p .grigio{opacity:.55}
+#owx-stato-p .avviso{color:#a16207;font-weight:600}
+@media (max-width:700px){#owx-stato{bottom:auto;top:56px;right:4px;font-size:10.5px;line-height:1.25;padding:2px 6px;column-gap:6px;
+  border-radius:7px;max-width:34vw;opacity:.7}#owx-stato .owx-m{display:none}
+#owx-stato-p{min-width:0;width:calc(100vw - 16px);max-width:none;right:8px;font-size:12.5px;padding:8px 10px}}`;
+    document.head.appendChild(s);
+  }
+
+  // contatori uno sopra l'altro nell'angolo
+  function htmlBarra(d) {
+    const pc = d.pc;
+    const riga = (e, v, cl = '') => `<span class="owx-e ${cl}">${e}</span><span class="owx-v ${cl}">${v}</span>`;
+    const tutta = (testo, cl = '') => `<span class="owx-r ${cl}">${testo}</span>`;
+    const r = [];
+    r.push(riga('RAM', `${g(pc.ram_usata)}/${g(pc.ram_totale)} GiB`));
+    if (pc.ai_ram != null && pc.ai_tetto) r.push(riga('ai', `${g(pc.ai_ram)}/${g(pc.ai_tetto)} GiB`, 'owx-m'));
+    r.push(riga('CPU', `${Math.round(pc.cpu)}%`, 'owx-m'));
+    // la temperatura è solo nel dettaglio
+    for (const m of d.modelli || [])
+      r.push(tutta(esc(breve(m.nome)) + (m.richieste ? ' ✍️' : m.stato !== 'ready' ? ' ⏳' : '')));
+    if (!(d.modelli || []).length) r.push(tutta('nessun modello', 'owx-e'));
+    if (!d.collegato) r.push(tutta('llama-swap non risponde', 'owx-avv'));
+    return r.join('');
+  }
+
+  function testoPannello(d) {
+    const pc = d.pc;
+    const righe = [];
+    righe.push('<h4>PC</h4><table>');
+    righe.push(`<tr><td>RAM</td><td class="n">${g(pc.ram_usata)} / ${g(pc.ram_totale)} GiB</td></tr>`);
+    if (pc.ai_ram != null && pc.ai_tetto) righe.push(`<tr><td>Container ai (tetto)</td><td class="n">${g(pc.ai_ram)} / ${g(pc.ai_tetto)} GiB</td></tr>`);
+    if (pc.swap_usata > 0) righe.push(`<tr><td>Swap</td><td class="n">${g(pc.swap_usata)} GiB</td></tr>`);
+    righe.push(`<tr><td>CPU</td><td class="n">${pc.cpu.toFixed(0)}% di ${pc.cpu_n} · carico ${pc.carico.join(' / ')}</td></tr>`);
+    if (pc.temp != null) righe.push(`<tr><td>Temperatura CPU</td><td class="n">${pc.temp} °C</td></tr>`);
+    righe.push('</table>');
+    const [usata, tetto] = d.pool_ram || [0, 0];
+    const vera = d.ram_modelli ? `${g(d.ram_modelli)} GiB in memoria` : '';
+    righe.push(`<h4>Modelli${tetto ? ` · ${usata}/${tetto} GiB prenotati` : ''}${vera ? ` · ${vera}` : ''}</h4>`);
+    if (!d.collegato) righe.push('<div class="avviso">llama-swap non risponde</div>');
+    if ((d.modelli || []).length) {
+      righe.push('<table>');
+      for (const m of d.modelli) {
+        const stato = m.richieste ? `✍️ al lavoro${m.richieste > 1 ? ` (${m.richieste})` : ''}`
+          : m.stato === 'ready' ? (m.chiude_fra_s != null ? `fermo, si chiude fra ${mmss(m.chiude_fra_s)}` : 'fermo')
+          : m.stato === 'starting' ? '⏳ si carica' : m.stato === 'stopping' ? 'si chiude' : esc(m.stato);
+        righe.push(`<tr><td>${esc(breve(m.nome))}</td><td>${stato}</td><td class="n grigio">${m.cpu >= 50 ? `${(m.cpu / 100).toFixed(m.cpu < 1000 ? 1 : 0)} core · ` : ''}${m.ram ? mem(m.ram) : ''}${m.ram_gib ? ` di ${m.ram_gib}` : ''}</td></tr>`);
+      }
+      righe.push('</table>');
+    } else righe.push('<div class="grigio">nessun modello caricato</div>');
+    righe.push('<h4>Container</h4><table>');
+    for (const c of d.container || [])
+      righe.push(`<tr><td>${esc(c.nome)}</td><td class="n">${c.cpu == null ? '' : c.cpu.toFixed(1) + '%'}</td><td class="n">${mem(c.ram)}</td></tr>`);
+    righe.push('</table>');
+    const eta = Math.max(0, Math.round(Date.now() / 1000 - d.t));
+    righe.push(`<div class="grigio" style="margin-top:6px">aggiornato ${eta < 5 ? 'adesso' : `${eta} s fa`} · CPU dei container in % di tutto il PC</div>`);
+    return righe.join('');
+  }
+
+  function disegna() {
+    if (!ultimo) return;
+    if (!barra) {
+      stile();
+      barra = document.createElement('div');
+      barra.id = 'owx-stato';
+      barra.title = 'Stato dell\u2019AI locale: clic per il dettaglio';
+      // stopPropagation: disegna() riscrive il riquadro, e il clic su una riga arriverebbe a document con un elemento
+      // ormai staccato, che sembra «fuori» e richiuderebbe subito il dettaglio
+      barra.addEventListener('click', (e) => { e.stopPropagation(); aperto = !aperto; disegna(); });
+      document.body.appendChild(barra);
+      document.addEventListener('click', (e) => {
+        if (aperto && pannello && !pannello.contains(e.target) && !barra.contains(e.target)) { aperto = false; disegna(); }
+      });
+    }
+    const vecchio = Date.now() / 1000 - ultimo.t > 30;
+    const html = vecchio ? '<span class="owx-r">Stato dell\u2019AI<br>non aggiornato</span>' : htmlBarra(ultimo);
+    if (barra.innerHTML !== html) barra.innerHTML = html;
+    barra.classList.toggle('owx-vecchio', vecchio);
+    if (aperto) {
+      if (!pannello) { pannello = document.createElement('div'); pannello.id = 'owx-stato-p'; document.body.appendChild(pannello); }
+      pannello.innerHTML = testoPannello(ultimo);
+      pannello.style.display = '';
+      const b = barra.getBoundingClientRect();   // il pannello si apre sopra la barra (sotto, se la barra sta in alto)
+      if (b.top > innerHeight / 2) { pannello.style.top = 'auto'; pannello.style.bottom = `${innerHeight - b.top + 6}px`; }
+      else { pannello.style.bottom = 'auto'; pannello.style.top = `${b.bottom + 6}px`; }
+    } else if (pannello) pannello.style.display = 'none';
+  }
+
+  async function leggi() {
+    if (document.visibilityState !== 'visible') return;
+    if (location.pathname.startsWith('/auth')) { if (barra) barra.style.display = 'none'; if (pannello) pannello.style.display = 'none'; return; }   // non prima del login
+    if (barra) barra.style.display = '';
+    try {
+      const r = await fetch(`${URL_STATO}?${Date.now()}`, { cache: 'no-store' });
+      if (r.ok) ultimo = await r.json();
+    } catch (e) { /* servizio fermo: la barra diventa grigia */ }
+    if (document.body) disegna();
+  }
+  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leggi(); });
 })();

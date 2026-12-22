@@ -44,8 +44,8 @@ All with numpy 2.5.5.
 
 | Service | Image / version | Role |
 | --- | --- | --- |
-| Open WebUI | `ghcr.io/open-webui/open-webui:v0.14.0` | the interface, configured through its API by the scripts in [openwebui/admin/](openwebui/admin/README.md) |
-| Open Terminal | `ghcr.io/open-webui/open-terminal:0.19.3` + local layer `open-terminal-custom:0.19.3-2` | sandbox for documents, charts and diagrams; the layer adds graphviz, plantuml, librsvg, mermaid-cli 12.2.0, Chart.js 4.6.3, odfpy 1.4.1 and the converter in `/opt/documenti`, hides 8 functions from the models and shortens the descriptions of the others ([Dockerfile](config/open-webui/open-terminal/Dockerfile)) |
+| Open WebUI | `ghcr.io/open-webui/open-webui:v0.14.3` | the interface, configured through its API by the scripts in [openwebui/admin/](openwebui/admin/README.md) |
+| Open Terminal | `ghcr.io/open-webui/open-terminal:0.19.3` + local layer `open-terminal-custom:0.19.3-4` | sandbox for documents, charts and diagrams; the layer adds graphviz, plantuml, librsvg, mermaid-cli 12.2.0, Chart.js 4.6.3, odfpy 1.4.1 and the converter in `/opt/documenti`, hides 8 functions from the models and shortens the descriptions of the others ([Dockerfile](config/open-webui/open-terminal/Dockerfile)) |
 | SearXNG | `searxng/searxng:2026.12.12-24d2ed53d` | meta search for the Web tool |
 
 ## Open WebUI tools and functions
@@ -54,15 +54,15 @@ Source in [openwebui/tools/](openwebui/tools/README.md):
 
 | Tool | Version | What it does |
 | --- | --- | --- |
-| 🎨 Images ([immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py)) | 1.6.1 | generate and edit; the entry picked in the Image menu always wins, else the model or style named in the message, else a small helper model reads the catalogue and the tool asks with 6–8 fitting entries; 522 styles named in Italian, with synonyms; a prompt that is not in English is sent back to the chat model |
-| 🪄 Retouch ([ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)) | 1.6.1 | upscale (×4, or ×2 "fine" with SeedVR2), remove background, repair faces and hands in photos, convert icons, logos, charts and diagrams to SVG |
-| 🔤 Lettering ([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py)) | 1.6.1 | images with exact words: a title, or a project with labels, explanations, arrows, a note and a title, in one of 12 styles (colour plate, blueprint, comic, steampunk, patent, …) or in a new one; a window asks for the style; the words typeset with real fonts, the titles drawn by an image model and read back |
+| 🎨 Images ([immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py)) | 1.7.5 | generate and edit; the entry picked in the Image menu always wins, else the model or style named in the message, else a small helper model reads the catalogue and the tool asks with 6–8 fitting entries; 522 styles named in Italian, with synonyms; a prompt that is not in English is sent back to the chat model |
+| 🪄 Retouch ([ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)) | 1.7.5 | upscale (×4, or ×2 "fine" with SeedVR2), remove background, repair faces and hands in photos, convert icons, logos, charts and diagrams to SVG |
+| 🔤 Lettering ([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py)) | 1.7.5 | images with exact words: a title or caption laid over the scene, a sign inside it, or a project with 2–20 labels, explanations, arrows, notes and a title, in one of 12 styles (colour plate, blueprint, comic, steampunk, patent, …) or in a new one, with a different layout every time; a window asks for the style; the words typeset with real fonts, the titles drawn by an image model and read back ([lettering.md](lettering.md)) |
 | 🎵 Music ([musica_acestep.py](openwebui/tools/musica_acestep.py)) | 0.11.5 | songs with ACE-Step (variants, 47 genres: 46 adapters, and Country made by its description alone), up to 10 minutes; a length written in the message always counts; variant `ace-music` with ACE-Music V1 Flash on audio.cpp (no genres) |
 | 🎛️ Remix ([remix_acestep.py](openwebui/tools/remix_acestep.py)) | 0.11.5 | remix, cover, repaint and extend a song of the chat or an attached audio file, track separation; same code as Music, written by [remix.py](openwebui/admin/remix.py) with the other method private |
 | Sounds ([suoni_stable_audio.py](openwebui/tools/suoni_stable_audio.py)) | 0.6.3 | sound effects and short music (Stable Audio 3, MOSS-SoundEffect, Magenta RT3, MiDashengLM-Gen) |
-| Video ([video_sdcpp.py](openwebui/tools/video_sdcpp.py)) | 0.3.2 | short clips (MiniMax-H3, LTX-2.3), audio added for mute models |
+| Video ([video_sdcpp.py](openwebui/tools/video_sdcpp.py)) | 0.3.3 | short clips (MiniMax-H3, LTX-2.3), audio added for mute models; the starting image can come from the chat or from the files of the Machine |
 | Faces ([visi_photomaker.py](openwebui/tools/visi_photomaker.py)) | 0.3.1 | PhotoMaker v1/v2 portraits from a reference photo |
-| Documents ([documenti.py](openwebui/tools/documenti.py)) | 0.2.0 | PDF, DOCX, ODT, PPTX, XLSX, CSV, charts and Mermaid/Graphviz diagrams through Open Terminal, with a download panel |
+| Documents ([documenti.py](openwebui/tools/documenti.py)) | 0.3.1 | PDF, DOCX, ODT, PPTX, XLSX, CSV, charts, Mermaid/Graphviz diagrams and exact figures written as SVG (geometry, theorems, shapes with measures) through Open Terminal, with a download panel |
 | Web ([web.py](openwebui/tools/web.py)) | 0.1.0 | SearXNG search and page reading |
 
 Images, Retouch and Lettering are written by
@@ -74,15 +74,18 @@ Functions:
 
 | Function | Type | What it does |
 | --- | --- | --- |
-| 🧰 Auto tools 0.3.1 ([auto_strumenti.py.modello](openwebui/admin/auto_strumenti.py.modello)) | switch in the + menu, on by default on the chat models | Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for the whole chat; installed by [funzioni.py](openwebui/admin/funzioni.py) |
+| 🧰 Auto tools 0.4.1 ([auto_strumenti.py.modello](openwebui/admin/auto_strumenti.py.modello)) | switch in the + menu, on by default on the chat models | Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for the whole chat; two checks in the code correct it (Lettering only when words are asked for, charts and geometry to Documents); installed by [funzioni.py](openwebui/admin/funzioni.py) |
 | Images (Image button) | global filter | adds the Images tool when the *Image* button of the chat is on (off by default; it serves to pick the model); from [funzioni.py](openwebui/admin/funzioni.py) |
-| 🪄 Retouch, 🔤 Lettering, 📄 Documents, 🌐 Web | switches in the + menu, off by default | each adds its tool to the chat; Lettering also adds a line to the system prompt; from [funzioni.py](openwebui/admin/funzioni.py) |
+| 🪄 Retouch, 🔤 Lettering, 📄 Documents, 🌐 Web | switches in the + menu, off by default | each adds its tool to the chat; Lettering and Documents also add a line to the system prompt, and Lettering a note with the number of labels to write; from [funzioni.py](openwebui/admin/funzioni.py) |
 | Current time | global filter, invisible | appends the current time to the last user message; from [funzioni.py](openwebui/admin/funzioni.py) |
 | Translator ([filtro_traduzione.py](openwebui/functions/filtro_traduzione.py)) | global filter, only for the translator entry | sends Hy-MT3 only the last message, inside its official prompt; target language from the first words ("in French: …"), else English for an Italian text and Italian for any other; installed by [funzioni.py](openwebui/admin/funzioni.py) |
 | Export files | action (button under each answer) | saves code blocks, diagrams and charts of the message as files, plus Markdown and PDF; from [funzioni.py](openwebui/admin/funzioni.py) |
 | ⏱ Timings 0.4.0 ([tempi_risposta.py](openwebui/functions/tempi_risposta.py)) | global filter | a status line above each answer with the total time split into loading, choice of the tools, waiting, prompt reading (new and cached tokens), thinking, tools and answer, with tokens and tokens/s; installed by [installa_tempi.py](openwebui/admin/installa_tempi.py) |
 
 Every tool can also be switched on by hand from + → Tools.
+
+The **status bar** in the corner of every page is not a function: [loader.js](config/open-webui/loader.js) draws it from a
+small JSON file written by the [status service](services/status/README.md).
 
 ## Fonts of the Lettering tool
 

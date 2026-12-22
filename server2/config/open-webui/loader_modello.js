@@ -1,24 +1,31 @@
-/* Template of loader.js (the script Open WebUI loads in every page): genera_loader.py fills the DESCR, DOPPI and
-   ESEMPI tables from voci_en.py and writes owui/loader.js, which is not edited by hand.
+/* Template of loader.js (the script Open WebUI loads in every page): genera_loader.py fills the DESCR, DOPPI, ESEMPI,
+   PROGETTI and SEGNI tables from voci_en.py and writes owui/loader.js, which is not edited by hand.
    In the single-choice menus (image model in the "+" menu):
-   1. the approximate time at the end of the name ("🏆 Qwen-Image 2.1 ✅ - top quality, text · 1m") is shown grey and
-      smaller instead of as plain text;
+   1. the time at the end of the name ("🌈 FLUX.3 klein ✅ - stili artistici, scritte · 35s") is shown grey and smaller
+      instead of as plain text;
    2. a grey ⧉ beside the time marks the entries that are in more than one group: hovering it says which;
    3. hovering an entry opens, after a moment, a box with the English description of the model or style, an Italian
-      example sentence and, where there is one, a thumbnail made with that model or style (/static/esempi); the same
-      box appears on the options of the multiple choice that the Images tool opens when the model is unclear;
-   4. the "Image model" list grows to the free space on the screen;
-   5. next to "Image", "Default" becomes "Auto": with no entry chosen the Images tool picks the model;
-   6. accordion: each group heading opens and closes with a click (▸/▾ and the number of entries); the "A › B" groups
-      (the 🎨 Stili FLUX.3 category) sit under one "A" heading; the open groups are remembered in the browser
-      (localStorage), the group of the chosen entry opens with the menu, and typing in the search shows every entry.
+      example sentence and, where there is one, a thumbnail made with that model or style (/static/esempi), up to 504 px
+      wide; the last line gives base model, LoRA or prompt only, and largest size in megapixels; the same box appears on
+      the options of the multiple choice that the Images and Lettering tools open;
+   4. the symbols in a style name ("Van Gogh · 🧱🧬") have their own tooltip: base model, LoRA or prompt only;
+   5. the "Image model" list grows to the free space on the screen and counts the different styles ("522 styles");
+   6. next to "Image", "Default" becomes "Auto": with no entry chosen the Images tool picks the model;
+   7. accordion: each group heading opens and closes with a click (▸/▾ and the number of entries); the open groups are
+      remembered in the browser (localStorage), the group of the chosen entry opens with the menu, and typing in the
+      search shows every entry.
    A second part adds a drop-down with every voice, grouped by engine, next to "Set Voice" in Settings → Audio.
+   A third part is the 📊 status bar in the corner: memory, CPU, containers and loaded models from
+   /static/stato/stato.json (services/status/stato_ai.py); a click opens the details.
    Only the displayed text changes: the model name saved and sent stays the full one. If an update changes the menu,
    the script finds nothing and breaks nothing. */
 (() => {
   const DESCR = /*DESCR*/{};
   const DOPPI = /*DOPPI*/{};
   const ESEMPI = /*ESEMPI*/{};
+  const PROGETTI = /*PROGETTI*/{};   // stili della finestra «✍️ Project style» del Lettering (scena, uso, miniatura)
+  const SEGNI = /*SEGNI*/{};   // simbolo -> tooltip (modello dello stile, 🧬 LoRA, 💬 solo istruzioni)
+  const CODA_SEGNI = /\s·\s([\p{Extended_Pictographic}\u200d\ufe0f]+)$/u;
   const TEMPO = /\s·\s((?:\d+m(?:\d{2})?|\d+s)\??)$/;
   const SEL = 'button[role="menuitemradio"]';
 
@@ -68,7 +75,9 @@
   }
   function posiziona(ancora) {
     const r = (ancora.closest('button') || ancora).getBoundingClientRect();
-    const w = Math.min(360, window.innerWidth - 16);
+    // con la miniatura il riquadro arriva a 530 px, quanto ne stanno a destra del menu e in altezza; mai meno di 360
+    const posto = Math.min(530, window.innerWidth - bordoDestro(ancora) - 20, Math.round(window.innerHeight * 0.75));
+    const w = Math.min(riquadro.querySelector('.ow-mini') ? Math.max(360, posto) : 360, window.innerWidth - 16);
     riquadro.style.maxWidth = w + 'px';
     const largo = Math.min(w, riquadro.offsetWidth || w);
     riquadro.style.left = Math.max(8, Math.min(bordoDestro(ancora) + 12, window.innerWidth - largo - 8)) + 'px';
@@ -83,7 +92,8 @@
     let nodoNome = null;
     for (let t = giro.nextNode(); t; t = giro.nextNode()) {
       const p = t.parentElement;
-      if (p && (p.classList.contains('ow-tempo') || p.classList.contains('ow-doppio') || p.classList.contains('ow-info'))) continue;
+      if (p && (p.classList.contains('ow-tempo') || p.classList.contains('ow-doppio') || p.classList.contains('ow-info')
+                || p.closest('.ow-segni'))) continue;
       if (!nodoNome && (t.nodeValue || '').trim()) nodoNome = t;
       const m = TEMPO.exec(t.nodeValue || '');
       if (!m) continue;
@@ -97,6 +107,27 @@
       s.textContent = m[1];
       nodoNome = t;
     }
+    // 6. i simboli dello stile («Van Gogh · 🌈💬») in uno span, ognuno col suo tooltip
+    if (nodoNome) {
+      const m = CODA_SEGNI.exec(nodoNome.nodeValue || '');
+      const segni = m ? Array.from(m[1]).filter((c) => SEGNI[c]) : [];
+      if (segni.length) {
+        nodoNome.nodeValue = nodoNome.nodeValue.slice(0, m.index) + ' · ';
+        let s = nodoNome.nextSibling;
+        if (!(s && s.nodeType === 1 && s.classList.contains('ow-segni'))) {
+          s = document.createElement('span');
+          s.className = 'ow-segni';
+          nodoNome.parentNode.insertBefore(s, nodoNome.nextSibling);
+        }
+        s.textContent = '';
+        for (const c of segni) {
+          const e = document.createElement('span');
+          e.textContent = c;
+          e.title = SEGNI[c];
+          s.appendChild(e);
+        }
+      }
+    }
     if (!nodoNome || bottone.dataset.owInfo) return;
     const k = chiave(nodoNome.nodeValue || '');
     const descr = DESCR[k];
@@ -105,8 +136,9 @@
     if (!descr && !doppi && !es) return;
     bottone.dataset.owInfo = '1';
     const coda = nodoNome.parentNode;
-    let dopo = nodoNome.nextSibling && nodoNome.nextSibling.nodeType === 1 && nodoNome.nextSibling.classList.contains('ow-tempo')
-      ? nodoNome.nextSibling : nodoNome;
+    let dopo = nodoNome;   // dopo i simboli e il tempo
+    while (dopo.nextSibling && dopo.nextSibling.nodeType === 1
+           && (dopo.nextSibling.classList.contains('ow-segni') || dopo.nextSibling.classList.contains('ow-tempo'))) dopo = dopo.nextSibling;
     if (doppi) {
       const d = document.createElement('span');
       d.className = 'ow-doppio';
@@ -130,8 +162,12 @@
     const etichetta = bottone.querySelector(':scope > span.text-xs');
     if (!etichetta) return;
     const k = chiave(etichetta.textContent || '');
-    const descr = DESCR[k];
-    const es = ESEMPI[k];
+    // nella finestra degli stili dei progetti valgono le loro schede
+    const sezione = bottone.closest('section');
+    const progetto = sezione && /Project style/.test(sezione.textContent || '') ? PROGETTI[(etichetta.textContent || '').trim()] : null;
+    if (sezione && /Project style/.test(sezione.textContent || '') && !progetto) return;
+    const descr = progetto ? progetto.d : DESCR[k];
+    const es = progetto ? { e: progetto.e, m: progetto.m } : ESEMPI[k];
     if (!descr && !es) return;
     // il riquadro si apre col mouse sull'opzione
     let attesa = null;
@@ -190,6 +226,7 @@
   const primaVolta = !Array.isArray(aperti);
   aperti = new Set(Array.isArray(aperti) ? aperti : []);
   const salvaAperti = () => { try { localStorage.setItem(CHIAVE_APERTI, JSON.stringify([...aperti])); } catch (e) { /* niente */ } };
+  let contate = { g: null, righe: 0, n: '' };   // 5b: voci diverse nell'elenco aperto
   let gruppoVisto = null;   // l'elenco aperto ora: al primo giro si apre il gruppo della voce scelta
   if (!document.getElementById('ow-fisarmonica')) {
     const st = document.createElement('style');
@@ -261,6 +298,23 @@
         padri.set(x.padre, { el: p, n: 0 });
       }
       padri.get(x.padre).n += x.voci.length;
+    }
+    // 5b. accanto a
+    //     «Image model» Open WebUI scrive il numero delle righe: qui diventa «522 styles», gli stili diversi
+    //     (le voci dei modelli, con l'uso dopo « - », non si contano)
+    const numero = pannello ? pannello.querySelector(':scope > button span.text-base-500') : null;
+    if (numero && /^\d+( styles)?$/.test(numero.textContent.trim())) {
+      const righe = gruppi.reduce((n, x) => n + x.voci.length, 0);
+      if (!tutto && (contate.g !== g || contate.righe !== righe)) {
+        const nomi = new Set();
+        for (const x of gruppi) for (const b of x.voci) {
+          const giro = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+          for (let t = giro.nextNode(); t; t = giro.nextNode())
+            if ((t.nodeValue || '').trim()) { if (!t.nodeValue.includes(' - ')) nomi.add(chiave(t.nodeValue)); break; }
+        }
+        contate = { g, righe, n: `${nomi.size} styles` };
+      }
+      if (contate.n && numero.textContent.trim() !== contate.n) (numero.firstChild || numero).textContent = contate.n;
     }
     for (const el of [...g.children])
       if (el.classList.contains('ow-padre') && !padri.has(el.dataset.owEtichetta)) el.remove();
@@ -375,4 +429,140 @@
   new MutationObserver(() => { if (!attesa) { attesa = true; setTimeout(() => { attesa = false; cerca(); }, 50); } })
     .observe(document.documentElement, { childList: true, subtree: true });
   setInterval(() => { if (document.querySelector(CAMPO)) cerca(); }, 700);   // Svelte cambia .value senza mutazioni
+})();
+
+// 6. barra di stato dell'AI locale: legge ogni 5 s /static/stato/stato.json, scritto da services/status/stato_ai.py. Mostra
+//    RAM, CPU, container e modelli caricati (✍️ al lavoro, ⏳ si carica); un clic apre il dettaglio. Sul telefono (≤ 700 px)
+//    il riquadro è più piccolo, con solo RAM e modelli, e il dettaglio è largo quanto lo schermo.
+(() => {
+  const URL_STATO = '/static/stato/stato.json';
+  const GIB = 2 ** 30;
+  const g = (b) => (b / GIB).toFixed(b >= 10 * GIB ? 0 : 1);
+  const mem = (b) => b < GIB ? `${Math.round(b / 2 ** 20)} MiB` : `${g(b)} GiB`;
+  const breve = (nome) => nome.split(' · ')[0].replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const mmss = (s) => s == null ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null;
+
+  function stile() {
+    const s = document.createElement('style');
+    s.textContent = `
+#owx-stato{position:fixed;right:8px;bottom:8px;z-index:45;font:500 11px/1.45 ui-sans-serif,system-ui,sans-serif;
+  display:grid;grid-template-columns:auto auto;column-gap:10px;padding:4px 9px;border-radius:9px;cursor:pointer;
+  user-select:none;white-space:nowrap;max-width:min(240px,40vw);background:rgba(245,245,245,.88);color:#444;
+  border:1px solid rgba(0,0,0,.08);backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(0,0,0,.08);opacity:.85;transition:opacity .2s}
+#owx-stato .owx-e{opacity:.6}
+#owx-stato .owx-v{text-align:right;font-variant-numeric:tabular-nums}
+#owx-stato .owx-r{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis}
+#owx-stato .owx-v+.owx-r{margin-top:2px}
+#owx-stato .owx-avv{font-weight:600}
+#owx-stato:hover{opacity:1}
+html.dark #owx-stato{background:rgba(38,38,38,.88);color:#ccc;border-color:rgba(255,255,255,.08)}
+#owx-stato.owx-vecchio{opacity:.45}
+#owx-stato-p{position:fixed;right:8px;z-index:46;font:12px/1.45 ui-sans-serif,system-ui,sans-serif;
+  padding:10px 12px;border-radius:12px;min-width:320px;max-width:min(560px,92vw);max-height:70vh;overflow:auto;
+  background:rgba(250,250,250,.97);color:#333;border:1px solid rgba(0,0,0,.1);box-shadow:0 6px 24px rgba(0,0,0,.15)}
+html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgba(255,255,255,.1)}
+#owx-stato-p h4{margin:8px 0 3px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.6}
+#owx-stato-p h4:first-child{margin-top:0}
+#owx-stato-p table{border-collapse:collapse;width:100%}
+#owx-stato-p td{padding:1px 6px 1px 0;vertical-align:top}
+#owx-stato-p td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#owx-stato-p .grigio{opacity:.55}
+#owx-stato-p .avviso{color:#a16207;font-weight:600}
+@media (max-width:700px){#owx-stato{bottom:auto;top:56px;right:4px;font-size:10px;line-height:1.25;padding:2px 6px;column-gap:6px;
+  border-radius:7px;max-width:34vw;opacity:.7}#owx-stato .owx-m{display:none}
+#owx-stato-p{min-width:0;width:calc(100vw - 16px);max-width:none;right:8px;font-size:12px;padding:8px 10px}}`;
+    document.head.appendChild(s);
+  }
+
+  // contatori uno sopra l'altro nell'angolo
+  function htmlBarra(d) {
+    const pc = d.pc;
+    const riga = (e, v, cl = '') => `<span class="owx-e ${cl}">${e}</span><span class="owx-v ${cl}">${v}</span>`;
+    const tutta = (testo, cl = '') => `<span class="owx-r ${cl}">${testo}</span>`;
+    const r = [];
+    r.push(riga('RAM', `${g(pc.ram_usata)}/${g(pc.ram_totale)} GiB`));
+    r.push(riga('CPU', `${Math.round(pc.cpu)}%`, 'owx-m'));
+    // la temperatura è solo nel dettaglio
+    for (const m of d.modelli || [])
+      r.push(tutta(esc(breve(m.nome)) + (m.richieste ? ' ✍️' : m.stato !== 'ready' ? ' ⏳' : '')));
+    if (!(d.modelli || []).length) r.push(tutta('nessun modello', 'owx-e'));
+    if (!d.collegato) r.push(tutta('llama-swap non risponde', 'owx-avv'));
+    return r.join('');
+  }
+
+  function testoPannello(d) {
+    const pc = d.pc;
+    const righe = [];
+    righe.push('<h4>PC</h4><table>');
+    righe.push(`<tr><td>RAM</td><td class="n">${g(pc.ram_usata)} / ${g(pc.ram_totale)} GiB</td></tr>`);
+    if (pc.swap_usata > 0) righe.push(`<tr><td>Swap</td><td class="n">${g(pc.swap_usata)} GiB</td></tr>`);
+    righe.push(`<tr><td>CPU</td><td class="n">${pc.cpu.toFixed(0)}% di ${pc.cpu_n} · carico ${pc.carico.join(' / ')}</td></tr>`);
+    if (pc.temp != null) righe.push(`<tr><td>Temperatura CPU</td><td class="n">${pc.temp} °C</td></tr>`);
+    righe.push('</table>');
+    const [usata, tetto] = d.pool_ram || [0, 0];
+    righe.push(`<h4>Modelli${tetto ? ` · ${usata}/${tetto} GiB prenotati` : ''}</h4>`);
+    if (!d.collegato) righe.push('<div class="avviso">llama-swap non risponde</div>');
+    if ((d.modelli || []).length) {
+      righe.push('<table>');
+      for (const m of d.modelli) {
+        const stato = m.richieste ? `✍️ al lavoro${m.richieste > 1 ? ` (${m.richieste})` : ''}`
+          : m.stato === 'ready' ? (m.chiude_fra_s != null ? `fermo, si chiude fra ${mmss(m.chiude_fra_s)}` : 'fermo')
+          : m.stato === 'starting' ? '⏳ si carica' : m.stato === 'stopping' ? 'si chiude' : esc(m.stato);
+        righe.push(`<tr><td>${esc(breve(m.nome))}</td><td>${stato}</td><td class="n grigio">${m.cpu >= 50 ? `${(m.cpu / 100).toFixed(m.cpu < 1000 ? 1 : 0)} core · ` : ''}${m.ram_gib ? m.ram_gib + ' GiB' : ''}</td></tr>`);
+      }
+      righe.push('</table>');
+    } else righe.push('<div class="grigio">nessun modello caricato</div>');
+    righe.push('<h4>Container</h4><table>');
+    for (const c of d.container || [])
+      righe.push(`<tr><td>${esc(c.nome)}</td><td class="n">${c.cpu == null ? '' : c.cpu.toFixed(1) + '%'}</td><td class="n">${mem(c.ram)}</td></tr>`);
+    righe.push('</table>');
+    const eta = Math.max(0, Math.round(Date.now() / 1000 - d.t));
+    righe.push(`<div class="grigio" style="margin-top:6px">aggiornato ${eta < 5 ? 'adesso' : `${eta} s fa`} · CPU dei container in % di tutto il PC</div>`);
+    return righe.join('');
+  }
+
+  function disegna() {
+    if (!ultimo) return;
+    if (!barra) {
+      stile();
+      barra = document.createElement('div');
+      barra.id = 'owx-stato';
+      barra.title = 'Stato dell\u2019AI locale: clic per il dettaglio';
+      // stopPropagation: disegna() riscrive il riquadro, e il clic su una riga arriverebbe a document con un elemento
+      // ormai staccato, che sembra «fuori» e richiuderebbe subito il dettaglio
+      barra.addEventListener('click', (e) => { e.stopPropagation(); aperto = !aperto; disegna(); });
+      document.body.appendChild(barra);
+      document.addEventListener('click', (e) => {
+        if (aperto && pannello && !pannello.contains(e.target) && !barra.contains(e.target)) { aperto = false; disegna(); }
+      });
+    }
+    const vecchio = Date.now() / 1000 - ultimo.t > 30;
+    const html = vecchio ? '<span class="owx-r">Stato dell\u2019AI<br>non aggiornato</span>' : htmlBarra(ultimo);
+    if (barra.innerHTML !== html) barra.innerHTML = html;
+    barra.classList.toggle('owx-vecchio', vecchio);
+    if (aperto) {
+      if (!pannello) { pannello = document.createElement('div'); pannello.id = 'owx-stato-p'; document.body.appendChild(pannello); }
+      pannello.innerHTML = testoPannello(ultimo);
+      pannello.style.display = '';
+      const b = barra.getBoundingClientRect();   // il pannello si apre sopra la barra (sotto, se la barra sta in alto)
+      if (b.top > innerHeight / 2) { pannello.style.top = 'auto'; pannello.style.bottom = `${innerHeight - b.top + 6}px`; }
+      else { pannello.style.bottom = 'auto'; pannello.style.top = `${b.bottom + 6}px`; }
+    } else if (pannello) pannello.style.display = 'none';
+  }
+
+  async function leggi() {
+    if (document.visibilityState !== 'visible') return;
+    if (location.pathname.startsWith('/auth')) { if (barra) barra.style.display = 'none'; if (pannello) pannello.style.display = 'none'; return; }   // non prima del login
+    if (barra) barra.style.display = '';
+    try {
+      const r = await fetch(`${URL_STATO}?${Date.now()}`, { cache: 'no-store' });
+      if (r.ok) ultimo = await r.json();
+    } catch (e) { /* servizio fermo: la barra diventa grigia */ }
+    if (document.body) disegna();
+  }
+  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leggi(); });
 })();

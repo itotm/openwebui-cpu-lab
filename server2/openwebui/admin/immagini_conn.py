@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Open WebUI image connections aligned with the menu names of voci_en.py: model_ids, default model, names.
 One connection per group of voci_en.GRUPPI, all pointing to the same llama-swap: the "Image" menu of Open WebUI shows a
-heading per connection (⭐ Consigliati, 📷 Foto, 🌸 Anime e manga, …); the 12 connections "🎨 Stili FLUX.3 › …" are shown
-by loader.js as submenus of one heading. Styles appear only when their LoRA files are
+heading per connection (⭐ Consigliati, 📷 Foto, 🌸 Anime e manga, …). Styles appear only when their LoRA files are
 present, entries only when they are in the llama-swap configuration. A group can be switched off from
 Admin → Settings → Images (enable)."""
 import copy

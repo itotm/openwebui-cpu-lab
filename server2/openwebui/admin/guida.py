@@ -47,12 +47,11 @@ def quant(voce):
 
 # ---------------------------------------------------------------- guida ai modelli
 CHAT = [  # id, quando usarlo, legge immagini, contesto
-    ("gemma-4-26b-a4b", "**Predefinito.** Gemma 4 26B-A4B (Google): uso generale, scrittura, analisi, domande di tutti i giorni; ragiona (selettore); **legge le immagini**", "sì", "32k"),
+    ("gemma-4-26b-a4b", "**Predefinito.** Gemma 4 26B-A4B (Google): uso generale, scrittura, analisi, domande di tutti i giorni; motore Janas; ragiona (selettore); **legge le immagini**", "sì", "32k"),
     ("qwen4-35b-a3b", "Qwen4 35B-A3B (Qwen) nella versione Swift, motore Janas: codice, analisi, strumenti, traduzioni e testi lunghi; ragiona meno degli altri (selettore, parte da Medium); solo testo", "no", "32k"),
     ("qwen3.6-35b-a3b-janas", "Il più accurato: codice, analisi, strumenti; motore Janas con la correzione delle lingue; ragiona (selettore, parte da High); solo testo (per le immagini 💎 Gemma 4)", "no", "32k"),
     ("inkling-2-mini", "Inkling 2 Mini (Thinking Machines): codice e agenti; ragiona (tetto ~1500 token); **legge le immagini**; italiano meno curato; più lento", "sì", "32k"),
     ("hy-mt3-30b-a3b", "**Traduzioni** (Tencent, 102 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "8k"),
-    ("medgemma-2-26b-a4b", "**Medicina** (Google): salute, farmaci, esami, referti e immagini mediche (radiografie, dermatologia); ragiona (selettore, parte da Medium). Non sostituisce il medico", "sì", "32k"),
     ("qwen3.6-35b-a3b-abliterated", "Nessun rifiuto: immagini esplicite e argomenti delicati; ragiona", "sì", "32k"),
     ("qwen3.6-35b-a3b-documenti", "Documenti lunghi, fino a circa 100 pagine: leggerli richiede minuti", "sì", "128k"),
 ]
@@ -68,14 +67,12 @@ def velocita(mid):
         return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt3-30b-a3b": "20"}.get(mid, "?"))
     if mid == "qwen3.6-35b-a3b-janas":
         return v.v("qwen3.6-35b-a3b-janas", "?")
-    if mid.startswith("medgemma"):
-        return v.v(mid, "15")
     if mid.endswith("abliterated"):
         return v.v("qwen3.6-35b-a3b-abliterated", "18")
     return v.v("qwen3.6-35b-a3b", "18")
 
 IMMAGINI = {  # id -> per cosa
-    "img-flux2-klein-4b": "**Uso di tutti i giorni e modifiche** (predefinito)",
+    "img-flux2-klein-4b": "**Uso di tutti i giorni e modifiche** (predefinito per le modifiche)",
     "img-mage-flow-turbo": "Scritte, prompt seguito alla lettera",
     "img-realvisxl-v5-lightning": "Foto realistica rapida (censura leggera), sempre 768×768",
     "img-minimax-h3-image": "Immagini e modifiche con fino a 16 riferimenti (licenza che esclude l'UE)",
@@ -118,14 +115,15 @@ def guida_modelli():
          "## Scelta rapida", "",
          "- 💎 **Predefinito:** Gemma 4 26B-A4B, per quasi tutto; legge anche le immagini allegate (foto, schermate, "
          "documenti fotografati).",
-         "- 🐉 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (solo testo); 💻 Inkling 2 Mini per un terzo parere (più lento).",
+         "- 🐲 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (solo testo); 💻 Inkling 2 Mini per un terzo parere (più lento).",
          "- ⚡ **Domanda veloce o chiacchiera:** 💎 Gemma 4 con il menu **Reasoning** su **Off**: risponde subito, senza ragionare.",
-         "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High) vale per Gemma 4, Qwen4, Qwen3.6 e MedGemma; High arriva a circa 4.000 token.",
-         "- 🩺 **Salute, farmaci, esami, immagini mediche:** MedGemma 2 26B-A4B (non sostituisce il medico).",
-         "- 🐲 **Problema difficile** (codice, analisi, calcoli lunghi): Qwen3.6 35B-A3B (solo testo).",
+         "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High) vale per Gemma 4, Qwen4 e Qwen3.6; High arriva a circa 4.000 token.",
+         "- 🐉 **Problema difficile** (codice, analisi, calcoli lunghi): Qwen3.6 35B-A3B (solo testo).",
          "- 📄 **Documento lungo** (fino a circa 100 pagine): Qwen3.6 35B-A3B documents 128k.",
          "- 🔓 **Contenuti espliciti o argomenti che gli altri rifiutano**, comprese le immagini: Qwen3.6 35B-A3B uncensored.",
-         "- ⭐ **Immagine qualsiasi:** 🎨 FLUX.2 klein 9B (predefinito), 🏆 Qwen-Image 2.1 (il migliore, circa 1 min), 🎨 FLUX.3 klein o ⭐ FLUX.2 klein 4B (più rapido; modifica anche le foto). Con **Auto** nel menu e senza modello né stile nel messaggio lo strumento chiede quale usare.",
+         "- 🧰 **Strumenti:** non serve accenderli: 🧰 **Auto tools** (acceso di serie) legge il messaggio e accende quelli che servono.",
+         "- ⭐ **Immagine qualsiasi:** 🌈 FLUX.3 klein (predefinito, stili artistici e scritte), 🎨 FLUX.2 klein 9B, 🏆 Qwen-Image 2.1 (il migliore, circa 1 min) o 🐇 FLUX.2 klein 4B (più rapido; modifica anche le foto). Con **Auto** nel menu e senza modello né stile nel messaggio lo strumento propone le voci adatte (le sceglie 💧 Gemma 4 E4B) e chiede quale usare.",
+         "- 🔤 **Progetti, schemi e disegni con etichette, poster con un titolo, insegne:** strumento 🔤 **Lettering** (lo accende Auto tools): parole giuste, rilette, con caratteri veri.",
          "- 📷 **Foto realistica:** RealVisXL (rapida) o Z-Image (migliore).",
          "- 🔤 **Scritte nell'immagine:** Mage-Flow (rapido), 🏆 Qwen-Image 2.1 (migliore), 📰 ERNIE-Image (testi lunghi, poster).",
          "- 🌸 **Anime:** Anima 1.2b (il consigliato, base degli stili), WAI v17 (SDXL, molto popolare), One obsession Anima; manga in bianco e nero con lo stile «Manga in bianco e nero».",
@@ -157,11 +155,13 @@ def guida_modelli():
           "**Quanto ragionano.** I modelli che ragionano scrivono prima un ragionamento (si apre con «Thinking») e poi "
           "la risposta. Su Gemma 4, Qwen4 e Qwen3.6 lo decide il menu **Reasoning** in cima alla chat: **Off** risponde "
           "subito, **Low** ragiona al massimo ~1000 token, **Medium** ~2000 (il valore di serie), **High** ~4000. "
-          "Partono da High 🐲 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored: su domande difficili ragionano per qualche minuto. "
+          "Partono da High 🐉 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored: su domande difficili ragionano per qualche minuto. "
           "Inkling ha un tetto "
           "fisso di ~1500 token. Cambiare livello non ricarica niente; su Off i modelli sbagliano più spesso calcoli e logica.", "",
-          "**Strumenti.** Ogni chat parte con le sole **immagini** accese (voce **Image** del menu **+** sotto la "
-          "casella del messaggio, con la scelta del modello di immagini; si spegne con un clic). Subito sopra ci sono 🪄 **Retouch** "
+          "**Strumenti.** Li accende 🧰 **Auto tools** (interruttore del menu **+** sotto la casella del messaggio, "
+          "acceso di serie): prima della risposta 💧 Gemma 4 E4B legge il messaggio e accende quelli che servono, che restano accesi "
+          "per tutta la chat. La voce **Image** dello stesso menu non è più accesa di serie: serve a scegliere il modello di immagini. "
+          "Si possono sempre accendere anche a mano: 🔤 **Lettering**, 🪄 **Retouch** "
           "(togliere lo sfondo, ingrandire, convertire in SVG), 📄 **Documents** (PDF, Word, fogli di calcolo, grafici) e 🌐 **Web** "
           "(ricerche e pagine web), spenti di serie. Gli altri sono nel "
           "sottomenu **Tools** dello stesso menu (🎵 Music, 🎛️ Remix, 🔊 Sounds; anche Documents e Web) e il terminale nella voce "
@@ -169,18 +169,21 @@ def guida_modelli():
           "di oggi è nel prompt di sistema, l'ora viene aggiunta in fondo a ogni messaggio. La guida, con tutti i "
           "parametri, è nella nota **🧰 Guida agli strumenti**.", "",
           "## 🎨 Immagini", "",
-          "Si scelgono dal menu «Choose image model» nella chat, con il pulsante Image acceso, oppure si nominano nel "
+          "Si scelgono dal menu «Choose image model» del pulsante Image, oppure si nominano nel "
           "messaggio («con FLUX.3», «con anima turbo»). La voce scelta nel menu vince su tutto: per far scegliere lo strumento "
           "si mette **Auto**; allora, se il messaggio non nomina né un modello né uno stile, o se il nome vale per più modelli "
-          "(«con flux»), lo strumento chiede quale usare in una scheda (senza risposta in 4 minuti non fa l'immagine). "
-          "Il menu è diviso in gruppi per uso (⭐ Recommended, 🧱 Base models, 📷 Photos, 🎨 Art & painting, 🏺 Ancient & "
-          "medieval, 🖼 Renaissance to Romanticism, 🌻 Modern art, 🌏 Asia & world art, 🧪 Unusual styles, 🌸 Anime & "
-          "manga, 🗯 Comics, 🧸 Cartoons & 3D, 🔤 Text, posters, logos, 🕹 Pixel art & icons, ✏️ Edits & references, 🔓 "
-          "Unlocked); un modello può stare in più gruppi (⧉). Il primo di ogni gruppo, con ✅, è il consigliato; gli altri vanno "
-          "dal più rapido al più lento. Ogni nome dice a cosa serve e, in grigio, il tempo per un'immagine a 768 px con il "
-          "modello già caricato («?» = non ancora misurato qui). Predefinito: 🎨 **FLUX.2 klein 9B**. Le voci 🖌 sono gli "
-          "**stili**: un modello di base con una LoRA, che lo strumento aggiunge da solo con le sue parole chiave in testa "
-          "al prompt. Uno stile si può anche chiedere per nome («stile Acquerello») o descrivere («alla Corto Maltese»: il modello di chat sceglie Fumetto alla Pratt), o scegliere una volta per tutte in "
+          "(«con flux»), lo strumento chiede quale usare in una scheda (resta aperta finché la pagina è aperta, fino a 30 minuti; poi niente immagine). "
+          "Il menu ha 522 stili e 27 modelli (contati in cima) ed è diviso in gruppi "
+          "per uso, che si aprono e chiudono con un clic (⭐ Consigliati, 🧱 Modelli base, 📷 Foto, 🎨 Arte e pittura, 🏺 Antichità "
+          "e Medioevo, 🖼 Dal Rinascimento al Romanticismo, 🌻 Arte moderna, 🌏 Asia e arte del mondo, 🧵 Materiali e artigianato, "
+          "🧪 Stili insoliti, 🌸 Anime e manga, 🗯 Fumetti, 🧸 Cartoni e 3D, 🔤 Scritte, poster, loghi, 🕹 Pixel art e icone, "
+          "✏️ Modifiche e riferimenti, 🔓 Sbloccati); una voce può stare in più gruppi (⧉). Il primo di ogni gruppo, con ✅, è il "
+          "consigliato; poi i modelli dal più rapido al più lento, poi gli stili in ordine alfabetico. Ogni modello ha un suo "
+          "simbolo (🌈 FLUX.3 klein, 🎨 FLUX.2 klein 9B, 🐇 klein 4B, 📷 Z-Image…) e, in grigio, il tempo per un'immagine 4:3 "
+          "(880×672) con il modello già caricato. Predefinito: 🌈 **FLUX.3 klein**. Gli **stili** si chiamano «Nome · "
+          "simbolo del modello + 🧬 o 💬 · tempo»: 🧬 = una LoRA addestrata sullo stile, 💬 = solo una descrizione lunga in testa "
+          "al prompt (passando il mouse sui simboli lo dicono). Uno stile si può anche chiedere per nome («stile Acquerello», "
+          "«alla Caravaggio») o descrivere («alla Corto Maltese»: Pratt), o scegliere una volta per tutte in "
           "**Chat Controls → Valves → 🎨 Images → 🖌 Stile**: se il modello scelto è della stessa famiglia (per esempio "
           "Cinematic movie still su Zenith) lo stile si applica lì, altrimenti si passa al modello dello stile e la riga di "
           "stato lo dice (⚠).", ""]
@@ -262,7 +265,9 @@ def guida_modelli():
 
 # ---------------------------------------------------------------- guida agli strumenti
 STRUMENTI = [
-    ("immagini_sdcpp", "🎨 Images", "Crea e modifica immagini con stable-diffusion.cpp (pulsante Image, acceso di serie). Mostra in chat "
+    ("immagini_sdcpp", "🎨 Images", "Crea e modifica immagini con stable-diffusion.cpp. La accende 🧰 Auto tools quando chiedi un'immagine, "
+     "o a mano il pulsante Image del +, che serve soprattutto a scegliere il modello (non è più acceso di serie). Con Auto nel "
+     "menu e senza modello né stile nel messaggio, 💧 Gemma 4 E4B propone le voci adatte e lo strumento chiede quale usare. Mostra in chat "
      "l'avanzamento, un'anteprima durante il disegno e i tempi delle fasi.",
      ["«Fammi un'immagine di una volpe nel bosco all'alba, verticale 9:16» (generate_image)",
       "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax)",
@@ -272,11 +277,26 @@ STRUMENTI = [
      ["«Ingrandisci questa immagine» (upscale_image, x4 senza ridisegnarla); «…con più dettagli» (x2 con SeedVR2, quality=fine)",
       "«Togli lo sfondo a questa immagine» (remove_background, PNG trasparente)",
       "«Trasforma questo logo in SVG» (image_to_svg, con Unlimited-SVG: anteprima e pulsante per scaricare il file)"]),
+    ("scritte_sdcpp", "🔤 Lettering", "Immagini con le parole giuste: progetti e disegni con etichette e spiegazioni, titoli, "
+     "didascalie, insegne. La accende 🧰 Auto tools, oppure l'interruttore 🔤 Lettering del +. Per i **progetti** la scena la "
+     "disegna 🌈 FLUX.3 klein senza parole, 👁 Qwen3-VL 4B trova le parti e lo strumento compone etichette, spiegazioni, frecce e "
+     "nota con caratteri veri; il titolo lo disegna 🌿 MOSS-Image, 💧 Gemma 4 E4B lo rilegge e, se è sbagliato, si rifà una "
+     "volta. Se il messaggio non dice lo stile del progetto, compare una finestra con **12 stili e «✨ Custom»** (uno stile "
+     "nuovo, inventato sul momento o scritto da te in «Other»). Le parole le scrive il modello della chat, nella tua lingua.",
+     ["«Fammi un progetto di una macchina che spreme le lenticchie, con spiegazioni divertenti» (chiede lo stile)",
+      "«Un **blueprint** di…», «stile Leonardo», «come un brevetto dell'Ottocento», «steampunk», «a fumetti», «isometrico»",
+      "«… e inventa uno stile» (senza finestra, ogni volta diverso); «rifallo» tiene lo stile di prima",
+      "«… con un titolo semplice»: titolo scritto con il carattere invece che disegnato",
+      "«… titolo in basso a destra», «… si chiama La Stiratrice, inventore Mario Rossi» (senza nome lo inventa il modello; "
+      "l'inventore compare solo se lo dici)",
+      "«Disegna un gatto e scrivici sotto CIAO» (la scritta si appoggia sull'immagine, che resta com'è)",
+      "«Un poster vintage con la scritta VISITA GENOVA», «scrivi CHIUSO sull'insegna del negozio»"]),
     ("musica_acestep", "🎵 Music", "Canzoni con voce e testo, anche in italiano, con ACE-Step 1.5 (servizio "
      "ace-server nel container ai). Mostra in chat le fasi (composizione, sintesi) con la stima del tempo e poi il lettore.",
      ["«Fai una canzone pop italiana su una mattina in città, voce femminile, chitarra acustica»",
       "«…variante bozza» per sentire prima un'idea, «…variante massima» per la versione da tenere",
       "dando il testo: «usa questo testo: [Verse] … [Chorus] …»",
+      "un genere dal menu 🎸 Stile (Chat Controls → Valves → 🎵 Music), anche Blues e Reggae (variante base) e Country (senza LoRA)",
       "per rifare una canzone accendere anche 🎛️ Remix (sotto)"]),
     ("remix_acestep", "🎛️ Remix", "Rifà una canzone della conversazione o un file audio allegato con ACE-Step: remix in un "
      "altro stile, aggiunta o estrazione di una parte, arrangiamento intorno a una parte isolata. Separato da Music per "
@@ -292,12 +312,14 @@ STRUMENTI = [
       "«L'effetto di una porta di legno che cigola, con MOSS»",
       "«Una scena: stazione, annuncio “The train to Milan is arriving on platform four”, freni e passi»"]),
     ("documenti", "📄 Documents", "Documenti PDF, DOCX, ODT, HTML, Markdown e PPTX; fogli XLSX, ODS e CSV; grafici "
-     "(HTML interattivo, SVG, PNG) e diagrammi Mermaid o Graphviz (SVG, PNG). Lavora nel container strumenti, senza "
+     "(HTML interattivo, SVG, PNG), diagrammi Mermaid o Graphviz e figure esatte disegnate in SVG dal modello "
+     "(geometria, teoremi, schemi con misure) (SVG, PNG). Lavora nel container strumenti, senza "
      "internet. Sotto la risposta compare un pannello con l'anteprima e un pulsante per ogni file, sempre anche il "
      "sorgente (.md, .mmd, .dot, .json).",
      ["«Fammi un PDF con il riepilogo di questa conversazione, con una tabella e un grafico a barre»",
       "«Un foglio ODS con queste spese divise per mese, con i totali»",
       "«Un diagramma di flusso del processo di approvazione» (create_diagram, Mermaid)",
+      "«Spiegami con un grafico il teorema di Pitagora» (create_diagram, SVG: triangolo e quadrati esatti)",
       "«Un grafico a linee di questi valori» (create_chart: HTML, SVG e PNG)"]),
     ("web", "🌐 Web", "Ricerca sul web con SearXNG (container searxng, senza tracciamento) e lettura delle pagine "
      "(testo principale di HTML e PDF), con risultati corti adatti ai contesti piccoli.",
@@ -351,9 +373,13 @@ def cella(s):
 def guida_strumenti():
     par = leggi_parametri()
     r = ["# 🧰 Guida agli strumenti", "",
-         f"Aggiornata il {OGGI}. **Ogni chat parte con le sole immagini accese** (voce **Image** del menu **+** sotto "
-         "la casella del messaggio, con il menu per scegliere il modello; si spegne con un clic, circa 400 token di "
-         "contesto). 🪄 **Retouch** è nello stesso menu, subito sopra Image. Gli altri strumenti si accendono dal sottomenu **Tools**, il terminale dalla voce "
+         f"Aggiornata il {OGGI}. **Gli strumenti li accende 🧰 Auto tools** (interruttore del menu **+** sotto la "
+         "casella del messaggio, acceso di serie): prima della risposta 💧 Gemma 4 E4B legge il messaggio e accende quelli che "
+         "servono (Images, Lettering, Retouch, Music e Sounds insieme, Remix, Documents; Web solo con un link o se chiedi di "
+         "cercare), lo scrive sopra la risposta («Auto tools: Images on») e restano accesi per tutta la chat; il tempo della "
+         "scelta è nella riga ⏱ («scelta strumenti»). Se non li riconosce, si accendono a mano: 🔤 **Lettering**, 🪄 **Retouch**, "
+         "📄 **Documents** e 🌐 **Web** nel menu **+**, la voce **Image** (che serve anche a scegliere il modello di immagini), "
+         "gli altri dal sottomenu **Tools**, il terminale dalla voce "
          "**Machine**, e restano accesi per tutta la chat. Spenti non occupano contesto; accesi, la descrizione di ognuno costa qualche centinaio di "
          "token, quindi conviene accendere solo quelli che servono. Poi basta chiedere: il modello li chiama da solo. "
          "Ci sono due tipi di parametri, con un'icona che li fa riconoscere:", "",

@@ -9,7 +9,7 @@ Tipi di lavoro (campo "kind"):
   document     markdown -> pdf | docx | odt | html | md | pptx; i blocchi ```mermaid, ```dot e ```chart diventano figure
   spreadsheet  fogli (righe) -> xlsx | ods | csv, con intestazione in grassetto, filtri e un grafico facoltativo
   chart        un grafico -> svg | png | html (Chart.js interattivo, funziona senza internet)
-  diagram      mermaid o graphviz -> svg | png
+  diagram      mermaid, graphviz o svg (figure esatte, geometria) -> svg | png
   export       un messaggio della chat -> .md, PDF e un file per ogni blocco (mermaid/dot/chart -> svg+png+sorgente)
 """
 import csv
@@ -257,6 +257,56 @@ def _mmdc(sorgente, base, percorso, fmt, cartella):
     esegui(cmd, cartella, 120, {"HOME": "/tmp"})
 
 
+SVG_NS = "http://www.w3.org/2000/svg"
+
+
+def pulisci_svg(sorgente):
+    """SVG scritto dal modello per figure esatte.
+    Controlla che sia XML valido e toglie script, foreignObject, attributi on* e collegamenti esterni."""
+    import xml.etree.ElementTree as ET
+    ET.register_namespace("", SVG_NS)
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+    testo = sorgente.strip()
+    testo = testo[testo.find("<svg"):] if "<svg" in testo else testo
+    # «α + β < 180°» o «A & B» nel testo rendono l'XML non valido: si scappano
+    testo = re.sub(r"&(?!(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#x[0-9A-Fa-f]+);)", "&amp;", testo)
+    testo = re.sub(r"<(?![A-Za-z/!?])", "&lt;", testo)
+    if "xmlns=" not in testo.split(">", 1)[0]:
+        testo = testo.replace("<svg", f'<svg xmlns="{SVG_NS}"', 1)
+    try:
+        radice = ET.fromstring(testo)
+    except ET.ParseError as e:
+        raise Errore(f"SVG non valido: {e}") from None
+    if radice.tag.split("}")[-1] != "svg":
+        raise Errore("SVG: l'elemento principale deve essere <svg>")
+    for padre in list(radice.iter()):
+        for figlio in list(padre):
+            if figlio.tag.split("}")[-1].lower() in ("script", "foreignobject"):
+                padre.remove(figlio)
+    for el in radice.iter():
+        for k in list(el.attrib):
+            v = el.attrib[k].strip().lower()
+            if k.split("}")[-1].lower().startswith("on") or (k.split("}")[-1] == "href" and not (v.startswith("#") or v.startswith("data:image/"))):
+                del el.attrib[k]
+    if not radice.get("viewBox") and not (radice.get("width") and radice.get("height")):
+        radice.set("viewBox", "0 0 800 600")
+    # Gemma scrive anche viewBox="-5 -5 15 15" senza width/height, e il PNG uscirebbe di 30 px: senza
+    # dimensioni in pixel, o con dimensioni piccole, il lato lungo diventa 1000 px (rsvg-convert -z 2 → PNG da 2000)
+    try:
+        vb = [float(x) for x in re.split(r"[\s,]+", (radice.get("viewBox") or "").strip())]
+    except ValueError:
+        vb = []
+    def _px(v):
+        m = re.fullmatch(r"\s*([0-9.]+)\s*(px)?\s*", v or "")
+        return float(m.group(1)) if m else None
+    w, h = _px(radice.get("width")), _px(radice.get("height"))
+    if len(vb) == 4 and vb[2] > 0 and vb[3] > 0 and (w is None or h is None or max(w, h) < 600):
+        k = 1000 / max(vb[2], vb[3])
+        radice.set("width", f"{vb[2] * k:.0f}")
+        radice.set("height", f"{vb[3] * k:.0f}")
+    return ET.tostring(radice, encoding="unicode")
+
+
 def diagramma(linguaggio, sorgente, percorso, fmt, cartella):
     base = os.path.splitext(percorso)[0]
     if linguaggio == "mermaid":
@@ -278,8 +328,13 @@ def diagramma(linguaggio, sorgente, percorso, fmt, cartella):
         with open(base + ".dot", "w") as f:
             f.write(sorgente)
         esegui(["dot", f"-T{fmt}", *(["-Gdpi=200"] if fmt == "png" else []), "-o", percorso, base + ".dot"], cartella, 60)
+    elif linguaggio == "svg":
+        with open(base + ".svg", "w") as f:
+            f.write(pulisci_svg(sorgente))
+        if fmt == "png":
+            esegui(["rsvg-convert", "-z", "2", "-b", "white", "-o", percorso, base + ".svg"], cartella, 60)
     else:
-        raise Errore(f"diagramma: linguaggio «{linguaggio}» sconosciuto (mermaid o graphviz)")
+        raise Errore(f"diagramma: linguaggio «{linguaggio}» sconosciuto (mermaid, graphviz o svg)")
     if not os.path.exists(percorso) or os.path.getsize(percorso) == 0:
         raise Errore("diagramma: nessun file prodotto (controllare la sintassi)")
 
@@ -549,6 +604,8 @@ def diagramma_solo(lav, cartella, avvisi):
         p = os.path.join(cartella, f"{nome}.{fmt}")
         diagramma(linguaggio, sorgente, p, fmt, cartella)
         usciti.append(p)
+    if linguaggio == "svg":   # il sorgente è l'SVG stesso
+        return usciti
     return usciti + [os.path.join(cartella, nome + (".mmd" if linguaggio == "mermaid" else ".dot"))]
 
 

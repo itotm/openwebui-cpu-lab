@@ -21,6 +21,7 @@ reach the host).
    │ ace-server :8085 (songs)                                                           │
    │ voice service :8086 (text-to-speech, OpenAI API) ── audiocpp_server 127.0.0.1:8087 │
    │ transcription service :8088 (speech-to-text) ── audiocpp_server 127.0.0.1:8089     │
+   │ status service: writes a JSON file that Open WebUI serves (no port)                │
    │ /srv/modelli (model files)                                                         │
    └────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -44,23 +45,39 @@ reach the host).
 
 [config/llama-swap/config.yaml](config/llama-swap/config.yaml): 58 entries (chat, vision, embeddings, translation,
 small helpers, images, upscaling, video, faces, sounds, utilities). Every model is an entry with its own command line; llama-swap
-starts the right server on demand and stops it after `globalTTL` (30 min).
+starts the right server on demand and keeps it until its room is needed: there is no time limit (`globalTTL: 0`).
 
-### Groups (router `group`)
+### Router (`capacity`)
 
-| Group | Swap | Members |
+Every entry declares how much memory it takes and its kind; an entry starts beside the others as long as both fit.
+
+| Pool | Limit | Entries |
 | --- | --- | --- |
-| `chat` | yes | large chat and vision models: one loaded at a time |
-| `immagini` | yes | image models: one at a time |
-| `piccoli` | no | Gemma 4 E2B (task model), Hy-MT3 30B (translator), EmbeddingGemma 2: stay loaded beside the chat model |
-| `aiutanti` | no | helpers of the tools: Gemma 4 E4B (picks tools and image entries, reads words back) and Qwen3-VL 4B (finds the parts of a drawing to label); they unload nothing |
-| `ingrandimento` | no | upscaler, fine upscaler (SeedVR2), face and hand repair: `sd-server` without a model, the tool names the files in each job; they work beside an image model |
-| `suoni`, `video`, `volti` | yes | sound, video and PhotoMaker entries |
-| `utilita` | no | background removal, track separation, image to SVG |
+| `ram` | 84 GiB | all: each one declares its GiB (1–35), measured where possible, otherwise estimated from the files |
+| `chat` | 3 | chat and vision models, and the translator Hy-MT3 30B |
+| `immagini` | 2 | image models, fine upscaler (SeedVR2), face and hand repair, PhotoMaker |
+| `aiutanti` | 2 | helpers of the tools: Gemma 4 E4B (picks tools and image entries, reads words back) and Qwen3-VL 4B (finds the parts of a drawing to label) |
+| `piccoli` | 2 | Gemma 4 E2B (task model) |
+| `suoni`, `video` | 1 each | sound entries; video entries |
+| only `ram` | – | EmbeddingGemma 2, upscaler, background removal, track separation, image to SVG |
 
-- Four entries are preloaded at start (`hooks.on_startup.preload`) and have `ttl: 0`: the default chat model Gemma 4 26B,
-  the helpers Gemma 4 E4B (every message goes through it) and Qwen3-VL 4B, and the task model Gemma 4 E2B. Picking another
-  chat model unloads Gemma 4 26B, which comes back at its next message.
+When there is no room, llama-swap stops the entries with the lowest `evict_cost` first:
+
+| `evict_cost` | Entries |
+| --- | --- |
+| 1 | sounds, utilities, embeddings |
+| 2 | video |
+| 3 | helpers, task model, face and hand repair |
+| 5 | image models |
+| 10 | chat models |
+| 12 | Gemma 4 26B, the default |
+
+At equal cost it stops as few models as possible: the router has no "least recently used" rule. The limit is 84 GiB because
+the AI services have about 100 and the servers outside llama-swap need the rest ([hardware](hardware.md#memory-budget-of-the-ai-services)).
+
+- Four entries are preloaded at start (`hooks.on_startup.preload`): the default chat model Gemma 4 26B, the helpers Gemma 4
+  E4B (every message goes through it) and Qwen3-VL 4B, and the task model Gemma 4 E2B: 40 of the 84 GiB. Another chat model
+  loads beside them, so going back to an earlier chat costs no loading.
 - Gemma 4 26B, Qwen4, Qwen3.6 and the uncensored Qwen3.6 run on Janas. Gemma 4 uses the GGUF as it is and reads pictures
   through the `.vision.jns` beside it ([how it is made](models.md#converted-quantized-or-modified-locally)); the others
   are text only: they can call the image tools but do not read pictures. Qwen4 is the Swift fine-tune in the GSQ-RCO
@@ -100,6 +117,8 @@ starts the right server on demand and stops it after `globalTTL` (30 min).
 | voice service | [voci.service](config/systemd/voci.service) | [services/voices/](services/voices/README.md) | 27 voices: Kokoro 8, Kitten 4, Reverb 3 and Libra 8 through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora 1 (torch) and Piper 3 (onnx) in process; loaded at first use, unloaded after 15 minutes idle. Open WebUI lists the voices without sending a key, so the service is not behind llama-swap |
 | transcription service | [trascrizione.service](config/systemd/trascrizione.service) | [services/transcription/](services/transcription/README.md) | dictation: Fluid Speech Pro (verbatim and clean, the default) and Cohere Transcribe 2.0 Nano through a child `audiocpp_server` ([audiocpp.json](services/transcription/audiocpp.json)); ffmpeg turns the browser recording (webm, ogg, mp4) into 16 kHz mono WAV, the only input audio.cpp takes; one transcription at a time, model unloaded after 15 minutes idle |
 
+| status service | [stato-ai.service](config/systemd/stato-ai.service) (user unit) | [services/status/](services/status/README.md) | every 5 s writes memory, CPU, temperature, loaded models and containers to `stato.json`, which the Open WebUI container mounts read-only and serves as `/static/stato/stato.json`; it follows the event stream of llama-swap and reads `/proc` and the cgroups; no keys and no chat content in the file, but `/static` asks for no login |
+
 Three small services are started by llama-swap like any other entry: the face service
 ([services/faces/](services/faces/README.md), entry `img-photomaker`), background removal
 ([sfondo_server.py](services/utilities/sfondo_server.py), BiRefNet lite, entry `img-sfondo`) and track separation
@@ -120,9 +139,10 @@ Three small services are started by llama-swap like any other entry: the face se
 - [custom.css](config/open-webui/custom.css) and [loader.js](config/open-webui/loader.js) are mounted into the container:
   an image-model menu with groups that open and close, a hover box with description, example and thumbnail for each entry
   and style (also on the options the Images tool proposes) and a tooltip on every symbol; the block of a new chat a little
-  above the centre, status lines shown whole, and, in the light theme only, darker and larger small text, tables with a
-  grid and black-on-white tooltips. Open WebUI serves a copy of both files made when it starts: restart the container
-  after a change, or copy them into it as [pubblica.sh](openwebui/admin/catalogo/pubblica.sh) does.
+  above the centre, status lines shown whole, a status bar in the corner, and, in the light theme only, darker and
+  larger small text, tables with a grid and black-on-white tooltips. Open WebUI serves a copy of both files made when it
+  starts: restart the container after a change, or copy them into it as
+  [pubblica.sh](openwebui/admin/catalogo/pubblica.sh) does.
 - **Configured through the API.** The scripts in [openwebui/admin/](openwebui/admin/README.md) install tools and functions
   and write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
   the values of the installation. The order is in [setup.md](setup.md).
@@ -132,12 +152,17 @@ Three small services are started by llama-swap like any other entry: the face se
   with the tools needed: Images, Lettering, Retouch, Faces, Video, Music and Sounds (always together), Remix, Documents,
   Web. They stay on for the whole chat, because a change of tools makes the model read the whole prompt again. Web also
   needs a link or a search request in the message; the Open Terminal *Machine* is always switched on by hand. What is
-  switched on by hand is never switched off. A line above the answer says what was added ("Auto tools: Music, Sounds on").
+  switched on by hand is never switched off. A line above the answer says what was added ("Auto tools: Music, Sounds on")
+  or that the right tool was on already. Two rules in the code correct the helper: Lettering counts only if the message asks
+  for words, labels or a project (else Images), and charts, flowcharts and geometry go to Documents, not to an image model.
   If the helper fails or takes more than 20 s, the chat goes on without extra tools and the line says so. Cost: 1.5–1.7 s
   per message ([tests](tests/README.md#small-helper-models)).
 - **By hand**: 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web have a switch in the *+* menu, the other tools are under
   *+ → Tools*. The *Image* button switches on Images and opens the menu of the image models; it is off by default. The
   system prompt tells the model to name the switch instead of faking a song, a document, an upscale or a search.
+- **Status bar**: a small box in the corner shows the memory of the machine and of the AI services, the CPU and the loaded
+  models, marking those at work and those being loaded; a click opens the details (memory and CPU of each model, GiB
+  reserved in the router, containers, temperature). On a phone it shows only memory and models.
 - **Image catalogue.** Models, styles, groups, names, synonyms, LoRA files and prompt words are in
   [catalogo_immagini.py](openwebui/admin/catalogo/catalogo_immagini.py) and the files beside it; the scripts of that
   [folder](openwebui/admin/catalogo/README.md) write from it the image connections, the hover texts, the valves of the
@@ -165,15 +190,19 @@ Three small services are started by llama-swap like any other entry: the face se
   subject ("un ritratto di Raffaello").
 - **Image prompts in English**: image models understand English best. A prompt in another language is rejected with an
   error that asks the chat model to write it again in English; quoted words do not count.
-- **Lettering**: for a project the chat model writes the title, a note and 8–10 lines "part in English | name |
-  explanation"; a call in the wrong form is sent back to it once. FLUX.3 klein draws the scene without words in one of 12
-  project styles; when the message names none, a window asks which one, or lets Gemma 4 E4B invent a new one. Qwen3-VL 4B
-  finds each part with a box; MOSS-Image draws the title, which Gemma 4 E4B reads back and has drawn once more if it is
-  wrong; the tool adds the margins, names and explanations, arrows and the note where there is room, with the fonts and
-  colours of the style. A part that is not in the drawing keeps its label without an arrow. A title alone is written into
-  the scene by a lettering model (Ideogram 4.6, then FLUX.3 klein) and read back by Gemma 4 E4B; after two failed
-  attempts, or beyond 80 characters, it is typeset with a font ([list](software.md#fonts-of-the-lettering-tool)). Full
-  description with diagrams: [lettering.md](lettering.md).
+- **Lettering**: for a project the chat model writes the title, a note and 2–20 lines "part in English | name |
+  explanation"; how many is drawn at random for each message and passed in a note at the end of it; a call in the wrong form
+  is sent back once. FLUX.3 klein draws the scene without words in one of 12 project styles; when the message names none, a
+  window asks which one, or lets Gemma 4 E4B invent a new one. Qwen3-VL 4B finds each part with a box; MOSS-Image draws the
+  title, which Gemma 4 E4B reads back and has drawn once more if it is wrong; the tool then places title, names,
+  explanations, arrows and notes where the drawing leaves empty paper. A part that is not in the drawing keeps its label
+  without an arrow. A title or caption alone is drawn by MOSS-Image and laid over the scene, which stays as it is; words on an
+  object of the scene (a sign) are written into it by a lettering model (Ideogram 4.6, then FLUX.3 klein). Both are read back
+  by Gemma 4 E4B; after two failed attempts, or beyond 80 characters, the words are typeset with a font
+  ([list](software.md#fonts-of-the-lettering-tool)). Full description with diagrams: [lettering.md](lettering.md).
+- **Exact figures**: a theorem or a shape with measures cannot be left to an image model. With Documents on, a line of the
+  system prompt tells the chat model to draw charts, diagrams and figures with the tool; `create_diagram` also takes a whole SVG
+  written by the model, which the converter checks (valid XML, no scripts, no external links, size) and turns into a PNG.
 - **Music and Remix share one source**: [remix.py](openwebui/admin/remix.py) writes 🎵 Music (new songs) and 🎛️ Remix
   (remix, cover, a part redone, extension, track separation) from the full Music source, so with Music on the model reads
   fewer instructions; Remix finds the source song in the chat and works with Music off. The 🎸 Stile menu of Music holds 47

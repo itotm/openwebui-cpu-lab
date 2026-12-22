@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Chat models in the Open WebUI menu: English name and description (voci_en.py), capabilities (vision where a
 projector exists), tags, context length, default model (PREDEFINITO), menu order and defaults for future entries.
-- No tools and no built-in tools on any model, so a plain chat carries no tool descriptions in its prompt. The Image
-  button is on by default in every new chat (defaultFeatureIds), so the Images tool is there unless switched off;
-  not on the Hy-MT3 translator, whose request a tool would spoil. Short system prompt (about 28 tokens) with the date;
-  the time is added by a filter.
+- No tools and no built-in tools on any model, and the Image button is off: the 🧰 Auto tools filter, on by default
+  (defaultFilterIds), switches on what each message needs; not on the Hy-MT3 translator, whose request a tool would
+  spoil. Short system prompt (about 28 tokens) with the date; the time is added by a filter.
 - Reasoning selector in the chat (Open WebUI params.model_controls) on the entries of voci_en.RAGIONAMENTO, with the
   levels of voci_en.LIVELLI: Off (enable_thinking false), Low / Medium / High (thinking_budget_tokens 1024 / 2048 / 4096).
 - The "usage" capability on every chat card, so the engines send the token counts the ⏱ Timings filter reads.
@@ -26,23 +25,27 @@ SISTEMA = ("Today is {{CURRENT_WEEKDAY}} {{CURRENT_DATE}}. User: {{USER_NAME}}, 
 # Il pulsante Image è acceso di serie in ogni chat nuova (defaultFeatureIds del modello,
 # letto da Chat.svelte); il filtro attiva_immagini aggiunge allora lo strumento Images. Non per i traduttori Hy-MT
 # (il filtro traduzione_hy_mt riscrive la richiesta, uno strumento la guasterebbe).
-FUNZIONI_DI_SERIE = ["image_generation"]
+FUNZIONI_DI_SERIE = []
+FILTRI = ["auto_strumenti"]
 
 
 TAG = {
-    "gemma-4-26b-a4b": ["default", "general", "fast"],
-    "qwen4-35b-a3b": ["general", "code", "fast"],
-    "qwen3.6-35b-a3b-janas": ["general", "code", "fast", "thorough"],
+    "gemma-4-26b-a4b": ["everyday", "writing", "analysis", "reasoning", "fast"],
+    "qwen4-35b-a3b": ["newest", "code", "analysis", "translation", "long texts", "reasoning", "fast"],
+    "qwen3.6-35b-a3b-janas": ["fast", "code", "analysis", "translation", "long texts", "reasoning", "thorough"],
+    "qwen3.6-35b-a3b-abliterated": ["uncensored", "fast", "reasoning"],
+    "qwen3.6-35b-a3b-documenti": ["documents", "128k", "reasoning", "slow"],
     "inkling-2-mini": ["code", "slow"],
-    "hy-mt3-30b-a3b": ["translation", "slow"],
-    "medgemma-2-26b-a4b": ["medical"],
-    "qwen3.6-35b-a3b-abliterated": ["uncensored", "fast"],
-    "qwen3.6-35b-a3b-documenti": ["documents", "128k", "slow"],
+    "hy-mt3-30b-a3b": ["translation", "102 languages", "slow"],
 }
 
 
 def funzioni_di_serie(mid):
     return [] if mid.startswith("hy-mt") else FUNZIONI_DI_SERIE
+
+
+def filtri_di_serie(mid):
+    return [] if mid.startswith("hy-mt") else FILTRI
 conf = open("/home/user/.local/share/ai/config/llama-swap/config.yaml").read()
 
 
@@ -57,7 +60,7 @@ cfg = api("GET", "/api/v1/configs/models")
 base = dict(cfg.get("DEFAULT_MODEL_METADATA") or {})
 cap_base = dict(base.get("capabilities") or {})
 cap_base["builtin_tools"] = False
-base.update({"capabilities": cap_base, "toolIds": STRUMENTI, "defaultFeatureIds": FUNZIONI_DI_SERIE})
+base.update({"capabilities": cap_base, "toolIds": STRUMENTI, "defaultFeatureIds": FUNZIONI_DI_SERIE, "defaultFilterIds": FILTRI})
 
 elenco = {m["id"]: m for m in api("GET", "/api/models")["data"]}
 CHAT = {k: x for k, x in v.CHAT.items() if re.search(rf"^  {re.escape(k)}:$", conf, re.M)}
@@ -67,9 +70,10 @@ for mid, (nome, descr, vede, _) in CHAT.items():
     meta = dict(info.get("meta") or {})
     cap = dict(meta.get("capabilities") or cap_base)
     cap.update({"vision": vede, "builtin_tools": False, "usage": True})
-    tag = (["test"] if nome.startswith("🧪") else []) + TAG.get(mid, []) + (["vision"] if vede else [])
+    tag = (["test"] if nome.startswith("🧪") else []) + (["default"] if mid == PREDEFINITO else []) + TAG.get(mid, []) + (["vision"] if vede else [])
     meta.update({"description": descr, "capabilities": cap, "toolIds": STRUMENTI,
-                 "tags": [{"name": t} for t in tag], "defaultFeatureIds": funzioni_di_serie(mid)})
+                 "tags": [{"name": t} for t in tag], "defaultFeatureIds": funzioni_di_serie(mid),
+                 "defaultFilterIds": filtri_di_serie(mid)})
     meta.setdefault("builtinTools", base.get("builtinTools", {}))
     if contesto(mid):
         meta["n_ctx"] = contesto(mid)
@@ -102,7 +106,7 @@ for vid, (nome, descr, base_id, vede, extra) in VARIANTI.items():
     cap.update({"vision": vede, "builtin_tools": False, "usage": True})
     tag = ["fast"] + (["vision"] if vede else [])
     meta.update({"description": descr, "capabilities": cap, "toolIds": STRUMENTI, "tags": [{"name": x} for x in tag],
-                 "defaultFeatureIds": funzioni_di_serie(base_id)})
+                 "defaultFeatureIds": funzioni_di_serie(base_id), "defaultFilterIds": filtri_di_serie(base_id)})
     meta.setdefault("builtinTools", base.get("builtinTools", {}))
     if contesto(base_id):
         meta["n_ctx"] = contesto(base_id)
@@ -118,18 +122,6 @@ for vid, (nome, descr, base_id, vede, extra) in VARIANTI.items():
     print(f"{vid}: {azione} · {nome} · base {base_id} · visione {vede} · custom_params {extra}")
 
 # schede di voci tolte da llama-swap
-for vecchia in ("qwen3.6-35b-a3b-veloce", "ornith-1.5-35b-a3b", "ornith-1.5-35b-a3b-32k", "nemotron-3.5-bolt",
-                "gemma-4-26b-a4b-32k", "janas-qwen3.6-35b-a3b-32k",
-                "janas-qwen4-35b-a3b", "janas-qwen3.6-35b-a3b", "janas-qwen3.6-35b-a3b-fast", "lfm2.5-8b-a1b", "hy-mt2-1.8b", "hy-mt2-7b",
-                "gemma-4-26b-a4b-fast", "hy-mt3-7b",
-                "qwen4-35b-a3b-gsq",
-                "lfm2.5-8b-a1b-compiti",
-                "qwen3.6-35b-a3b"):
-    try:
-        api("POST", "/api/v1/models/model/delete", {"id": vecchia})
-        print(f"{vecchia}: scheda cancellata")
-    except SystemExit:
-        print(f"{vecchia}: nessuna scheda da cancellare")
 
 # modello dei compiti (compiti.py): dev'essere fra i modelli di Open WebUI, altrimenti i titoli li scrive il modello della
 # chat e la prima risposta aspetta 10-20 s; la scheda lo nasconde dai menu (meta.hidden)
@@ -137,7 +129,7 @@ COMPITI = "gemma-4-e2b-compiti"
 if COMPITI in elenco:
     meta = dict((elenco[COMPITI].get("info") or {}).get("meta") or {})
     meta.update({"hidden": True, "description": "Writes chat titles and search queries (hidden, not a chat model)", "toolIds": [],
-                 "defaultFeatureIds": [], "capabilities": {**cap_base, "vision": False, "builtin_tools": False}})
+                 "defaultFeatureIds": [], "defaultFilterIds": [], "capabilities": {**cap_base, "vision": False, "builtin_tools": False}})
     form = {"id": COMPITI, "base_model_id": None, "name": "💧 Gemma 4 E2B · tasks", "meta": meta, "params": {"system": ""},
             "is_active": True, "access_grants": []}
     try:

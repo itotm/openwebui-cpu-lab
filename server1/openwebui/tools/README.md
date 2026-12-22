@@ -8,7 +8,7 @@ Open WebUI tools, as installed.
 
 | Name | Content |
 | --- | --- |
-| [documenti.py](documenti.py) | Creates documents (PDF, DOCX, ODT, HTML, Markdown, PPTX), spreadsheets (XLSX, ODS, CSV), charts and diagrams (Mermaid, Graphviz) in the Open Terminal container, with a download panel in the chat. Switched on with the 📄 Documents toggle. |
+| [documenti.py](documenti.py) | Creates documents (PDF, DOCX, ODT, HTML, Markdown, PPTX), spreadsheets (XLSX, ODS, CSV), charts and diagrams (Mermaid, Graphviz, SVG for exact figures) in the Open Terminal container, with a download panel in the chat. Switched on with the 📄 Documents toggle. |
 | [immagini_sdcpp.py](immagini_sdcpp.py) | Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool). |
 | [musica_acestep.py](musica_acestep.py) | Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server on server1) or ACE-Music V1 Flash (audio.cpp), and played in the chat (remix, cover, repaint, extend and track separation: 🎛️ Remix tool). |
 | [remix_acestep.py](remix_acestep.py) | Reworks a song of the chat or an attached audio file with ACE-Step: remix in a new style, cover, repaint or extend a part, and separates vocals and instruments (Demucs); played in the chat. Generated from the Music tool by ~/owui/remix.py. |

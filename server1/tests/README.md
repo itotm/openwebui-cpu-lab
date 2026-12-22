@@ -309,6 +309,19 @@ used while writing the instructions, 30 new; plain image requests count as "no o
 | **Gemma 4 E4B Q8_0** (the configuration) | **58/60** | **28/30** | 1.3 | 3.4 |
 | Gemma 4 E2B UD-Q4_K_XL | 46/60 | 22/30 | **0.35** | 0.7 |
 
+The instructions decide as much as the model. Gemma 4 E4B with three versions of them, on the same 90 messages, on 15 real or
+likely requests (stickers, covers, cards, corrections) and on 12 for charts and geometry:
+
+| Instructions | 90 messages | 15 requests | 12 figures | Total of 117 |
+| --- | --- | --- | --- | --- |
+| first version (figures not named) | 86 | 12 | 3 | 101 |
+| charts, diagrams and geometry to Documents | 84 | 14 | 10 | 108 |
+| **the configuration**: the same, with clearer borders between tools and a rule in the code for figures | **88** | **14** | **11** | **113** |
+
+The rule in the code: when the helper picks an image tool for geometry or a chart, Documents is used. Mistakes left: two
+requests for instrumental music (Music and Sounds are switched on together, so they do no harm), "the project of a
+machine that squeezes lentils" and "block diagram of a power supply", both taken for plain questions.
+
 In a real chat the filter adds 1.5–1.7 s to a message, 3.7 s when the chat model has just been loaded. It switches on
 nothing for a plain question; it keeps the tools of the earlier turns and adds the new one; if the helper does not answer
 within 20 s the chat goes on without extra tools.
@@ -756,6 +769,30 @@ scene and Gemma 4 E4B reads it back:
 | project with 8 labels and explanations, simple title | 4:36 | 8 of 8 arrows on their part (drawing about 3:40, finding the parts about 0:50) |
 | project with 5 labels, invented style, drawn title | 9:36 | 5 of 5 arrows on their part; first title misspelt, noticed by Gemma 4 E4B and drawn again right (4 minutes for the two titles) |
 | poster with a title (Ideogram 4.6) | 8:22 | title right at the first attempt |
+
+The projects above have the fixed layout. With the free one and 💎 Gemma 4 26B writing the call, from the message to the
+finished image:
+
+| Request | Minutes | Result |
+| --- | --- | --- |
+| orange-peeling machine | 12:25 | 11 labels |
+| a moka pot in each of the 12 styles | 8–15 each | all finished; worst case the 1950s style with 17 labels, 7 without an arrow because Qwen3-VL did not find the part |
+| machine that irons socks, "title at the bottom right", no name given | 10:24 | name invented, title where asked |
+| orange-peeling machine "invented by prof. …", "title at the top left" | 10:14 | inventor in the subtitle and in a portrait, title where asked |
+| words laid over the bottom of a scene (MOSS-Image) | 7:46 | words right, scene untouched |
+
+In half of the projects the chat model makes two calls, because the first scene does not describe the parts: 1–2 minutes more.
+
+**Language of the notes.** Captions, sections and side notes come from Gemma 4 E4B, which also reads English descriptions.
+Asked to write "in the language of the labels" it often does not; the tool therefore works out the language from the labels and shows
+a sample of them. One plate per row, the last one twice:
+
+| Labels | Language named from the title and a word list | **Language from the labels, with a sample** |
+| --- | --- | --- |
+| Italian, with explanations | Italian | Italian |
+| Italian, short names only | Italian | Italian |
+| Czech | Italian | Czech |
+| English, short names only, Italian title | Spanish | English, English |
 
 **Who draws the title.** The same 12 titles with subtitle, in Italian, on a plain background (1280×320, two lines 1280×400),
 checked by eye; "read back as right" is the verdict of Gemma 4 E4B, which is not told the expected text:

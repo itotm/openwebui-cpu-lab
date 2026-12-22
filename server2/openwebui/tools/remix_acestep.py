@@ -1,8 +1,9 @@
 """
 title: 🎛️ Remix (ACE-Step)
 description: Reworks a song of the conversation or an attached audio file with ACE-Step: remix in a new style, add or extract an instrument part, complete an arrangement; played in the chat.
-version: 0.9.4
+version: 0.9.5
 """
+
 
 # Tool per Open WebUI (provato con la 0.13.4, chiamata degli strumenti "Native").
 #
@@ -100,7 +101,7 @@ _FAMIGLIA = {
 _VARIANTE_DI = {"2b": "veloce", "xl": "alta", "2b-sft": "finale", "xl-sft": "massima", "2b-base": "base", "xl-base": "base-xl"}
 # Menu «🎸 Stile»: l'elenco lo scrive owui/icone.py dalle LoRA presenti (voci_en.py)
 _NESSUNO_STILE = "nessuno · senza LoRA"
-_OPZIONI_STILE = [_NESSUNO_STILE] + ['Pop · genere', 'Rock · genere', 'Jazz · genere', 'Hip Hop · genere', 'EDM · genere', 'Lo-Fi · genere', 'Metal · genere', 'Folk · genere', 'Funk · genere', 'Synthwave · genere', 'Ambient · genere', 'R&B · genere', 'Acustico · genere', 'Alternative · genere', 'Alternative rock · genere', 'Deep house · genere', 'Dream pop · genere', 'Dubstep · genere', 'Elettronica · genere', 'Electropop · genere', 'Emo · genere', 'Sperimentale · genere', 'Future bass · genere', 'Grunge · genere', 'House · genere', 'Indie · genere', 'Indie rock · genere', 'Industrial · genere', 'J-pop · genere', 'Metalcore · genere', 'Phonk · genere', 'Post-punk · genere', 'Prog rock · genere', 'Rock psichedelico · genere', 'Punk · genere', 'Rap · genere', 'Shoegaze · genere', 'Synth pop · genere', 'Techno · genere', 'Trap · genere', 'Eurobeat · genere, 2B', 'Eurobeat XL · genere, XL', 'Minimal techno · genere, XL', 'Naija · afrobeat anni 70, 2B base', 'Capodanno cinese · voce folk cinese, 2B']
+_OPZIONI_STILE = [_NESSUNO_STILE] + ['Pop · genere', 'Rock · genere', 'Jazz · genere', 'Hip Hop · genere', 'EDM · genere', 'Lo-Fi · genere', 'Metal · genere', 'Folk · genere', 'Funk · genere', 'Synthwave · genere', 'Ambient · genere', 'R&B · genere', 'Acustico · genere', 'Alternative · genere', 'Alternative rock · genere', 'Deep house · genere', 'Dream pop · genere', 'Dubstep · genere', 'Elettronica · genere', 'Electropop · genere', 'Emo · genere', 'Sperimentale · genere', 'Future bass · genere', 'Grunge · genere', 'House · genere', 'Indie · genere', 'Indie rock · genere', 'Industrial · genere', 'J-pop · genere', 'Metalcore · genere', 'Phonk · genere', 'Post-punk · genere', 'Prog rock · genere', 'Rock psichedelico · genere', 'Punk · genere', 'Rap · genere', 'Shoegaze · genere', 'Synth pop · genere', 'Techno · genere', 'Trap · genere', 'Eurobeat · genere, 2B', 'Eurobeat XL · genere, XL', 'Minimal techno · genere, XL', 'Naija · afrobeat anni 70, 2B base', 'Capodanno cinese · voce folk cinese, 2B', 'Blues · genere, 2B base', 'Reggae · genere, 2B base', 'Country · genere, senza LoRA']
 # rifai_canzone: modo -> (task di ace-server, verbo per lo stato)
 _MODI = {
     "remix": ("cover", "remix"), "cover": ("cover", "remix"), "rifai": ("cover", "remix"),
@@ -582,7 +583,7 @@ class Tools:
         )
         stili_musica: str = Field(title="🎸 Stili (LoRA) per famiglia", 
             default="",
-            description="LoRA del menu «🎸 Stile»: 'Nome=famiglia:adapter[:scala]+famiglia:adapter[:scala]|parole chiave', voci separate da punto e virgola. Famiglie: 2b (lampo, bozza, veloce, veloce-plus), xl (alta, alta-plus), 2b-sft (finale), xl-sft (massima), 2b-base (base), xl-base (base-xl). Adapter = nome che ace-server elenca in /props.",
+            description="LoRA del menu «🎸 Stile»: 'Nome=famiglia:adapter[:scala]+famiglia:adapter[:scala]|parole chiave', voci separate da punto e virgola; 'Nome=|parole' = stile senza LoRA, solo parole. Famiglie: 2b (lampo, bozza, veloce, veloce-plus), xl (alta, alta-plus), 2b-sft (finale), xl-sft (massima), 2b-base (base), xl-base (base-xl). Adapter = nome che ace-server elenca in /props.",
         )
         guidance_scale: float = Field(title="🧭 Guidance scale", default=1.0, description="Guidance scale della sintesi (1.0 = CFG spento, il più veloce).")
         default_duration: int = Field(title="🕒 Durata predefinita", 
@@ -1124,7 +1125,7 @@ class Tools:
                     except ValueError:
                         scala = 1.0
                     versioni[parti[0]] = (parti[1], scala)
-            if nome.strip() and versioni:
+            if nome.strip() and (versioni or (not elenco.strip() and parole.strip())):   # anche senza file, solo parole
                 uscita[nome.strip()] = (versioni, parole.strip().strip(","))
         return uscita
 
@@ -1136,6 +1137,8 @@ class Tools:
         if not nome or nome.lower().startswith("nessun") or nome not in stili:
             return scelta, None, ""
         versioni, parole = stili[nome]
+        if not versioni:   # stile senza LoRA (Country): solo le parole, nessun cambio di variante
+            return scelta, (nome, "", 1.0, parole), ""
         famiglia = _FAMIGLIA.get(scelta, "")
         if famiglia in versioni:
             adapter, scala = versioni[famiglia]
@@ -1151,8 +1154,9 @@ class Tools:
         if not adapter:
             return
         _, file_adapter, scala, parole = adapter
-        richiesta["adapter"] = file_adapter
-        richiesta["adapter_scale"] = float(scala)
+        if file_adapter:   # vuoto per gli stili senza LoRA
+            richiesta["adapter"] = file_adapter
+            richiesta["adapter_scale"] = float(scala)
         if parole and parole.lower() not in str(richiesta.get("caption") or "").lower():
             richiesta["caption"] = f"{parole}, {richiesta.get('caption') or ''}".strip(" ,")
 

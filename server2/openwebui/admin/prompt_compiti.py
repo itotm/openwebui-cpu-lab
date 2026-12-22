@@ -1,4 +1,4 @@
-"""Italian prompts for the Open WebUI tasks, applied by compiti.py: the stock prompts of Open WebUI 0.14.0 with
+"""Italian prompts for the Open WebUI tasks, applied by compiti.py: the stock prompts of Open WebUI 0.14 with
 the language fixed to Italian (the stock rule, "the main language of the chat, English if mixed", gives English titles
 in image chats, where the image prompt is in English) and Italian examples. Titles, tags and follow-up questions use
 these prompts; tags are on, follow-up questions off. The queries for web and document search keep the stock prompts

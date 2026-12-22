@@ -22,7 +22,8 @@ immagini/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf	5808999520	9eab2ae11245f83db74bae
 immagini/iris/iris-3b-turbo.safetensors	5975089200	7148dbba3117567e34c86fadaae6e10325feb2c0ff3f43fe4938c15c75b356e1	hf:speridlabs/iris-3b	img-iris-3b-turbo
 immagini/lora/anima_hiroshige.safetensors		75e103e03ae2214e3593321225ff045080b49d0a79b531a9a6fe2a874a5fe2eb	civitai:modelVersion 2969752	img-anima-turbo-12b (Ukiyo-e)
 immagini/lora/anima_pc98.safetensors	91982656	5d37e2a326526ac6fb3d10087cfd140deba2bf469de4cd2bc55a888961fb17e8	hf:Melon-Bread/anima-pc98-gal-style-v0.2	img-anima-turbo-12b (Anime retrò PC-98)
-immagini/lora/dmd2_sdxl_4step_lora_fp16.safetensors	393854592	b3d9173815a4b595991c3a7a0e0e63ad821080f314a0b2a3cc31ecd7fcf2cbb8	hf:tianweiy/DMD2	img-nova-comic,img-one-obsession,img-one-obsession (Anime anni 90),img-raehoshi,img-sdxl-base,img-sdxl-base (Arazzo medievale),img-sdxl-base (Biomeccanico alla Giger),img-sdxl-base (Fumetto alla Moebius),img-sdxl-base (Guofeng),img-sdxl-base (Muralismo messicano),img-sdxl-base (Olio classico),img-sdxl-base (Picasso),img-sdxl-base (Pittura fiamminga),img-sdxl-base (Tamara de Lempicka),img-wai-illustrious,img-wai-illustrious (Carta dei tarocchi)
+immagini/lora/anima_urasawa_manga.safetensors		b9b696306262ff9ee3ad75c471cce3cfc303d257d4d40d6719faad4b6b36ee8c	civitai:modelVersion 3445857	img-anima-turbo-12b (Manga in bianco e nero)
+immagini/lora/dmd2_sdxl_4step_lora_fp16.safetensors	393854592	b3d9173815a4b595991c3a7a0e0e63ad821080f314a0b2a3cc31ecd7fcf2cbb8	hf:tianweiy/DMD2	img-nova-comic,img-one-obsession,img-one-obsession (Anime anni 90),img-raehoshi,img-sdxl-base,img-sdxl-base (Arazzo medievale),img-sdxl-base (Arte ottica),img-sdxl-base (Fauvismo),img-sdxl-base (Giger),img-sdxl-base (Guofeng),img-sdxl-base (Moebius),img-sdxl-base (Munch),img-sdxl-base (Muralismo messicano),img-sdxl-base (Olio classico),img-sdxl-base (Picasso),img-sdxl-base (Pittura fiamminga),img-sdxl-base (Suprematismo),img-sdxl-base (Tamara de Lempicka),img-sdxl-base (Van Gogh),img-wai-illustrious,img-wai-illustrious (Carta dei tarocchi)
 immagini/lora/f3_80s_fantasy_movie.safetensors	160696384	b3985ead999dc5888c082e63eabf367cba1691f1519093b48dd6f3dfb2e2c18c	civitai:modelVersion 3411299	img-flux3-klein (Film fantasy anni 80)
 immagini/lora/f3_artgainz_storybook.safetensors	160695944	ab91a06aa8ad46437b9e01562986c9a84a5dfb340d90163ac1c176fa0ae78a8b	civitai:modelVersion 3455793	img-flux3-klein (Libro illustrato)
 immagini/lora/f3_charcoal_sketch.safetensors	160695944	32a0b09d6cdf860b6aa6c97c91242383b2ec20b87fe394d7f81a0bde12d333ad	civitai:modelVersion 3409279	img-flux3-klein (Carboncino)
@@ -33,45 +34,60 @@ immagini/lora/f3base_pastel.safetensors	321356368	f564cd4d3ff66facce6e017c06f66f
 immagini/lora/f3base_retro_film.safetensors	160696384	0299cb75975cf5190a58bdeedb60efa3439afd9877ae1e7b3d993e7572393c21	civitai:modelVersion 3517358	img-flux3-klein (Pellicola retrò)
 immagini/lora/ideogram_4_turbotime_v1.safetensors	846778576	e44a95e54b417d90492538f0bdfdb73be4f2234399035a10fa53f534399672ef	hf:ostris/ideogram_4_turbotime_lora	img-ideogram-4.6
 immagini/lora/il_ep_tarot.safetensors		5f835adc0e6d16914f07a6e2838855178d6c387ad2634b4c4b54ab3f8fbe58c0	civitai:modelVersion 1360079	img-wai-illustrious (Carta dei tarocchi)
+immagini/lora/klein4b_anatomy_fixer.safetensors		e035a00e66790d203f93eb714fa57f768847f316fa5810758dc563fd093a4eb9	civitai:modelVersion 2617474	img-flux2-klein-4b (Ritratto in studio)
 immagini/lora/klein4b_anime_koni.safetensors	184832664	c5f8fef8610f8f7725ab4da0410ff6ffb09542e9a65676ebcf01527eb3af429f	hf:Sawata97/flux2_4b_koni_animestyle	img-flux2-klein-4b (Illustrazione anime)
 immagini/lora/klein4b_ars_art_nouveau.safetensors		45fff703c79f66948ea000b54089347cfb093577e2294d998732a72bda42c0f0	civitai:modelVersion 2760649	img-flux2-klein-4b (Art Nouveau)
+immagini/lora/klein4b_ars_sumie.safetensors		20f58cac222078e7ff38c6a0396c7cf1e59e2eea50ca9bf4b30b6b3551151fd6	civitai:modelVersion 2727562	img-flux2-klein-4b (Sumi-e)
 immagini/lora/klein4b_ars_watercolor.safetensors		59689b5e28d9073da2ed9153687e9181469c5c91c0decc450df555d9b5de8c36	civitai:modelVersion 2761149	img-flux2-klein-4b (Acquerello)
 immagini/lora/klein4b_claymation.safetensors		dca2517820db91e7b91395e3ad866e2e996f6c1a54510c3516ef34b3184ba5c3	civitai:modelVersion 2689803	img-flux2-klein-4b (Plastilina)
 immagini/lora/klein4b_pixel_art.safetensors	369644416	eec52255dd0611861def82a2a7c8b0439a4b0748a77ca55802a097013176564a	hf:adirik/pixel-art-lora-flux.2-klein-4B	img-flux2-klein-4b (Pixel art da videogioco)
+immagini/lora/klein4b_realistic_skin_face.safetensors		4510bb2895277cc3e0c4d186a145ba355ad189d00c0b92244c4d10a261003b7f	civitai:modelVersion 3108164	img-flux2-klein-4b (Ritratto in studio)
+immagini/lora/klein9b_ep_aivazovsky.safetensors		ed222f51c75e5480603ca0cc7265a5112260bf771de02876d4c044043d3e1a10	civitai:modelVersion 2823548	img-flux2-klein-9b (Aivazovsky)
+immagini/lora/klein9b_ep_art_deco_vf.safetensors		4a24787b88c5ec1a1634650420aac512be4b2b7dc00c9b5cc69620901cb8b8cd	civitai:modelVersion 3392126	img-flux2-klein-9b (Retrofuturo Art Déco)
 immagini/lora/klein9b_ep_ghibli.safetensors		d91b9ab57e2a588d3ed909db2cb431b43018adf999d6337ac5b3935794e2a437	civitai:modelVersion 2932509	img-flux2-klein-9b (Studio Ghibli)
-immagini/lora/klein9b_ep_moebius.safetensors		a35abf7af6219de4a9c969c2b1f0afdc628980760444a639e70aed76cdc006ab	civitai:modelVersion 3313752	img-flux2-klein-9b (Fantascienza alla Moebius)
+immagini/lora/klein9b_ep_moebius.safetensors		a35abf7af6219de4a9c969c2b1f0afdc628980760444a639e70aed76cdc006ab	civitai:modelVersion 3313752	img-flux2-klein-9b (Moebius fantascienza)
 immagini/lora/klein9b_ep_stained_glass.safetensors		d69c4dd21965fd6afa6e97f7fed22e7d7bf4ba58ad7991c7a08d8ca36852a89a	civitai:modelVersion 3402831	img-flux2-klein-9b (Vetrata gotica)
+immagini/lora/klein9b_painterly_fantasy.safetensors		f723989d6af323287a3f3edec6c4d0470551ee75bd7400f5617fb94557b55222	civitai:modelVersion 2922113	img-flux2-klein-9b (Illustrazione fantasy)
 immagini/lora/klein9b_tintin_comic.safetensors		af3e9113a4b66972ffc7411f9dcc0194c4821eaa6d5b288a48245d21b714973e	civitai:modelVersion 2826724	img-flux2-klein-9b (Fumetto belga alla Tintin)
 immagini/lora/klein9bbase_ep_pop_art.safetensors		fab97c1131855580e15ae3c44a15f8d608a855541de514f7d1b12aa1b8fcbff2	civitai:modelVersion 2973981	img-flux2-klein-9b (Pop Art)
-immagini/lora/lcm_lora_sd15.safetensors	134621556	8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4	hf:latent-consistency/lcm-lora-sdv1-5	img-sd15,img-sd15 (Fantasy alla Frazetta),img-sd15 (Pennellate impressioniste),img-sd15 (Pittura accademica),img-sd15 (Xiaorenshu)
+immagini/lora/lcm_lora_sd15.safetensors	134621556	8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4	hf:latent-consistency/lcm-lora-sdv1-5	img-sd15,img-sd15 (Frazetta),img-sd15 (Pennellate impressioniste),img-sd15 (Pittura accademica),img-sd15 (Shishkin),img-sd15 (Xiaorenshu)
 immagini/lora/lenovo_ultrareal_zit.safetensors	85094840	b77465f098a65455364d1118a0c2465091f38fa3ced7cfb64be7ac123ec0e773	hf:Danrisi/Lenovo_UltraReal_Z_Image	img-z-image-turbo (Foto realistica)
 immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors	1956194168	5feaeef13df31f98f36364a95e7ce9e8ff0afd71570d1c53d7c3be599e3a0f22	hf:akhaliq/minimax-h3-image-pdmd-2step	img-minimax-h3-2passi
 immagini/lora/moss_gouache.safetensors	74379584	136736fd02a932068982a2211f3010ca579d0186a784b37af592020eb947cedf	hf:axiomofmind/Moss-image-gouache-lora	img-moss-image (Guazzo)
 immagini/lora/moss_pixelart16.safetensors	148689216	955900cd37741e51b475c26383b1af6bb6be27d656559d0e3f6d59ec790a69b7	hf:Angais/MOSS-Image-PixelArt-16x16	img-moss-image (Icona pixel art)
 immagini/lora/moss_sft_4step_rank_64_lora.safetensors	594633632	34fc05f0add59bb17021c85c0336aa4b679a4994cf386f969238749333543d46	hf:lvladikov/MOSS-SFT-Distill-4step-LoRA	img-moss-image,img-moss-image (Guazzo),img-moss-image (Icona pixel art)
 immagini/lora/sd15_ep_bouguereau.safetensors		979cc1e02fb53559d8ae5cdb40d6a057ca4f096a1d1b9eba19dde0fd9d4293b1	civitai:modelVersion 96372	img-sd15 (Pittura accademica)
-immagini/lora/sd15_ep_frazetta.safetensors		e88a7317c89bf666951977e951136a893f8358f779938eef55ddc4ba15f63e31	civitai:modelVersion 114765	img-sd15 (Fantasy alla Frazetta)
+immagini/lora/sd15_ep_frazetta.safetensors		e88a7317c89bf666951977e951136a893f8358f779938eef55ddc4ba15f63e31	civitai:modelVersion 114765	img-sd15 (Frazetta)
 immagini/lora/sd15_ep_oil_brush.safetensors		bc79e88ff5ea079dbc91048ad9f5375209511e960e00ecdbf71ca5d0f2256a92	civitai:modelVersion 94277	img-sd15 (Pennellate impressioniste)
+immagini/lora/sd15_ep_shishkin.safetensors		3b3e973e2f10c266c41564598af0dcc3e85f47e8b691c5f912889b1b6cb92b70	civitai:modelVersion 127407	img-sd15 (Shishkin)
 immagini/lora/sd15_ep_xiaorenshu.safetensors		50d66bdc578e56e368cb4756284313168b0b67af64db3305fdf30b7c67e37c1f	civitai:modelVersion 25661	img-sd15 (Xiaorenshu)
 immagini/lora/sdxl_ep_classipeint.safetensors		74b377ee27855418a95935852f570f0078a9a7a82cfa4ddc81568fc52adc87fd	civitai:modelVersion 356771	img-sdxl-base (Olio classico)
+immagini/lora/sdxl_ep_derain.safetensors		aaa65d4c588e9651ade3d3451c4c0af89692c158c5815681b31ff8559105ae46	civitai:modelVersion 153693	img-sdxl-base (Fauvismo)
 immagini/lora/sdxl_ep_diego_rivera.safetensors		496c62dcc661076b15d457e829164713f962eb83767e915ec9b2b07015e15b5e	civitai:modelVersion 535785	img-sdxl-base (Muralismo messicano)
-immagini/lora/sdxl_ep_giger.safetensors		ef3fab768f229f5db174bc9edf60513a06555a7cd58a65700fbdbc0d21499b6e	civitai:modelVersion 133736	img-sdxl-base (Biomeccanico alla Giger)
+immagini/lora/sdxl_ep_giger.safetensors		ef3fab768f229f5db174bc9edf60513a06555a7cd58a65700fbdbc0d21499b6e	civitai:modelVersion 133736	img-sdxl-base (Giger)
 immagini/lora/sdxl_ep_guofeng.safetensors		5bc9ce5e0767a1dc2973056d32b1ca604408ff2c7cca38d145ae74d3742df584	civitai:modelVersion 130709	img-sdxl-base (Guofeng)
 immagini/lora/sdxl_ep_lempicka.safetensors		f6feedc18212c1fab8979e85b9ebef1d43bf2003bf505a4ee61539e56456e926	civitai:modelVersion 154259	img-sdxl-base (Tamara de Lempicka)
-immagini/lora/sdxl_ep_moebius.safetensors		905f783d8ae5c9ce8571224215104cfcf3e760b4f72ac4bcbd36e9b9027821f1	civitai:modelVersion 154071	img-sdxl-base (Fumetto alla Moebius)
+immagini/lora/sdxl_ep_malevich.safetensors		267e745e607d7da6e3457b7ac933cd798155103bbd597b06d85fa89637ad7037	civitai:modelVersion 209316	img-sdxl-base (Suprematismo)
+immagini/lora/sdxl_ep_moebius.safetensors		905f783d8ae5c9ce8571224215104cfcf3e760b4f72ac4bcbd36e9b9027821f1	civitai:modelVersion 154071	img-sdxl-base (Moebius)
+immagini/lora/sdxl_ep_munch.safetensors		45e7e6952d3158863e745299c9c375b16a7b0abeb92a8361a99532fe923e86f0	civitai:modelVersion 204378	img-sdxl-base (Munch)
+immagini/lora/sdxl_ep_op_art.safetensors		58046c0e7c2675da3e67746d3a49598dcfa3cbe9919be08b53bad74d123879bf	civitai:modelVersion 154128	img-sdxl-base (Arte ottica)
 immagini/lora/sdxl_ep_picasso.safetensors		1bd36f18f8c294ba53f15f1e814ba3bbcf8fa4c231f73bf65549092ddc8f0530	civitai:modelVersion 182554	img-sdxl-base (Picasso)
 immagini/lora/sdxl_ep_tapestry.safetensors		d4d81e616b1b29ef973f6b84a46995b95da148c68eea305c826fc61689708b90	civitai:modelVersion 413269	img-sdxl-base (Arazzo medievale)
 immagini/lora/sdxl_ep_van_eyck.safetensors		ef3335b5f40d709df42b982e28b987cd764c80d73c91f8a53d8c21e7e398375b	civitai:modelVersion 153789	img-sdxl-base (Pittura fiamminga)
+immagini/lora/sdxl_ep_van_gogh.safetensors		d93cee0b0e6cd07bc52d43b8bebc011845a40660b3dafcbfc950927ccea4e232	civitai:modelVersion 177248	img-sdxl-base (Van Gogh)
 immagini/lora/sdxl_ep_vermeer.safetensors		68895f38ca80dc14730547d62985ea153e332c62c61d7dc3854d50de3608188e	civitai:modelVersion 210686	img-realvisxl-v5-lightning (Vermeer)
-immagini/lora/zit_ep_schiele.safetensors		7ae460e9c7f4a4603328a4e0ac6b5b9ea0a999ce261afcf8109a361093611312	civitai:modelVersion 2540951	img-z-image-turbo (Egon Schiele)
+immagini/lora/zit_ep_art_deco_ce.safetensors		6276e72a5319a2b284b788049fc8c0b8fc007d1f2402a7e6f38f82d2638391b8	civitai:modelVersion 2488279	img-z-image-turbo (Manifesto Art Déco)
+immagini/lora/zit_ep_klimt.safetensors		ca01fd24755584dba946fe9c62cae1b512d8991a313d78b7e5024e22e9588493	civitai:modelVersion 2518166	img-z-image-turbo (Klimt)
+immagini/lora/zit_ep_schiele.safetensors		7ae460e9c7f4a4603328a4e0ac6b5b9ea0a999ce261afcf8109a361093611312	civitai:modelVersion 2540951	img-z-image-turbo (Schiele)
+immagini/lora/zit_retro_vintage_comics.safetensors		10556fae3427c94201278e72d60eaac54aa2bddfc2c4b610a7252d005fe81ba7	civitai:modelVersion 2550274	img-z-image-turbo (Fumetto americano vintage)
 immagini/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors	6938066874	d6507210883702affe8ca166274ef9b1bb3a7c45e331a56825712d794d756e89	hf:vvv111/lustifySDXLNSFW_endgameDMD2	img-lustify-endgame
-immagini/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf	4280406144	054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-flux3-klein,img-iris-3b-turbo,img-mage-flow-edit,img-mage-flow-turbo
+immagini/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf	4280406144	054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-flux3-klein,img-iris-3b-turbo,img-mage-flow-edit,img-mage-flow-turbo,qwen3-vl-4b
 immagini/mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf			local: converted or derived	img-mage-flow-edit
 immagini/mage-flow-turbo/mage_flow_edit_turbo_bf16.safetensors	8231536760	29c3726ecd64afe149eef28af3e27b6b40de52646bfd16757a37da4b6fbcf288	hf:Comfy-Org/Mage-Flow	(source of a local conversion)
 immagini/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf			local: converted or derived	img-mage-flow-turbo
 immagini/mage-flow-turbo/mage_flow_turbo_bf16.safetensors	8231536760	6df47df3d7efc9ebdad075b87b3e9e4f74d09dca672d592271788f0ee27ab97d	hf:Comfy-Org/Mage-Flow	(source of a local conversion)
 immagini/mage-flow-turbo/mage_flow_vae_bf16.safetensors	345053056	34e076dc1e8a15321e1e07be5111d59cf16dd10b804b7c7e20b4de29013427e0	hf:Comfy-Org/Mage-Flow	img-mage-flow-edit,img-mage-flow-turbo
-immagini/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf	836180256	256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-mage-flow-edit
+immagini/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf	836180256	256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-mage-flow-edit,qwen3-vl-4b
 immagini/ming-image/Ming-Image-0.2-Design-Q8_0.gguf	7224676384	5c892e08dacd506e7def84b7f0ddf118c37bbe0c24512b67da73e12c01184710	hf:realrebelai/Ming-Image-Design-0.2_GGUFs	img-ming-image
 immagini/ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf	9689373120	021e02f2b967d90ab13171f508c2b710e8d929df690535e34bb1729e9acf2c03	hf:Abiray/Ming-Image-0.2-Design-GGUF	img-ming-image
 immagini/ming-image/ming_image_vae_bf16.safetensors	253816696	7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a	hf:Comfy-Org/Ming-Image	img-ming-image
@@ -109,14 +125,14 @@ immagini/z-image-turbo/ae.safetensors	335304388	afc8e28272cd15db3919bacdb6918ce9
 immagini/z-image-turbo/z_image_turbo-Q8_0.gguf	6577440704	df1c5baa86d1398c979495a6072dbcee79444fdb884a2445582ba0769c44e9a1	hf:leejet/Z-Image-Turbo-GGUF	img-z-image-turbo
 llm/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf	309855520	6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc	hf:unsloth/embeddinggemma-2-GGUF	embeddinggemma-2
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf	14249047104	a7c5bc715f5ff8e99a3e8901ce7d2b42b402c669bf24f7c5250747633d0f5891	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
-llm/gemma-4-26b-a4b-qat/mmproj-F16.gguf	1193058784	d00f211a7d4f7fb19bd9b75d8e9342eccffb5920b08fd9562167560fdfcc5dd1	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
-llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf	251939328	7272d97595f0d4c74bd7b623492b7dbdaafd8b7c72f329a8270ba4eca68f768a	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b,medgemma-2-26b-a4b
+llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns	1146617856	ba9ee2638a257fbfcfb8746cb7484242aa34c63d1e4c4e399baab22e67531581	local: made with hf2jns_vision of Janas	gemma-4-26b-a4b
+llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf	251939328	7272d97595f0d4c74bd7b623492b7dbdaafd8b7c72f329a8270ba4eca68f768a	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
 llm/gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf	5048352864	605d3c2647d7c58c1e4b5375ccb5702acf94c2611b4c8d4877812f8fdd32d053	hf:unsloth/gemma-4-E2B-it-GGUF	gemma-4-e2b-compiti
+llm/gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf	8192953472	f8854aa4480df62585a279e7ca0a881554fc18a41c59c4f62642d16a2ae47012	hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
+llm/gemma-4-e4b/mmproj-F16.gguf	990372672	ddf46c21d7078e95338cfc22306b19b276a29a5ad089023449dd54d4b6170a51	hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
 llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf	19502694048	6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea	hf:tencent/Hy-MT3-30B-A3B-GGUF	hy-mt3-30b-a3b
 llm/inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf	17627940768	cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4	hf:ggml-org/Inkling-2-Mini-GGUF	inkling-2-mini
 llm/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf	345910944	233287272ec5ac39b4168677aba54a4c024f202410f5629fac1830e1059f8abb	hf:ggml-org/Inkling-2-Mini-GGUF	inkling-2-mini
-llm/medgemma-2-26b-a4b/medgemma-2-26B-A4B-it-UD-Q4_K_XL.gguf	17010980672	9744ed7f62c5e371355a0ffebb990e23d21c2736faa0ee7a5affa9de50c63956	hf:unsloth/medgemma-2-26B-A4B-it-GGUF	medgemma-2-26b-a4b
-llm/medgemma-2-26b-a4b/mmproj-F16.gguf	1193058912	abd56fabc56a59725441f263833f77ac94a5452367f23af962868f09b25aa0bd	hf:unsloth/medgemma-2-26B-A4B-it-GGUF	medgemma-2-26b-a4b
 llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf	21712409824	63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81	hf:huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF	qwen3.6-35b-a3b-abliterated
 llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf	899283616	284a01871fea0abae77672967576d53717cf7fa465ba3eb9d6deb98521f943a6	hf:mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-GGUF	qwen3.6-35b-a3b-abliterated
 llm/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns			local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M)	qwen3.6-35b-a3b-janas
@@ -165,6 +181,7 @@ musica/adapters/ambient-2b/metadata.json	4022		hf:ryanontheinside/ambient-aceste
 musica/adapters/ambient-xl/adapter_config.json	1014		hf:ryanontheinside/ambient-acestep1.5-xl-v1	(ace-server)
 musica/adapters/ambient-xl/adapter_model.safetensors	167839168	2317e7b9faac48bf4201307008e037f9f87c8b02b450d40b937a4cd57702a793	hf:ryanontheinside/ambient-acestep1.5-xl-v1	(ace-server)
 musica/adapters/ambient-xl/metadata.json	3698		hf:ryanontheinside/ambient-acestep1.5-xl-v1	(ace-server)
+musica/adapters/blues-2b-base.safetensors	165006432	790991a8a0fef633b9497f75be1e41f4e41788182a6a7addea8b70d29c570476	local: converted from civitai:modelVersion 2999441 (DoRA)	(ace-server)
 musica/adapters/capodanno-cinese-2b/adapter_config.json	894		hf:ACE-Music/ACE-Step-v1.5-chinese-new-year-LoRA	(ace-server)
 musica/adapters/capodanno-cinese-2b/adapter_model.safetensors	88130280	78650245c79cbfda7169eae34eb2ccb5f5e639b31a99da0a153a5bbd74194b0d	hf:ACE-Music/ACE-Step-v1.5-chinese-new-year-LoRA	(ace-server)
 musica/adapters/deep_house-2b/adapter_config.json	1011		hf:ryanontheinside/deep_house-acestep1.5-v1	(ace-server)
@@ -353,6 +370,7 @@ musica/adapters/rap-2b/metadata.json	4005		hf:ryanontheinside/rap-acestep1.5-v1	
 musica/adapters/rap-xl/adapter_config.json	1014		hf:ryanontheinside/rap-acestep1.5-xl-v1	(ace-server)
 musica/adapters/rap-xl/adapter_model.safetensors	167839168	440fb8f56ed49a931928e20b202101ed0d2a961ab39195a2323571c043a55147	hf:ryanontheinside/rap-acestep1.5-xl-v1	(ace-server)
 musica/adapters/rap-xl/metadata.json	3656		hf:ryanontheinside/rap-acestep1.5-xl-v1	(ace-server)
+musica/adapters/reggae-2b-base.safetensors	165006432	e73181c9c3774c2e7e937f03d4babaf7bb91cd563ff641ec1c050b1cbb924081	local: converted from civitai:modelVersion 3024671 (DoRA)	(ace-server)
 musica/adapters/rock-2b/adapter_config.json	1011		hf:ryanontheinside/rock-acestep1.5-v1	(ace-server)
 musica/adapters/rock-2b/adapter_model.safetensors	88130248	b3629ce707275a7efda0e8b8f5fafffb35d4b0a1e530624cb241d280183a7c35	hf:ryanontheinside/rock-acestep1.5-v1	(ace-server)
 musica/adapters/rock-2b/metadata.json	4000		hf:ryanontheinside/rock-acestep1.5-v1	(ace-server)
@@ -403,6 +421,9 @@ musica/sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-Q4_K_M.gguf	316195520	09eaa89a
 musica/sa3/stable-audio-3-small-sfx-same-s-v1.0-Q4_K_M.gguf	75876640	b1f75f7726572ec4ab74cf9affe600b7dbea3758801d390b4a6bec985172a32b	hf:thepatch/stable-audio-3-small-sfx-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/t5gemma-b-b-ul2-encoder-0.3B-v1.0-F16.gguf	563243808	26d7da5bdbe78b1bd11ac5e4b9b7a20ed43295bdd9eb3c1159b2cee004d9de43	hf:thepatch/t5gemma-b-b-ul2-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/t5gemma-b-b-ul2-v1.0-vocab.gguf	13838496	d58ef75568789d5d394a67231c853803bd24778d136aa0d1990210bcdd485d32	hf:thepatch/t5gemma-b-b-ul2-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
+trascrizione/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf	544394400	c2df7d2113cb12d230e04153ffc3610284f69d5eeb7b7f9735492ce5ef039fbe	audio.cpp tools/model_manager_v2.py, package cohere_transcribe_2_nano_q8_0	(dictation service)
+trascrizione/Fluid-Speech-Pro-Clean-GGUF/fluid-speech-pro-clean-q8_0.gguf	918042960	0c9a3b6416512cb0e7ac6a320996bbe7aa3229efa52eb774e4a9b80a2a12d976	audio.cpp tools/model_manager_v2.py, package fluid_speech_pro_clean_q8_0	(dictation service)
+trascrizione/Fluid-Speech-Pro-GGUF/fluid-speech-pro-q8_0.gguf	918042928	2e60fe75f94663bebae38ceca3829b93437f4c57187c3821f37828ac90b29381	audio.cpp tools/model_manager_v2.py, package fluid_speech_pro_q8_0	(dictation service)
 video/h3/p-h3-image_text_encoder_bf16.safetensors	9138027824	ae0c83cb35207dcc0a81361768094a5d1e3f92d1a95b8ff75a0328dfefbbc3d8	hf:PrunaAI/P-Image-OSS-Comfy	img-minimax-h3-2passi,img-minimax-h3-image
 voce/KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf	388796544	25d3209988f19f74a9236902270ff9bc06720eb4f484f994974a712cfcf2cb54	hf:audio-cpp/audio.cpp-gguf	(voice service)
 voce/Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf	189550976	9a4ca6176460cdc8c7845b804c0bbe85a4791ee3ffff568a3fdadbb708c63f47	hf:audio-cpp/audio.cpp-gguf	(voice service)

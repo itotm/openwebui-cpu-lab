@@ -43,12 +43,18 @@ INTERRUTTORI = {
     "attiva_ritocchi": ("🪄", "Retouch", "Upscale images, remove backgrounds, repair faces in photos, convert to SVG", ["ritocchi_sd_cpp"], None, ""),
     "attiva_scritte": ("🔤", "Lettering", "Images with exact words: labelled projects, machines and diagrams with explanations, titles and signs",
                        ["scritte_sd_cpp"], None,
-                       "Lettering is on: for any image that should show words (projects, blueprints, machines, diagrams, maps, posters, "
-                       "signs) call image_with_text and write the words yourself in the user's language and tone: the title in "
-                       "text, and for projects and drawings one label with its explanation per part in labels. All explanations "
-                       "go in the image: in the chat answer with one short sentence. Never put words in generate_image's prompt."),
+                       "Lettering is on: call image_with_text for projects, blueprints and labelled drawings, and when the user asks for "
+                       "words in the image. For titles and signs use the user's own words. For projects and labelled drawings "
+                       "write them yourself in the user's language and tone: the title in text, and one label with its "
+                       "explanation per part in labels. All explanations go in the image: in the chat answer with one short "
+                       "sentence. If the user asked for no words, add none. Never put words in generate_image's prompt."),
     "attiva_documenti": ("📄", "Documents", "Create PDF, Word, spreadsheets, slides, charts and diagrams to download",
-                         ["documenti"], None, ""),
+                         ["documenti"], None,
+                         # riga di sistema (la mette anche Auto tools): senza, Gemma scrive mermaid e SVG nella risposta
+                         "Documents is on: draw every chart, graph, diagram, flowchart or geometric figure the user asks for by "
+                         "calling create_chart or create_diagram (language svg for exact geometry: points, lines, angles, circles, "
+                         "triangles, with labels), one call per figure. Never write mermaid, svg or chart code in the chat answer: "
+                         "the user sees only the code."),
     "attiva_web": ("🌐", "Web", "Search the web and read web pages (private SearXNG)", ["web"], None, ""),
 }
 FUNZIONI_TOLTE = ["strumento_musica", "strumento_suoni", "strumento_video", "strumento_visi", "strumento_documenti",

@@ -144,7 +144,7 @@ html:not(.dark) .tippy-box [id^="tags-"] .text-white {
 }
 .dark .ow-riquadro { background: #2a2a30; color: #eee; }
 /* esempio nel riquadro (miniatura e frase «es.: …») */
-.ow-riquadro .ow-mini { display: block; width: 504px; max-width: 100%; height: auto; border-radius: 0.35rem; margin-bottom: 0.45rem; }
+.ow-riquadro .ow-mini { display: block; width: 600px; max-width: 100%; height: auto; border-radius: 0.35rem; margin-bottom: 0.45rem; }
 .ow-riquadro .ow-esempio { font-weight: 600; margin-bottom: 0.3rem; }
 html:not(.dark) .ow-riquadro {
   background: #fff; color: #000; border: 1.5px solid #7aa9de; border-radius: 6px; padding: 7px 11px;

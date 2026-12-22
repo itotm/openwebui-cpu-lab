@@ -1,8 +1,13 @@
 """
 title: 🪄 Retouch (sd.cpp)
 description: Removes the background of an image, upscales it, repairs faces and hands in photos or turns it into an SVG (models served by llama-swap), with progress and timings in the chat.
-version: 1.3.0
+version: 1.7.5
 """
+
+
+
+
+
 
 
 
@@ -93,7 +98,7 @@ _BARRA = re.compile(r"\|[#=> .-]*\|\s*(\d+)/(\d+)")
 _MAX_ERRORI_POLLING = 5
 # Menu «🖌 Stile» dell'utente: l'elenco lo scrive owui/icone.py dagli stili di voci_en.py (solo quelli con i file LoRA).
 _NESSUNO_STILE = "nessuno · lo stile del modello scelto"
-_OPZIONI_STILE = [_NESSUNO_STILE] + ['Pittura a olio · pennellate dense', 'Dipinto fantasy epico · pittura fantasy', 'Manga in bianco e nero · retini, Urasawa', 'Acquerello · dipinto leggero', 'Ritratto in studio · pelle realistica', 'Illustrazione fantasy · fantasy, concept art', 'Fumetto belga alla Tintin · linea chiara', 'Fumetto francese · bande dessinée', 'Foto realistica · foto di tutti i giorni', "Film Technicolor · film d'epoca a colori", 'Foto su pellicola 35mm · grana, colori morbidi', 'Scena da film · fotogramma', 'Fumetto americano vintage · anni 50-60', 'Fumetto alla Manara · Milo Manara', 'Fumetto alla Pratt · Corto Maltese', 'Animazione 3D · stile Pixar', 'Cartone animato classico · Disney 2D', 'Pixel art · videogioco retrò', 'Manhwa · webtoon coreano', 'Inchiostro cinese · shuimo', 'Sumi-e · inchiostro giapponese', 'Ukiyo-e · Hiroshige, Hokusai', 'Art Nouveau · Liberty, Mucha', 'Plastilina · stop motion', 'Manifesto sovietico · propaganda, costruttivismo', 'Stampa risograph · risografia', 'Pittura egizia · tombe e papiri', 'Affresco pompeiano · pittura romana', 'Icona bizantina · fondo oro', 'Miniatura medievale · pagina miniata', 'Pittura medievale · prospettiva piatta', 'Fondo oro senese · Simone Martini', 'Vetrata gotica · vetro colorato', 'Arazzo medievale · fondi millefiori', 'Ricamo di Bayeux · ricamo su lino', 'Nodi celtici · Book of Kells', 'Pittura fiamminga · van Eyck', 'Antichi maestri · dal Rinascimento al Settecento', 'Olio classico · ritratti e nature morte', 'Acquaforte · incisione a tratteggio', 'Pittura barocca · luce teatrale', 'Chiaroscuro alla Caravaggio · luce dal buio', 'Tenebrismo · fondi quasi neri', 'Vermeer · interni olandesi', 'Rococò · pastelli e parrucche', 'Pittura accademica · Bouguereau', 'Apocalisse alla John Martin · il sublime', 'Marina alla Aivazovsky · mare in tempesta', 'Realismo alla Courbet · vita di campagna', 'Bosco alla Shishkin · paesaggio russo', 'Preraffaelliti · Rossetti, Millais', 'Waterhouse · romanticismo vittoriano', 'Impressionismo · Monet, Renoir', 'Olio impressionista · pennellate dense', 'Pennellate impressioniste · colpi di pennello', 'Van Gogh · cieli a spirale', 'Klimt · oro e mosaici', 'Illustrazione alla Anton Pieck · vecchia Olanda', 'Egon Schiele · linee nervose', "Munch · l'Urlo", 'Espressionismo tedesco · Die Brücke', 'Fauvismo · colori puri', 'Cubismo · forme geometriche', 'Picasso · volti scomposti', 'Surrealismo alla Magritte · Magritte', 'Surrealismo simbolico · Dalí, metamorfosi', 'Distopia alla Beksinski · incubi dipinti', 'Biomeccanico alla Giger · Alien', 'Retrofuturo Art Déco · fantascienza anni 30', 'Manifesto Art Déco · anni Venti e Trenta', 'Tamara de Lempicka · ritratti déco', 'Suprematismo · Malevič', 'Bauhaus e De Stijl · Mondrian', 'Dripping alla Pollock · colature e schizzi', 'Pop Art · Warhol, Lichtenstein', 'Arte ottica · Op Art, Vasarely', 'Inchiostro MoXin · delicato, leggero', 'Paesaggio cinese · shanshui', 'Colorwater cinese · colori trasparenti', 'Gongbi · pittura cinese minuziosa', 'Guofeng · illustrazione cinese moderna', 'Affresco di Dunhuang · arte buddista', 'Xiaorenshu · fumetto cinese a linee', 'Lianhuanhua · fumetto cinese a inchiostro', 'Pittura di figure cinese · Water Margin', 'Dei delle porte · stampa popolare cinese', 'Kawase Hasui · stampe giapponesi', 'Shin-hanga · stampa giapponese moderna', 'Miniatura moghul · India', 'Pattachitra · Orissa', 'Madhubani · Bihar', 'Codice azteco · Mesoamerica', 'Muralismo messicano · Diego Rivera', 'Pittura aborigena · a puntini', 'Metal Hurlant · fantascienza anni 70', 'Fumetto alla Moebius · Arzach', 'Fantascienza alla Moebius · illustrazione', 'Fantasy alla Frazetta · sword and sorcery', 'Studio Ghibli · Miyazaki', 'Carta dei tarocchi · bordo decorato', 'Anime retrò PC-98 · visual novel anni 90', 'Anime anni 90 · cel anime', 'Illustrazione anime · anime moderno', 'Guazzo · tempera opaca', 'Pixel art da videogioco · sprite', 'Icona pixel art · icone di gioco 16×16', 'Carboncino · schizzo a carboncino', 'Ghibli cupo · fiaba oscura', 'Film fantasy anni 80 · fotogramma', 'Pellicola retrò · foto anni 70', 'Schizzo a china · penna e inchiostro', 'Opulenza oscura · gotico sontuoso', 'Libro illustrato · per bambini', 'Pastello · colori pastello', 'Ukiyo-e FLUX.3 · Hiroshige', 'Art Nouveau FLUX.3 · Mucha', 'Plastilina FLUX.3 · stop motion', 'Vetrata gotica FLUX.3 · vetro colorato', 'Pop Art FLUX.3 · Lichtenstein', 'Acquerello FLUX.3 · carta ruvida', 'Pixel art da videogioco FLUX.3 · sprite 16 bit', 'Bianco e nero da strada · strada, grana, istante', 'Film noir · ombre nette, notte', 'Polaroid · istantanea, bordo bianco', 'Foto con flash anni 2000 · flash diretto, digitale', 'Foto anni 80 · stampa lucida, colori caldi', "Dagherrotipo · lastra d'argento, 1840", 'Ferrotipo al collodio · collodio, lastra scura', 'Autocromia · primo colore, puntinato', 'Cianotipia · blu di Prussia, sole', 'Infrarosso · falsi colori, foglie bianche', 'Lunga esposizione · scie di luce, acqua setosa', 'Macrofotografia · dettaglio minuscolo, sfocato', 'Diorama in miniatura · plastico, tilt-shift', 'Foto di moda · editoriale, luce da studio', 'Foto di cibo · luce laterale, appetitoso', 'Foto di prodotto · studio, sfondo pulito', 'Documentario naturalistico · teleobiettivo, animali', 'Reportage anni 60 · fotogiornalismo, diapositiva', 'Neon notturno · luci al neon, asfalto bagnato', 'Doppia esposizione · sovrapposizione, silhouette', 'Luce bassa drammatica · low key, ombra profonda', 'Luce alta e chiara · high key, luminoso', "Foto aerea · dall'alto, geometrie", "Foto subacquea · sott'acqua, raggi di luce", 'Lomografia · vignettatura, colori acidi', 'Foto di architettura · linee dritte, geometria', 'Spaghetti western · deserto, primissimi piani', 'Neorealismo · dopoguerra, vita vera', "Giallo all'italiana · luci colorate, suspense", 'Disegno a matita · grafite, sfumato a matita', 'Sanguigna · gesso rosso, carta avorio', 'Pittura a spatola · impasto, colore a spatola', 'Pastelli a cera · cera, segno infantile', 'Penna a sfera · biro blu, tratteggio', 'Gessetti su lavagna · gesso, lavagna verde', 'Taccuino di viaggio · schizzo e acquerello', 'Pastelli morbidi · pastello secco, sfumato', 'Matite colorate · matite colorate, strati', 'Acrilico · acrilico, colori piatti vivaci', 'Encausto · cera calda, strati traslucidi', 'Grisaille · monocromo grigio, finto rilievo', 'Disegno a linea continua · una sola linea', 'Pittura su vetro · vetro dipinto, contorni neri', 'Linoleografia · intaglio, nero pieno', 'Xilografia · legno, tratteggio', 'Incisione a bulino · rame, linee incise', 'Serigrafia · colori piatti, fuori registro', 'Litografia ottocentesca · matita grassa, pietra', 'Monotipo · stampa unica, sbavature', 'Mezzatinta · neri vellutati, sfumato', 'Incisione vittoriana · legno di testa, giornale', 'Pittura rupestre · ocra su roccia, preistoria', 'Vaso greco a figure nere · figure nere, terracotta', 'Vaso greco a figure rosse · figure rosse, fondo nero', 'Mosaico romano · tessere di pietra', "Mosaico bizantino · tessere d'oro, ieratico", 'Affresco etrusco · tomba dipinta, figure vivaci', 'Affresco romanico · affresco, figure ieratiche', 'Rilievo assiro · bassorilievo in pietra', 'Affresco minoico · palazzo cretese, colori vivi', 'Intaglio vichingo · legno intagliato, nodi animali', 'Bestiario medievale · animali fantastici, codice', 'Ritratto del Fayyum · ritratto funebre, encausto', 'Affresco giottesco · affresco trecentesco, cielo blu', 'Tempera fiorentina · tempera su tavola, Quattrocento', 'Colore veneziano · velature calde, colore tonale', 'Manierismo · figure allungate, colori acidi', 'Vedutismo veneziano · veduta, prospettiva luminosa', 'Paesaggio arcadico · paesaggio ideale classico', 'Natura morta olandese · natura morta, fondo scuro', 'Romanticismo nordico · nebbia, sublime, contemplazione', 'Luce alla Turner · luce vorticosa, foschia dorata', "Scuola dell'Hudson River · natura grandiosa, luce dorata", 'Pittura di storia · grande scena storica', 'Macchiaioli · macchie di colore, luce toscana', 'Divisionismo · filamenti di colore puro', 'Futurismo · linee di forza, movimento', 'Metafisica · piazze vuote, ombre lunghe', 'Puntinismo · puntini di colore puro', 'Postimpressionismo · volumi solidi, contorni scuri', 'Nabis · interni intimi, motivi decorativi', 'Simbolismo · sogno, allegoria, mistero', 'Fotomontaggio dada · ritagli, collage satirico', 'Espressionismo astratto · gesto violento, pennellate larghe', 'Pittura a campi di colore · grandi campi di colore', 'Astrattismo lirico · gesti leggeri, musica visiva', 'Arte naïf · ingenuo, dettagli minuti', 'Realismo americano · solitudine, luce radente', 'Iperrealismo · precisione estrema, riflessi', 'Nuova oggettività · realismo freddo, Weimar', 'Realismo magico · nitido, quiete strana', 'Minimalismo · essenziale, spazio vuoto', 'Spazialismo · tagli e buchi, monocromo', 'Informale materico · materia, sacchi, combustioni', 'Art brut · ossessivo, fuori dalle regole', 'Street art a stencil · stencil spray, ironia urbana', 'Graffiti · lettering wildstyle, spray', 'Pop surrealismo · dolce e inquietante, lucido', 'Thangka tibetano · simmetria sacra, oro', 'Miniatura persiana · giardini, colori gioiello', 'Miniatura ottomana · cronaca di corte, file ordinate', 'Minhwa coreano · pittura popolare, simboli augurali', "Emaki giapponese · rotolo narrativo, nuvole d'oro", 'Azulejos · piastrelle blu, cornici barocche', 'Batik · cera e tintura, motivi fitti', 'Arte popolare messicana · colori festosi, motivi fitti', 'Lacca di Palech · lacca nera, oro fiabesco', 'Lubok russo · stampa popolare colorata', 'Pittura etiope · occhi grandi, colori pieni', 'Pittura Warli · bianco su terra, figure a triangoli', 'Tessuto wax africano · motivi grandi, colori accesi', 'Pittura haitiana · giungla fitta, colori tropicali', 'Mola panamense · applicazione inversa, stoffe a strati', 'Stampa inuit · sagome nette, fondo bianco', 'Murale thailandese · tempio, oro e linee a zigzag', 'Wuxia · arti marziali, volo e nebbia', 'Fumetto bonelliano · bianco e nero, tratteggio', 'Horror a fumetti anni 50 · macabro, colori acidi', 'Graphic novel noir · bianco e nero estremo, rosso', 'Striscia da quotidiano · vignette in fila, battuta', 'Fumetto underground · tratteggio ossessivo, satira', 'Fumetto di supereroi · pose dinamiche, colori saturi', 'Copertina pulp · colori sgargianti, sensazionale', 'Fumetto umoristico italiano · caricatura, caos allegro', 'Shōjo manga · occhi scintillanti, romantico', 'Gekiga · realistico, crudo, inchiostro', 'Chibi · testoni, proporzioni buffe', 'Tavola botanica · precisione scientifica, acquerello', 'Tavola anatomica · spaccato, incisione', 'Tavola ornitologica · piumaggio, storia naturale', 'Figurino di moda · figure allungate, tessuti', 'Illustrazione editoriale · metafora visiva, colori piatti', 'Fiaba nordica · boschi muschiosi, folklore', 'Cartone anni 30 · arti di gomma, bianco e nero', 'Animazione anni 50 · forme geometriche, colori sfalsati', 'Animazione a ritagli · carta ritagliata, snodi', 'Render in argilla · grigio opaco, solo forme', 'Giocattolo in vinile · figura da collezione, lucido', 'Low poly · sfaccettature, triangoli', 'Voxel · cubetti, blocchi', 'Isometrico · proiezione isometrica, ordinato', 'Cel shading · ombre nette, contorni neri', '3D anni 90 · texture sgranate, poligoni', 'Grafica 8 bit · pochi colori, sprite', 'Icona 3D · forme morbide, lucido', 'Kawaii · faccine, colori tenui, dolce', 'Mattoncini · mattoncini a incastro', 'Carta ritagliata a strati · strati, profondità, ombre', 'Silhouette di carta · nero pieno, profilo', 'Origami · pieghe, sfaccettature', 'Quilling · strisce arrotolate, spirali', 'Feltro ad ago · lana, morbido, peloso', 'Lavoro a maglia · maglia, filato, punti', 'Punto croce · crocette, griglia, ricamo', 'Patchwork · toppe, stoffe, cuciture', 'Statua di marmo · marmo bianco, scultura classica', 'Bronzo · metallo fuso, patina', 'Porcellana bianca e blu · blu cobalto, smalto', 'Maiolica · ceramica dipinta, colori vivi', 'Terracotta robbiana · bianco su azzurro, ghirlande', 'Tarsia lignea · legni intarsiati, prospettiva', 'Pietre dure · pietre intarsiate, lucido', 'Vetro di Murano · vetro soffiato, trasparenze', 'Legno intagliato · intaglio, venature, sgorbia', 'Insegna al neon · tubi luminosi, linee', 'Scultura di ghiaccio · ghiaccio, trasparenza, gelo', 'Manifesto liberty italiano · linee floreali, litografia', 'Poster svizzero · griglia, tipografia, rigore', 'Poster di viaggio retrò · turismo, forme piatte', 'Insegna dipinta a mano · lettering, smalto, pennello', 'Etichetta vintage · cornici ornate, cromolitografia', 'Grafica vettoriale piatta · forme piatte, colori pieni', 'Adesivo · bordo bianco, vinile lucido', 'Memphis design · forme pop, motivi a contrasto', 'Aerografo anni 80 · sfumature, cromature', 'Disegno tecnico · proiezioni, quote, china', 'Mappa antica · cartografia, pergamena', 'Tatuaggio old school · contorni spessi, colori pieni', 'Copertina jazz anni 50 · foto virata, tipografia', 'Poster psichedelico · colori vibranti, scritte fuse', 'Fanzine punk · fotocopia, collage, caos', 'Locandina dipinta · pittura, titolo, cinema', 'Logo piatto · simbolo, spazio negativo', 'Carta da parati Arts and Crafts · motivo ripetuto, foglie', 'Cyberpunk · neon, distopia hi-tech', 'Steampunk · ottone, ingranaggi, vapore', 'Solarpunk · futuro verde, ottimista', 'Dieselpunk · acciaio, motori, guerra', 'Vaporwave · nostalgia digitale, pastello', 'Synthwave · neon anni 80, griglia', 'Fantasy oscuro · cupo, minaccioso', 'Horror gotico · candele, castelli, inquietudine', 'Orrore cosmico · immensità, terrore', 'Fantascienza retrò · razzi, età atomica', 'Afrofuturismo · tradizioni africane, futuro', 'Spazi liminali · luoghi vuoti, inquietudine', 'Post-apocalittico · rovine, polvere, ruggine', 'Fiaba gotica · macabro tenero, fiaba']
+_OPZIONI_STILE = [_NESSUNO_STILE] + ['Pittura a olio · pennellate dense', 'Dipinto fantasy epico · pittura fantasy', 'Manga in bianco e nero · retini, Urasawa', 'Acquerello · dipinto leggero', 'Ritratto in studio · pelle realistica', 'Illustrazione fantasy · fantasy, concept art', 'Fumetto belga alla Tintin · linea chiara', 'Fumetto francese · bande dessinée', 'Foto realistica · foto di tutti i giorni', "Film Technicolor · film d'epoca a colori", 'Foto su pellicola 35mm · grana, colori morbidi', 'Scena da film · fotogramma', 'Fumetto americano vintage · anni 50-60', 'Manara · Milo Manara', 'Pratt · Corto Maltese', 'Animazione 3D · stile Pixar', 'Cartone animato classico · Disney 2D', 'Pixel art · videogioco retrò', 'Manhwa · webtoon coreano', 'Inchiostro cinese · shuimo', 'Sumi-e · inchiostro giapponese', 'Ukiyo-e · Hiroshige, Hokusai', 'Art Nouveau · Liberty, Mucha', 'Plastilina · stop motion', 'Manifesto sovietico · propaganda, costruttivismo', 'Stampa risograph · risografia', 'Pittura egizia · tombe e papiri', 'Affresco pompeiano · pittura romana', 'Icona bizantina · fondo oro', 'Miniatura medievale · pagina miniata', 'Pittura medievale · prospettiva piatta', 'Fondo oro senese · Simone Martini', 'Vetrata gotica · vetro colorato', 'Arazzo medievale · fondi millefiori', 'Ricamo di Bayeux · ricamo su lino', 'Nodi celtici · Book of Kells', 'Pittura fiamminga · van Eyck', 'Antichi maestri · dal Rinascimento al Settecento', 'Olio classico · ritratti e nature morte', 'Acquaforte · incisione a tratteggio', 'Pittura barocca · luce teatrale', 'Caravaggio · luce dal buio', 'Tenebrismo · fondi quasi neri', 'Vermeer · interni olandesi', 'Rococò · pastelli e parrucche', 'Pittura accademica · Bouguereau', 'John Martin · il sublime', 'Aivazovsky · mare in tempesta', 'Courbet · vita di campagna', 'Shishkin · paesaggio russo', 'Preraffaelliti · Rossetti, Millais', 'Waterhouse · romanticismo vittoriano', 'Impressionismo · Monet, Renoir', 'Olio impressionista · pennellate dense', 'Pennellate impressioniste · colpi di pennello', 'Van Gogh · cieli a spirale', 'Klimt · oro e mosaici', 'Anton Pieck · vecchia Olanda', 'Schiele · linee nervose', "Munch · l'Urlo", 'Espressionismo tedesco · Die Brücke', 'Fauvismo · colori puri', 'Cubismo · forme geometriche', 'Picasso · volti scomposti', 'Magritte · Magritte', 'Surrealismo simbolico · Dalí, metamorfosi', 'Beksiński · incubi dipinti', 'Giger · Alien', 'Retrofuturo Art Déco · fantascienza anni 30', 'Manifesto Art Déco · anni Venti e Trenta', 'Tamara de Lempicka · ritratti déco', 'Suprematismo · Malevič', 'Bauhaus e De Stijl · Mondrian', 'Pollock · colature e schizzi', 'Pop Art · Warhol, Lichtenstein', 'Arte ottica · Op Art, Vasarely', 'Inchiostro MoXin · delicato, leggero', 'Paesaggio cinese · shanshui', 'Colorwater cinese · colori trasparenti', 'Gongbi · pittura cinese minuziosa', 'Guofeng · illustrazione cinese moderna', 'Affresco di Dunhuang · arte buddista', 'Xiaorenshu · fumetto cinese a linee', 'Lianhuanhua · fumetto cinese a inchiostro', 'Pittura di figure cinese · Water Margin', 'Dei delle porte · stampa popolare cinese', 'Shin-hanga · stampa giapponese moderna', 'Miniatura moghul · India', 'Pattachitra · Orissa', 'Madhubani · Bihar', 'Codice azteco · Mesoamerica', 'Muralismo messicano · Diego Rivera', 'Pittura aborigena · a puntini', 'Metal Hurlant · fantascienza anni 70', 'Moebius · Arzach', 'Moebius fantascienza · illustrazione', 'Frazetta · sword and sorcery', 'Studio Ghibli · Miyazaki', 'Carta dei tarocchi · bordo decorato', 'Anime retrò PC-98 · visual novel anni 90', 'Anime anni 90 · cel anime', 'Illustrazione anime · anime moderno', 'Guazzo · tempera opaca', 'Pixel art da videogioco · sprite', 'Icona pixel art · icone di gioco 16×16', 'Carboncino · schizzo a carboncino', 'Ghibli cupo · fiaba oscura', 'Film fantasy anni 80 · fotogramma', 'Pellicola retrò · foto anni 70', 'Schizzo a china · penna e inchiostro', 'Opulenza oscura · gotico sontuoso', 'Libro illustrato · per bambini', 'Pastello · colori pastello', 'Ukiyo-e FLUX.3 · Hiroshige', 'Art Nouveau FLUX.3 · Mucha', 'Plastilina FLUX.3 · stop motion', 'Vetrata gotica FLUX.3 · vetro colorato', 'Pop Art FLUX.3 · Lichtenstein', 'Acquerello FLUX.3 · carta ruvida', 'Pixel art da videogioco FLUX.3 · sprite 16 bit', 'Bianco e nero da strada · strada, grana, istante', 'Film noir · ombre nette, notte', 'Polaroid · istantanea, bordo bianco', 'Foto con flash anni 2000 · flash diretto, digitale', 'Foto anni 80 · stampa lucida, colori caldi', "Dagherrotipo · lastra d'argento, 1840", 'Ferrotipo al collodio · collodio, lastra scura', 'Autocromia · primo colore, puntinato', 'Cianotipia · blu di Prussia, sole', 'Infrarosso · falsi colori, foglie bianche', 'Lunga esposizione · scie di luce, acqua setosa', 'Macrofotografia · dettaglio minuscolo, sfocato', 'Diorama in miniatura · plastico, tilt-shift', 'Foto di moda · editoriale, luce da studio', 'Foto di cibo · luce laterale, appetitoso', 'Foto di prodotto · studio, sfondo pulito', 'Documentario naturalistico · teleobiettivo, animali', 'Reportage anni 60 · fotogiornalismo, diapositiva', 'Neon notturno · luci al neon, asfalto bagnato', 'Doppia esposizione · sovrapposizione, silhouette', 'Luce bassa drammatica · low key, ombra profonda', 'Luce alta e chiara · high key, luminoso', "Foto aerea · dall'alto, geometrie", "Foto subacquea · sott'acqua, raggi di luce", 'Lomografia · vignettatura, colori acidi', 'Foto di architettura · linee dritte, geometria', 'Spaghetti western · deserto, primissimi piani', 'Neorealismo · dopoguerra, vita vera', "Giallo all'italiana · luci colorate, suspense", 'Disegno a matita · grafite, sfumato a matita', 'Sanguigna · gesso rosso, carta avorio', 'Pittura a spatola · impasto, colore a spatola', 'Pastelli a cera · cera, segno infantile', 'Penna a sfera · biro blu, tratteggio', 'Gessetti su lavagna · gesso, lavagna verde', 'Taccuino di viaggio · schizzo e acquerello', 'Pastelli morbidi · pastello secco, sfumato', 'Matite colorate · matite colorate, strati', 'Acrilico · acrilico, colori piatti vivaci', 'Encausto · cera calda, strati traslucidi', 'Grisaille · monocromo grigio, finto rilievo', 'Disegno a linea continua · una sola linea', 'Pittura su vetro · vetro dipinto, contorni neri', 'Linoleografia · intaglio, nero pieno', 'Xilografia · legno, tratteggio', 'Incisione a bulino · rame, linee incise', 'Serigrafia · colori piatti, fuori registro', 'Litografia ottocentesca · matita grassa, pietra', 'Monotipo · stampa unica, sbavature', 'Mezzatinta · neri vellutati, sfumato', 'Incisione vittoriana · legno di testa, giornale', 'Pittura rupestre · ocra su roccia, preistoria', 'Vaso greco a figure nere · figure nere, terracotta', 'Vaso greco a figure rosse · figure rosse, fondo nero', 'Mosaico romano · tessere di pietra', "Mosaico bizantino · tessere d'oro, ieratico", 'Affresco etrusco · tomba dipinta, figure vivaci', 'Affresco romanico · affresco, figure ieratiche', 'Rilievo assiro · bassorilievo in pietra', 'Affresco minoico · palazzo cretese, colori vivi', 'Intaglio vichingo · legno intagliato, nodi animali', 'Bestiario medievale · animali fantastici, codice', 'Ritratto del Fayyum · ritratto funebre, encausto', 'Affresco giottesco · affresco trecentesco, cielo blu', 'Tempera fiorentina · tempera su tavola, Quattrocento', 'Colore veneziano · velature calde, colore tonale', 'Manierismo · figure allungate, colori acidi', 'Vedutismo veneziano · veduta, prospettiva luminosa', 'Paesaggio arcadico · paesaggio ideale classico', 'Natura morta olandese · natura morta, fondo scuro', 'Romanticismo nordico · nebbia, sublime, contemplazione', 'Turner · luce vorticosa, foschia dorata', "Scuola dell'Hudson River · natura grandiosa, luce dorata", 'Pittura di storia · grande scena storica', 'Macchiaioli · macchie di colore, luce toscana', 'Divisionismo · filamenti di colore puro', 'Futurismo · linee di forza, movimento', 'Metafisica · piazze vuote, ombre lunghe', 'Puntinismo · puntini di colore puro', 'Postimpressionismo · volumi solidi, contorni scuri', 'Nabis · interni intimi, motivi decorativi', 'Simbolismo · sogno, allegoria, mistero', 'Fotomontaggio dada · ritagli, collage satirico', 'Espressionismo astratto · gesto violento, pennellate larghe', 'Pittura a campi di colore · grandi campi di colore', 'Astrattismo lirico · gesti leggeri, musica visiva', 'Arte naïf · ingenuo, dettagli minuti', 'Realismo americano · solitudine, luce radente', 'Iperrealismo · precisione estrema, riflessi', 'Nuova oggettività · realismo freddo, Weimar', 'Realismo magico · nitido, quiete strana', 'Minimalismo · essenziale, spazio vuoto', 'Spazialismo · tagli e buchi, monocromo', 'Informale materico · materia, sacchi, combustioni', 'Art brut · ossessivo, fuori dalle regole', 'Street art a stencil · stencil spray, ironia urbana', 'Graffiti · lettering wildstyle, spray', 'Pop surrealismo · dolce e inquietante, lucido', 'Thangka tibetano · simmetria sacra, oro', 'Miniatura persiana · giardini, colori gioiello', 'Miniatura ottomana · cronaca di corte, file ordinate', 'Minhwa coreano · pittura popolare, simboli augurali', "Emaki giapponese · rotolo narrativo, nuvole d'oro", 'Azulejos · piastrelle blu, cornici barocche', 'Batik · cera e tintura, motivi fitti', 'Arte popolare messicana · colori festosi, motivi fitti', 'Lacca di Palech · lacca nera, oro fiabesco', 'Lubok russo · stampa popolare colorata', 'Pittura etiope · occhi grandi, colori pieni', 'Pittura Warli · bianco su terra, figure a triangoli', 'Tessuto wax africano · motivi grandi, colori accesi', 'Pittura haitiana · giungla fitta, colori tropicali', 'Mola panamense · applicazione inversa, stoffe a strati', 'Stampa inuit · sagome nette, fondo bianco', 'Murale thailandese · tempio, oro e linee a zigzag', 'Wuxia · arti marziali, volo e nebbia', 'Fumetto bonelliano · bianco e nero, tratteggio', 'Horror a fumetti anni 50 · macabro, colori acidi', 'Striscia da quotidiano · vignette in fila, battuta', 'Fumetto underground · tratteggio ossessivo, satira', 'Fumetto di supereroi · pose dinamiche, colori saturi', 'Copertina pulp · colori sgargianti, sensazionale', 'Fumetto umoristico italiano · caricatura, caos allegro', 'Shōjo manga · occhi scintillanti, romantico', 'Gekiga · realistico, crudo, inchiostro', 'Chibi · testoni, proporzioni buffe', 'Tavola botanica · precisione scientifica, acquerello', 'Tavola anatomica · spaccato, incisione', 'Tavola ornitologica · piumaggio, storia naturale', 'Figurino di moda · figure allungate, tessuti', 'Illustrazione editoriale · metafora visiva, colori piatti', 'Fiaba nordica · boschi muschiosi, folklore', 'Cartone anni 30 · arti di gomma, bianco e nero', 'Animazione anni 50 · forme geometriche, colori sfalsati', 'Animazione a ritagli · carta ritagliata, snodi', 'Render in argilla · grigio opaco, solo forme', 'Giocattolo in vinile · figura da collezione, lucido', 'Low poly · sfaccettature, triangoli', 'Voxel · cubetti, blocchi', 'Isometrico · proiezione isometrica, ordinato', 'Cel shading · ombre nette, contorni neri', '3D anni 90 · texture sgranate, poligoni', 'Grafica 8 bit · pochi colori, sprite', 'Icona 3D · forme morbide, lucido', 'Kawaii · faccine, colori tenui, dolce', 'Mattoncini · mattoncini a incastro', 'Carta ritagliata a strati · strati, profondità, ombre', 'Silhouette di carta · nero pieno, profilo', 'Origami · pieghe, sfaccettature', 'Quilling · strisce arrotolate, spirali', 'Feltro ad ago · lana, morbido, peloso', 'Lavoro a maglia · maglia, filato, punti', 'Punto croce · crocette, griglia, ricamo', 'Patchwork · toppe, stoffe, cuciture', 'Statua di marmo · marmo bianco, scultura classica', 'Bronzo · metallo fuso, patina', 'Porcellana bianca e blu · blu cobalto, smalto', 'Maiolica · ceramica dipinta, colori vivi', 'Terracotta robbiana · bianco su azzurro, ghirlande', 'Tarsia lignea · legni intarsiati, prospettiva', 'Pietre dure · pietre intarsiate, lucido', 'Vetro di Murano · vetro soffiato, trasparenze', 'Legno intagliato · intaglio, venature, sgorbia', 'Insegna al neon · tubi luminosi, linee', 'Scultura di ghiaccio · ghiaccio, trasparenza, gelo', 'Manifesto liberty italiano · linee floreali, litografia', 'Poster svizzero · griglia, tipografia, rigore', 'Poster di viaggio retrò · turismo, forme piatte', 'Insegna dipinta a mano · lettering, smalto, pennello', 'Etichetta vintage · cornici ornate, cromolitografia', 'Grafica vettoriale piatta · forme piatte, colori pieni', 'Adesivo · bordo bianco, vinile lucido', 'Memphis design · forme pop, motivi a contrasto', 'Aerografo anni 80 · sfumature, cromature', 'Disegno tecnico · proiezioni, quote, china', 'Mappa antica · cartografia, pergamena', 'Tatuaggio old school · contorni spessi, colori pieni', 'Copertina jazz anni 50 · foto virata, tipografia', 'Poster psichedelico · colori vibranti, scritte fuse', 'Fanzine punk · fotocopia, collage, caos', 'Locandina dipinta · pittura, titolo, cinema', 'Logo piatto · simbolo, spazio negativo', 'Carta da parati Arts and Crafts · motivo ripetuto, foglie', 'Cyberpunk · neon, distopia hi-tech', 'Steampunk · ottone, ingranaggi, vapore', 'Solarpunk · futuro verde, ottimista', 'Dieselpunk · acciaio, motori, guerra', 'Vaporwave · nostalgia digitale, pastello', 'Synthwave · neon anni 80, griglia', 'Fantasy oscuro · cupo, minaccioso', 'Horror gotico · candele, castelli, inquietudine', 'Orrore cosmico · immensità, terrore', 'Fantascienza retrò · razzi, età atomica', 'Afrofuturismo · tradizioni africane, futuro', 'Spazi liminali · luoghi vuoti, inquietudine', 'Post-apocalittico · rovine, polvere, ruggine', 'Fiaba gotica · macabro tenero, fiaba', 'Mattoni smaltati babilonesi · mattoni blu, leoni dorati', 'Bronzetto nuragico · figurine di bronzo allungate', 'Oro degli Sciti · oro sbalzato delle steppe', 'Ricalco su pietra · figure bianche su nero', 'Ceramica Maya · linea nera e rossa, glifi', 'Linee di Nazca · linee enormi nel deserto', 'Scuola di Baghdad · miniatura araba vivace', 'Erbario medievale · piante dei codici di salute', 'Danza macabra · scheletri che ballano', 'Smalto di Limoges · smalto blu su rame dorato', 'Bosch · mostri e strutture assurde', "Bruegel · villaggi affollati dall'alto", 'Arcimboldo · teste fatte di frutta', 'Grottesche · tralci, sfingi e maschere', 'El Greco · figure allungate, cieli lividi', 'Rembrandt · ombra bruna, luce dorata', 'Bodegón spagnolo · oggetti umili su fondo nero', 'Affresco a soffitto · cieli aperti visti dal basso', "Trompe-l'œil · oggetti finti che sembrano veri", 'Piranesi · carceri e scale immense', 'Neoclassicismo · contorni netti, toghe', 'Goya nero · neri e volti deformi', 'William Blake · corpi visionari e fiamme', 'Romanticismo francese · movimento e rossi accesi', 'Orientalismo · cortili e luce abbagliante', 'Scuola di Posillipo · golfo, pini e luce calda', 'Ambulanti russi · realismo sociale russo', 'Scapigliatura · contorni che svaniscono', 'Gauguin · campiture piatte, tropicale', 'Odilon Redon · pastelli, visioni, fiori', 'Beardsley · bianco e nero decadente', 'Toulouse-Lautrec · cabaret, sagome piatte', 'Modigliani · colli lunghi, occhi vuoti', 'Chagall · amanti in volo, blu intensi', 'Kandinsky · cerchi e linee musicali', 'Paul Klee · quadratini di colore', 'Miró · stelle, occhi, primari', 'Ritagli di Matisse · carta dipinta e ritagliata', 'Vorticismo e dazzle · diagonali bianche e nere', 'Precisionismo · silos e fabbriche, luce netta', 'Regionalismo americano · colline tonde e fattorie', 'Novecento italiano · periferie vuote, figure massicce', 'Morandi · bottiglie, toni di polvere', 'Escher · scale e incastri impossibili', 'Collage surreale da incisioni · vecchie incisioni ricomposte', 'Botero · figure gonfie e lisce', 'Keith Haring · omini e linee di movimento', 'Modernismo brasiliano · forme tonde tropicali', 'Arte generativa · linee di plotter e flussi', 'Yōkai · mostri del folklore giapponese', "Gyotaku · impronta d'inchiostro di pesce", 'Carta ritagliata cinese · carta rossa traforata', 'Stampa Đông Hồ · contorno nero su carta perlata', "Lacca vietnamita · lacca bruna e guscio d'uovo", 'Mongol zurag · nomadi, cavalli e yurte', 'Miniatura Pahari · giardini verdi e amanti', 'Miniatura Rajput · campi piatti rossi e gialli', 'Pittura Kalighat · figura sola a pennellate curve', 'Arte gond · trattini e puntini vivaci', 'Kalamkari · tela dipinta a penna', 'Oleografia indiana · dee in sari, cromolitografia', 'Locandina Bollywood dipinta · volti enormi, melodramma', 'Kantha · coperta ricamata a filza', 'Rangoli · polveri colorate sul pavimento', 'Mandala di sabbia · geometria sacra di sabbia', 'Ceramica di Iznik · tulipani blu e rossi su bianco', 'Tappeto persiano · medaglione e nodi di lana', 'Al-Qatt Al-Asiri · fasce di zigzag accese', 'Bronzi del Benin · placche di ottone con re', 'Maschera africana · legno scuro a volumi netti', 'Intaglio maori · spirali koru e madreperla', 'Arte Haida · animali in nero e rosso', 'Ceramica Mimbres · animali neri su bianco', 'Tessitura navajo · rombi a gradini di lana', 'Filo huichol · fili colorati elettrici', 'Carretto siciliano · paladini in riquadri accesi', 'Presepe napoletano · terracotta, mercati affollati', 'Cartapesta di carnevale · giganti caricaturali lucidi', 'Merletto · filo bianco su fondo scuro', 'Rosemaling · volute e fiori su legno', 'Vetrata Tiffany · glicini e vetro opalescente', 'Gustave Doré · incisioni epiche, abissi', 'Animali ad acquerello inglesi · animaletti vestiti, tinte lievi', "Età d'oro americana · pirati e avventura a olio", 'Copertina americana anni 40 · vita quotidiana buffa e calda', 'Caricatura satirica inglese · politici grassi, nuvolette', 'Pochoir di moda · figurini a mascherina', 'Libri sovietici per bambini · geometrie, pochi inchiostri', 'Libretto americano anni 50 · gouache allegra e paffuta', 'Animali modernisti · uccelli fatti di cerchi', 'Puntinato a china · ombre a puntini neri', 'Ex libris · incisione con cornice e scritta', 'Tavole di Haeckel · simmetrie marine su nero', 'Paleoarte classica · dinosauri in paludi dipinte', 'Astronavi anni 70 · astronavi a strisce, aerografo', 'Spazio sovietico · cosmonauti, rosso e blu notte', 'Gioco di ruolo anni 80 · avventurieri e mostri a tratteggio', 'Cartolina di Natale antica · agrifoglio, lucida e dolce', 'Domenica del Corriere · cronaca drammatica in copertina', 'Copertina di fantascienza italiana · cerchio bianco e rosso, surreale', 'Pop-up · castelli di carta dal libro', 'Mappa illustrata · monumenti e omini su mappa', 'Omini stilizzati · stecchini e battute', 'Fumetto nero italiano · tascabile, retino, notte', 'Umorismo grafico argentino · linea tonda, sguardi parlanti', 'Fumetto mitologico indiano · dèi e re in tinte calde', 'Vignette di Feng Zikai · poche pennellate, infanzia', 'Manhua di kung fu · colpi con scie di energia', 'Linea chiara valenciana · linea chiara, mediterraneo', 'Stile Atom · spigoli, design anni 50', 'Western franco-belga · pennello sporco, deserti', 'Graphic memoir · nero pieno, autobiografia', 'Supereroi anni 90 · muscoli e trattini ovunque', 'Manga anni 50 · occhioni, corpi tondi', 'Shōnen manga · velocità, pose esplosive', 'Seinen dark fantasy · armature, tratteggio fitto', "Manga dell'orrore · volti sbarrati, spirali", 'Manga cyberpunk · megalopoli, moto, macerie', 'Animazione sovietica · fiabe morbide ad acquerello', 'Scuola di Zagabria · segni ridotti e ironia', 'Pupazzi cechi · pupazzi di legno, poesia', 'Cartone TV anni 60 · contorni spessi, fondali semplici', 'Fondali stilizzati anni 50 · boschi squadrati a gouache', 'Cartone anni 90 · contorno nervoso, smorfie', 'Cartone moderno tondo · occhi a puntino, pastelli', 'Animazione 3D pittorica · 3D con pennellate', 'Super robot anni 70 · robot squadrati, primari', 'OVA anni 80 · neon, cromature, dettaglio', 'Anime dai cieli luminosi · nuvole immense, riflessi', 'Rotoscopio · figure vere ricalcate', 'Pittura su vetro animata · olio mosso con le dita', 'Animazione di sabbia · sabbia su vetro illuminato', 'Pupazzi di stoffa · gommapiuma, pelo, bocche larghe', 'Manifesto cinematografico ceco · collage e surrealismo', 'Manifesto cubano · serigrafia piatta e tropicale', 'Manifesto costruttivista di cinema · volti ritagliati, vortici', 'Secessione viennese grafica · quadratini, oro e nero', 'Grafica anni 60 alla Push Pin · arcobaleni, profili neri', 'Grafica giapponese moderna · cerchi rossi, vuoto', 'Collage pop giapponese · sole raggiato, kitsch', 'Manifesto da circo · tigri, acrobati, caratteri giganti', 'Manifesto in caratteri di legno · righe di caratteri consumati', 'Locandina di film di serie B · mostri, urla, lettere che colano', 'Copertina heavy metal · demoni, fulmini, loghi appuntiti', 'Copertina prog rock · paesaggi alieni gentili', 'Pubblicità italiana anni 60 · forme giocose, fondo bianco', 'Tipografia grunge · lettere graffiate e sporche', 'Volantino rave · frattali, fluo, cromature', 'Francobollo · bordo dentellato, incisione', 'Banconota · bulino e rosoni guilloché', 'Araldica · scudi e leoni rampanti', 'Etichetta di fiammiferi · tre inchiostri fuori registro', 'Mappa della metropolitana · linee a 45 gradi, pallini', 'Scatola di videogioco anni 80 · epica ad aerografo', 'Frutiger Aero · vetro lucido, acqua, prati', 'Clip art anni 90 · omini da ufficio a macchie', 'Avventura grafica anni 90 · 256 colori, ironia', 'Grafica vettoriale arcade · linee fosforescenti su nero', 'Pixel art in scena 3D · pixel con luce e sfocatura', 'Arte frattale · spirali infinite autosimili', 'Primo ray tracing · sfere a specchio, scacchiera', 'Cammeo · rilievo chiaro in ovale', "Filigrana · trine di filo d'argento", 'Uovo imperiale · smalto, oro e sorpresa', 'Giada scolpita · pietra verde traslucida', 'Scrimshaw · navi e balene incise su osso', 'Pirografia · disegno bruciato nel legno', 'Scultura di filo metallico · disegni in fil di ferro', 'Filo teso · fili tesi fra chiodini', 'Patch ricamata · toppa a punto pieno', 'Cartone riciclato · cartone ondulato e nastro', 'Meccano · lamine forate e viti', 'Palloncini · palloncini lucidi annodati', 'Cibo scolpito · scene di verdura e pane', 'Pasta di zucchero · torta scultura, pastello', 'Topiaria · siepi potate in figure', 'Castello di sabbia · sabbia compatta scolpita', 'Casa delle bambole · stanzette e mobili minuscoli', 'Fiori pressati · petali secchi su carta', 'Pittorialismo · foto morbida come un quadro', 'Nuova Visione · scorci e diagonali', 'Fotografia spiritica · ritratti seppia con fantasmi', 'Kaiju · mostro su città in miniatura', 'Cinema simmetrico pastello · inquadrature centrali, pastelli', 'VHS · disturbi, data in video', 'Pittura di luce · scie di luce nel buio', 'Radiografia · interni trasparenti su nero', 'Termografia · dal viola al giallo', 'Astrofotografia · nebulose e polvere di stelle', 'Monili nordici · argento vichingo a giorno', 'Geometria islamica · stelle e intrecci in piastrelle', 'Tingatinga · animali tondi a puntini', 'Calaveras · scheletri in festa, incisi', 'Libri cecoslovacchi per bambini · collage poetico, teste tonde', 'Spaccato illustrato · interni svelati, da rivista', 'Colonie spaziali NASA · paesaggi curvi in orbita', 'Fumetto argentino espressionista · collage, graffi e macchie', 'Animazione nella nebbia · nebbia, luce lattiginosa', 'Giocattolo di latta · latta litografata a molla', 'Foto colorata a mano · seppia con tinte tenui', 'Espressionismo tedesco al cinema · scene storte, ombre aguzze', 'Anaglifo 3D · rosso e ciano sfalsati', 'Microscopio elettronico · ingrandimento estremo, rilievi', 'Calligrafia araba · lettere che formano una figura', 'Carta marmorizzata · colori che galleggiano in vene']
 # Ingrandimento x4: programma DGL per i modelli ESRGAN e MoSR (dgl-templates/esrgan). L'immagine arriva in "upload".
 _DGL_INGRANDIMENTO = """# version: 0.0.0
 fn main(upload) {
@@ -194,7 +199,7 @@ fn repair(image, detector, prompt, unet, text, vae, negative_prompt, seed, setti
 fn main(upload) {
     unet = load_unet(weights)
     text = load_text_encoder(weights)
-    vae = load_vae(@VAE@)
+    vae = load_vae(@VAE@, family_from = weights)
     image0 = image::decode(upload, channels = 3)
 @PASSAGGI@
     return image::encode(image@N@, format = "png", metadata = "")
@@ -381,6 +386,14 @@ class ErroreImmagine(Exception):
 
 class _Annullata(Exception):
     """l'utente non ha scelto il modello (Annulla, nessuna risposta): non si fa niente."""
+
+
+_SEGNI_STILE = ("🖌", "🧬", "💬")   # 🖌 nei nomi di prima, 🧬 LoRA e 💬 solo istruzioni nei nomi nuovi
+
+
+def _e_stile(alias) -> bool:
+    """vero se il nome del menu è uno stile (non una voce di modello)."""
+    return any(x in str(alias or "") for x in _SEGNI_STILE)
 
 
 def _durata(secondi: float) -> str:
@@ -719,6 +732,26 @@ def _posizione_semplice(posizione: str):
     return chiave if chiave and len([x for x in parole if x not in semplici]) <= 1 else None
 
 
+_SCRIVERE = r"\b(?:scri(?:v|tt)\w*|titol\w*|test[oi]|parol[ae]|fras[ei]|writ\w*|text|words?|title|caption|says?|saying)\b"
+_POSTI_DETTI = (
+    ("bottom", r"in basso|in fondo|at the bottom"), ("top", r"in alto|in cima|at the top"), ("center", r"al centro|in the (?:center|middle)"),
+    ("left", r"a sinistra|on the left"), ("right", r"a destra|on the right"),
+)
+
+
+def _posto_dal_messaggio(messaggio: str) -> str:
+    """il posto della scritta detto dall'utente («scrivici sotto CIAO», «con la scritta CIAO in basso»), quando il modello della
+    chat non lo passa (Qwen4 a volte perde i parametri); "" se non è detto o se riguarda altro («scrivi CIAO sotto il gatto»)."""
+    m = str(messaggio or "")
+    if re.search(_SCRIVERE + r"\s+(?:(?:la|il|una?|this|anche|pure)\s+)?(?:(?:scritta|testo|text)\s+)?(?:sotto|below|underneath)\b"
+                 r"(?!\s+(?:a|al|allo|alla|ai|agli|alle|il|lo|la|i|gli|le|l['’]|un|una|uno|the|an)\b)", m, re.I):
+        return "bottom"
+    for posto, modi in _POSTI_DETTI:
+        if re.search(_SCRIVERE + r"[^.;\n]{0,90}?\b(?:" + modi + r")\b(?!\s+(?:al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|of|nel|nella|sul|sulla)\b)", m, re.I):
+            return posto
+    return ""
+
+
 def _frase_posizione(posizione: str) -> str:
     """La posizione per il prompt: una posizione semplice («top», «in alto») diventa la frase inglese, il resto resta com'è."""
     p = str(posizione or "").strip()
@@ -793,6 +826,146 @@ def _ricuci(base, modificata, zona, soglia: float):
     if base.mode == "RGBA":
         risultato.putalpha(base.getchannel("A"))
     return risultato, frazione
+
+
+_RIQUADRI_SCRITTA = {"top": (0.04, 0.03, 0.96, 0.42), "bottom": (0.04, 0.58, 0.96, 0.97), "center": (0.06, 0.2, 0.94, 0.8),
+                     "left": (0.03, 0.05, 0.5, 0.95), "right": (0.5, 0.05, 0.97, 0.95)}
+
+
+def _zona_libera(immagine, chiave: str, lato: int = 120):
+    """(griglia di bool, True = sfondo libero; fattore di scala). Libero = raggiungibile dal bordo chiesto senza attraversare
+    contorni: così anche l'interno a tinta unita di un soggetto conta come occupato."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    w, h = immagine.size
+    k = max(w, h) / lato
+    piccola = immagine.convert("RGB").filter(ImageFilter.GaussianBlur(k / 2)).resize((max(8, round(w / k)), max(8, round(h / k))), Image.BOX)
+    a = np.asarray(piccola).astype(int)
+    salto = np.zeros(a.shape[:2], int)
+    for asse in (0, 1):
+        d = np.abs(np.diff(a, axis=asse)).max(axis=2)
+        prima = [(0, 1) if i == asse else (0, 0) for i in (0, 1)]
+        dopo = [(1, 0) if i == asse else (0, 0) for i in (0, 1)]
+        salto = np.maximum(salto, np.maximum(np.pad(d, prima), np.pad(d, dopo)))
+    calmo = salto < 16
+    libero = np.zeros_like(calmo)
+    if chiave == "center":
+        return calmo, k
+    bordo = {"top": (slice(0, 2), slice(None)), "bottom": (slice(-2, None), slice(None)), "left": (slice(None), slice(0, 2)), "right": (slice(None), slice(-2, None))}[chiave]
+    libero[bordo] = calmo[bordo]
+    while True:
+        g = libero.copy()
+        g[1:] |= libero[:-1]
+        g[:-1] |= libero[1:]
+        g[:, 1:] |= libero[:, :-1]
+        g[:, :-1] |= libero[:, 1:]
+        g &= calmo
+        if (g == libero).all():
+            return libero, k
+        libero = g
+
+
+def _posto_scritta(libero, riquadro, rapporto: float, minimo: float):
+    """(x, y, larghezza, altezza) nella griglia, frazione occupata: il posto più grande senza soggetti per una scritta larga
+    «rapporto» volte l'altezza; se non c'è, None e il posto meno occupato alla larghezza minima."""
+    import numpy as np
+
+    H, W = libero.shape
+    x0, y0, x1, y1 = riquadro[0] * W, riquadro[1] * H, riquadro[2] * W, riquadro[3] * H
+    somma = np.pad((~libero).astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    larga, ultimo = min(x1 - x0, (y1 - y0) * rapporto), None
+    while True:
+        lw, lh = max(2, round(larga)), max(1, round(larga / rapporto))
+        prove = []
+        for y in range(int(y0), max(int(y0), int(y1 - lh)) + 1):
+            for x in range(int(x0), max(int(x0), int(x1 - lw)) + 1):
+                b, d = min(H, y + lh), min(W, x + lw)
+                occupato = (somma[b, d] - somma[y, d] - somma[b, x] + somma[y, x]) / max(1, (b - y) * (d - x))
+                storto = abs(x + lw / 2 - (x0 + x1) / 2) / W
+                prove.append((occupato, storto, x, y))
+        buone = [p for p in prove if p[0] <= 0.015]
+        if buone:   # il più centrato, e a metà della fascia libera
+            dritto = min(p[1] for p in buone)
+            buone = sorted((p for p in buone if p[1] <= dritto + 0.02), key=lambda p: p[3])
+            p = buone[len(buone) // 2]
+            return (p[2], p[3], lw, lh), p[0]
+        ultimo = min(prove)
+        if larga * 0.94 < minimo * W:
+            return None, (ultimo[2], ultimo[3], lw, lh)
+        larga *= 0.94
+
+
+def _appoggia_scritta(scena, titolo, posizione: str):
+    """il titolo ritagliato (RGBA) sulla scena, che resta com'è. Se nella zona chiesta non c'è posto, la scena si allunga da
+    quella parte con lo stesso fondo (solo in alto e in basso, e solo se il bordo è a tinta quasi unita)."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    chiave = _posizione_semplice(posizione) or "top"
+    base = scena.convert("RGBA")
+    w, h = base.size
+    rapporto = titolo.width / max(1, titolo.height)
+    di_lato = chiave in ("left", "right")
+    libero, k = _zona_libera(base, chiave)
+    posto, altro = _posto_scritta(libero, _RIQUADRI_SCRITTA[chiave], rapporto, 0.3 if di_lato else 0.5)
+    if posto is None and chiave in ("top", "bottom"):
+        a = np.asarray(base.convert("RGB")).astype(float)
+        n = max(4, h // 60)
+        bordo = a[:n] if chiave == "top" else a[-n:]
+        if float(np.abs(bordo - np.median(bordo, axis=(0, 1))).max(axis=2).mean()) < 14:
+            lw = min(0.8 * w, 0.24 * h * rapporto)
+            lh, margine = lw / rapporto, 0.035 * h
+            righe = libero.all(axis=1)
+            gia = 0   # le righe già tutte libere da quella parte
+            for r in (righe if chiave == "top" else righe[::-1]):
+                if not r:
+                    break
+                gia += 1
+            gia = int(gia * k)
+            manca = max(0, round(lh + 2 * margine - gia))
+            altra, _ = _zona_libera(base, "bottom" if chiave == "top" else "top")
+            vuote = 0   # dalla parte opposta si taglia il fondo che avanza, così le proporzioni cambiano meno
+            for r in (altra.all(axis=1)[::-1] if chiave == "top" else altra.all(axis=1)):
+                if not r:
+                    break
+                vuote += 1
+            via = max(0, min(manca, int(vuote * k) - round(0.06 * h)))
+            fascia = np.asarray(base)[:n] if chiave == "top" else np.asarray(base)[-n:]
+            # il fondo della fascia aggiunta: il bordo riflesso e sfumato, con la sua grana
+            colonne = Image.fromarray(fascia.mean(axis=0, keepdims=True).astype("uint8"), "RGBA").resize((w, max(1, manca))).filter(ImageFilter.GaussianBlur(w / 40))
+            tela = Image.new("RGBA", (w, h + manca - via))
+            if chiave == "top":
+                tela.paste(colonne, (0, 0))
+                tela.paste(base.crop((0, 0, w, h - via)), (0, manca))
+            else:
+                tela.paste(base.crop((0, via, w, h)), (0, 0))
+                tela.paste(colonne, (0, h - via))
+            base = tela
+            y = margine if chiave == "top" else base.height - margine - lh
+            reale = ((w - lw) / 2, y, lw, lh)
+        else:
+            reale = tuple(x * k for x in altro)
+    else:
+        reale = tuple(x * k for x in (posto or altro))
+    x, y, lw, lh = (round(v) for v in reale)
+    pezzo = titolo.resize((max(1, lw), max(1, lh)), Image.LANCZOS)
+    strato = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    strato.paste(pezzo, (x, y))
+    # alone del colore opposto solo se sotto non è calmo o il contrasto è poco
+    alfa = np.asarray(strato)[..., 3] > 128
+    sotto = np.asarray(base.convert("L")).astype(float)
+    sopra = np.asarray(strato.convert("RGB").convert("L")).astype(float)
+    if alfa.any():
+        riq = (slice(max(0, y), y + lh), slice(max(0, x), x + lw))
+        if abs(sopra[alfa].mean() - sotto[alfa].mean()) < 60 or sotto[riq].std() > 38:
+            tinta = (255, 255, 255) if sopra[alfa].mean() < 128 else (0, 0, 0)
+            m = strato.getchannel("A").filter(ImageFilter.MaxFilter(max(3, lh // 28) | 1)).filter(ImageFilter.GaussianBlur(max(1.5, lh / 45)))
+            alone = Image.new("RGBA", base.size, tinta + (0,))
+            alone.putalpha(m.point(lambda v: int(v * 0.85)))
+            base = Image.alpha_composite(base, alone)
+    finale = Image.alpha_composite(base, strato)
+    return finale if scena.mode == "RGBA" else finale.convert("RGB")
 
 
 def _caratteri(valvola: str):
@@ -929,146 +1102,10 @@ def _sovrapponi_scritta(immagine, testo: str, posizione: str, aspetto: str, cart
 
 
 # Richiesta di lettura per la verifica: il modello non sa che cosa dovrebbe esserci scritto.
+_NOME_SENZA_SCRITTE = "senza-scritte.png"
 _PROMPT_LETTURA = ("Transcribe all the text written in this image exactly as it appears: same letters, accents, punctuation "
                    "and line breaks. Do not correct spelling, do not translate, do not add anything. Reply with the "
                    "transcription only; if there is no text, reply NONE.")
-
-
-# riscrittura delle scritte (🔤 Lettering acceso). Segno nel prompt di sistema che dice che l'interruttore è acceso
-# (la riga di owui/sito.py comincia così), per quando __metadata__ non porta interruttori_attivi.
-_SEGNO_LETTERING = "Lettering is on"
-_OCR = None
-
-
-def _motore_ocr():
-    """RapidOCR del container di Open WebUI (PP-OCR con onnxruntime), creato una volta sola."""
-    global _OCR
-    if _OCR is None:
-        from rapidocr import RapidOCR
-
-        _OCR = RapidOCR(params={"Global.log_level": "warning", "Global.text_score": 0.0,
-                                "Det.box_thresh": 0.4, "Det.limit_side_len": 960})
-    return _OCR
-
-
-def _righe_di_testo(immagine):
-    """[(x0, y0, x1, y1, letto, punteggio)] delle righe di testo trovate, in pixel dell'immagine."""
-    import numpy as np
-
-    img = np.array(immagine.convert("RGB"))[:, :, ::-1]
-    r = _motore_ocr()(img, use_det=True, use_cls=False, use_rec=True)
-    righe = []
-    for scatola, testo, punteggio in zip(r.boxes if r.boxes is not None else [], r.txts or [], r.scores or []):
-        xs, ys = [p[0] for p in scatola], [p[1] for p in scatola]
-        x0, y0, x1, y1 = int(min(xs)), int(min(ys)), int(max(xs)) + 1, int(max(ys)) + 1
-        if x1 - x0 >= 6 and y1 - y0 >= 6:
-            righe.append((x0, y0, x1, y1, str(testo), float(punteggio)))
-    return righe
-
-
-def _unisci_sulla_riga(righe):
-    """Pezzi della stessa riga (stessa altezza, poco spazio in mezzo) in una riga sola; le righe verticali (quote
-    ruotate, lettere alte e strette) si tolgono: restano come sono."""
-    unite = []
-    for r in sorted(righe, key=lambda r: (r[0], r[1])):
-        x0, y0, x1, y1, testo, punteggio = r
-        h = y1 - y0
-        for i, u in enumerate(unite):
-            ux0, uy0, ux1, uy1, ut, up = u
-            uh = uy1 - uy0
-            if min(y1, uy1) - max(y0, uy0) > 0.6 * min(h, uh) and x0 <= ux1 + 1.2 * max(h, uh) and x1 >= ux0:
-                unite[i] = (ux0, min(y0, uy0), max(x1, ux1), max(y1, uy1), f"{ut} {testo}", min(up, punteggio))
-                break
-        else:
-            unite.append(r)
-    return [r for r in unite if (r[3] - r[1]) <= 1.3 * (r[2] - r[0])]
-
-
-def _blocchi_di_testo(righe):
-    """Righe una sotto l'altra, allineate e alte uguali in blocchi: [{"box": (x0, y0, x1, y1), "righe": [...]}]."""
-    blocchi = []
-    for riga in sorted(righe, key=lambda r: (r[1], r[0])):
-        x0, y0, x1, y1 = riga[:4]
-        h = y1 - y0
-        for b in blocchi:
-            ultima = b["righe"][-1]
-            bx0, by0, bx1, by1 = b["box"]
-            uh = ultima[3] - ultima[1]
-            if (-0.5 * h <= y0 - ultima[3] <= 0.9 * max(h, uh)
-                    and (min(x1, bx1) - max(x0, bx0) > 0 or abs(x0 - bx0) < 2 * h)
-                    and max(h, uh) / max(1, min(h, uh)) < 1.7):
-                b["righe"].append(riga)
-                b["box"] = (min(bx0, x0), min(by0, y0), max(bx1, x1), max(by1, y1))
-                break
-        else:
-            blocchi.append({"box": (x0, y0, x1, y1), "righe": [riga]})
-    return blocchi
-
-
-def _foglio_numerato(immagine, blocchi, lato_max: int = 1280) -> bytes:
-    """PNG dell'immagine con i blocchi in riquadri rossi numerati, per il modello che scrive i testi."""
-    from PIL import Image, ImageDraw, ImageFont
-
-    img = immagine.convert("RGB").copy()
-    scala = min(1.0, lato_max / max(img.size))
-    if scala < 1.0:
-        img = img.resize((round(img.width * scala), round(img.height * scala)), Image.LANCZOS)
-    d = ImageDraw.Draw(img)
-    try:
-        f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 13)
-    except Exception:
-        f = ImageFont.load_default()
-    for i, b in enumerate(blocchi, 1):
-        x0, y0, x1, y1 = (round(c * scala) for c in b["box"])
-        d.rectangle((x0 - 2, y0 - 2, x1 + 2, y1 + 2), outline=(255, 0, 0), width=2)
-        lx, ly = x0 - 2, max(0, y0 - 17)
-        d.rectangle((lx, ly, lx + f.getlength(str(i)) + 4, ly + 15), fill=(255, 0, 0))
-        d.text((lx + 2, ly), str(i), font=f, fill=(255, 255, 255))
-    uscita = io.BytesIO()
-    img.save(uscita, format="PNG")
-    return uscita.getvalue()
-
-
-def _lingua_richiesta(testo: str) -> str:
-    t = _CITAZIONI.sub(" ", str(testo or ""))
-    parole = re.findall(r"[^\W\d_]+", t.lower())
-    italiano = sum(1 for p in parole if p in _PAROLE_ITALIANE or (len(p) > 1 and p[-1] in "àèìòù")) + len(_ELISIONE.findall(t))
-    inglese = sum(1 for p in parole if p in _PAROLE_INGLESI)
-    if italiano > inglese:
-        return "Italian"
-    return "English" if inglese > italiano else "the language of the user's request"
-
-
-def _richiesta_testi(blocchi, messaggio: str, prompt: str, aspetti: list) -> str:
-    elenco = []
-    for i, b in enumerate(blocchi, 1):
-        n = len(b["righe"])
-        caratteri = max(max(1, round((r[2] - r[0]) / max(1.0, (r[3] - r[1]) * 0.55))) for r in b["righe"])
-        letto = " / ".join(r[4] for r in b["righe"])[:80]
-        elenco.append(f'{i}: {n} line{"s" if n > 1 else ""}, at most ~{caratteri} characters per line; now reads "{letto}"')
-    return (
-        "An image model made this picture, but it cannot spell: the text inside the numbered red boxes is garbled. "
-        "Write the right text for every box.\n\n"
-        f"The user asked: «{messaggio}»\n"
-        f"(Prompt given to the image model, only to understand the picture: «{prompt}»)\n\n"
-        f"Write every text in {_lingua_richiesta(messaggio)}, never in another language, and do exactly what the user asked "
-        "about the texts (if they want them funny, surreal or in a certain tone, every single label must be like that: "
-        "clever and coherent with the part it labels, never random words). Texts in quotes in the user's message or in "
-        "the prompt were written for this picture: use them exactly, each on the box of the part it names (shorten only "
-        "if it cannot fit), and write the other boxes in the same tone.\n\n"
-        "Boxes:\n" + "\n".join(elenco) + "\n\n"
-        "Rules:\n"
-        "- Look at what each box labels (its place, the line or arrow next to it, the nearby part) and write a fitting "
-        "text: a title for a big heading, a short name for a part, a note for a note.\n"
-        "- A box with room for only 1-4 characters is a dimension or a reference mark: write a number (with its unit if "
-        "there is room), never a random letter; vary the numbers.\n"
-        "- Respect the line count and characters per line of each box (fewer is fine). Separate lines with \\n.\n"
-        "- \"=\" keeps a box unchanged: use it when its text is already right and meaningful in that language, or when "
-        "the box holds no text at all (a drawing detail, a texture).\n"
-        "- \"\" (empty) erases a box whose text should not be there.\n"
-        f"- Choose the lettering that suits the image, one of: {'; '.join(aspetti)}.\n\n"
-        'Reply with JSON only: {"font": "...", "boxes": {"1": "...", "2": "..."}}'
-    )
 
 
 def _json_risposta(testo: str) -> dict:
@@ -1083,95 +1120,1667 @@ def _json_risposta(testo: str) -> dict:
     return dati if isinstance(dati, dict) else {}
 
 
-def _cancella_scritte(immagine, righe):
-    """Cancella i pixel del testo delle righe (lontani dal colore dello sfondo intorno; inpaint Telea di OpenCV).
-    Restituisce (immagine, [(colore del testo, colore dello sfondo)] nell'ordine delle righe)."""
-    import cv2
+_NESSUNA_SCRITTA = (" Wide empty background of the same paper all around it. No text, letters, numbers, labels, arrows or callout lines "
+                    "anywhere in the image.")
+# chiave: nome nel menu; parole con cui si riconosce nel messaggio (senza accenti); scena; caratteri di titolo, etichette e
+# spiegazioni (file[:peso]); colori di testo, etichette e frecce; tipo di freccia; riquadro della nota; carta
+_PROGETTI = {
+    'blueprint': {"nome": 'Blueprint', "parole": ['blueprint', 'cianografi', 'cianotip', 'cyanotype'],
+        "scena": 'Classic cyanotype blueprint: crisp white and pale blue technical line drawing only, no other colors, no shading, even line weight, deep Prussian blue paper with a faint fine grid and slight fold marks, orthographic engineering view.',
+        "caratteri": ('routed-gothic', 'routed-gothic', 'routed-gothic'), "colori": ((238, 244, 255), (238, 244, 255), (238, 244, 255)),
+        "freccia": 'tecnica', "riquadro": 'doppio', "carta": (24, 62, 130), "carta_tipo": 'griglia', "griglia": 14},
+    'tavola': {"nome": 'Tavola tecnica a colori', "parole": ['tavola tecnica'],
+        "scena": 'Colored technical presentation plate: precise thin dark ink outlines, flat clean watercolor tints in warm yellow, teal, brick red and steel grey, subtle shading, three-quarter view, smooth cream drawing paper with a very faint pencil construction grid, professional industrial illustration.',
+        "caratteri": ('ArchitectsDaughter-Regular', 'ArchitectsDaughter-Regular', 'ArchitectsDaughter-Regular'), "colori": ((45, 45, 50), (150, 50, 35), (150, 50, 35)),
+        "freccia": 'tecnica', "riquadro": 'sottile', "carta": (250, 243, 226), "carta_tipo": 'griglia', "griglia": 10},
+    'inventore': {"nome": "Taccuino dell'inventore", "parole": ['taccuino', '(?:stile|alla|da) leonardo', 'leonardo da vinci', 'rinasciment'],
+        "scena": "Page from a Renaissance inventor's notebook: sepia iron-gall ink pen drawing with fine cross-hatching, light brown and ochre washes, touches of faded red chalk, aged yellowed parchment with stains and worn edges, small construction sketches of gears fading in the background.",
+        "caratteri": ('EagleLake-Regular', 'LaBelleAurore', 'IMFeENrm28P'), "colori": ((74, 44, 20), (120, 40, 20), (110, 62, 28)),
+        "freccia": 'penna', "riquadro": 'nessuno', "carta": (226, 199, 150), "carta_tipo": 'grana'},
+    'brevetto': {"nome": "Brevetto dell'Ottocento", "parole": ['brevett', 'patent(?![a-z])', 'ottocent'],
+        "scena": 'Hand-colored nineteenth-century patent engraving: dense parallel engraved lines and stippling in black ink, delicate hand-applied tints of ochre, sage green and dusty rose, slightly yellowed heavy paper, formal frontal view, antique encyclopedia plate.',
+        "caratteri": ('PlayfairDisplay-VF:700', 'PlayfairDisplay-VF:700', 'IMFeENrm28P'), "colori": ((35, 30, 26), (35, 30, 26), (60, 50, 42)),
+        "freccia": 'tecnica', "riquadro": 'doppio', "carta": (238, 222, 188), "carta_tipo": 'grana'},
+    'steampunk': {"nome": 'Steampunk', "parole": ['steampunk', 'vittorian', 'victorian'],
+        "scena": 'Steampunk engineering plate: polished brass and copper machinery, riveted iron, steam pipes and valves, rich painterly shading in amber, copper and dark teal, small puffs of steam, warm parchment paper background with soft vignette, ornate Victorian craftsmanship.',
+        "caratteri": ('Metamorphous-Regular', 'Metamorphous-Regular', 'IMFeENrm28P'), "colori": ((62, 36, 16), (120, 62, 18), (150, 92, 30)),
+        "freccia": 'ottone', "riquadro": 'ottone', "carta": (226, 200, 154), "carta_tipo": 'grana'},
+    'fumetto': {"nome": 'Macchina strampalata a fumetti', "parole": ['fumett', 'cartoon', 'cartone animato', 'comics?(?![a-z])'],
+        "scena": 'Hilarious cartoon contraption in the spirit of chain-reaction machines: lively wobbly ink outlines, bright cheerful watercolor colors, exaggerated bulging shapes, bolts and springs popping out, little puffs and drops, plain off-white paper background, humorous newspaper cartoon illustration.',
+        "caratteri": ('RockSalt-Regular', 'PermanentMarker-Regular', 'GochiHand-Regular'), "colori": ((30, 30, 36), (205, 50, 40), (30, 30, 36)),
+        "freccia": 'pennarello', "riquadro": 'nuvola', "carta": (250, 247, 238), "carta_tipo": ''},
+    'spaccato': {"nome": 'Spaccato da enciclopedia', "parole": ['spaccato', 'cutaway', 'enciclopedi'],
+        "scena": "Vintage 1970s children's encyclopedia cutaway illustration: gouache painting with crisp edges, the outer casing cut open to reveal the colorful inner mechanism, saturated orange, blue and yellow, clean white background, didactic and detailed.",
+        "caratteri": ('BebasNeue-Regular', 'Montserrat-VF:700', 'Montserrat-VF:500'), "colori": ((30, 40, 60), (200, 80, 20), (30, 40, 60)),
+        "freccia": 'gomito', "riquadro": 'pieno', "carta": (252, 252, 250), "carta_tipo": ''},
+    'cinquanta': {"nome": "Elettrodomestico anni '50", "parole": ['anni 50', 'anni cinquanta', 'fifties', '1950'],
+        "scena": 'Mid-century 1950s home appliance advertisement illustration: glossy enamel in mint green, cream and cherry red, chrome trim, rounded streamlined shapes, soft airbrush highlights, pale pastel background with simple atomic-age shapes, optimistic mood.',
+        "caratteri": ('Lobster-Regular', 'Lobster-Regular', 'Montserrat-VF:500'), "colori": ((60, 50, 50), (190, 40, 45), (60, 150, 140)),
+        "freccia": 'nastro', "riquadro": 'tondo', "carta": (214, 236, 228), "carta_tipo": ''},
+    'isometrico': {"nome": 'Isometrico moderno', "parole": ['isometric', 'infografic', 'infographic'],
+        "scena": 'Modern isometric vector infographic illustration: clean geometric shapes, flat colors with two-tone shading, precise 30-degree isometric view, teal, coral, mustard and navy palette, crisp edges, very light grey plain background, contemporary editorial design.',
+        "caratteri": ('Montserrat-VF:800', 'Montserrat-VF:700', 'Montserrat-VF:500'), "colori": ((30, 42, 74), (0, 120, 125), (0, 120, 125)),
+        "freccia": 'gomito', "riquadro": 'pieno', "carta": (242, 244, 246), "carta_tipo": ''},
+    'designer': {"nome": 'Schizzo da designer', "parole": ['schizzo', 'da designer', 'concept art'],
+        "scena": "Industrial designer's concept sketch: confident loose ballpoint construction lines, alcohol marker rendering with visible strokes in grey, orange and yellow, strong highlights, dynamic three-quarter perspective, bright white sketch paper.",
+        "caratteri": ('PermanentMarker-Regular', 'PermanentMarker-Regular', 'CoveredByYourGrace'), "colori": ((40, 40, 44), (225, 95, 20), (225, 95, 20)),
+        "freccia": 'pennarello', "riquadro": 'sottile', "carta": (252, 252, 252), "carta_tipo": ''},
+    'futuro': {"nome": 'Ologramma del futuro', "parole": ['ologramma', 'hologram', 'olografic', 'futuristic', 'fantascien', 'sci fi'],
+        "scena": 'Futuristic holographic schematic: glowing translucent cyan and orange wireframe surfaces with luminous edges, semi-transparent volumes, fine light particles, very dark navy background with a barely visible hexagonal grid, high-tech laboratory display.',
+        "caratteri": ('Oxanium-VF:700', 'Oxanium-VF:600', 'ChakraPetch-Medium'), "colori": ((190, 240, 255), (80, 225, 255), (255, 160, 60)),
+        "freccia": 'neon', "riquadro": 'neon', "carta": (10, 18, 40), "carta_tipo": ''},
+    'botanica': {"nome": 'Tavola da museo naturale', "parole": ['botanic', 'museo naturale', 'storia naturale', 'natural history'],
+        "scena": 'Antique natural history museum plate: the machine drawn like a rare botanical specimen, fine lithograph lines, delicate hand-painted watercolor in greens, golden yellow and brown, sprigs of lentil plant and pineapple leaves intertwined with the mechanism, ivory paper.',
+        "caratteri": ('GreatVibes-Regular', 'PlayfairDisplay-VF:700', 'IMFeENrm28P'), "colori": ((58, 48, 34), (60, 95, 45), (95, 115, 70)),
+        "freccia": 'ornata', "riquadro": 'doppio', "carta": (246, 238, 218), "carta_tipo": 'grana'},
+}
+_PROGETTO_NORMALE = "tavola"
+# titolo disegnato. chiave: (lettere, [decorazioni fra cui si sceglie a caso], fondo unito da togliere)
+_TITOLI = {
+    "blueprint": ("white technical stencil capitals, white lines only on blue, no other colors", [
+        "inside a precise double-line frame with corner marks", "between long dimension lines with arrowheads and tick marks",
+        "on a drawn title block divided by thin rules", "underlined by a ruler with graduations", "framed by construction circles and center lines",
+        "on an outlined ribbon drawn with compass arcs"], "plain flat deep Prussian blue"),
+    "tavola": ("hand-drawn architect's capitals in dark ink, filled with brick red and teal watercolor", [
+        "in a thin double ruled frame with a set square and compasses at the ends", "on a hand-drawn paper scroll held by two drawing pins",
+        "underlined by a long pencil with a curl of shavings", "on a cream ribbon with folded ends", "between two neat rows of tiny gears and rivets",
+        "on a wooden plaque hanging from two strings"], "plain flat cream"),
+    "inventore": ("Renaissance calligraphy in sepia iron-gall ink with a large ornate first letter", [
+        "on an unrolled parchment scroll with curled ends", "with long pen flourishes and a red wax seal", "framed by fine ink studies of wings, gears and feathers",
+        "on a ribbon held by two small sketched birds", "with the first letter illuminated in faded red chalk inside a square of knots",
+        "underlined by a quill drawing a long swirling line"], "plain flat light parchment"),
+    "brevetto": ("engraved nineteenth-century serif letters with fine parallel hatching, black ink with touches of ochre and sage green", [
+        "in an ornamental cartouche with acanthus leaves and rosettes", "on an engraved ribbon banner with swallow tails", "arched above a small engraved eagle and laurel branches",
+        "between two engraved pointing hands and scrollwork", "in an oval medallion frame with radiating lines", "framed like an old banknote with guilloche patterns"], "plain flat cream"),
+    "steampunk": ("embossed copper and brass letters with warm highlights", [
+        "on a riveted dark iron plate with an ornate brass frame", "held up by two curved steam pipes with valves and puffs of steam", "on a brass banner hung with chains between two gears",
+        "set into an open pocket-watch mechanism", "on a leather strap with buckles and rivets", "lit by small glass bulbs on a copper marquee sign"], "plain flat light parchment"),
+    "fumetto": ("chunky wobbly bouncing comic letters in bright colors with thick black ink outlines", [
+        "on a waving ribbon banner with small stars", "bursting out of a jagged yellow and orange explosion balloon", "on a crooked wooden sign nailed with big bent nails",
+        "carried on a cloth by two tiny running cartoon mice", "tied to a string of balloons and confetti", "on a cloud of smoke with bolts and springs popping out",
+        "dripping paint, with a brush and a splash at the end"], "plain flat white"),
+    "spaccato": ("bold rounded 1970s letters painted in orange, yellow and blue gouache", [
+        "on a wide teal band with a thin yellow border", "in stacked rainbow stripes that curve at the ends", "inside a rounded rectangle opened like a cutaway, with gears behind the letters",
+        "on three overlapping colored circles", "with a big sunburst of flat rays behind it", "on a paper tab like an encyclopedia chapter marker"], "plain flat white"),
+    "cinquanta": ("1950s advertising script and slab letters in glossy cherry red with a cream outline", [
+        "on a mint green boomerang-shaped enamel plaque with chrome trim", "with a sweeping underline swash and atomic starbursts", "on a diner marquee sign with light bulbs and an arrow",
+        "on a pastel ribbon tied around a small gift tag", "over pink and turquoise kidney shapes with thin black lines", "on a chrome car badge with speed lines"], "plain flat cream"),
+    "isometrico": ("extruded three-dimensional isometric letters in teal, coral, mustard and navy, flat two-tone shading", [
+        "standing on a thin platform with tiny gears", "built like city blocks with small cranes and cubes", "on a long isometric conveyor belt", "on floating stacked tiles",
+        "with small isometric cubes assembling the last letters", "on a folded isometric ribbon"], "plain flat white"),
+    "designer": ("bold loose marker lettering in black and orange with grey marker shadows", [
+        "with quick double underline strokes", "inside a hand-sketched box with perspective lines", "on a swoosh of orange marker", "with construction lines crossing the letters and small arrows without words",
+        "on a sketched sticky note held by tape", "with fast speed strokes and marker dots"], "plain flat white"),
+    "futuro": ("glowing thin cyan sci-fi letters with an orange halo", [
+        "inside a luminous angular HUD frame", "over a glowing hexagon grid strip", "orbited by thin rings of light and particles", "between two vertical light beams with scan lines",
+        "on a translucent glass panel with bright edges", "dissolving into pixels at both ends"], "plain flat very dark navy"),
+    "botanica": ("elegant copperplate calligraphy in dark brown ink", [
+        "framed by a garland of hand-painted leaves and small golden flowers", "on an ivory ribbon wound around a leafy branch", "in an oval wreath open at the sides, with a butterfly",
+        "with roots and tendrils growing out of the letters", "between two symmetrical fern fronds with berries", "under a small arch of climbing flowers with a beetle"], "plain flat ivory"),
+    "": ("expressive decorated letters", [   # disegno fatto da uno stile di Images
+        "on a ribbon banner", "in an ornamental frame", "with long flourishes", "on a hanging sign", "with a bold underline swash", "on a paper scroll"], "plain flat white"),
+}
+_ULTIMA_DECORAZIONE = {}   # chiave dello stile -> ultima decorazione usata: la prossima è un'altra
+_TITOLO_SEMPLICE = re.compile(
+    r"(?i)\b(?:titol\w*|intestazion\w*)\s+(?:\w+\s+){0,2}?(?:semplic\w+|normal\w+|sobri\w*|pulit\w+|senza\s+(?:decorazion\w+|fronzoli|ornament\w+)|non\s+decorat\w+)"
+    r"|\b(?:semplice|normale)\s+titolo\b|\b(?:simple|plain)\s+title\b|\btitle\s+(?:\w+\s+)?(?:simple|plain|without\s+decorations?)\b|\bsenza\s+ideogram\b")
+
+
+def _vuole_titolo_semplice(messaggi: list, chiesto) -> bool:
+    """«titolo semplice» nell'ultimo messaggio, oppure simple_title dal modello di chat se l'utente parla davvero del titolo."""
+    negato = re.compile(r"(?i)\b(?:non|niente|no|not)\b[^.,;:!?]{0,25}$")
+    semplice = [any(not negato.search(t[: m.start()]) for m in _TITOLO_SEMPLICE.finditer(t)) for t in messaggi]
+    if semplice and semplice[-1]:
+        return True
+    if str(chiesto or "").strip().lower() not in ("yes", "true", "si", "sì", "1"):
+        return False
+    return any(semplice) or bool(messaggi and re.search(r"(?i)\btitol|\btitle", messaggi[-1]))
+
+
+_MANIERE_TITOLO = ("idea", "oggetti", "decorazione")
+_ULTIMO_TITOLO = {}   # "maniera" dell'ultimo titolo: il prossimo ne usa un'altra
+
+
+def _diverso(cosa: str, scelte: list):
+    """Una delle scelte, a caso ma mai quella dell'ultima volta (se ce n'è più di una)."""
+    import random
+
+    scelta = random.choice([x for x in scelte if x != _ULTIMO_TITOLO.get(cosa)] or list(scelte))
+    _ULTIMO_TITOLO[cosa] = scelta
+    return scelta
+
+
+def _prompt_titolo(chiave: str, titolo: str, sottotitolo: str, parti: list, aspetto: str = "", idea: str = "", maniera: str = "decorazione") -> str:
+    """il prompt del titolo, con i colori e la tecnica dello stile del progetto. maniera: idea (dell'aiutante), oggetti (ogni
+    lettera fatta con una parte del progetto) o decorazione (diversa dall'ultima, con due oggetti piccoli)."""
+    import random
+
+    lettere, decorazioni, fondo = _TITOLI.get(chiave) or _TITOLI[""]
+    pulito = lambda x: " ".join(str(x).replace('"', "'").split())
+    due = len(titolo) > 34
+    fine = (f'The large title {"on two lines" if due else "on one line"} reads exactly "{pulito(titolo)}".'
+            + (f' A smaller plain line under it reads exactly "{pulito(sottotitolo)}".' if sottotitolo else "")
+            + f" Every letter is easy to read. Complete and centered, with empty space on every side, isolated on a {fondo} background. No other words.")
+    tecnica = f"{(aspetto + ', ') if aspetto else ''}{lettere}"
+    parti = [re.sub(r"(?i)\btank(?=s?\b)", "container", pulito(x)) for x in parti if str(x).strip()]   # «tank» da solo diventa un carro armato
+    idea = re.sub(r"[“”«»']", "", pulito(idea))[:400].strip(" .")   # le parole fra virgolette finirebbero scritte nel disegno
+    if maniera == "idea" and idea and not _non_inglese(idea):
+        return f"Wide decorated title design: {idea}. Colors and technique: {tecnica}. {fine}"
+    if maniera != "decorazione" and len(parti) >= 3:
+        oggetti = random.sample(parti, min(5, len(parti)))
+        return (f"Playful illustrated lettering where each letter is built from a different object: {', '.join(oggetti)}. "
+                f"Colors and technique: {tecnica}. {fine}")
+    scelta = random.choice([d for d in decorazioni if d != _ULTIMA_DECORAZIONE.get(chiave)])
+    _ULTIMA_DECORAZIONE[chiave] = scelta
+    oggetti = random.sample(parti, min(2, len(parti)))
+    return (f"Wide decorated title design: {tecnica}, {scelta}"
+            + (f", with tiny ornaments of a {' and a '.join(oggetti)}" if oggetti else "") + ". " + fine)
+
+
+def _ritaglia_titolo(immagine):
+    """Il titolo senza il fondo unito (RGBA), ritagliato; None se il fondo non è unito."""
     import numpy as np
     from PIL import Image
 
-    rgb = np.array(immagine.convert("RGB"))
-    alto, largo = rgb.shape[:2]
-    maschera = np.zeros((alto, largo), np.uint8)
-    colori = []
-    for x0, y0, x1, y1, *_resto in righe:
-        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(largo, x1), min(alto, y1)
-        a0, b0, a1, b1 = max(0, x0 - 3), max(0, y0 - 3), min(largo, x1 + 3), min(alto, y1 + 3)
-        dentro = np.zeros((b1 - b0, a1 - a0), bool)
-        dentro[y0 - b0:y1 - b0, x0 - a0:x1 - a0] = True
-        zona = rgb[b0:b1, a0:a1].reshape(-1, 3).astype(np.int32)
-        anello = zona[~dentro.reshape(-1)]
-        sfondo = np.median(anello if len(anello) else zona, axis=0)
-        pezzo = rgb[y0:y1, x0:x1].astype(np.int32)
-        distanza = np.sqrt(((pezzo - sfondo) ** 2).sum(axis=2)).astype(np.float32)
-        soglia, _ = cv2.threshold(np.clip(distanza, 0, 255).astype(np.uint8), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-        testo = distanza > max(30.0, float(soglia) * 0.6)
-        if testo.any():
-            forti = pezzo[distanza >= np.percentile(distanza[testo], 70)]
-            colore = tuple(int(c) for c in np.median(forti, axis=0))
+    a = np.asarray(immagine.convert("RGB")).astype(float)
+    h, w = a.shape[:2]
+    b = max(3, round(h * 0.025))
+    bordo = np.concatenate([a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3), a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
+    fondo = np.median(bordo, axis=0)
+    if float(np.mean(np.abs(bordo - fondo).max(axis=1) < 40)) < 0.8:
+        return None
+    lontano = np.abs(a - fondo).max(axis=2)
+    soglia = min(30.0, max(10.0, float(np.percentile(np.abs(bordo - fondo).max(axis=1), 90)) + 4))   # grana del fondo
+    alfa = np.clip((lontano - soglia) / 36.0, 0, 1)
+    # i confini del disegno a quadretti di 8 punti, senza i granelli isolati della carta
+    q = 8
+    pieni = (alfa[: h // q * q, : w // q * q] > 0.5).reshape(h // q, q, w // q, q).mean(axis=(1, 3)) > 0.08
+    vicini = np.pad(pieni, 1).astype(int)
+    vicini = sum(np.roll(vicini, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1))[1:-1, 1:-1]
+    righe, colonne = np.nonzero(pieni & (vicini >= 4))
+    if not len(righe):
+        return None
+    righe, colonne = np.array([righe.min() * q, righe.max() * q + q]), np.array([colonne.min() * q, colonne.max() * q + q])
+    # il colore senza il fondo mescolato nei bordi morbidi e negli aloni
+    colore = np.clip((a - fondo * (1 - alfa[..., None])) / np.maximum(alfa[..., None], 0.05), 0, 255)
+    im = Image.fromarray(np.dstack([colore, alfa * 255]).astype("uint8"), "RGBA")
+    return im.crop((max(0, int(colonne[0]) - 4), max(0, int(righe[0]) - 4), min(w, int(colonne[-1]) + 5), min(h, int(righe[-1]) + 5)))
+
+
+_PROGETTO_AUTO = "automatico · quello scritto nel messaggio, se no te lo chiedo"
+_PROGETTO_INVENTA = "✨ Custom · una descrizione nuova ogni volta"
+_FINESTRA_MASSIMO = 1800   # secondi al massimo di una finestra di scelta (riaperta ogni 4 minuti)
+_USI_PROGETTO = {   # riga grigia della finestra
+    "tavola": "china e acquerello su carta crema", "inventore": "seppia su pergamena, alla Leonardo", "brevetto": "incisione antica colorata a mano",
+    "steampunk": "ottone, rame e vapore", "fumetto": "cartoon buffo a colori vivaci", "spaccato": "enciclopedia per ragazzi anni '70",
+    "cinquanta": "pubblicità smaltata menta e ciliegia", "isometrico": "infografica vettoriale pulita", "designer": "penna e pennarelli, schizzo veloce",
+    "futuro": "linee luminose su fondo scuro", "botanica": "litografia con foglie e fiori", "blueprint": "linee bianche su carta blu"}
+_INVENTATI_SPUNTI = []   # tecniche usate da poco
+_INVENTATI = []    # chiavi in _PROGETTI degli stili inventati (gli ultimi 20)
+_STILI_CHAT = {}   # chat_id -> (message_id, chiave dell'ultimo stile di progetto usato)
+_INVENTA = re.compile(r"(?<![a-z])(?:invent\w*|crea\w*|immagina\w*) (?:tu |pure )?(?:un |uno |lo |il )?(?:tuo |nuovo )?stile(?![a-z])|(?<![a-z])stile (?:tutto )?(?:inventat\w+|"
+                      r"nuovo|originale|a sorpresa|a caso|a piacere|a tua scelta|che vuoi)(?![a-z])|(?<![a-z])invent (?:a|your own|a new) style|(?<![a-z])surprise style")
+_RIFARE = re.compile(r"(?<![a-z])(?:rifa\w*|di nuovo|stesso stile|come prima|piu (?:grand|piccol|chiar|scur|larg|alt)\w*|corregg\w+|cambia\w*|aggiung\w+|togli\w*|"
+                     r"sposta\w*|redo|again|same style|bigger|larger)(?![a-z])")
+_ALTRO_STILE = re.compile(r"(?<![a-z])(?:altro|altri|cambia\w*|divers\w+|nuovo|other|another|different)(?: (?:lo|uno|un|di))* (?:stile|stili|style)(?![a-z])|(?<![a-z])stile divers")
+_SPUNTI = ["stained glass with lead lines", "layered cut paper", "linocut print", "wool felt and stitches", "cross-stitch embroidery", "mosaic tiles",
+           "chalk on slate", "woodblock print", "risograph print in two inks", "screen-printed poster", "clay stop-motion models", "toy building bricks",
+           "origami folds", "enamel pin badges", "inlaid wood marquetry", "copper etching", "matchbox label art", "playing card illustration",
+           "tarot card art", "board game illustration", "pixel art", "neon tubes", "gingerbread and icing", "illuminated manuscript", "art nouveau poster",
+           "art deco travel poster", "bauhaus geometry", "constructivist poster", "fresco on plaster", "painted ceramic tiles", "quilted fabric patches",
+           "wax crayons", "oil pastels", "tattoo flash sheet", "chinese shadow puppets", "puppet theatre set", "old seed packet art", "museum diorama",
+           "subway map lines", "circus poster", "sticker album", "knitted yarn", "sand drawing", "blue and white porcelain"]
+_OPZIONI_PROGETTO = [_PROGETTO_AUTO, _PROGETTO_INVENTA] + [p["nome"] for _, p in sorted(_PROGETTI.items(), key=lambda x: x[0] == "blueprint")]   # blueprint è primo nella ricerca, ultimo nel menu
+# dimensione relativa dei caratteri (a pari punti alcuni sono molto più piccoli o larghi)
+_SCALA_CARATTERI = {
+    "ShadowsIntoLight": 1.15, "CoveredByYourGrace": 1.2, "GreatVibes-Regular": 1.2, "RockSalt-Regular": 0.75, "Metamorphous-Regular": 0.88,
+    "EagleLake-Regular": 0.82, "CabinSketch-Bold": 1.05, "PlayfairDisplay-VF": 0.95, "LaBelleAurore": 1.25, "IMFeENrm28P": 1.1,
+    "BebasNeue-Regular": 1.15, "GochiHand-Regular": 1.1, "Montserrat-VF": 0.9, "PermanentMarker-Regular": 0.92,
+}
+
+
+def _argomenti_interi(labels: dict, altri: dict) -> tuple:
+    """(labels, altri parametri) quando il server legge male la chiamata di Gemma 4 e mette tutto dentro labels, spezzato in chiavi:
+    {"hand crank | … | L'anima della macchina": False, "gira.\\nbottle | …<|\"|>,note": "…", "prompt": "…"}."""
+    testo, fuori = [], {}
+
+    def leggi(d):
+        for k, val in d.items():
+            k = str(k)
+            m = re.match(r'([\s\S]*?)(?:<\|"\|>|")\s*,\s*(\w+)\s*$', k)
+            if m:
+                testo.append(m.group(1))
+                k = m.group(2)
+            if k in altri:
+                fuori[k] = str(val).replace('<|"|>', "").strip()
+            elif not fuori:
+                testo.append(k if m is None else "")
+                if isinstance(val, dict):
+                    testo.append(": ")
+                    leggi(val)
+                elif isinstance(val, str):
+                    testo.append(": " + val)
+                else:
+                    testo.append(": ")
+            elif isinstance(val, dict):
+                leggi(val)
+
+    leggi(labels)
+    return "".join(testo).replace('<|"|>', ""), {k: fuori.get(k) or x for k, x in altri.items()}
+
+
+def _righe_didascalie(testo) -> list:
+    """[(parte in inglese, etichetta, spiegazione)] dal parametro labels: una per riga «parte | etichetta | spiegazione»; vanno bene
+    anche «parte = etichetta | spiegazione» e una lista JSON di stringhe o di {"part", "label", "explanation"}."""
+    t = str(testo or "").strip()
+    voci = []
+
+    def pulisci(x):
+        return str(x).strip().strip('"“”«»*').strip()
+
+    if t.startswith("[") or t.startswith("{"):
+        try:
+            dati = json.loads(t)
+            if isinstance(dati, dict):
+                dati = [{"part": k, "label": v} for k, v in dati.items()]
+            for x in dati if isinstance(dati, list) else []:
+                if isinstance(x, dict):
+                    nome, _, altro = str(x.get("label") or x.get("etichetta") or x.get("text") or "").partition("|")
+                    voci.append((x.get("part") or x.get("parte") or x.get("name") or "", nome,
+                                 x.get("explanation") or x.get("description") or x.get("spiegazione") or altro or ""))
+                else:
+                    voci += _righe_didascalie(str(x))
+            return [v for v in (tuple(map(pulisci, v)) for v in voci) if v[0] and v[1]][:20]
+        except (ValueError, TypeError):
+            pass
+    righe = [r for r in re.split(r"\n+", t.replace("\\n", "\n")) if r.strip()]
+    if len(righe) == 1:   # tutto su una riga: «a | b | c | a | b | c» o voci separate da punto e virgola
+        grezzo = righe[0].strip()
+        for pezzi in (grezzo.split("|"), grezzo.rstrip("|").split("|"), grezzo.strip("|").split("|"),
+                      [x for x in grezzo.split("|") if x.strip()]):
+            if len(pezzi) >= 6 and len(pezzi) % 3 == 0 and "=" not in t \
+                    and all(pezzi[k].strip() and pezzi[k + 1].strip() for k in range(0, len(pezzi), 3)):
+                righe = ["|".join(pezzi[k:k + 3]) for k in range(0, len(pezzi), 3)]
+                break
         else:
-            colore = (255, 255, 255)
-        colori.append((colore, tuple(int(c) for c in sfondo)))
-        maschera[y0:y1, x0:x1] |= testo.astype(np.uint8) * 255
-    maschera = cv2.dilate(maschera, np.ones((3, 3), np.uint8), iterations=2)
-    risultato = Image.fromarray(cv2.inpaint(rgb, maschera, 4, cv2.INPAINT_TELEA))
-    if immagine.mode == "RGBA":
-        risultato.putalpha(immagine.getchannel("A"))
-    return risultato, colori
+            pezzi = []
+        if len(righe) == 1 and t.count("=") > 1:
+            righe = re.split(r";\s*(?=[^;=]+=)", t)
+    for r in righe:
+        r = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", r).strip().strip("|")
+        pezzi = [pulisci(x) for x in r.split("|")]
+        m = re.match(r"([^=]{2,60})=(.+)", pezzi[0])
+        if m:
+            pezzi[:1] = [pulisci(m.group(1)), pulisci(m.group(2))]
+        elif len(pezzi) == 1 and ":" in r:
+            pezzi = [pulisci(x) for x in r.split(":", 1)]
+        if len(pezzi) > 1 and pezzi[0] and pezzi[1]:
+            voci.append((pezzi[0], pezzi[1], " ".join(x for x in pezzi[2:] if x)))
+    return voci[:20]
 
 
-def _componi_blocco(img, blocco, testo: str, percorso: str, peso, colore, sfondo):
-    """Il testo nuovo al posto delle righe del blocco: altezza delle righe trovate, stesso allineamento."""
-    from PIL import ImageDraw, ImageFont
+# titolo dei progetti = nome della macchina (inventato se l'utente non lo dà); sottotitolo = inventore, solo se detto
+_CHIEDE_PROGETTO = re.compile(r"(?i)\b(?:progett\w*|macchin\w*|invenzion\w*|marchingegn\w*|congegn\w*|aggegg\w*|apparecch\w*|"
+                              r"dispositiv\w*|blueprint|brevett\w*|project|machine|invention|contraption|gadget|device)\b")
+_PAROLE_VUOTE = {"il", "lo", "la", "i", "gli", "le", "l", "un", "uno", "una", "the", "a", "an", "di", "del", "della", "dello", "dei", "delle",
+                 "degli", "da", "dal", "dalla", "per", "e", "ed", "con", "of", "for", "and", "by", "with", "n", "no", "nr"}
+_PAROLE_INVENTORE = {"inventore", "inventrice", "inventori", "progettista", "progettisti", "progettato", "progettata", "ideatore", "ideatrice",
+                     "ideato", "ideata", "inventato", "inventata", "disegnato", "disegnata", "creato", "creata", "realizzato", "realizzata",
+                     "designed", "invented", "created", "inventor", "designer", "progetto", "invenzione"}
 
-    righe = blocco["righe"]
-    nuove = [r.strip() for r in str(testo).replace("\\n", "\n").split("\n") if r.strip()]
-    if not nuove:
-        return
-    h = sorted(r[3] - r[1] for r in righe)[len(righe) // 2]
-    x0, y0, x1, y1 = blocco["box"]
-    largo_img = img.width
 
-    def carattere(dimensione):
-        f = ImageFont.truetype(percorso, max(6, int(dimensione)))
-        if peso:
-            try:
-                f.set_variation_by_axes([peso])
-            except Exception:
-                pass
-        return f
+def _titolo_generico(titolo: str, testo_utente: str) -> bool:
+    """True se il titolo di un progetto non è un nome: vuoto, «Progetto di…» (se l'utente non l'ha scritto così), oppure solo
+    parole che l'utente ha scritto e mai con la maiuscola (l'oggetto: «La moka» per «una moka»; «La Moka» resta se l'ha scritta)."""
+    t = str(titolo or "").partition("|")[0].strip()
+    testo = str(testo_utente or "")
+    if not t:
+        return True
+    if (re.match(r"(?i)^(?:(?:il|lo|la|l['’]|the)\s*)?(?:progett\w*|project|schema|disegno|tavola|blueprint|brevetto)\b", t)
+            and _normale_scritta(t) not in _normale_scritta(testo)):
+        return True
+    parole = [w for w in re.findall(r"[^\W\d_]+", t) if w.lower() not in _PAROLE_VUOTE and len(w) > 2]
+    for w in parole:
+        if not re.search(r"(?i)\b" + re.escape(w), testo):
+            return False   # parola nuova: un nome inventato
+        if re.search(r"\b" + re.escape(w[:1].upper() + w[1:].lower()) + r"\b", testo):
+            return False   # scritta con la maiuscola dall'utente: il nome lo ha dato lui
+    return bool(parole)
 
-    # l'altezza di «Hg» circa 0,85 della riga trovata (le scatole dell'OCR sono un po' più alte del testo)
-    f = carattere(h)
-    riquadro = f.getbbox("Hg")
-    dimensione = max(7.0, h * (0.85 * h) / max(1, riquadro[3] - riquadro[1]))
-    larghezza_max = max(x1 - x0, 1) * 1.15
-    if x0 > largo_img * 0.5:
-        larghezza_max = min(larghezza_max, largo_img - x0 - 2)
-    f = carattere(dimensione)
-    while dimensione > 7 and max(f.getlength(r) for r in nuove) > larghezza_max:
-        dimensione *= 0.94
-        f = carattere(dimensione)
-    sinistre = [r[0] for r in righe]
-    centri = [(r[0] + r[2]) / 2 for r in righe]
-    centrato = len(righe) > 1 and (max(centri) - min(centri)) < (max(sinistre) - min(sinistre)) * 0.6
-    if len(nuove) == len(righe):
-        posti = [(r[1] + r[3]) / 2 for r in righe]
+
+def _sottotitolo_detto(sottotitolo: str, testo_utente: str) -> bool:
+    """il sottotitolo dei progetti è il nome dell'inventore: resta solo se le sue parole le ha scritte l'utente."""
+    testo = _normale_scritta(testo_utente)
+    parole = [w for w in re.findall(r"[^\W\d_]+", str(sottotitolo or "")) if w.lower() not in _PAROLE_VUOTE | _PAROLE_INVENTORE and len(w) > 1]
+    return bool(parole) and all(_normale_scritta(w) in testo for w in parole)
+
+
+_RIMANDATE = []   # chiamate già rimandate una volta al modello di chat (id del messaggio): la seconda volta si va avanti comunque
+
+
+def _difetti_didascalie(voci, prompt: str = "") -> str:
+    """Che cosa non va nelle etichette scritte dal modello di chat ("" se vanno bene): con le parti in italiano FLUX le scrive nel
+    disegno come parole storte e l'aiutante non le trova."""
+    parti = ". ".join(v[0] for v in voci)
+    if len(voci) < 2:   # da 2 a 20 (prima almeno 4)
+        return f"only {len(voci)} usable lines (2-20 are needed, one per line)"
+    if _non_inglese("the " + parti.lower() + " of the machine") or len(_PARTE_ITALIANA.findall(parti)) > 1:
+        return "the first field (part) is not in English"
+    if sum(bool(v[2]) for v in voci) < max(1, len(voci) * 0.4):   # le etichette brevi (senza spiegazione) vanno bene
+        return "the explanations are missing"
+    if sum(len(v[1].split()) > 7 for v in voci) > len(voci) / 2:
+        return "the second field must be a short name (2-5 words), with the explanation in the third"
+    if str(prompt or "").strip():
+        scena = " " + re.sub(r"[^a-z]+", " ", prompt.lower())
+        capi = [re.sub(r"(?:es|s)$", "", (re.findall(r"[a-z]+", re.split(r" (?:with|of|for|on|full) ", v[0].lower())[0]) or ["?"])[-1]) for v in voci]
+        manca = [v[0] for v, c in zip(voci, capi) if " " + c not in scena]
+        if len(manca) > len(voci) / 2:
+            return "prompt does not describe these labelled parts: " + ", ".join(manca)
+    return ""
+
+
+_TITOLO_PERSONA = (r"(?:\b(?:prof|dott|dr|ing|arch|avv|geom|rag|cav|comm|gen|col|cap|mons|don|sir|lord|conte|barone|duca)(?:\.?(?:ssa|ssore?|"
+                   r"essore?|essoressa|tore?|toressa)|egnere|itetto)?\.?\s+)")
+
+
+def _titoli_interi(testo, messaggio) -> str:
+    """Il nome di una persona con tutti i titoli scritti dall'utente: «Prof. Bianchi» torna «prof. dott. ing. arch. … Bianchi» (Gemma 4 li accorcia)."""
+    testo = str(testo or "")
+    for m in re.finditer(r"(?i:\b(" + _TITOLO_PERSONA + r"{2,}))((?:[A-ZÀ-Ý][\w'’-]+\s?){1,4})", str(messaggio or "")):
+        titoli, nome = " ".join(m.group(1).split()), m.group(2).strip()
+        testo = re.sub(r"(?i:(?<!\w)" + _TITOLO_PERSONA + r"*)" + re.escape(nome), lambda x: (titoli[0].upper() + titoli[1:] if x.group(0)[:1].isupper() else titoli)
+                       + f" {nome}", testo) if nome else testo
+    return testo
+
+
+# parole tipiche dei nomi di parti in italiano senza articoli («Tamburo stirante», «Bracci prensili»)
+_PARTE_ITALIANA = re.compile(r"(?i)\b(?:di|del|della|dei|delle|degli|per|con|dell['’]\w+|\w{3,}(?:zione|zioni|tore|tori|trice|mento|menti|aggio|ante|ente|ili|oio|ino|etto|etta|"
+                             r"bile|ello|ella|ale|ico|ica|oso|osa|ato|ata))\b")
+
+
+def _prompt_progetto(prompt: str, voci, chiave: str, piano=None) -> str:
+    """Il prompt della scena: descrizione dello stile, soggetto, elenco delle parti da disegnare, niente scritte. Le parole di
+    stile messe dal modello di chat («steampunk», «blueprint», «the background is…») si tolgono: lo stile è quello scelto."""
+    p = " ".join(str(prompt or "").split())
+    frasi = [f for f in re.split(r"(?<=[.!?])\s+", p) if not re.match(
+        r"(?i)(?:the )?(?:art |drawing |overall |visual )?(?:style|background|layout|aesthetic|paper)\b|(?:drawn |rendered |presented )?(?:in|as) (?:the|a|an) [^,.]*"
+        r"(?:style|blueprint)\b|(?:the (?:machine|drawing|image|scene) is (?:labell?ed|annotated))", f)]
+    p = " ".join(frasi) or p
+    # «labeled parts», «with annotations»: FLUX scriverebbe nomi storti nel disegno
+    p = re.sub(r"(?i),?\s*(?:(?:with|and|including|featuring)\s+)?(?:(?:clearly|neatly|technical|detailed|handwritten|many|clear|all|the|its)\s+)*"
+               r"(?:(?:label|annotat|number|caption)\w*\s+(?:parts?|components?|diagrams?|pieces|sections?|elements?|drawing|lines?|arrows?)|"
+               r"labels?|labell?ed|annotat(?:ed|ions?)|captions?|callouts?(?: lines)?|call-outs?|explanatory text|text boxes)\b", "", p)
+    p = re.sub(r"(?i),?\s*\b(?:technical |engineering )?schematic(?: (?:view|diagram|drawing|style))?\b", "", p)
+    if chiave != "blueprint":
+        p = re.sub(r"(?i)\b(?:technical )?(?:blueprint|cyanotype)s?\b", "drawing", p)
+    if chiave != "steampunk":
+        p = re.sub(r"(?i)\bsteampunk(?:[- ](?:style|inspired|esque|like))?\s*,?\s*", "", p)
+    p = re.sub(r"(?i),?\s+(?:drawn |printed |sketched )?on (?:an? |the )?[^.;]{0,45}?\bpaper\b", "", p)
+    p = re.sub(r"(?i)\b(?:extremely |highly |very )?(?:complex|intricate|chaotic|elaborate|complicated)\b\s*(?:and |but |, )?", "", p)
+    pezzi = p.split(", ")   # elenchi di parole: «Da Vinci style sketch, white background, black lines»
+    p = ", ".join(x for k, x in enumerate(pezzi) if not k or len(x.split()) > 6 or not re.search(
+        r"(?i)\b(?:style|background|sketch|blueprint|lines|line art|drawing|illustration|labels?|annotations?|detailed|realistic|lighting)\b", x))
+    if piano and piano.get("composition"):   # impaginazione libera, la composizione di _piano_progetto
+        p = p.strip().rstrip(".,") + ". " + piano["composition"] + " Parts large, simple and well separated."
+        if piano.get("extras"):
+            p += " Also: " + "; ".join(x["en"] for x in piano["extras"]) + "."
     else:
-        passo = (y1 - y0) / len(nuove)
-        posti = [y0 + passo * (i + 0.5) for i in range(len(nuove))]
-    d = ImageDraw.Draw(img)
-    spessore = max(1, round(dimensione / 16))
-    for riga, yc in zip(nuove, posti):
-        larga = f.getlength(riga)
-        if centrato:
-            x = (x0 + x1) / 2 - larga / 2
-        elif x1 > largo_img * 0.97 and len(righe) == 1:
-            x = x1 - larga                     # attaccato al bordo destro: allineato a destra
+        p = p.strip().rstrip(".,") + ". The whole subject drawn complete and centered, made of a few large, simple, well separated parts."
+    if voci:
+        p += " Clearly visible, separate and easy to recognize parts: " + "; ".join(v[0][:1].lower() + v[0][1:] for v in voci) + "."
+    return (_PROGETTI[chiave]["scena"] + " " if chiave else "") + p + (_CARTA_LIBERA if piano and piano.get("composition") else _NESSUNA_SCRITTA)
+
+
+def _punti_dal_testo(testo: str, n: int, riquadri: bool = False) -> dict:
+    """{indice (1..n): (x, y) da 0 a 1} dalla risposta dell'aiutante: JSON con {"1": {"x":..,"y":..}} o [x, y] o
+    {"point": [..]}, o una lista; coordinate da 0 a 1000 (o da 0 a 1). riquadri=True dà (x0, y0, x1, y1) (un punto
+    = riquadro senza misura)."""
+    dati = _json_risposta(testo)
+    if not dati:
+        m = re.search(r"\[[\s\S]*\]", str(testo or ""))
+        try:
+            dati = json.loads(m.group(0)) if m else {}
+        except ValueError:
+            dati = {}
+    if isinstance(dati, dict) and len(dati) == 1 and isinstance(next(iter(dati.values())), (list, dict)) \
+            and not str(next(iter(dati))).isdigit():
+        dati = next(iter(dati.values()))   # {"parts": [...]}
+    if isinstance(dati, list):
+        dati = {str(x.get("n") or x.get("id") or x.get("index") or i + 1) if isinstance(x, dict) else str(i + 1): x
+                for i, x in enumerate(dati)}
+    punti = {}
+    for k, val in (dati.items() if isinstance(dati, dict) else []):
+        m = re.match(r"\d+", str(k))
+        if not m or not (1 <= int(m.group(0)) <= n):
+            continue
+        x = y = None
+        r = None
+        if isinstance(val, dict):
+            if "x" in val and "y" in val:
+                x, y = val.get("x"), val.get("y")
+            else:
+                val = val.get("point") or val.get("bbox_2d") or val.get("box_2d") or val.get("box") or None
+        if isinstance(val, (list, tuple)):
+            numeri = [float(c) for c in val if isinstance(c, (int, float))]
+            if len(numeri) == 2:
+                x, y = numeri
+            elif len(numeri) == 4:   # riquadro [x0, y0, x1, y1]: il centro
+                x, y = (numeri[0] + numeri[2]) / 2, (numeri[1] + numeri[3]) / 2
+                r = numeri
+        try:
+            x, y = float(x), float(y)
+        except (TypeError, ValueError):
+            continue
+        scala = 1.0 if max([x, y] + (r or [])) <= 1.0 else 1000.0
+        uno = lambda c: min(1.0, max(0.0, c / scala))
+        if riquadri:
+            r = r or [x, y, x, y]
+            punti[int(m.group(0))] = (uno(min(r[0], r[2])), uno(min(r[1], r[3])), uno(max(r[0], r[2])), uno(max(r[1], r[3])))
         else:
-            x = x0
-        x = max(1, min(x, largo_img - larga - 1))
-        d.text((x, yc), riga, font=f, fill=colore, anchor="lm", stroke_width=spessore, stroke_fill=sfondo)
+            punti[int(m.group(0))] = (uno(x), uno(y))
+    return punti
+
+
+def _carattere_file(percorso: str, peso, dimensione: float):
+    from PIL import ImageFont
+
+    f = ImageFont.truetype(percorso, max(8, round(dimensione)))
+    if peso:
+        try:
+            f.set_variation_by_axes([peso])
+        except Exception:
+            pass
+    return f
+
+
+def _a_capo(testo: str, font, larghezza: float) -> list:
+    """Righe non più larghe di larghezza, pari fra loro (niente parola sola sull'ultima riga)."""
+    parole = str(testo).split()
+
+    def avvolgi(largo):
+        righe, riga = [], ""
+        for parola in parole:
+            prova = f"{riga} {parola}".strip()
+            if riga and font.getlength(prova) > largo:
+                righe.append(riga)
+                riga = parola
+            else:
+                riga = prova
+        return righe + ([riga] if riga else [])
+
+    righe = avvolgi(larghezza)
+    if len(righe) > 1:   # stesso numero di righe con la larghezza più stretta possibile
+        largo = max(font.getlength(" ".join(parole)) / len(righe), max(font.getlength(x) for x in parole))
+        while largo < larghezza:
+            prova = avvolgi(largo)
+            if len(prova) <= len(righe):
+                return prova
+            largo += max(3.0, larghezza * 0.02)
+    return righe or [""]
+
+
+def _passo_riga(font) -> float:
+    return min(sum(font.getmetrics()) * 0.97, font.size * 1.32)
+
+
+def _sotto(righe, font) -> float:
+    """Spazio sotto un nome: le code di g e q dei caratteri a mano non toccano la spiegazione."""
+    return max(font.size * 0.17, font.getbbox(righe[-1], anchor="la")[3] - _passo_riga(font) + font.size * 0.13) if righe else 0
+
+
+def _luce(c) -> float:
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def _curva(a, b, k, n=40):
+    (x0, y0), (x1, y1) = a, b
+    cx, cy = (x0 + x1) / 2 - (y1 - y0) * k, (y0 + y1) / 2 + (x1 - x0) * k
+    return [((1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1)
+            for t in (i / n for i in range(n + 1))]
+
+
+# quanto si piegano le frecce curve (il verso lo sceglie _freccia a caso, o l'impaginazione libera)
+_PIEGHE = {"gesso": 0.13, "penna": 0.16, "pennarello": 0.2, "nastro": 0.14, "ottone": 0.1}
+
+
+def _percorso_freccia(tipo: str, a, b, k: float, z: float) -> list:
+    """i punti della linea di una freccia come la disegna _freccia (k = piega delle curve con il suo verso): servono
+    all'impaginazione libera per sapere dove passa davvero (incroci, scritte da non coprire)."""
+    verso = 1 if b[0] > a[0] else -1
+    if tipo in ("gomito", "neon"):
+        return [a, (b[0] - verso * min(abs(b[1] - a[1]), abs(b[0] - a[0]) * 0.8), a[1]), b]
+    if tipo in _PIEGHE:
+        return _curva(a, b, k, 90 if tipo == "gesso" else 40)
+    if tipo == "ornata":
+        return [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t)) for t in (i / 40 for i in range(41))]
+    return [a, (a[0] + verso * 26 * z, a[1]), b]
+
+
+def _freccia(tela, tipo: str, a, b, colore, sfondo, z: float, caso, k=None):
+    """Linea di richiamo dall'etichetta (a) alla parte (b), con un alone del colore della carta; z = scala in pixel. k =
+    piega delle curve già scelta (None = a caso, come prima)."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    d = ImageDraw.Draw(tela, "RGBA")
+    verso = 1 if b[0] > a[0] else -1
+    alone = tuple(sfondo) + (200,)
+
+    def px(v):
+        return max(1, round(v * z))
+
+    def riga(dove, punti, tinta, w):
+        dove.line(punti, fill=tinta, width=px(w), joint="curve")
+
+    def cerchio(dove, c, r, **k):
+        dove.ellipse([c[0] - r * z, c[1] - r * z, c[0] + r * z, c[1] + r * z], **k)
+
+    def punta(dove, p, tinta, lungo, w, piena, ap=0.45):
+        (x1, y1), (x0, y0) = p[-1], p[max(0, len(p) - 6)]
+        g, lungo = math.atan2(y1 - y0, x1 - x0), lungo * z
+        ali = [(x1 - lungo * math.cos(g + s), y1 - lungo * math.sin(g + s)) for s in (ap, -ap)]
+        if piena:
+            dove.polygon([(x1, y1), ali[0], (x1 - lungo * 0.65 * math.cos(g), y1 - lungo * 0.65 * math.sin(g)), ali[1]], fill=tinta)
+        else:
+            for q in ali:
+                riga(dove, [q, (x1, y1)], tinta, w)
+
+    gomito = [a, (b[0] - verso * min(abs(b[1] - a[1]), abs(b[0] - a[0]) * 0.8), a[1]), b]
+    if tipo == "gomito":
+        riga(d, gomito, alone, 7)
+        riga(d, gomito, colore, 2.2)
+        cerchio(d, b, 7, fill=sfondo, outline=colore, width=px(2.5))
+        cerchio(d, b, 2.5, fill=colore)
+    elif tipo in ("neon", "gesso"):   # su una maschera grande quanto la freccia: bagliore o grana
+        p = gomito if tipo == "neon" else _curva(a, b, caso.choice((-0.13, 0.13)) if k is None else k, 90)
+        m = 40 * z
+        x0, y0 = max(0, int(min(q[0] for q in p) - m)), max(0, int(min(q[1] for q in p) - m))
+        x1, y1 = min(tela.width, int(max(q[0] for q in p) + m)), min(tela.height, int(max(q[1] for q in p) + m))
+        mas = Image.new("L", (x1 - x0, y1 - y0), 0)
+        e, p2 = ImageDraw.Draw(mas), [(x - x0, y - y0) for x, y in p]
+        if tipo == "neon":
+            riga(e, p2, 255, 5)
+            cerchio(e, p2[-1], 9, outline=255, width=px(4))
+            mas = mas.filter(ImageFilter.GaussianBlur(5 * z))
+        else:
+            riga(e, p2, 235, 4)
+            punta(e, p2, 235, 17, 4, False, 0.5)
+            mas = ImageChops.multiply(mas, Image.effect_noise(mas.size, 95).point(lambda v: 255 if v > 98 else 70))
+        tela.paste(Image.new("RGB", mas.size, colore), (x0, y0), mas)
+        if tipo == "neon":
+            riga(d, p, (255, 235, 205), 1.5)
+            cerchio(d, b, 8, outline=(255, 235, 205), width=px(1.5))
+    elif tipo == "penna":
+        p = [(x + caso.uniform(-0.5, 0.5) * z, y + caso.uniform(-0.5, 0.5) * z)
+             for x, y in _curva(a, b, caso.choice((-0.16, 0.16)) if k is None else k)]
+        riga(d, p, alone, 6)
+        riga(d, p, colore, 2)
+        punta(d, p, colore, 13, 2, False, 0.5)
+    elif tipo == "pennarello":   # il tratto si allarga verso la punta
+        p = _curva(a, b, caso.choice((-0.2, 0.2)) if k is None else k)
+        riga(d, p, alone, 10)
+        for i in range(len(p) - 3):
+            w = 2 + 3 * i / len(p)
+            riga(d, [p[i], p[i + 1]], colore, w)
+            cerchio(d, p[i], w / 2, fill=colore)
+        punta(d, p, colore, 19, 0, True, 0.5)
+    elif tipo == "nastro":   # puntini e bottone
+        p = _curva(a, b, 0.14 if k is None else k)
+        riga(d, p, alone, 9)
+        for q in p[:-2:2]:
+            cerchio(d, q, 2.6, fill=colore)
+        cerchio(d, b, 8, fill=colore, outline=sfondo, width=px(2))
+        cerchio(d, b, 3, fill=sfondo)
+    elif tipo == "ornata":   # ricciolo, foglioline e punta piena
+        p = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t)) for t in (i / 40 for i in range(41))]
+        riga(d, p, alone, 6)
+        riga(d, p, colore, 1.8)
+        riga(d, [(a[0] + verso * 9 * z * (1 - t) * math.cos(t * 9), a[1] - 9 * z * (1 - t) * math.sin(t * 9))
+                 for t in (i / 30 for i in range(31))], colore, 1.6)
+        x, y = p[20]
+        for s in (-5, 5):
+            d.ellipse([x - 5 * z, y + (s - 3) * z, x + 5 * z, y + (s + 3) * z], fill=colore)
+        punta(d, p, colore, 14, 0, True)
+    elif tipo == "ottone":   # tubo con due borchie
+        p, scuro, ottone, luce = _curva(a, b, 0.1 if k is None else k), (70, 40, 14), (214, 160, 72), (250, 220, 150)
+        riga(d, p, scuro, 6.5)
+        riga(d, p, ottone, 3.6)
+        riga(d, [(x, y - 0.9 * z) for x, y in p], luce, 1)
+        for r, c in ((10, scuro), (8, ottone), (4.5, scuro), (2.5, luce)):
+            cerchio(d, b, r, fill=c)
+        cerchio(d, a, 6, fill=ottone, outline=scuro, width=px(2))
+    else:   # tecnica
+        p = [a, (a[0] + verso * 26 * z, a[1]), b]
+        riga(d, p, alone, 5)
+        riga(d, p, colore, 1.4)
+        cerchio(d, b, 4, fill=colore, outline=sfondo, width=px(1))
+
+
+def _riquadro(d, tipo: str, zona, inchiostro, accento, sfondo, z: float):
+    x0, y0, x1, y1 = zona
+
+    def px(v):
+        return max(1, round(v * z))
+
+    def dentro(m):
+        return [x0 + m * z, y0 + m * z, x1 - m * z, y1 - m * z]
+
+    if tipo == "sottile":
+        d.rectangle(zona, outline=accento, width=px(2))
+    elif tipo == "doppio":
+        d.rectangle(zona, outline=inchiostro, width=px(2))
+        d.rectangle(dentro(5), outline=inchiostro, width=px(1))
+    elif tipo == "ottone":
+        d.rounded_rectangle(zona, 8 * z, fill=(244, 226, 186), outline=(70, 40, 14), width=px(5))
+        d.rounded_rectangle(dentro(2), 7 * z, outline=(214, 160, 72), width=px(2))
+        for x in (x0 + 11 * z, x1 - 11 * z):
+            for y in (y0 + 11 * z, y1 - 11 * z):
+                d.ellipse([x - 4 * z, y - 4 * z, x + 4 * z, y + 4 * z], fill=(214, 160, 72), outline=(70, 40, 14), width=px(1))
+    elif tipo == "nuvola":
+        d.rounded_rectangle(zona, 22 * z, fill=(255, 243, 150), outline=inchiostro, width=px(4))
+    elif tipo == "pieno":
+        d.rectangle(zona, fill=tuple(min(255, c + 14) for c in sfondo))
+        d.rectangle([x0, y0, x0 + 6 * z, y1], fill=accento)
+    elif tipo == "tondo":
+        d.rounded_rectangle(zona, 24 * z, fill=(255, 250, 238), outline=accento, width=px(4))
+    elif tipo in ("gesso", "neon"):
+        d.rounded_rectangle(zona, (4 if tipo == "neon" else 10) * z, outline=accento, width=px(2))
+
+
+# ---- impaginazione libera dei progetti ----
+# La composizione della scena (a caso, mai la stessa di seguito): dove sta il soggetto e dove resta la carta vuota; il posto
+# preferito del titolo; due posti per i disegnini in più. Niente LLM: le idee le danno queste frasi e il caso.
+_COMPOSIZIONI = [
+    ("The subject fills the lower right two thirds, seen slightly from above; the upper left area and the left edge stay empty paper.",
+     "top-left", ("upper left corner", "lower left corner")),
+    ("The subject runs diagonally from the lower left to the upper right; the upper left and lower right corners stay empty paper.",
+     "top-left", ("lower right corner", "upper left corner")),
+    ("The subject is a long process that flows from left to right across the middle and lower part; a wide band of empty paper "
+     "stays along the top.", "top", ("upper right corner", "upper left corner")),
+    ("The subject stands in the left half, large; the right third stays empty paper.", "top-right", ("right side", "lower right corner")),
+    ("The subject sits in the center, medium size, with plenty of empty paper all around it.", "bottom", ("upper left corner", "upper right corner")),
+    ("The subject fills the upper middle, large; a band of empty paper stays along the bottom and in the two upper corners.",
+     "bottom-right", ("lower left corner", "upper right corner")),
+    ("The subject stands in the right half, tall, seen from a low three-quarter angle; the left third stays empty paper.",
+     "top-left", ("lower left corner", "upper left corner")),
+    ("The subject fills the lower half, wide, seen from the front; the upper half stays empty paper.", "top", ("upper right corner", "upper left corner")),
+]
+_CORSIVI = {"GreatVibes-Regular"}
+# i disegnini in più: (che cosa, in inglese per FLUX e Qwen3-VL); {parte} = una delle parti etichettate, {posto} = dalla composizione
+_EXTRA_PROGETTO = [
+    "a small oval portrait medallion of the inventor, in the {posto}",
+    "a round inset circle with a magnified close-up of the {parte}, in the {posto}",
+]
+_CARTA_LIBERA = (" Plain empty paper where the composition leaves room. No text, letters, numbers, labels, arrows or callout lines "
+                 "anywhere in the image.")
+
+
+# il medaglione
+# dell'inventore solo se i messaggi dell'utente parlano di inventore, progettista, ideatore o di un ritratto
+_CHIEDE_INVENTORE = re.compile(
+    r"\b(?:inventor[ei]?|progettist[ai]|ideat(?:ore|rice)|medaglion[ei]|medallion|designed by|invented by)\b|"
+    r"\britratt[oi] (?:del|dell|della|di)\b|\bportrait of\b|"
+    r"\b(?:inventat|progettat|ideat|disegnat|creat)[aoie] da(?:l|lla|llo|ll['’]|i|gli|lle)?\b|\bchi l'ha (?:inventat|progettat|ideat)", re.I)
+
+
+# il posto del titolo detto in chat (il più preciso prima) e le composizioni che lasciano carta vuota lì
+_POSTI_TITOLO = (
+    ("top-left", r"in alto (?:a|sulla) sinistra|(?:top|upper)[ -]left"),
+    ("top-right", r"in alto (?:a|sulla) destra|(?:top|upper)[ -]right"),
+    ("bottom-left", r"in basso (?:a|sulla) sinistra|(?:bottom|lower)[ -]left"),
+    ("bottom-right", r"in basso (?:a|sulla) destra|(?:bottom|lower)[ -]right"),
+    ("bottom", r"in basso|in fondo|in calce|sotto|at the bottom|below|underneath"),
+    ("top", r"in alto|in cima|in testa|sopra|at the top|above|al centro|centrat[oa]|cent(?:er|re)d?|in the middle"),
+    ("left", r"a sinistra|sulla sinistra|on the left|left side"),
+    ("right", r"a destra|sulla destra|on the right|right side"),
+)
+_COMPOSIZIONI_PER_POSTO = {
+    "top-left": ("top-left",), "top": ("top",), "top-right": ("top-right",), "bottom": ("bottom", "bottom-right"),
+    "bottom-right": ("bottom-right",), "bottom-left": ("bottom", "bottom-right"), "left": ("top-left",), "right": ("top-right",),
+}
+
+
+def _posto_titolo(messaggi: list) -> str:
+    """il posto del titolo detto dall'utente («il titolo in basso a destra», «in alto a sinistra il titolo», «title at the
+    bottom»), dal messaggio più recente che lo dice; "" se nessuno lo dice. Il testo del titolo fra virgolette non conta."""
+    for testo in reversed([str(t or "") for t in messaggi]):
+        testo = re.sub(r"«[^»]*»|“[^”]*”|\"[^\"]*\"", "«»", testo)
+        for m in re.finditer(r"(?i)\b(?:titol\w*|title)\b", testo):
+            dopo = re.split(r"[.;,\n]", testo[m.end(): m.end() + 60])[0]
+            prima = re.split(r"[.;,\n]", testo[max(0, m.start() - 40): m.start()])[-1]
+            for pezzo in (dopo, prima):
+                for chiave, modi in _POSTI_TITOLO:
+                    if re.search(r"(?i)\b(?:" + modi + r")\b", pezzo):
+                        return chiave
+    return ""
+
+
+def _domanda_note(titolo, voci, extra) -> tuple:
+    """(domanda, etichette in una lingua diversa dall'inglese?). La domanda per didascalie, sezioni e appunti. La lingua la decide il programma dalle etichette (non dal titolo): E4B, con i
+    disegnini descritti in inglese, scriveva in inglese anche con le etichette italiane; «nota bene» lo spingeva dall'altra parte."""
+    testi = ". ".join(f"{v[1]}. {v[2]}" for v in voci)
+    parole = [p for p in re.findall(r"[^\W\d_]+", testi.lower()) if len(p) > 3]
+    # le etichette brevi non hanno articoli: conta anche la quota di parole che finiscono in a, i, o (in inglese quasi nessuna)
+    inglesi = _PAROLE_INGLESI & set(re.findall(r"[a-z]+", testi.lower()))
+    altra = _non_inglese(testi) or (not inglesi and sum(p[-1] in "aio" for p in parole) > 0.3 * max(1, len(parole)))
+    # etichette inglesi brevi («Flying mug») con un titolo italiano: con il solo campione E4B scriveva in italiano o spagnolo
+    if not altra and (inglesi or testi.isascii()):
+        lingua, in_lingua = "Write in English.", " in English"
+    else:
+        campione = testi if len(testi) < 160 else " ".join(x for x in max(voci, key=lambda v: len(v[1]) + len(v[2]))[1:] if x)
+        lingua = f"Write in the language of this text from the plate{', never in English' if altra else ''}: «{campione}»"
+        in_lingua = " in that language"
+    domanda = (
+        "You add the finishing touches to a funny illustrated project plate.\n"
+        "Labelled parts (number. label):\n" + "\n".join(f"{i}. {v[1]}" for i, v in enumerate(voci, 1))
+        + f"\nName of the invention (only a name, its language does not matter): {str(titolo).replace('|', ' - ')}"
+        + ("\nSmall extra drawings on the plate, in this order (described in English only for you): " + "; ".join(extra) if extra else "")
+        + f"\n\n{lingua}\nReply with JSON only:\n{{"
+        + (f'"captions": [one per extra drawing, in order, 2 to 6 words{in_lingua}: what to write next to it], ' if extra else "")
+        + f'"sections": [0 to 3 groups of 2 to 4 parts that work together: {{"name": "2 to 4 words{in_lingua}", "parts": [part numbers]}}], '
+        f'"asides": [2 or 3 short funny engineer\'s notes{in_lingua}, 3 to 9 words each, like a measure, a warning or a tip; do not repeat '
+        "the labels]}"
+    )
+    return domanda, altra
+
+
+def _piano_progetto(voci, testo_utente: str = "", posto: str = "") -> dict:
+    """{"composition", "title_place", "extras": [{"en": per FLUX, "cosa": per Qwen3-VL e l'aiutante}]} per una scena nuova.
+    Il medaglione dell'inventore solo se l'utente lo nomina (_CHIEDE_INVENTORE), e allora c'è sempre.
+    posto = il posto del titolo chiesto in chat (_posto_titolo): composizione con carta vuota lì."""
+    import random
+
+    adatte = [c for c in _COMPOSIZIONI if c[1] in _COMPOSIZIONI_PER_POSTO.get(posto, ())]
+    composizione, posto_titolo, posti = _diverso("composizione", adatte or _COMPOSIZIONI)
+    if posto in _COMPOSIZIONI_PER_POSTO:
+        posto_titolo = posto
+    extra = []
+    inventore = bool(_CHIEDE_INVENTORE.search(str(testo_utente or "")))
+    possibili = [x for x in _EXTRA_PROGETTO if inventore or "inventor" not in x]
+    scelti = random.sample(possibili, min(len(possibili), random.choices((0, 1, 2), (3, 5, 2))[0]))
+    if inventore and not any("inventor" in x for x in scelti):
+        scelti = [x for x in _EXTRA_PROGETTO if "inventor" in x] + scelti[:1]
+    for k, modello in enumerate(scelti):
+        parte = random.choice(voci)[0].lower() if voci else "main part"
+        cosa = modello.format(parte=parte, posto="").rsplit(", in the", 1)[0]
+        extra.append({"en": modello.format(parte=parte, posto=posti[k % len(posti)]), "cosa": cosa})
+    return {"composition": composizione, "title_place": posto_titolo, "extras": extra}
+
+
+def _mappa_piena(scena, sfondo, unita, s):
+    """Griglia (1 cella = s pixel) True dove c'è disegno, allargata di poco: le scritte stanno dove è False."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    w, h = scena.size
+    gw, gh = max(8, round(w / s)), max(8, round(h / s))
+    g = np.asarray(scena.resize((gw, gh), Image.BOX)).astype(np.int16)
+    chiara = _luce(sfondo) > 130
+    # carta del posto (vignettatura, macchie): mediana larga; il disegno grande e colorato si vede anche dalla carta media
+    # (la mediana si fa su una griglia 4 volte più rada e si riporta alla misura: stesso risultato, 50 volte più veloce)
+    piccola = Image.fromarray(g.astype(np.uint8)).resize((max(4, gw // 4), max(4, gh // 4)), Image.BOX)
+    k = max(3, (min(piccola.size) // 10) | 1)
+    locale = np.asarray(piccola.filter(ImageFilter.MedianFilter(k)).resize((gw, gh), Image.BILINEAR)).astype(np.int16)
+    inch = (np.abs(g - locale).max(axis=2) > (30 if chiara else 48)) | \
+           (np.abs(g - np.array(sfondo, dtype=np.int16)).max(axis=2) > (80 if chiara else 90))
+    lum = (0.299 * g[..., 0] + 0.587 * g[..., 1] + 0.114 * g[..., 2]).astype(np.float64)
+
+    def media(x, r=2):   # media su (2r+1)^2 celle, con l'immagine integrale
+        I = np.pad(x, r, mode="edge").cumsum(0).cumsum(1)
+        I = np.pad(I, ((1, 0), (1, 0)))
+        k = 2 * r + 1
+        return (I[k:, k:] - I[:-k, k:] - I[k:, :-k] + I[:-k, :-k]) / (k * k)
+
+    mu = media(lum)
+    contrasto = np.sqrt(np.maximum(0, media(lum * lum) - mu * mu)) > (11 if chiara else 14)
+    piena = inch | contrasto if unita else np.ones_like(inch)
+    if not unita:   # sfondo non unito (foto, scena piena): libere solo le zone quasi uniformi
+        piena = contrasto | (np.abs(g - np.median(g.reshape(-1, 3), axis=0)).max(axis=2) > 60)
+    p = Image.fromarray((piena * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
+    return np.asarray(p) > 0
+
+
+class _Spazio:
+    """Rettangoli liberi su una griglia: somme con l'immagine integrale."""
+
+    def __init__(self, piena, s):
+        import numpy as np
+
+        self.s, self.piena = s, piena
+        self.occupata = np.zeros_like(piena)
+        self._integra()
+
+    def _integra(self):
+        import numpy as np
+
+        tot = self.piena | self.occupata
+        self.I = np.pad(tot.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        self.Io = np.pad(self.occupata.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+
+    def quota(self, x0, y0, x1, y1, solo_occupata=False):
+        """Frazione piena dei rettangoli (array, in pixel)."""
+        import numpy as np
+
+        s, gh, gw = self.s, *self.piena.shape
+        a = np.clip(np.floor(np.asarray(x0) / s).astype(int), 0, gw)
+        b = np.clip(np.floor(np.asarray(y0) / s).astype(int), 0, gh)
+        c = np.clip(np.ceil(np.asarray(x1) / s).astype(int), 0, gw)
+        d = np.clip(np.ceil(np.asarray(y1) / s).astype(int), 0, gh)
+        I = self.Io if solo_occupata else self.I
+        somma = I[d, c] - I[b, c] - I[d, a] + I[b, a]
+        return somma / np.maximum(1, (c - a) * (d - b))
+
+    def linea(self, a, b, margine, integra=True):
+        s = self.s
+        n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / s))
+        for k in range(n + 1):
+            x, y = a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+            self.occupata[max(0, int((y - margine) // s)):int((y + margine) // s) + 1,
+                          max(0, int((x - margine) // s)):int((x + margine) // s) + 1] = True
+        if integra:
+            self._integra()
+
+    def occupa(self, r, margine=0, integra=True):
+        s = self.s
+        x0, y0, x1, y1 = r
+        self.occupata[max(0, int((y0 - margine) // s)):int(math.ceil((y1 + margine) / s)),
+                      max(0, int((x0 - margine) // s)):int(math.ceil((x1 + margine) / s))] = True
+        if integra:
+            self._integra()
+
+
+def _attacco(r, punto, gap, riga_nome):
+    """Dove parte la freccia dal blocco r verso punto, e come si allinea il testo."""
+    x0, y0, x1, y1 = r
+    if punto[0] > x1:
+        return (x1 + gap, y0 + riga_nome), "ra"
+    if punto[0] < x0:
+        return (x0 - gap, y0 + riga_nome), "la"
+    if punto[1] > y1:
+        return ((x0 + x1) / 2, y1 + gap), "ma"
+    return ((x0 + x1) / 2, y0 - gap), "ma"
+
+
+def _verso_parte(box, da, w, h):
+    """Il punto della parte verso cui va la freccia: dentro il riquadro (ristretto), il più vicino a chi la indica."""
+    x0, y0, x1, y1 = box[0] * w, box[1] * h, box[2] * w, box[3] * h
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.22, (y1 - y0) * 0.22
+    return (min(cx + rx, max(cx - rx, da[0])), min(cy + ry, max(cy - ry, da[1])))
+
+
+def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano=None, disegnato=None, seme=None):
+    """(immagine, nomi con freccia). voci: [(parte, nome, spiegazione)], le didascalie degli extra in coda con spiegazione "";
+    riquadri {indice 1..n: (x0, y0, x1, y1) da 0 a 1}; piano: la regia (sezioni, note, posto del titolo)."""
+    import os
+    import random
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+
+    piano = piano or {}
+    # i nomi delle etichette non finiscono col punto (le didascalie degli extra spesso sì)
+    voci = [(v[0], " ".join(str(v[1]).split()).rstrip(".;:,"), v[2]) for v in voci]
+    st = _PROGETTI[chiave or _PROGETTO_NORMALE]
+    caso = random.Random(seme)
+    rng = np.random.default_rng(seme)
+    scena0 = scena.convert("RGB")
+    w0, h0 = scena0.size
+    u = max(w0, h0) / 880
+    tipo = st["freccia"]
+    mano = st["freccia"] in ("penna", "pennarello") or chiave in ("fumetto", "designer", "inventore")
+
+    def carattere(quale, dimensione):
+        file, _, peso = st["caratteri"][quale].partition(":")
+        percorso = os.path.join(str(cartella or ""), file + ".ttf")
+        if not os.path.isfile(percorso):
+            percorso, file, peso = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "", ""
+        return _carattere_file(percorso, int(peso) if peso.isdigit() else None, dimensione * u * _SCALA_CARATTERI.get(file, 1.0))
+
+    # la carta, come in _componi_progetto
+    a = np.asarray(scena0).astype(int)
+    q0, q1 = round(min(w0, h0) * 0.05), round(min(w0, h0) * 0.08)
+    cornice = np.concatenate([a[q0:q1].reshape(-1, 3), a[-q1:-q0].reshape(-1, 3), a[:, q0:q1].reshape(-1, 3), a[:, -q1:-q0].reshape(-1, 3)])
+    sfondo = tuple(int(c) for c in np.median(cornice, axis=0))
+    unita = float(np.mean(np.abs(cornice - np.array(sfondo)).max(axis=1) < 60)) > 0.6
+    inchiostro, accento, tinta = st["colori"]
+    chiara = _luce(sfondo) > 130
+    if (_luce(inchiostro) > 130) == chiara:
+        inchiostro = (35, 30, 28) if chiara else (242, 242, 236)
+        accento = tinta = inchiostro
+
+    # con più di 10 etichette (fino a 20) le scritte delle etichette rimpiccioliscono un po', fino all'82% con 20
+    piccole = 1.0 - 0.018 * max(0, min(len(voci), 20) - 10)
+    fe, ft = carattere(1, 21 * piccole), carattere(2, 15.5 * piccole)
+    # le sezioni (in maiuscolo) col carattere del titolo, tranne i corsivi calligrafici, illeggibili in maiuscolo
+    # (Tavola da museo naturale: «ILCUOREDELLAMAGIA» in Great Vibes): lì col carattere delle etichette
+    q_sez = 1 if st["caratteri"][0].partition(":")[0] in _CORSIVI else 0
+    fs, fa = carattere(q_sez, 19), carattere(2, 15)
+    titolo, _, sottotitolo = (x.strip() for x in str(titolo or "").partition("|"))
+    nota_t, _, nota_x = (x.strip() for x in str(nota or "").partition("|"))
+    if not nota_x:
+        nota_t, nota_x = "", nota_t
+
+    def blocco(nome, spiega, largo):
+        ne = _a_capo(nome, fe, largo)
+        te = _a_capo(" ".join(str(spiega).split()[:40]), ft, largo) if spiega else []
+        lw = max([fe.getlength(x) for x in ne] + [ft.getlength(x) for x in te])
+        alto = len(ne) * _passo_riga(fe) + (_sotto(ne, fe) + len(te) * _passo_riga(ft) if te else 0)
+        return {"ne": ne, "te": te, "w": lw, "h": alto}
+
+    s = max(2, round(max(w0, h0) / 420))
+    piena0 = _mappa_piena(scena0, sfondo, unita, s)
+    w0, h0 = piena0.shape[1] * s, piena0.shape[0] * s   # la scena si ritaglia di pochi pixel a un multiplo della griglia
+    scena0 = scena0.crop((0, 0, w0, h0))
+
+    blocchi = {}
+
+    def misura(q, lt):
+        f0 = carattere(0, q)
+        righe = _a_capo(titolo, f0, lt)
+        largo = max(f0.getlength(r) for r in righe)
+        qs = max(12.0, min(q * 0.5, 23.0))
+        fs0 = carattere(2, qs)
+        sotto = _a_capo(sottotitolo, fs0, max(largo, lt * 0.7)) if sottotitolo else []
+        bw = max([largo] + [fs0.getlength(r) for r in sotto]) + 10 * u
+        bh = (len(righe) - 1) * _passo_riga(f0) + f0.getbbox(righe[-1], anchor="la")[3] + \
+             (len(sotto) * _passo_riga(fs0) + 6 * u if sotto else 0) + 8 * u
+        return (bw, bh, q, qs, (righe, sotto), q)
+
+    # le misure del titolo provate: su una, due o tre righe, più o meno grande (non cambiano da un giro all'altro)
+    prove_titolo = []
+    if titolo or disegnato is not None:
+        for frazione in (0.62, 0.5, 0.4, 0.32, 0.25):
+            lt = w0 * frazione
+            if disegnato is not None:
+                prove_titolo.append((lt, lt * disegnato.height / disegnato.width, None, None, None, lt / w0 * 100))
+                continue
+            for n in (1, 2, 3):
+                q = 64.0
+                while q > 20 and len(_a_capo(titolo, carattere(0, q), lt)) > n:
+                    q -= 2
+                if q <= 20 or (n > 1 and len(titolo.split()) < 3):
+                    continue
+                for q in sorted({q, max(22.0, round(q * 0.8)), max(22.0, round(q * 0.64))}, reverse=True):
+                    prove_titolo.append(misura(q, lt))
+
+    def tenta(estesa, ultimo=False):
+        """Un giro di impaginazione sulla tela allargata di estesa = {lato: pixel}. (posti, mancanti)"""
+        L, T, R, B = (estesa.get(k, 0) for k in ("s", "t", "d", "b"))
+        W, H = w0 + L + R, h0 + T + B
+        tela = Image.new("RGB", (W, H), sfondo)
+        tela.paste(scena0, (L, T))
+        piena = np.pad(piena0, ((T // s, B // s), (L // s, R // s)))   # le bande aggiunte sono carta libera
+        bordo = max(1, round(14 * u / s))
+        piena[:bordo] = piena[-bordo:] = True
+        piena[:, :bordo] = piena[:, -bordo:] = True
+        sp = _Spazio(piena, s)
+        # i disegnini in più (le voci senza spiegazione) hanno spesso carta bianca dentro (il cerchio del dettaglio): niente
+        # scritte lì dentro
+        for i, v in enumerate(voci, 1):
+            b = riquadri.get(i)
+            if b and not v[2]:
+                sp.occupa((b[0] * w0 + L, b[1] * h0 + T, b[2] * w0 + L, b[3] * h0 + T), 0, integra=False)
+        sp._integra()
+        diag = math.hypot(W, H)
+
+        def cerca(bw, bh, vicino=None, zona=None, tolleranza=0.012, minimo=0.0, quanti=12):
+            """Il rettangolo libero migliore di bw x bh: vicino a un punto/riquadro, o in una zona preferita."""
+            passo = max(s, round(min(bw, bh) / 9))
+            xs = np.arange(0, W - bw, passo)
+            ys = np.arange(0, H - bh, passo)
+            if not len(xs) or not len(ys):
+                return None
+            X, Y = np.meshgrid(xs, ys)
+            X, Y = X.ravel().astype(float), Y.ravel().astype(float)
+            q = sp.quota(X, Y, X + bw, Y + bh)
+            ok = q <= tolleranza
+            if not ok.any():
+                return None
+            X, Y, q = X[ok], Y[ok], q[ok]
+            costo = q * 400 + rng.random(len(X)) * 6
+            if vicino is not None:
+                x0, y0, x1, y1 = vicino
+                dx = np.maximum(0, np.maximum(x0 - (X + bw), X - x1))
+                dy = np.maximum(0, np.maximum(y0 - (Y + bh), Y - y1))
+                dist = np.hypot(dx, dy)
+                lontano = dist / (diag * 0.01)
+                costo = costo + lontano + np.where(dist < minimo, 60, 0)
+            if zona is not None:
+                zx, zy = zona
+                cx, cy = (X + bw / 2) / W, (Y + bh / 2) / H
+                costo = costo + 140 * np.hypot(cx - zx, cy - zy)
+            ordine = np.argsort(costo)[:quanti]
+            return [(float(X[i]), float(Y[i]), float(costo[i])) for i in ordine]
+
+        # 1. il titolo: su una, due o tre righe, il più grande che trova posto vicino alla zona del piano
+        zone = {"top-left": (0.2, 0.1), "top": (0.5, 0.08), "top-right": (0.8, 0.1), "bottom-left": (0.2, 0.9),
+                "bottom": (0.5, 0.92), "bottom-right": (0.8, 0.9), "left": (0.15, 0.5), "right": (0.85, 0.5)}   # left, right
+        zona = zone.get(str(piano.get("title_place") or ""), (0.5, 0.08))
+        tit = None
+        if prove_titolo:
+            for bw, bh, q, qs, righe, grande in prove_titolo:
+                c = cerca(bw, bh, zona=zona, tolleranza=0.006)
+                if os.environ.get("LETTERING_DEBUG"):
+                    print("  titolo", round(bw), round(bh), q, len(righe[0]) if righe else 0, bool(c))
+                if c:
+                    x, y, costo = c[0]
+                    punti = grande * 3 - costo
+                    if tit is None or punti > tit["punti"]:
+                        tit = {"r": (x, y, x + bw, y + bh), "q": q, "qs": qs, "righe": righe[0] if righe else None, "sotto": righe[1] if righe else [], "punti": punti}
+            if tit is None:
+                return None, {"t" if zona[1] < 0.5 else "b": round(150 * u if disegnato is None else w0 * 0.4 / disegnato.width * disegnato.height + 40 * u)}
+            sp.occupa(tit["r"], 10 * u)
+        attorno_titolo = [(tit["r"][0] - 12 * u, tit["r"][1] - 12 * u, tit["r"][2] + 12 * u, tit["r"][3] + 12 * u)] if tit else []
+
+        # 2. le etichette, ognuna vicino alla sua parte. Per ognuna si preparano una trentina di posti possibili (carta
+        #    libera, freccia mai sul titolo); poi si sceglie la combinazione: nessuna sovrapposizione, nessuna freccia sopra
+        #    un'altra etichetta, poche frecce incrociate, frecce corte e verso l'esterno. Tutto con matrici numpy: veloce.
+        voce_box = {i: riquadri.get(i) for i in range(1, len(voci) + 1)}
+        yy, xx = np.nonzero(piena0)
+        centro = ((xx.mean() + 0.5) * s + L, (yy.mean() + 0.5) * s + T) if len(xx) else (W / 2, H / 2)
+        riga = _passo_riga(fe) * 0.55
+
+        def misure(i, largo):
+            k = (i, round(largo))
+            if k not in blocchi:
+                b = blocco(voci[i - 1][1], voci[i - 1][2], largo)
+                blocchi[k] = (b, b["w"] + 8 * u, b["h"] + 8 * u)
+            return blocchi[k]
+
+        C = []   # i candidati: dict(i, r, b, da, al, verso, costo)
+        for i in voce_box:
+            box = voce_box[i]
+            vicino = (box[0] * w0 + L, box[1] * h0 + T, box[2] * w0 + L, box[3] * h0 + T) if box else None
+            mira = ((vicino[0] + vicino[2]) / 2, (vicino[1] + vicino[3]) / 2) if box else None
+            lista = []
+            for largo in (175 * u, 215 * u, 265 * u, 140 * u):
+                b, bw, bh = misure(i, largo)
+                presi = []
+                for x, y, costo in cerca(bw, bh, vicino=vicino, zona=None if vicino else (0.5, 0.5), minimo=16 * u, quanti=700) or []:
+                    r = (x, y, x + bw, y + bh)
+                    # niente doppioni: un posto quasi uguale a uno già preso non aggiunge scelta
+                    if any(max(0, min(r[2], q[2]) - max(r[0], q[0])) * max(0, min(r[3], q[3]) - max(r[1], q[1])) > bw * bh * 0.3 for q in presi):
+                        continue
+                    c = {"i": i, "r": r, "b": b, "vicino": vicino, "nome": voci[i - 1][1], "al": "ma", "da": None, "verso": None}
+                    if box:
+                        da, al = _attacco(r, mira, 6 * u, riga)
+                        v = _verso_parte(box, da, w0, h0)
+                        v = (v[0] + L, v[1] + T)
+                        # la linea vera della freccia dello stile (curva, gomito...): le curve si piegano verso l'esterno
+                        k = 0.0
+                        if tipo in _PIEGHE:
+                            k = max((_PIEGHE[tipo], -_PIEGHE[tipo]), key=lambda kk: math.dist(
+                                ((da[0] + v[0]) / 2 - (v[1] - da[1]) * kk, (da[1] + v[1]) / 2 + (v[0] - da[0]) * kk), centro))
+                        pl = _spezzata(_percorso_freccia(tipo, da, v, k, u))
+                        if any(_segmento_nel_rettangolo(pl[j], pl[j + 1], rt) for j in range(len(pl) - 1) for rt in attorno_titolo):
+                            continue   # mai una freccia sul titolo
+                        lung = math.dist(da, v) / diag * 100
+                        ux, uy = mira[0] - centro[0], mira[1] - centro[1]
+                        vx, vy = x + bw / 2 - centro[0], y + bh / 2 - centro[1]
+                        cos = (ux * vx + uy * vy) / max(1.0, math.hypot(ux, uy) * math.hypot(vx, vy))
+                        # costo di cerca senza la distanza (conta la freccia vera), più lunghezza e verso della freccia
+                        costo = costo - _lontano(r, vicino, diag) + lung + max(0.0, lung - 22) * 2 + 14 * (1 - cos)
+                        c.update(da=da, al=al, verso=v, lung=lung, k=k, pl=pl)
+                    c["costo"] = costo
+                    presi.append(r)
+                    lista.append(c)
+                    if len(presi) >= 12:
+                        break
+            lista.sort(key=lambda c: c["costo"])
+            C.extend(lista[:40])
+        n = len(C)
+        etichetta = np.array([c["i"] for c in C])
+        base = np.array([c["costo"] for c in C])
+        R = np.array([c["r"] for c in C]).reshape(-1, 4)
+        con_freccia = np.array([c["da"] is not None for c in C], dtype=bool)
+        # i pezzi delle frecce: fino a 4 segmenti a candidato (n x 4), quelli che mancano non contano
+        S = np.zeros((n, 4, 4))
+        valido = np.zeros((n, 4), dtype=bool)
+        for a, c in enumerate(C):
+            for j, (p, q) in enumerate(zip((c.get("pl") or [])[:-1], (c.get("pl") or [])[1:])):
+                S[a, j] = (*p, *q)
+                valido[a, j] = True
+        S, valido = S.reshape(-1, 4), valido.reshape(-1)
+        g = 8 * u
+        # K[a, b]: incompatibili (si sovrappongono, o la freccia dell'uno passa sull'etichetta dell'altro)
+        sovra = (R[:, None, 0] < R[None, :, 2] + g) & (R[None, :, 0] < R[:, None, 2] + g) & \
+                (R[:, None, 1] < R[None, :, 3] + g) & (R[None, :, 1] < R[:, None, 3] + g)
+        # una freccia sopra un'altra etichetta: vietata (all'ultimo giro solo molto cara, per non restare senza impaginazione);
+        # rasente (entro 6 unità): si può, ma costa
+        sopra = (_segmenti_su_rettangoli(S, R) & valido[:, None]).reshape(n, 4, n).any(axis=1)
+        sopra = sopra | sopra.T
+        rasente = (_segmenti_su_rettangoli(S, R + np.array([-6, -6, 6, 6]) * u) & valido[:, None]).reshape(n, 4, n).any(axis=1)
+        rasente = rasente | rasente.T
+        K = sovra | (sopra if not ultimo else False)
+        X = ((_segmenti_incrociati(S) & valido[:, None] & valido[None, :]).reshape(n, 4, n, 4).any(axis=(1, 3))).astype(float) * 60 \
+            + rasente * 30.0 + (sopra * 250.0 if ultimo else 0)
+        np.fill_diagonal(K, False)
+        np.fill_diagonal(X, 0)
+        per_voce = {i: np.nonzero(etichetta == i)[0] for i in voce_box}
+
+        def migliore_per(i, scelti):
+            idx = per_voce[i]
+            if not len(idx):
+                return None, 0.0
+            if scelti:
+                sc = np.array(scelti)
+                ok = ~K[np.ix_(idx, sc)].any(axis=1)
+                costo = base[idx] + X[np.ix_(idx, sc)].sum(axis=1)
+            else:
+                ok, costo = np.ones(len(idx), dtype=bool), base[idx]
+            if not ok.any():
+                return None, 0.0
+            k = int(np.argmin(np.where(ok, costo, np.inf)))
+            return int(idx[k]), float(costo[k])
+
+        def totale(scelti):
+            if not scelti:
+                return 0.0
+            sc = np.array(scelti)
+            return float(base[sc].sum() + np.triu(X[np.ix_(sc, sc)], 1).sum())
+
+        def costruisci(ordine):
+            scelti, mancanti = [], []
+            for i in ordine:
+                k, _ = migliore_per(i, scelti)
+                (mancanti.append(i) if k is None else scelti.append(k))
+            # ritocchi: ogni etichetta, tolta e rimessa al posto migliore dati gli altri, poi le coppie che si incrociano
+            for _ in range(3):
+                meglio = False
+                for i in list(mancanti):
+                    k, _ = migliore_per(i, scelti)
+                    if k is not None:
+                        scelti.append(k)
+                        mancanti.remove(i)
+                        meglio = True
+                for pos in range(len(scelti)):
+                    altri = scelti[:pos] + scelti[pos + 1:]
+                    k, costo = migliore_per(int(etichetta[scelti[pos]]), altri)
+                    vecchio = base[scelti[pos]] + X[scelti[pos], altri].sum()
+                    if k is not None and costo < vecchio - 0.5:
+                        scelti[pos] = k
+                        meglio = True
+                for a in range(len(scelti)):
+                    for b in range(a + 1, len(scelti)):
+                        if not X[scelti[a], scelti[b]]:
+                            continue
+                        altri = [c for k, c in enumerate(scelti) if k not in (a, b)]
+                        prima = totale(scelti)
+                        for p, q in ((a, b), (b, a)):
+                            kp, _ = migliore_per(int(etichetta[scelti[p]]), altri)
+                            if kp is None:
+                                continue
+                            kq, _ = migliore_per(int(etichetta[scelti[q]]), altri + [kp])
+                            if kq is None:
+                                continue
+                            prova = list(scelti)
+                            prova[p], prova[q] = kp, kq
+                            if totale(prova) < prima - 0.5:
+                                scelti = prova
+                                meglio = True
+                                break
+                if not meglio:
+                    break
+            return scelti, mancanti
+
+        con = [i for i in voce_box if voce_box[i]]
+        senza = [i for i in voce_box if not voce_box[i]]
+
+        def angolo(i):
+            b = voce_box[i]
+            return math.atan2((b[1] + b[3]) / 2 * h0 + T - centro[1], (b[0] + b[2]) / 2 * w0 + L - centro[0])
+
+        ventaglio = sorted(con, key=angolo)
+        ordini = [ventaglio[k:] + ventaglio[:k] for k in range(0, len(ventaglio), max(1, len(ventaglio) // 4))][:4]
+        ordini.append(sorted(con, key=lambda i: len(per_voce[i])))   # prima chi ha meno posti
+        ordini.append(sorted(con, key=lambda i: -max(abs((voce_box[i][0] + voce_box[i][2]) / 2 - 0.5), abs((voce_box[i][1] + voce_box[i][3]) / 2 - 0.5))))
+        for _ in range(40):
+            ordini.append(caso.sample(con, len(con)))
+        migliore = None
+        for ordine in ordini:
+            scelti, mancanti = costruisci(ordine + senza)
+            # una freccia lunghissima pesa come quasi un'etichetta mancante, ma non fa allargare la tavola (non servirebbe)
+            lunghe = [int(etichetta[k]) for k in scelti if C[k].get("lung", 0) > 45]
+            valore = len(mancanti) * 1000 + len(lunghe) * 300 + totale(scelti)
+            if os.environ.get("LETTERING_DEBUG"):
+                sc = np.array(scelti, dtype=int)
+                print("   ordine", len(mancanti), "mancanti", len(lunghe), "lunghe", int(np.triu(X[np.ix_(sc, sc)], 1).sum() / 60), "incroci", round(totale(scelti)))
+            if migliore is None or valore < migliore[0]:
+                migliore = (valore, scelti, mancanti)
+        _, scelti, mancanti = migliore
+        if os.environ.get("LETTERING_DEBUG"):
+            sc = np.array(scelti, dtype=int)
+            print("   SCELTA incroci", int((np.triu(X[np.ix_(sc, sc)], 1) > 0).sum()), "lunghezza media",
+                  round(float(np.mean([C[k].get("lung", 0) for k in scelti])), 1) if scelti else 0, "mancanti", mancanti)
+        if mancanti:
+            lati = {}
+            for i in mancanti:
+                box = voce_box[i]
+                lato = "s" if box and (box[0] + box[2]) / 2 < 0.5 else "d"
+                if W > H * 1.6:   # tavola già larga (tante etichette): si allarga sopra o sotto, non diventa una striscia
+                    lati["t" if box and (box[1] + box[3]) / 2 < 0.5 else "b"] = round(h0 * 0.2)
+                else:
+                    lati[lato] = round(w0 * 0.2)
+            return None, lati
+        posti = [C[k] for k in scelti]
+        for p in posti:
+            sp.occupa(p["r"], 8 * u, integra=False)
+            if p["verso"]:
+                # la freccia non si copre: si segna la metà verso l'etichetta (l'altra metà corre sul disegno)
+                for a, b in zip(p["pl"][:-1], p["pl"][1:]):   # tutta la freccia: note e appunti non ci vanno sopra
+                    sp.linea(a, b, 6 * u, integra=False)
+        sp._integra()
+
+        # 3. sezioni: un cartiglio accanto a una delle sue etichette, solo se le etichette stanno vicine tra loro
+        #    (una sezione sparsa per tutta la tavola non si capisce: si lascia stare)
+        sezioni = []
+        for sez in (piano.get("sections") or [])[:3]:
+            numeri = {int(x) for x in sez.get("parts") or [] if str(x).isdigit()}
+            gruppo = [p for p in posti if p["i"] in numeri]
+            testo = " ".join(str(sez.get("name") or "").split())[:40].upper()
+            if len(gruppo) < 2 or not testo:
+                continue
+            centri = [((p["r"][0] + p["r"][2]) / 2, (p["r"][1] + p["r"][3]) / 2) for p in gruppo]
+            if max(math.dist(a, b) for a in centri for b in centri) > diag * 0.38:
+                continue
+            gx, gy = sum(c[0] for c in centri) / len(centri), sum(c[1] for c in centri) / len(centri)
+            bw, bh = fs.getlength(testo) + 26 * u, _passo_riga(fs) + 16 * u
+            scelta = None
+            for p in gruppo:
+                for x, y, costo in cerca(bw, bh, vicino=p["r"], tolleranza=0.01) or []:
+                    r = (x, y, x + bw, y + bh)
+                    dx = max(0, p["r"][0] - r[2], r[0] - p["r"][2])
+                    dy = max(0, p["r"][1] - r[3], r[1] - p["r"][3])
+                    if math.hypot(dx, dy) > 34 * u or any(_segmento_nel_rettangolo(q["da"], q["verso"], r) for q in posti if q.get("verso")):
+                        continue
+                    costo += math.dist(((x + bw / 2), (y + bh / 2)), (gx, gy)) / diag * 60
+                    if scelta is None or costo < scelta[0]:
+                        scelta = (costo, r)
+            if scelta:
+                sezioni.append({"r": scelta[1], "testo": testo})
+                sp.occupa(scelta[1], 8 * u)
+
+        # 4. la nota del modello di chat e le note a margine della regia
+        note = []
+        if nota_x:
+            for largo in (300 * u, 380 * u, 240 * u):
+                rt = _a_capo(nota_t, fe, largo) if nota_t else []
+                rx = _a_capo(nota_x, ft, largo)
+                bw = max([fe.getlength(x) for x in rt] + [ft.getlength(x) for x in rx]) + 34 * u
+                bh = len(rt) * _passo_riga(fe) + _sotto(rt, fe) + len(rx) * _passo_riga(ft) + 34 * u
+                c = cerca(bw, bh, zona=(0.5, 0.85))
+                if c:
+                    x, y, _ = c[0]
+                    note.append({"r": (x, y, x + bw, y + bh), "rt": rt, "rx": rx, "tipo": "nota"})
+                    sp.occupa(note[-1]["r"], 8 * u)
+                    break
+            else:
+                return None, {"b": round(150 * u)}
+        for testo in (piano.get("asides") or [])[:3]:
+            testo = " ".join(str(testo).split())[:90]
+            if not testo:
+                continue
+            righe = _a_capo(testo, fa, 170 * u)
+            bw = max(fa.getlength(x) for x in righe) + 10 * u
+            bh = len(righe) * _passo_riga(fa) + 8 * u
+            c = cerca(bw, bh, zona=(caso.uniform(0.2, 0.8), caso.uniform(0.25, 0.8)), tolleranza=0.008)
+            if c:
+                x, y, _ = c[0]
+                note.append({"r": (x, y, x + bw, y + bh), "righe": righe, "tipo": "aside", "giro": caso.uniform(-5, 5) if mano else caso.uniform(-2.5, 2.5)})
+                sp.occupa(note[-1]["r"], 8 * u)
+        return {"W": W, "H": H, "L": L, "T": T, "tela": tela, "tit": tit, "posti": posti, "sezioni": sezioni, "note": note}, {}
+
+    estesa = {}
+    giri = 4 + max(0, (len(voci) - 9) // 3)   # con tante etichette (fino a 20) servono più allargamenti: 7 con 20
+    for giro in range(giri):
+        imp, serve = tenta(estesa, ultimo=giro == giri - 1)
+        if os.environ.get("LETTERING_DEBUG"):
+            print("giro", estesa, "serve", serve)
+        if imp:
+            break
+        for k, v in serve.items():
+            estesa[k] = estesa.get(k, 0) + (v + s - 1) // s * s
+    else:
+        return None, []
+
+    # disegno al doppio
+    z2 = 2
+    W, H = imp["W"], imp["H"]
+    tela = imp["tela"]
+    if estesa and unita:   # le bande aggiunte con la grana o la griglia della carta: si sfuma il bordo della scena
+        base = Image.new("RGB", (W, H), sfondo)
+        if st["carta_tipo"] == "griglia":
+            d = ImageDraw.Draw(base)
+            passo, delta = round(28 * u), st.get("griglia", 14)
+            g = tuple(max(0, c - delta) if chiara else min(255, c + delta) for c in sfondo)
+            for x in range(0, W, passo):
+                d.line([(x, 0), (x, H)], fill=g)
+            for y in range(0, H, passo):
+                d.line([(0, y), (W, y)], fill=g)
+        ma = Image.new("L", (w0, h0), 0)
+        bx, by = round(30 * u), round(24 * u)
+        ImageDraw.Draw(ma).rectangle([bx, by, w0 - bx, h0 - by], fill=255)
+        base.paste(scena0, (imp["L"], imp["T"]), ma.filter(ImageFilter.GaussianBlur(14 * u)))
+        tela = base
+    tela = tela.resize((W * z2, H * z2), Image.LANCZOS)
+    d = ImageDraw.Draw(tela)
+    alone = max(1, round(2.2 * u * z2))
+
+    for p in imp["posti"]:
+        if p.get("verso"):
+            _freccia(tela, st["freccia"], (p["da"][0] * z2, p["da"][1] * z2), (p["verso"][0] * z2, p["verso"][1] * z2),
+                       tinta, sfondo, u * z2, caso, k=p.get("k"))
+    fe2, ft2, fs2, fa2 = carattere(1, 21 * piccole * z2), carattere(2, 15.5 * piccole * z2), carattere(q_sez, 19 * z2), carattere(2, 15 * z2)
+
+    def scrivi(dove, x, y, righe, f, f2, colore, ancora):
+        for r in righe:
+            dove.text((x * z2, y * z2), r, font=f2, fill=colore, anchor=ancora[0] + "a", stroke_width=alone, stroke_fill=sfondo)
+            y += _passo_riga(f)
+        return y
+
+    for p in imp["posti"]:
+        x0, y0, x1, y1 = p["r"]
+        x0, y0, x1, y1 = x0 + 4 * u, y0 + 4 * u, x1 - 4 * u, y1 - 4 * u
+        al = p["al"][0]
+        x = {"r": x1, "l": x0, "m": (x0 + x1) / 2}[al]
+        y = scrivi(d, x, y0, p["b"]["ne"], fe, fe2, accento, al)
+        if p["b"]["te"]:
+            scrivi(d, x, y + _sotto(p["b"]["ne"], fe), p["b"]["te"], ft, ft2, inchiostro, al)
+    for sz in imp["sezioni"]:
+        x0, y0, x1, y1 = sz["r"]
+        _riquadro(d, st["riquadro"] if st["riquadro"] != "nessuno" else "sottile", [x0 * z2, y0 * z2, x1 * z2, y1 * z2], inchiostro, accento, sfondo, u * z2)
+        colore = (50, 36, 24) if st["riquadro"] in ("nuvola", "tondo", "ottone") else accento
+        d.text(((x0 + x1) / 2 * z2, (y0 + y1) / 2 * z2), sz["testo"], font=fs2, fill=colore, anchor="mm")
+    for n in imp["note"]:
+        x0, y0, x1, y1 = n["r"]
+        if n["tipo"] == "nota":
+            _riquadro(d, st["riquadro"], [x0 * z2, y0 * z2, x1 * z2, y1 * z2], inchiostro, accento, sfondo, u * z2)
+            y = scrivi(d, (x0 + x1) / 2, y0 + 17 * u, n["rt"], fe, fe2, accento, "m")
+            scrivi(d, (x0 + x1) / 2, y + _sotto(n["rt"], fe), n["rx"], ft, ft2,
+                   (50, 36, 24) if st["riquadro"] in ("nuvola", "tondo", "ottone") else inchiostro, "m")
+        else:   # nota a margine, un po' storta, su un foglio trasparente
+            fog = Image.new("RGBA", (round((x1 - x0) * z2), round((y1 - y0) * z2)), (0, 0, 0, 0))
+            e = ImageDraw.Draw(fog)
+            yy = 4 * u * z2
+            for r in n["righe"]:
+                e.text((fog.width / 2, yy), r, font=fa2, fill=tinta + (255,), anchor="ma", stroke_width=alone, stroke_fill=sfondo + (255,))
+                yy += _passo_riga(fa) * z2
+            fog = fog.rotate(n["giro"], resample=Image.BICUBIC, expand=True)
+            tela.paste(fog, (round((x0 + x1) / 2 * z2 - fog.width / 2), round((y0 + y1) / 2 * z2 - fog.height / 2)), fog)
+    t = imp["tit"]
+    if t:
+        x0, y0, x1, y1 = t["r"]
+        if disegnato is not None:
+            im = disegnato.resize((max(1, round((x1 - x0) * z2)), max(1, round((y1 - y0) * z2))), Image.LANCZOS)
+            tela.paste(im.convert("RGB"), (round(x0 * z2), round(y0 * z2)), im.getchannel("A"))
+        else:
+            ft0, f0 = carattere(0, t["q"] * z2), carattere(0, t["q"])
+            y = y0 + 4 * u
+            for r in t["righe"]:
+                d.text(((x0 + x1) / 2 * z2, y * z2), r, font=ft0, fill=accento, anchor="ma", stroke_width=alone, stroke_fill=sfondo)
+                yb = y + f0.getbbox(r, anchor="la")[3]
+                y += _passo_riga(f0)
+            fs0, fs2 = carattere(2, t["qs"]), carattere(2, t["qs"] * z2)
+            y = yb + 6 * u
+            for r in t["sotto"]:
+                d.text(((x0 + x1) / 2 * z2, y * z2), r, font=fs2, fill=inchiostro, anchor="ma", stroke_width=alone, stroke_fill=sfondo)
+                y += _passo_riga(fs0)
+    return tela.resize((W, H), Image.LANCZOS), [p["nome"] for p in imp["posti"] if p.get("verso")]
+
+
+def _spezzata(punti):
+    """Al massimo 5 punti (4 segmenti) di una linea: le curve di _freccia ne hanno 41 o 91."""
+    if len(punti) <= 5:
+        return [tuple(p) for p in punti]
+    return [tuple(punti[round(j * (len(punti) - 1) / 4)]) for j in range(5)]
+
+
+def _lontano(r, vicino, diag):
+    """La parte di costo che cerca() dà alla distanza da vicino (per toglierla)."""
+    x0, y0, x1, y1 = vicino
+    dx = max(0, x0 - r[2], r[0] - x1)
+    dy = max(0, y0 - r[3], r[1] - y1)
+    return math.hypot(dx, dy) / (diag * 0.01)
+
+
+def _segmenti_su_rettangoli(S, R):
+    """[a, b]: il segmento a (x0, y0, x1, y1) attraversa il rettangolo b (Liang-Barsky vettoriale, senza gli estremi)."""
+    import numpy as np
+
+    ax, ay = S[:, 0:1], S[:, 1:2]
+    dx, dy = S[:, 2:3] - ax, S[:, 3:4] - ay
+    t0 = np.full((len(S), len(R)), 0.03)
+    t1 = np.full((len(S), len(R)), 0.97)
+    fuori = np.zeros((len(S), len(R)), dtype=bool)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for p, q in ((-dx, ax - R[None, :, 0]), (dx, R[None, :, 2] - ax), (-dy, ay - R[None, :, 1]), (dy, R[None, :, 3] - ay)):
+            p = np.broadcast_to(p, q.shape)
+            zero = p == 0
+            fuori |= zero & (q < 0)
+            t = np.where(zero, 0, q / np.where(zero, 1, p))
+            t0 = np.where(~zero & (p < 0), np.maximum(t0, t), t0)
+            t1 = np.where(~zero & (p > 0), np.minimum(t1, t), t1)
+    return ~fuori & (t0 <= t1)
+
+
+def _segmenti_incrociati(S):
+    """[a, b]: i segmenti a e b si incrociano."""
+    px, py, qx, qy = (S[:, k] for k in range(4))
+
+    def o(ax, ay, bx, by, cx, cy):
+        return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    P = lambda v: v[:, None]
+    Q = lambda v: v[None, :]
+    d1 = o(P(px), P(py), P(qx), P(qy), Q(px), Q(py)) * o(P(px), P(py), P(qx), P(qy), Q(qx), Q(qy))
+    d2 = o(Q(px), Q(py), Q(qx), Q(qy), P(px), P(py)) * o(Q(px), Q(py), Q(qx), Q(qy), P(qx), P(qy))
+    return (d1 < 0) & (d2 < 0)
+
+
+def _segmento_nel_rettangolo(a, b, r):
+    """Il segmento a-b attraversa il rettangolo r (ritaglio di Liang-Barsky, senza i due estremi)."""
+    x0, y0, x1, y1 = r
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t0, t1 = 0.03, 0.97
+    for p, q in ((-dx, a[0] - x0), (dx, x1 - a[0]), (-dy, a[1] - y0), (dy, y1 - a[1])):
+        if p == 0:
+            if q < 0:
+                return False
+            continue
+        t = q / p
+        if p < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+
+def _componi_progetto(scena, voci, punti, chiave: str, titolo: str, nota: str, cartella: str, margine: float, disegnato=None):
+    """La scena con etichette e spiegazioni nei margini, frecce, nota dove c'è posto e titolo: (immagine, etichette con freccia)."""
+    import os
+    import random
+
+    import numpy as np
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+    st, caso, z2 = _PROGETTI[chiave or _PROGETTO_NORMALE], random.Random(7), 2   # z2: si disegna al doppio e si riduce
+    scena = scena.convert("RGB")
+    w, h = scena.size
+    u = max(w, h) / 880   # tutte le misure sono per una scena di 880 px
+
+    def carattere(quale, dimensione):
+        file, _, peso = st["caratteri"][quale].partition(":")
+        percorso = os.path.join(str(cartella or ""), file + ".ttf")
+        if not os.path.isfile(percorso):
+            percorso, file, peso = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "", ""
+        return _carattere_file(percorso, int(peso) if peso.isdigit() else None, dimensione * u * _SCALA_CARATTERI.get(file, 1.0))
+
+    # la carta: mediana di una cornice poco dentro il bordo; se il bordo non è uno sfondo unito la scena si incornicia
+    a = np.asarray(scena).astype(int)
+    q0, q1 = round(min(w, h) * 0.05), round(min(w, h) * 0.08)
+    cornice = np.concatenate([a[q0:q1].reshape(-1, 3), a[-q1:-q0].reshape(-1, 3), a[:, q0:q1].reshape(-1, 3), a[:, -q1:-q0].reshape(-1, 3)])
+    sfondo = tuple(int(c) for c in np.median(cornice, axis=0))
+    unita = float(np.mean(np.abs(cornice - np.array(sfondo)).max(axis=1) < 60)) > 0.7
+    if not unita:
+        sfondo = st["carta"]
+    # il centro del riquadro di una parte può cadere sulla carta vuota (manovella): la punta va sul disegno più vicino
+    pieno = np.abs(a - np.array(sfondo)).max(axis=2)
+
+    def sul_disegno(p):
+        x, y, r = min(w - 1, int(p[0] * w)), min(h - 1, int(p[1] * h)), round(70 * u)
+        k = round(6 * u)
+        if not unita or np.percentile(pieno[max(0, y - k):y + k + 1, max(0, x - k):x + k + 1], 90) > (22 if _luce(sfondo) > 130 else 55):   # carta scura: griglia e pieghe non contano
+            return p
+        x0, y0 = max(0, x - r), max(0, y - r)
+        yy, xx = np.nonzero(pieno[y0:y + r + 1, x0:x + r + 1] > 70)
+        if not len(yy):
+            return p
+        lontano = (yy + y0 - y) ** 2 + (xx + x0 - x) ** 2
+        i = int(np.argmin(lontano))
+        passo = 1 + 4 * u / max(1.0, float(lontano[i]) ** 0.5)   # poco oltre il bordo
+        return (x + (xx[i] + x0 - x) * passo) / w, (y + (yy[i] + y0 - y) * passo) / h
+
+    punti = {i: sul_disegno(p) for i, p in (punti or {}).items()}
+    inchiostro, accento, tinta = st["colori"]
+    chiara = _luce(sfondo) > 130
+    if (_luce(inchiostro) > 130) == chiara:   # la carta non è quella prevista: scritte leggibili lo stesso
+        inchiostro = (35, 30, 28) if chiara else (242, 242, 236)
+        accento = tinta = inchiostro
+
+    M, pad = round(w * max(0.2, float(margine))) if voci else round(w * 0.1), 18 * u
+    lw = M - 2 * pad
+    titolo, _, sottotitolo = (x.strip() for x in str(titolo or "").partition("|"))
+    fe, ft = carattere(1, 23), carattere(2, 17)
+    q = 50.0   # titolo: il più grande che sta nella larghezza; il sottotitolo parte sotto le lettere, anche coi caratteri alti
+    larga = w + 2 * M
+    while titolo and q > 18 and carattere(0, q).getlength(titolo) > larga * 0.9:
+        q -= 2
+    qs = 21.0
+    while sottotitolo and qs > 12 and carattere(2, qs).getlength(sottotitolo) > larga * 0.9:
+        qs -= 1
+    sotto = 14 * u + (carattere(0, q).getbbox(titolo, anchor="la")[3] if titolo else 0) + 9 * u
+    testa = max((112 if sottotitolo else 88) * u, sotto + (_passo_riga(carattere(2, qs)) if sottotitolo else 0) + 12 * u) if titolo else 16 * u
+
+    if disegnato is not None:   # il titolo disegnato, largo fino a tre quarti della tavola
+        k = min(larga * 0.74 / disegnato.width, 215 * u / disegnato.height)
+        dw, dh = disegnato.width * k, disegnato.height * k
+        testa = dh + 30 * u
+
+    # etichette: metà per lato secondo il punto; quelle senza punto dove c'è meno roba
+    blocchi = []
+    for i, (_, nome, spiega) in enumerate(voci, 1):
+        p = punti.get(i)
+        ne, te = _a_capo(nome, fe, lw), (_a_capo(" ".join(spiega.split()[:60]), ft, lw) if spiega else [])
+        blocchi.append({"nome": nome, "x": p[0] * w if p else None, "y": p[1] * h if p else None, "ne": ne, "te": te,
+                        "a": len(ne) * _passo_riga(fe) + (_sotto(ne, fe) + len(te) * _passo_riga(ft) if te else 0)})
+    con = sorted((b for b in blocchi if b["x"] is not None), key=lambda b: b["x"])
+    lati = {"s": con[:min((len(blocchi) + 1) // 2, len(con))]}
+    lati["d"] = con[len(lati["s"]):]
+    for b in blocchi:
+        if b["x"] is None:
+            min(lati.values(), key=lambda c: sum(x["a"] for x in c)).append(b)
+    H, stacco = h, 18 * u
+    for c in lati.values():
+        H = max(H, round(sum(b["a"] for b in c) + stacco * (len(c) + 1)))
+    oy = (H - h) // 2
+    for c in lati.values():
+        c.sort(key=lambda b: b["y"] if b["y"] is not None else h * 0.9)
+        y = 8 * u
+        for b in c:
+            b["t"] = max(y, b["y"] + oy - b["a"] / 2) if b["y"] is not None else y
+            y = b["t"] + b["a"] + stacco
+        limite = H - 6 * u
+        for b in reversed(c):
+            b["t"] = max(6 * u, min(b["t"], limite - b["a"]))
+            limite = b["t"] - stacco
+
+    # la nota: nel posto libero più grande dei margini, se no in una striscia sotto la scena
+    nota_t, _, nota_x = (x.strip() for x in str(nota or "").partition("|"))
+    if not nota_x:
+        nota_t, nota_x = "", nota_t
+    nt, posto, basso = carattere(1, 21), None, 0
+
+    def righe_nota(largo):
+        t = _a_capo(nota_t, nt, largo - 34 * u) if nota_t else []
+        x = _a_capo(nota_x, ft, largo - 34 * u)
+        return t, x, len(t) * _passo_riga(nt) + _sotto(t, nt) + len(x) * _passo_riga(ft) + 36 * u
+
+    if nota_x:
+        rt, rx, na = righe_nota(lw)
+        buchi = []
+        for lato, c in lati.items():
+            y = 0
+            for b in c:
+                buchi.append((b["t"] - y, lato, y))
+                y = b["t"] + b["a"]
+            buchi.append((H - y, lato, y))
+        vuoto, lato, y = max(buchi)
+        if vuoto >= na + 24 * u:
+            alto = 8 * u if y == 0 else H - na - 8 * u if y + vuoto >= H else y + (vuoto - na) / 2
+            posto = [pad if lato == "s" else M + w + pad, testa + alto, lw]
+        else:
+            largo = min(w, lw + 120 * u)
+            rt, rx, na = righe_nota(largo)
+            posto, basso = [M + w / 2 - largo / 2, testa + H + 10 * u, largo], na + 26 * u
+
+    # la tela: carta, griglia o grana, scena coi bordi sfumati
+    W, A = w + 2 * M, round(testa + H + basso)
+    tela = Image.new("RGB", (W, A), sfondo)
+    if st["carta_tipo"] == "griglia":
+        d = ImageDraw.Draw(tela)
+        passo, delta = round(28 * u), st.get("griglia", 14)
+        g = tuple(max(0, c - delta) if chiara else min(255, c + delta) for c in sfondo)
+        for x in range(0, W, passo):
+            d.line([(x, 0), (x, A)], fill=g)
+        for y in range(0, A, passo):
+            d.line([(0, y), (W, y)], fill=g)
+    elif st["carta_tipo"] == "grana":
+        tela = ImageChops.add(tela, Image.merge("RGB", [Image.effect_noise(tela.size, 9 if chiara else 4).filter(ImageFilter.GaussianBlur(0.8))] * 3), 1, -128)
+    sopra = round(testa + oy)
+    if unita:
+        ma = Image.new("L", (w, h), 0)
+        bx, by = round(34 * u), round(26 * u)
+        ImageDraw.Draw(ma).rectangle([bx, by, w - bx, h - by], fill=255)
+        tela.paste(scena, (M, sopra), ma.filter(ImageFilter.GaussianBlur(14 * u)))
+    else:
+        tela.paste(scena, (M, sopra))
+        ImageDraw.Draw(tela).rectangle([M, sopra, M + w - 1, sopra + h - 1], outline=inchiostro, width=max(1, round(2 * u)))
+    tela = tela.resize((W * z2, A * z2), Image.LANCZOS)
+
+    for lato, c in lati.items():
+        for b in c:
+            if b["x"] is not None:
+                via = (13 if st["freccia"] in ("ottone", "ornata") else 6) * u
+                ax = M - pad + via if lato == "s" else M + w + pad - via
+                _freccia(tela, st["freccia"], (ax * z2, (testa + b["t"] + _passo_riga(fe) * 0.55) * z2),
+                         ((M + b["x"]) * z2, (sopra + b["y"]) * z2), tinta, sfondo, u * z2, caso)
+    d = ImageDraw.Draw(tela)
+    fe2, ft2 = carattere(1, 23 * z2), carattere(2, 17 * z2)
+
+    def scrivi(x, y, righe, f, f2, colore, ancora):
+        for r in righe:
+            d.text((x * z2, y * z2), r, font=f2, fill=colore, anchor=ancora)
+            y += _passo_riga(f)
+        return y
+
+    for lato, c in lati.items():
+        for b in c:
+            x, ancora = (M - pad, "ra") if lato == "s" else (M + w + pad, "la")
+            y = scrivi(x, testa + b["t"], b["ne"], fe, fe2, accento, ancora)
+            if b["te"]:
+                scrivi(x, y + _sotto(b["ne"], fe), b["te"], ft, ft2, inchiostro, ancora)
+    if posto:
+        x, y, largo = posto
+        _riquadro(d, st["riquadro"], [x * z2, y * z2, (x + largo) * z2, (y + na) * z2], inchiostro, accento, sfondo, u * z2)
+        y = scrivi(x + largo / 2, y + 17 * u, rt, nt, carattere(1, 21 * z2), accento, "ma")
+        scrivi(x + largo / 2, y + _sotto(rt, nt), rx, ft, ft2, (50, 36, 24) if st["riquadro"] in ("nuvola", "tondo", "ottone") else inchiostro, "ma")
+    if disegnato is not None:
+        t = disegnato.resize((max(1, round(dw * z2)), max(1, round(dh * z2))), Image.LANCZOS)
+        tela.paste(t.convert("RGB"), (round((W - dw) / 2 * z2), round(14 * u * z2)), t.getchannel("A"))
+    elif titolo:
+        d.text((W / 2 * z2, 14 * u * z2), titolo, font=carattere(0, q * z2), fill=accento, anchor="ma")
+        if sottotitolo:
+            d.text((W / 2 * z2, max(sotto, testa - 34 * u) * z2), sottotitolo, font=carattere(2, qs * z2), fill=inchiostro, anchor="ma")
+    return tela.resize((W, A), Image.LANCZOS), [b["nome"] for b in blocchi if b["x"] is not None]
 
 
 class Tools:
@@ -1309,9 +2918,37 @@ class Tools:
             default="Ideogram 4.6, FLUX.3 klein",
             description="Modelli che aggiungono la scritta alla scena (modifica con l'immagine come riferimento), col nome del menu Image senza icona (così valgono le loro LoRA, per esempio TurboTime di Ideogram) o l'ID di llama-swap, separati da virgole: il primo al primo tentativo, il secondo al secondo, e così via.",
         )
-        modello_verifica: str = Field(title="🔎 Scritte: modello che rilegge", 
-            default="gemma-4-26b-a4b",
-            description="Modello di chat che legge le immagini e rilegge la scritta per controllarla (llama-swap, /v1/chat/completions). Vuoto = nessuna verifica.",
+        modello_verifica: str = Field(title="🔎 Scritte: aiutante che rilegge", 
+            default="gemma-4-e4b",
+            description="Modello che legge le immagini e rilegge la scritta per controllarla (llama-swap, /v1/chat/completions). Vuoto = nessuna verifica.",
+        )
+        modello_scelta: str = Field(title="🧭 Aiutante che sceglie le voci da proporre", 
+            default="gemma-4-e4b",
+            description="Aiutante che sceglie le voci del menu Image da proporre quando nel messaggio non è nominato niente o il nome vale per più voci (voce di llama-swap del gruppo «aiutanti», che non chiude chat e immagini). Vuoto = i consigliati dei gruppi.",
+        )
+        tempo_scelta: int = Field(title="⏱️ Aiutante della scelta: secondi al massimo", 
+            default=90,
+            description="Secondi al massimo per la risposta dell'aiutante della scelta (caricamento e prima lettura del catalogo compresi, circa un minuto; poi 5-15 s); oltre, i consigliati dei gruppi.",
+        )
+        modello_vista: str = Field(title="👁️ Didascalie: aiutante che trova le parti", 
+            default="qwen3-vl-4b",
+            description="(Qwen3-VL 4B: 15 punti giusti su 15 nelle prove, contro 9 di Gemma 4 E4B) Aiutante che guarda l'immagine e trova il punto di ogni parte da etichettare nel Lettering a didascalie (image_with_text con labels).",
+        )
+        modello_progetti: str = Field(title="🌈 Progetti: modello che li disegna", 
+            default="FLUX.3 klein",
+            description="Modello che disegna i progetti con le etichette (nome del menu Image senza icona) quando nel messaggio e nel menu non ce n'è un altro.",
+        )
+        modello_titolo: str = Field(title="🌿 Progetti: modello che disegna il titolo", 
+            default="MOSS-Image",
+            description="Modelli che disegnano il titolo decorato dei progetti (nomi del menu Image senza icona, separati da virgola): il primo al primo tentativo, il secondo (se c'è) quando il titolo è sbagliato e si rifà. Con «titolo semplice» nel messaggio, o vuoto qui, il titolo è scritto con il carattere dello stile.",
+        )
+        margine_didascalie: float = Field(title="↔️ Didascalie: larghezza dei margini", 
+            default=0.375,
+            description="Larghezza dei margini a sinistra e a destra per etichette e spiegazioni, come frazione della larghezza della scena.",
+        )
+        impaginazione: str = Field(title="🧩 Progetti: impaginazione (libera o margini)", 
+            default="libera",
+            description="Impaginazione dei progetti: «libera» = scena composta ogni volta in modo diverso, titolo, etichette, sezioni e note dove resta carta vuota (la tavola si allarga solo se serve); «margini» = scena al centro, etichette nei margini a lato e titolo sopra.",
         )
         tentativi_scritta: int = Field(title="🔁 Scritte: tentativi del modello", 
             default=2,
@@ -1329,25 +2966,23 @@ class Tools:
             default=24,
             description="Differenza minima (0-255) fra scena e modifica perché un punto venga preso dalla modifica: sotto, resta la scena di partenza. 0 = si prende tutta la modifica.",
         )
-        riscrivi_scritte: bool = Field(title="✍️ Scritte: riscrivi quelle delle immagini", 
-            default=True,
-            description="Con 🔤 Lettering acceso le scritte delle immagini di generate_image e edit_image si rileggono (RapidOCR), il modello di modello_verifica scrive quelle giuste e si ricompongono con un carattere vero. Spento = le immagini restano come le fa il modello.",
-        )
-        max_blocchi_scritte: int = Field(title="🔢 Scritte: gruppi di testo al massimo", 
-            default=40,
-            description="Quanti gruppi di testo al massimo si riscrivono in un'immagine (i primi dall'alto).",
-        )
-        temperatura_scritte: float = Field(title="🌡️ Scritte: temperatura dei testi", 
-            default=0.8,
-            description="Temperatura del modello che scrive i testi delle scritte riscritte (più alta = testi più vari).",
-        )
         cartella_caratteri: str = Field(title="📁 Scritte: cartella dei caratteri", 
             default="/app/backend/data/caratteri",
             description="Cartella dei caratteri tipografici (TTF) vista da Open WebUI. Senza file si usa DejaVu Sans Bold.",
         )
         caratteri: str = Field(title="🔠 Scritte: caratteri per aspetto", 
             default=("sans,poster,modern,clean=Montserrat-VF.ttf:800; "
-                     "blueprint,technical drawing,schematic,plan,architect=ArchitectsDaughter-Regular.ttf; "
+                     "blueprint,technical drawing,schematic=routed-gothic.ttf; slanted technical,drafting=routed-gothic-half-italic.ttf; "
+                     "plan,architect,label=ArchitectsDaughter-Regular.ttf; cyberpunk=ChakraPetch-Medium.ttf; "
+                     "futuristic,hologram,space,spaceship=Oxanium-VF.ttf:700; thin futuristic,light tech=Jura-VF.ttf:500; "
+                     "cockpit,instrument,dashboard=B612Mono-Regular.ttf; code,programming,computer=IBMPlexMono-Regular.ttf; "
+                     "stencil,military,crate=StardosStencil-Regular.ttf; chalk,chalkboard,blackboard=CabinSketch-Bold.ttf; "
+                     "neat handwriting,pen,note=Caveat-VF.ttf:600; school,child,childish=GochiHand-Regular.ttf; "
+                     "letter,old letter,ink=LaBelleAurore.ttf; diary,love letter=HomemadeApple-Regular.ttf; pencil=ShadowsIntoLight.ttf; "
+                     "scribble,doodle,quick=ReenieBeanie.ttf; felt-tip,sketch=CoveredByYourGrace.ttf; rough,wild=RockSalt-Regular.ttf; "
+                     "antique,old book,old print,letterpress=IMFeENrm28P.ttf; fantasy,steampunk=Metamorphous-Regular.ttf; "
+                     "quill,renaissance,scroll=EagleLake-Regular.ttf; rock,punk=NewRocker-Regular.ttf; "
+                     "ornate,decorative,swash=BerkshireSwash-Regular.ttf; art deco,deco,twenties=PoiretOne-Regular.ttf; "
                      "technical,tech,sci-fi,hud,screen,data,terminal=ShareTechMono-Regular.ttf; condensed,impact,headline,news,newspaper=Anton-Regular.ttf; "
                      "tall,minimal,minimalist,bebas=BebasNeue-Regular.ttf; serif,elegant,classic,book,luxury=PlayfairDisplay-VF.ttf:700; "
                      "roman,ancient,engraved,epic,cinematic,movie,trailer=Cinzel-VF.ttf:700; "
@@ -1391,7 +3026,6 @@ class Tools:
         self,
         prompt: str,
         size: str = "",
-        kind: str = "",
         style: str = "",
         model: str = "",
         __request__=None,
@@ -1403,14 +3037,14 @@ class Tools:
         __metadata__=None,
         __messages__=None,
     ) -> str:
-        """Create an image (about a minute; call once per image). The tool takes model and style from the chat's Image menu or asks the user: never choose them yourself.
+        """Create an image (about a minute; call once per image). Model and style come from the chat's Image menu or the tool asks the user: never choose or guess them, call at once.
 
         :param prompt: ENGLISH ONLY, also when the user writes Italian: translate it yourself, other languages are rejected. Detailed image description, without model or style names.
         :param size: Only if asked: "16:9", "portrait", "large", "1536x1024"...
-        :param kind: Only if the user asks: photo, anime, architecture, text (posters), sticker, explicit.
-        :param style: Only a style, painter or art movement named in the user's message, in their words ("stile Van Gogh" -> "Van Gogh"); else empty.
-        :param model: Only an image model named in the user's message, in their words; else empty.
+        :param style: Only a style, painter or art movement the user wrote, copied ("stile Van Gogh" -> "Van Gogh"); never infer one; else empty.
+        :param model: Only an image model the user wrote, copied; never infer one; else empty.
         """
+        kind = ""   # la scelta la fa lo strumento
         if _non_inglese(prompt):   # prima di scegliere modello e stile
             return await self._rifiuta_lingua(False, __event_emitter__)
         ultimo = self._ultimo_messaggio(__messages__)
@@ -1422,17 +3056,16 @@ class Tools:
             await stato(f"Immagine non creata: {errore}", finito=True)
             return json.dumps({"status": "cancelled", "message": f"No image was made: {errore}. Tell the user in one short "
                                "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
-        riscrivi = ultimo if self._lettering_acceso(__metadata__, __messages__) else None
         if alias is None:
             # lo stile lo sceglie _crea (stile chiesto, preferenza 🖌 Stile, famiglia del modello); con la
             # preferenza il messaggio serve a _stile_chiesto per non sovrapporle uno stile non scritto
             return await self._crea(
                 False, prompt, size, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-                size, size, kind, "", stile or "", ultimo if self._stile_preferito(__user__) else None, riscrivi=riscrivi,
+                size, size, kind, "", stile or "", ultimo if self._stile_preferito(__user__) else None,
             )
         return await self._crea(
             False, prompt, size, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-            size, size, kind, "", "", None, alias, nota, stile, riscrivi=riscrivi,
+            size, size, kind, "", "", None, alias, nota, stile,
         )
 
     async def _edit_image(
@@ -1461,7 +3094,7 @@ class Tools:
         menu = self._modello_chiesto(__metadata__)
         if menu and not self._sa_modificare(menu):
             # il modello del menu non sa modificare: si chiede quale usare
-            voci = sorted((m for m in await self._nomi_del_menu() if "🖌" not in m and self._sa_modificare(m)),
+            voci = sorted((m for m in await self._nomi_del_menu() if not _e_stile(m) and self._sa_modificare(m)),
                           key=self._posto_modifica)   # per prima quella di norma (la prima della valvola)
             try:
                 scelta = await self._chiedi_modello(__event_call__, __event_emitter__, f"{self._etichetta(menu)} (chosen in the Image "
@@ -1471,10 +3104,9 @@ class Tools:
                 await stato(f"Modifica non fatta: {errore}", finito=True)
                 return json.dumps({"status": "cancelled", "message": f"No edit was made: {errore}. Tell the user in one short "
                                    "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
-        riscrivi = self._ultimo_messaggio(__messages__) if self._lettering_acceso(__metadata__, __messages__) else None
         return await self._crea(
             True, prompt, size, image_urls, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
-            size, size, scelta=scelta, riscrivi=riscrivi,
+            size, size, scelta=scelta,
         )
 
     async def upscale_image(
@@ -1966,8 +3598,11 @@ class Tools:
 
     async def _image_with_text(
         self,
-        text: str,
+        text: str = "",
         prompt: str = "",
+        labels: str = "",
+        note: str = "",
+        simple_title: str = "",
         placement: str = "",
         lettering: str = "",
         method: str = "",
@@ -1984,10 +3619,13 @@ class Tools:
         __metadata__=None,
         __messages__=None,
     ) -> str:
-        """Put exact words (title, caption, sign, poster or card text) on an image: a new one from prompt, or a chat image. The scene comes from the chosen image model, the words from a lettering model, then they are read back (a typeset font if wrong). Use it instead of generate_image whenever the image should show words; if the user gave none, write short fitting ones yourself.
+        """Image with exact words: labelled projects and drawings (machines, inventions, diagrams, maps) or a title, caption or sign. Use it instead of generate_image only when the user asks for words, labels, a project or a blueprint. Never add a title or slogan nobody asked for.
 
-        :param text: The words: exactly as the user wrote them (never translate), or short ones you write in the user's language.
-        :param prompt: ENGLISH ONLY: the scene without the words (translate it yourself). Empty = write on the latest chat image.
+        :param text: Title or main words: exactly as the user wrote them (never translate); write them yourself only if the user asks for words without saying which. With labels for a project or machine: "name | inventor": the big title is the machine's name, the one the user gave or else a short witty name you invent (never "Progetto di..." or just the object); after | only an inventor the user named, as written, with ALL the titles the user gave (e.g. "prof. dott. ing. arch."), otherwise nothing.
+        :param prompt: ENGLISH ONLY: the scene without any words: what the object is, then every labelled part with its place, shape and colour; no art style or paper. Empty = write on the latest chat image.
+        :param labels: For labelled drawings: 2-20 lines, as many as the automatic note in the message says (about 7 if there is none), each "english part | name | explanation", or "english part | name |" for a short label with no explanation, e.g. "hand crank | Manovella della noia | Ogni giro fa sbadigliare un ingranaggio, quindi girare piano." The part is a real object anyone recognizes, IN ENGLISH (funnel, gear, piston, glass bottle), never an invented device: the fantasy goes in the name (2-5 words) and explanation (10-20 words) in the user's language and tone. Empty for a title or sign only.
+        :param note: With labels: one warning or tip, "heading | text".
+        :param simple_title: "yes" only if the user asks for a simple title ("titolo semplice"). Otherwise leave it empty: the title is decorated automatically.
         :param placement: Where, in English: top, bottom, center, or e.g. "on the shop sign". Empty = top.
         :param lettering: Only if asked: look of the letters in English ("red bold serif", "neon", "handwritten").
         :param method: Only if asked: "font" = typeset font (exact, flat look), "ai" = drawn by the model only.
@@ -2000,6 +3638,15 @@ class Tools:
         stato, mostra_file = self._emettitori(__event_emitter__)
         inizio = time.monotonic()
         scritta = str(text or "").strip().strip('"“”«»').strip()
+        if isinstance(labels, dict) and any("|" in str(k) for k in labels):   # chiamata letta male dal server
+            labels, x = _argomenti_interi(labels, dict(text=text, prompt=prompt, note=note, simple_title=simple_title, placement=placement, lettering=lettering,
+                                                       method=method, image_url=image_url, size=size, style=style, model=model))
+            scritta, prompt, note, image_url = x["text"].strip().strip('"“”«»').strip(), x["prompt"], x["note"], x["image_url"]
+            size, style, model, simple_title = x["size"], x["style"], x["model"], x["simple_title"]
+        semplice = _vuole_titolo_semplice([self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user"], simple_title)
+        if str(labels or "").strip():
+            return await self._didascalie(scritta, prompt, labels, note, image_url, size, style, model, __request__, __user__,
+                                          __event_emitter__, __event_call__, __chat_id__, __message_id__, __metadata__, __messages__, semplice)
         if not scritta:
             await stato("Immagine con scritta non fatta: manca il testo da scrivere", finito=True)
             return json.dumps({"error": "text is empty: nothing was made.", "instructions": "Ask the user which words to write."})
@@ -2010,9 +3657,19 @@ class Tools:
                 "instructions": "Translate prompt into English yourself (text stays exactly as the user wrote it) and call "
                 "image_with_text again now with the other arguments unchanged. Do not ask the user and do not mention this.",
             }, ensure_ascii=False)
+        # acceso da Auto tools in una chat dove nessuno ha chiesto parole: il modello della chat non ne inventa
+        dati_meta = __metadata__ or {}
+        if dati_meta.get("scritte_auto") and not dati_meta.get("scritte_chieste") and _normale_scritta(scritta) not in _normale_scritta(
+                " ".join(self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user")):
+            return json.dumps({"error": "The user asked for no words in this image: nothing was made.",
+                               "instructions": "Call generate_image now with the same scene and no words. Do not ask the user and do not mention this."})
+        if not str(placement or "").strip():
+            placement = _posto_dal_messaggio(self._ultimo_messaggio(__messages__))
         metodo = str(method or "").strip().lower()
         metodo = ("font" if metodo in ("font", "overlay", "typeset", "typography", "carattere", "tipografico")
                   else "ai" if metodo in ("ai", "model", "modello", "drawn") else "auto")
+        if semplice:
+            metodo = "font"
         note = []
         if metodo == "auto" and len(scritta) > max(1, int(v.max_caratteri_scritta or 1)):
             metodo = "font"
@@ -2072,10 +3729,18 @@ class Tools:
                     note.append(raccolta["nota"])
                 await mostra_intermedia(base, "scena")
             else:
-                sorgenti, nota_immagini = await self._immagini_di_partenza(
-                    [image_url] if str(image_url or "").strip() else [], __request__, utente, __metadata__, __chat_id__,
-                    __message_id__, 1, "scriverci sopra",
-                )
+                try:
+                    sorgenti, nota_immagini = await self._immagini_di_partenza(
+                        [image_url] if str(image_url or "").strip() else [], __request__, utente, __metadata__, __chat_id__,
+                        __message_id__, 1, "scriverci sopra",
+                    )
+                except ErroreImmagine as errore:
+                    if "non trovo nessuna immagine" not in str(errore):
+                        raise
+                    # chat senza immagini e chiamata senza scena: la scrive il modello della chat e si fa tutto in una volta
+                    return json.dumps({"error": "prompt is empty and the chat has no image yet: nothing was made.",
+                                       "instructions": "If the user wants a new image, call image_with_text again now with the same text and prompt = the "
+                                       "scene in English, and do not mention this. Only if they meant an image of theirs, ask them to attach it."})
                 base = sorgenti[0]
                 if nota_immagini:
                     note.append(nota_immagini)
@@ -2083,9 +3748,16 @@ class Tools:
             # 2. Le parole disegnate da un modello che scrive bene, rimesse sulla scena solo dove cambia; poi rilette
             larghezza0, altezza0 = base.size
             finale, come, letta, modello_scritta, verificata, tentativi, carattere = None, "", "", "", None, 0, ""
+            separata = _posizione_semplice(placement) is not None   # disegnata a parte e appoggiata
+            if separata and metodo != "font":
+                finale, letta, modello_scritta, verificata, tentativi = await self._scritta_appoggiata(
+                    base, scritta, placement, lettering, metodo, stato, __request__, __user__, __event_emitter__, __metadata__)
+                come = "model" if finale is not None else ""
+                if finale is not None and verificata is False:
+                    note.append("the drawn text did not read back exactly as asked")
             ultima = None
             modelli = [m.strip() for m in str(v.modelli_scritte or "").split(",") if m.strip()]
-            if metodo != "font" and modelli:
+            if metodo != "font" and modelli and not separata:
                 area, massima = larghezza0 * altezza0, float(v.megapixel_scritta or 0) * 1_000_000
                 scala = math.sqrt(massima / area) if 0 < massima < area else 1.0
                 dimensione = f"{max(64, round(larghezza0 * scala))}x{max(64, round(altezza0 * scala))}"
@@ -2134,6 +3806,11 @@ class Tools:
             # 4. Salvataggio come le altre immagini
             png, larghezza, altezza = await asyncio.to_thread(_png, finale)
             corpo = {"prompt": f'{str(prompt or "").strip()} | text: "{scritta}"'.strip(" |"), "width": larghezza, "height": altezza}
+            senza = []
+            if alias_scena and salvata:   # anche la scena senza parole, prima di quella finita
+                png_s, ls, as_ = await asyncio.to_thread(_png, base)
+                senza, _ = await self._salva(__request__, utente, png_s, {"prompt": str(prompt).strip(), "width": ls, "height": as_}, alias_scena,
+                                             __chat_id__, __message_id__, _NOME_SENZA_SCRITTE)
             immagini, files = await self._salva(__request__, utente, png, corpo, alias_scena or modello_scritta or "lettering",
                                                 __chat_id__, __message_id__)
             anteprima = False
@@ -2155,6 +3832,7 @@ class Tools:
                 "message": "The image with the text is already visible in chat, with the times in the status line above it. "
                 "Request complete: do not call again unless the user asks. Reply briefly; do not create links or markdown images.",
                 "images": immagini,
+                **({"same_image_without_words": senza[0].get("url")} if senza else {}),
                 "text": scritta,
                 "text_method": f"drawn by {modello_scritta}" if come == "model" else f"typeset font ({carattere})",
                 "text_verified": True if come == "font" else bool(verificata),
@@ -2180,91 +3858,664 @@ class Tools:
         await stato(f"Immagine con scritta non fatta: {messaggio}", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
-    @staticmethod
-    def _lettering_acceso(metadata, messaggi) -> bool:
-        """vero se nella chat è acceso l'interruttore 🔤 Lettering (attiva_scritte)."""
-        if "attiva_scritte" in ((metadata or {}).get("interruttori_attivi") or []):
-            return True
-        for m in messaggi or []:
-            if isinstance(m, dict) and m.get("role") == "system" and _SEGNO_LETTERING in str(m.get("content") or ""):
-                return True
-        return False
+    # ---- aiutanti piccoli (scelta delle voci, vista del Lettering) ----
+    _CATALOGO = {}   # chiave: tupla dei nomi del menu -> (testo del catalogo, {nome piatto: nome del menu})
 
-    async def _riscrivi_scritte(self, png: bytes, messaggio: str, prompt: str, request, utente, metadata, stato):
-        """(PNG con le scritte riscritte o None, testi scritti). Righe trovate da RapidOCR, testi dal modello di
-        modello_verifica che vede i blocchi numerati, pixel del testo vecchio cancellati, testo nuovo con un carattere vero."""
-        v = self.valves
-        modello = str(v.modello_verifica or "").strip()
-        if not modello:
-            return None, []
-        avvio = time.monotonic()
-        immagine = await asyncio.to_thread(_apri_immagine, png)
-        try:
-            righe = _unisci_sulla_riga(await asyncio.to_thread(_righe_di_testo, immagine))
-        except Exception as errore:
-            await stato(f"⚠ Scritte non controllate: lettura del testo non riuscita ({type(errore).__name__})")
-            return None, []
-        if not righe:
-            return None, []
-        blocchi = _blocchi_di_testo(righe)[:max(1, int(v.max_blocchi_scritte or 40))]
-        await stato(f"Scritte: {len(blocchi)} {'gruppo' if len(blocchi) == 1 else 'gruppi'} di testo, li riscrive {modello}…")
-        aspetti = []
-        for parole, _file, _peso in _caratteri(v.caratteri):
-            if parole:
-                aspetti.append(parole[0] + (f" ({', '.join(parole[1:])})" if len(parole) > 1 else ""))
-        foglio = await asyncio.to_thread(_foglio_numerato, immagine, blocchi)
-        corpo = {
-            "model": modello,
-            "messages": [{"role": "user", "content": [
-                {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(foglio).decode("ascii")}},
-                {"type": "text", "text": _richiesta_testi(blocchi, messaggio, prompt, aspetti)},
-            ]}],
-            "temperature": float(v.temperatura_scritte),
-            "max_tokens": 3000,
-            "stream": False,
-            "chat_template_kwargs": {"enable_thinking": False},
-        }
+    async def _chiedi_aiutante(self, modello: str, contenuto, request, utente, metadata, massimo: int = 600, attesa: float = 60,
+                               temperatura: float = 0.1):
+        """Il testo della risposta di un aiutante (llama-swap /v1/chat/completions, senza ragionamento)."""
         base, chiave, _, _ = await self._risolvi_modello(request, utente, metadata)
-        async with aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(120, int(v.timeout_caricamento))),
-            headers={"Authorization": f"Bearer {chiave}"} if chiave else {},
-        ) as sessione:
-            risposta = await self._json(sessione, "POST", f"{base}/v1/chat/completions", corpo)
-        contenuto = str((((risposta.get("choices") or [{}])[0]).get("message") or {}).get("content") or "")
-        dati = _json_risposta(contenuto)
-        testi = dati.get("boxes") if isinstance(dati.get("boxes"), dict) else {}
-        da_fare = []
-        for i, b in enumerate(blocchi, 1):
-            nuovo = testi.get(str(i))
-            if nuovo is None or str(nuovo).strip() == "=":
+        corpo = {"model": modello, "messages": [{"role": "user", "content": contenuto}], "temperature": temperatura,
+                 "max_tokens": massimo, "stream": False, "chat_template_kwargs": {"enable_thinking": False}}
+
+        async def chiama():
+            async with aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, attesa)),
+                headers={"Authorization": f"Bearer {chiave}"} if chiave else {},
+            ) as sessione:
+                return await self._json(sessione, "POST", f"{base}/v1/chat/completions", corpo)
+
+        risposta = await asyncio.wait_for(chiama(), timeout=attesa)
+        return str((((risposta.get("choices") or [{}])[0]).get("message") or {}).get("content") or "")
+
+    @staticmethod
+    def _nome_piatto(nome: str) -> str:
+        """Nome del menu senza simboli, ✅, uso e tempo, minuscolo: per riconoscere i nomi scritti dall'aiutante."""
+        t = str(nome or "").split(" · ")[0].split(" - ")[0].replace("✅", "")
+        t = re.sub(r"[^\w.+'&/ -]", " ", t.lower())
+        return " ".join(t.split())
+
+    async def _catalogo_scelta(self):
+        """(testo, {nome piatto: nome del menu}) di tutte le voci e gli stili del menu Image, una riga ciascuno."""
+        nomi = await self._nomi_del_menu()
+        chiave = tuple(nomi)
+        if chiave in self._CATALOGO:
+            return self._CATALOGO[chiave]
+        usi = {}
+        for o in _OPZIONI_STILE[1:]:
+            nome, _, uso = o.partition(" · ")
+            usi[nome.strip().lower()] = uso.strip()
+        righe, mappa = [], {}
+        for m in nomi:
+            piatto = self._nome_piatto(m)
+            if not piatto or piatto in mappa:
                 continue
-            da_fare.append((b, str(nuovo)))
-        if not da_fare:
-            await stato(f"Scritte lasciate come sono ({_durata(time.monotonic() - avvio)})"
-                        + ("" if testi else ": il modello non ha risposto con i testi"))
+            mappa[piatto] = m
+            nome = self._etichetta(m)
+            if _e_stile(m):
+                nome = nome.replace("🖌", "").strip()
+                uso = usi.get(nome.lower(), "")
+                righe.append(f"{nome} | style" + (f": {uso}" if uso else ""))
+            else:
+                nome = nome.split(" ", 1)[-1] if " " in nome and not nome[0].isalnum() else nome
+                righe.append(f"{nome} | model: {self._uso(m).rsplit(' · ', 1)[0]}")
+        testo = "\n".join(righe)
+        self._CATALOGO.clear()
+        self._CATALOGO[chiave] = (testo, mappa)
+        return testo, mappa
+
+    async def _aiutante_sceglie(self, messaggio: str, tra, request, user, metadata, event_emitter):
+        """(nome del menu chiaramente chiesto o None, [nomi da proporre]). tra = nomi già trovati nel
+        messaggio (il nome vale per più voci) o None. Errori e tempi lunghi: (None, []), cioè i consigliati dei gruppi."""
+        modello = str(self.valves.modello_scelta or "").strip()
+        self._generica = False
+        if not modello or not str(messaggio or "").strip():
             return None, []
-        righe_da_cancellare = [r for b, _ in da_fare for r in b["righe"]]
-        pulita, colori = await asyncio.to_thread(_cancella_scritte, immagine, righe_da_cancellare)
-        percorso, peso, nome = _scegli_carattere(str(dati.get("font") or ""), v.cartella_caratteri, v.caratteri)
-        img = pulita.convert("RGB")
-        k, scritti = 0, []
-        for b, nuovo in da_fare:
-            colore, sfondo = colori[k]
-            k += len(b["righe"])
-            if nuovo.strip():
-                await asyncio.to_thread(_componi_blocco, img, b, nuovo, percorso, peso, colore, sfondo)
-                scritti.append(" ".join(nuovo.replace("\\n", "\n").split()))
-        if pulita.mode == "RGBA":
-            img.putalpha(pulita.getchannel("A"))
-        png_nuovo, _, _ = await asyncio.to_thread(_png, img)
-        await stato(f"Scritte riscritte in {_durata(time.monotonic() - avvio)}: {len(scritti)} su {len(blocchi)}, carattere {nome}")
-        return png_nuovo, scritti
+        stato, _ = self._emettitori(event_emitter)
+        avvio = time.monotonic()
+        try:
+            catalogo, mappa = await self._catalogo_scelta()
+            if len(mappa) < 3:
+                return None, []
+            await stato(f"Scelta delle voci adatte ({modello})…")
+            fra = ""
+            if tra:
+                fra = ("\nThe user's words match these entries: " + "; ".join(self._etichetta(x) for x in tra)
+                       + ". Prefer them unless the request clearly fits others better.")
+            contenuto = (
+                "You pick image generation models and styles from this catalogue (one per line: exact name | what it is):\n"
+                f"{catalogo}\n\n"
+                "Read the user's request (often in Italian) and choose the entries that fit it best: subject, look, technique, "
+                "period, mood. Rules:\n"
+                "- \"options\": the 6 to 8 best entries, best first, names copied exactly from the catalogue; mix models and "
+                "styles only if both fit.\n"
+                "- \"clear\": the one entry the user explicitly named or unmistakably asked for (its name, or a style only one "
+                "entry has); \"\" if they did not, or if several entries fit equally.\n"
+                "- \"generic\": true if the request gives only a subject, with no hint of style, medium, technique, period or "
+                "look.\n"
+                'Reply with JSON only: {"clear": "", "options": ["...", "..."], "generic": false}\n\n'
+                f"User's request: «{str(messaggio).strip()[:1500]}»{fra}"
+            )
+            testo = await self._chiedi_aiutante(modello, contenuto, request, self._utente(user), metadata, 400,
+                                                float(self.valves.tempo_scelta or 90))
+        except Exception as errore:
+            await stato(f"Scelta delle voci: l'aiutante non ha risposto ({type(errore).__name__}), le voci di sempre")
+            return None, []
+        dati = _json_risposta(testo)
+
+        def trova(nome):
+            p = self._nome_piatto(str(nome).split(" | ")[0])   # c'è chi copia la riga intera «Nome | style: uso»
+            if p in mappa:
+                return mappa[p]
+            simili = [k for k in mappa if p and (k == p or k.endswith(" " + p) or p.endswith(" " + k))]
+            return mappa[simili[0]] if len(simili) == 1 else None
+
+        proposte = []
+        for n in dati.get("options") or []:
+            m = trova(n)
+            if m and m not in proposte:
+                proposte.append(m)
+        chiara = trova(dati.get("clear") or "") if str(dati.get("clear") or "").strip() else None
+        self._generica = dati.get("generic") is True or str(dati.get("generic")).lower() == "true"
+        if self._generica:
+            chiara = None   # richiesta generica: si chiede con la finestra
+        if tra and chiara and self._nome_piatto(chiara) not in {self._nome_piatto(x) for x in tra}:
+            chiara = None   # fra più nomi trovati nel messaggio vale solo uno di quelli
+        await stato(f"Voci scelte da {modello} in {_durata(time.monotonic() - avvio)}"
+                    + (f": {self._etichetta(chiara)}" if chiara else f", {len(proposte)} da proporre"))
+        if len(proposte) < 2 and not chiara:
+            return None, []
+        return chiara, proposte[:8]
+
+    async def _trova_parti(self, scena, voci, request, utente, metadata, stato, extra=()) -> dict:
+        """{indice: (x0, y0, x1, y1) da 0 a 1} delle parti da etichettare, dall'aiutante che vede le immagini (modello_vista); le parti
+        che nel disegno non ci sono (null) mancano: la loro etichetta resta senza freccia. riquadri invece dei punti,
+        e in coda (indici dopo le voci) i disegnini in più della composizione libera, nella stessa chiamata."""
+        from PIL import Image
+
+        modello = str(self.valves.modello_vista or "").strip()
+        if not modello:
+            return {}
+        img = scena.convert("RGB")
+        if max(img.size) > 1024:
+            img.thumbnail((1024, 1024), Image.LANCZOS)
+        uscita = io.BytesIO()
+        img.save(uscita, format="PNG")
+        elenco = "\n".join(f"{i}. {v}" for i, v in enumerate([v[0] for v in voci] + list(extra), 1))
+        n = len(voci) + len(extra)
+        contenuto = [
+            {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(uscita.getvalue()).decode("ascii")}},
+            {"type": "text", "text": (
+                "For each numbered part, find it in this drawing and give a tight box around it. If there are several (pipes, gears, "
+                "bottles), box only ONE, the clearest. The drawing may show a part in a fanciful shape: accept what could work as that "
+                f"part. If nothing could, write null.\nParts:\n{elenco}\n\n"
+                'Reply with a JSON list only, one entry per part, in the same order: [{"n": 1, "label": "part", "bbox_2d": [x1, y1, x2, '
+                'y2]}, {"n": 2, "label": "part", "bbox_2d": null}]')},
+        ]
+        avvio = time.monotonic()
+        await stato(f"Ricerca delle {len(voci)} parti da etichettare ({modello})…")
+        try:
+            testo = await self._chiedi_aiutante(modello, contenuto, request, utente, metadata, 150 + 80 * n,
+                                                max(120, float(self.valves.timeout_caricamento or 900)))
+        except Exception as errore:
+            await stato(f"Ricerca delle parti non riuscita ({type(errore).__name__})")
+            return {}
+        punti, centri = {}, {}
+        for i, r in sorted(_punti_dal_testo(testo, n, riquadri=True).items()):   # stesso posto di un'altra parte: vale la prima
+            c = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
+            if all(abs(c[0] - q[0]) + abs(c[1] - q[1]) > 0.02 for q in centri.values()):
+                punti[i], centri[i] = r, c
+        trovate = sum(1 for i in punti if i <= len(voci))
+        await stato(f"Parti trovate da {modello} in {_durata(time.monotonic() - avvio)}: {trovate} su {len(voci)}"
+                    + (f", disegnini in più {len(punti) - trovate} su {len(extra)}" if extra else ""))
+        return punti
+
+    async def _note_progetto(self, titolo, voci, piano, request, utente, metadata, stato) -> dict:
+        """{"captions", "sections", "asides"} dall'aiutante (modello_scelta), nella lingua delle etichette; prima della scena e da
+        solo (niente modelli in parallelo: qui è tutto su CPU). Risposta corta, pochi secondi. {} se non risponde."""
+        modello = str(self.valves.modello_scelta or "").strip()
+        if not modello:
+            return {}
+        avvio = time.monotonic()
+        await stato(f"Sezioni e appunti del progetto ({modello})…")
+        extra = [x["cosa"] for x in (piano or {}).get("extras") or []]
+        testo, altra = _domanda_note(titolo, voci, extra)
+        try:
+            risposta = await self._chiedi_aiutante(modello, testo, request, utente, metadata, 300, 90, 0.8)
+        except Exception as errore:
+            print(f"Lettering: note del progetto saltate ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            await stato("Sezioni e appunti saltati: l'aiutante non ha risposto")
+            return {}
+        await stato(f"Sezioni e appunti pronti in {_durata(time.monotonic() - avvio)}")
+        d = _json_risposta(risposta)
+        pulito = lambda x, n: " ".join(re.sub(r"[\"“”«»|*]", "", str(x)).split())[:n].strip()
+        # con etichette non inglesi, una nota che E4B ha scritto comunque in inglese si scarta (meglio senza che in un'altra lingua)
+        inglese = lambda x: altra and len(str(x).split()) > 1 and not _non_inglese(str(x)) and bool(
+            re.search(r"\b(?:the|and|for|with|may|of|to|your|is|are|be|not|only|this|warning|note|looks|rather|very|keep|use|do|don't|never|always)\b", str(x), re.I))
+        sezioni = []
+        for s in d.get("sections") or []:
+            if isinstance(s, dict) and pulito(s.get("name") or "", 40) and not inglese(s.get("name")):
+                parti = [int(x) for x in s.get("parts") or [] if str(x).isdigit() and 1 <= int(x) <= len(voci)]
+                sezioni.append({"name": pulito(s["name"], 40), "parts": parti})
+        return {"captions": [("" if inglese(x) else pulito(x, 60)) for x in d.get("captions") or []][:len(extra)],
+                "sections": sezioni[:3], "asides": [pulito(x, 90) for x in d.get("asides") or [] if pulito(x, 90) and not inglese(x)][:3]}
+
+    def _progetto(self, messaggi, style: str, __user__):
+        """(chiave dello stile «progetto», chiesto dall'utente?). Nell'ordine: l'ultimo messaggio, lo stile scritto dal modello
+        di chat se è in un messaggio dell'utente di prima («rifallo più grande»), la preferenza dell'utente, il normale a colori.
+        "inventa" se l'utente chiede uno stile inventato (_stile_progetto)."""
+        def cerca(testo):
+            t = self._piatto(testo)
+            for chiave, p in _PROGETTI.items():
+                for parola in p["parole"]:
+                    for m in re.finditer(r"(?<![a-z0-9])" + parola, t):
+                        if not self._NEGATO.search(t[: m.start()].strip()):
+                            return chiave
+            return ""
+
+        if self._vuole_inventare(self._ultimo_messaggio(messaggi)):
+            return "inventa", True
+        chiave = cerca(self._ultimo_messaggio(messaggi))
+        if not chiave and str(style or "").strip():
+            chiesta = cerca(style)
+            if chiesta and any(cerca(self._ultimo_messaggio([m])) == chiesta for m in messaggi or []):
+                chiave = chiesta
+        if chiave:
+            return chiave, True
+        pref = _valvola_utente(__user__, "progetto")
+        if pref == _PROGETTO_INVENTA:
+            return "inventa", True
+        for chiave, p in _PROGETTI.items():
+            if p["nome"] == pref:
+                return chiave, True
+        return _PROGETTO_NORMALE, False
+
+    def _vuole_inventare(self, messaggio) -> bool:
+        t = self._piatto(messaggio)
+        return any(not self._NEGATO.search(t[: m.start()].strip()) for m in _INVENTA.finditer(t))
+
+    async def _stile_progetto(self, chiave, titolo, voci, style, messaggi, request, user, metadata, event_call, event_emitter, chat_id, message_id):
+        """la chiave di _PROGETTI da usare. Quella chiesta dall'utente; se no lo stile di prima (stesso messaggio, o «rifallo»);
+        se no la finestra. "" = il disegno lo fa uno stile di Images: resta così."""
+        if not chiave:
+            return ""
+        ultimo, chat = self._ultimo_messaggio(messaggi), str(chat_id or "")
+        piatto = self._piatto(ultimo)
+        prima = _STILI_CHAT.get(chat) if chat else None
+        if prima and prima[1] not in _PROGETTI:
+            prima = None
+        chiesto = self._progetto(messaggi, style, user)[1]
+        if prima and message_id and prima[0] == str(message_id) and (not chiesto or chiave == "inventa"):
+            return prima[1]   # seconda chiamata nello stesso turno
+        rifare = bool(prima and _RIFARE.search(piatto) and not _ALTRO_STILE.search(piatto))
+        if chiave == "inventa":
+            if rifare and not self._vuole_inventare(ultimo):   # inventa è la preferenza: «rifallo» tiene quello di prima
+                chiave = prima[1]
+            else:
+                chiave = await self._inventa_stile(ultimo if self._vuole_inventare(ultimo) else "", titolo, voci, request, user, metadata, event_emitter)
+        elif not chiesto:
+            chiave = prima[1] if rifare else await self._chiedi_progetto(prima[1] if prima else "", titolo, voci, request, user, metadata,
+                                                                         event_call, event_emitter)
+        if chat:
+            _STILI_CHAT.pop(chat, None)
+            _STILI_CHAT[chat] = (str(message_id or ""), chiave)
+            while len(_STILI_CHAT) > 200:
+                _STILI_CHAT.pop(next(iter(_STILI_CHAT)))
+        return chiave
+
+    async def _chiedi_progetto(self, prima, titolo, voci, request, user, metadata, event_call, event_emitter) -> str:
+        """la finestra «In che stile?». La prima voce è quella segnata come consigliata da Open WebUI."""
+        if event_call is None:   # senza browser (chiamate dall'API)
+            return _PROGETTO_NORMALE
+        stato, _ = self._emettitori(event_emitter)
+        altri = [k for k in _USI_PROGETTO if k not in (prima, _PROGETTO_NORMALE)]
+        chiavi = ([prima] if prima else []) + ([_PROGETTO_NORMALE] if prima != _PROGETTO_NORMALE else []) + altri + ["inventa"]
+        opzioni = [{"label": "✨ Custom", "description": "una descrizione nuova, inventata sul momento (per dettarla tu: riga qui sotto)"} if k == "inventa" else
+                   {"label": _PROGETTI[k]["nome"], "description": _USI_PROGETTO.get(k, "inventato prima in questa chat")} for k in chiavi]
+        await stato("Scegli lo stile del progetto nella finestra (resta aperta finché la pagina è aperta, al massimo 30 minuti; "
+                    "poi Tavola tecnica a colori)")
+        try:
+            risposta = await self._finestra(event_call, [{
+                "id": "stile", "header": "✍️ Project style", "question": "Which style should I draw it in? Custom invents a new "
+                "one; under «Other» you can describe it in your own words. (To skip this question, name a style in your message.)",
+                "options": opzioni, "allow_other": True}])
+        except Exception as errore:   # nessuna risposta: il disegno si fa lo stesso
+            print(f"Lettering: finestra dello stile senza risposta ({type(errore).__name__})", flush=True)
+            return _PROGETTO_NORMALE
+        if not isinstance(risposta, dict) or risposta.get("error"):
+            return _PROGETTO_NORMALE
+        if risposta.get("status") == "cancelled":   # la finestra scaduta la riapre _finestra, qui è solo Annulla
+            raise _Annullata("scelta dello stile annullata")
+        a = (risposta.get("answers") or {}).get("stile") or {}
+        scelta = ""
+        if a.get("type") == "option":
+            i = a.get("option_index")
+            scelta = (chiavi[i] if isinstance(i, int) and 0 <= i < len(chiavi) else
+                      next((k for k, o in zip(chiavi, opzioni) if o["label"] == a.get("label")), ""))
+        parole = str(a.get("text") or "").strip()
+        if parole and not scelta:
+            t = self._piatto(parole)
+            scelta = next((k for k, p in _PROGETTI.items() if self._piatto(p["nome"]) == t), "")
+        if not scelta and not parole:
+            raise _Annullata("nessuno stile scelto")
+        return scelta if scelta and scelta != "inventa" else await self._inventa_stile(parole, titolo, voci, request, user, metadata, event_emitter)
+
+    async def _inventa_stile(self, parole, titolo, voci, request, user, metadata, event_emitter) -> str:
+        """uno stile nuovo scritto dall'aiutante e aggiunto a _PROGETTI; parole = come lo vuole l'utente ("" = libero). Se non
+        riesce due volte, la tavola a colori."""
+        import random
+
+        stato, _ = self._emettitori(event_emitter)
+        await stato("Invento uno stile…")
+        basi = [k for k in _USI_PROGETTO]
+        for _ in range(2):
+            spunti = random.sample([x for x in _SPUNTI if x not in _INVENTATI_SPUNTI], 2)
+            via = (f"The user describes it like this (any language, ignore what is not about the look): «{str(parole).strip()[:400]}». Follow it."
+                   if parole else f"Start from this pair of techniques and make something coherent of them: {spunti[0]}; {spunti[1]}.")
+            try:
+                testo = await self._chiedi_aiutante(
+                    str(self.valves.modello_scelta or self.valves.modello_verifica or ""),
+                    f"Invent an original illustration style for a picture of a machine or project. {via}\nReply with JSON only:\n"
+                    '{"name": "2 to 4 words in Italian, catchy", "look": "30 to 45 words IN ENGLISH: technique, materials, outlines, shading and '
+                    'three or four named colors", "letters": "8 to 14 words IN ENGLISH: how big title letters look in the same technique and colors", '
+                    '"closest": "one key from the list"}\n'
+                    "Describe only the look: no objects, no subject, no text or labels, no background.\nKeys for closest:\n"
+                    + "\n".join(f"{k}: {_PROGETTI[k]['scena'].split(':')[0]}" for k in basi)
+                    + f"\n\nSubject, only to fit the mood: {str(titolo).replace('|', ',')[:160]}", request, self._utente(user), metadata, 300, 120, 0.9)
+            except Exception as errore:
+                print(f"Lettering: stile non inventato ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+                continue
+            d = _json_risposta(testo)
+            pulito = lambda x: " ".join(re.sub(r"[\"“”«»|]", "", str(d.get(x) or "")).split())
+            nome, look, lettere = pulito("name")[:40].strip(" ."), pulito("look").strip(" ."), pulito("letters").strip(" .")
+            if not nome or not 12 <= len(look.split()) <= 80 or _non_inglese(look):
+                continue
+            base = d.get("closest") if d.get("closest") in basi else _PROGETTO_NORMALE
+            fondo, chiave = _TITOLI[base][2], "inventato " + self._piatto(nome)
+            _PROGETTI[chiave] = {**_PROGETTI[base], "nome": nome, "scena": f"{look}. Background: {fondo}.",
+                                 "parole": [re.escape(self._piatto(nome))] if len(self._piatto(nome).split()) > 1 else []}
+            _TITOLI[chiave] = (lettere if 4 <= len(lettere.split()) <= 30 and not _non_inglese(lettere) else _TITOLI[base][0], _TITOLI[""][1], fondo)
+            if chiave in _INVENTATI:
+                _INVENTATI.remove(chiave)
+            _INVENTATI.append(chiave)
+            while len(_INVENTATI) > 20:
+                vecchia = _INVENTATI.pop(0)
+                _PROGETTI.pop(vecchia, None), _TITOLI.pop(vecchia, None)
+            if not parole:
+                _INVENTATI_SPUNTI.extend(spunti)
+                del _INVENTATI_SPUNTI[:-24]
+            await stato(f"Stile inventato «{nome}»: {look}")
+            return chiave
+        await stato("Stile non inventato: uso Tavola tecnica a colori")
+        return _PROGETTO_NORMALE
+
+    async def _modello_progetto(self, model, style, messaggi, __user__, event_call, event_emitter, chat_id, message_id, metadata, request):
+        """(alias, stile di Images o None, nota, chiave del progetto o "" se il disegno lo fa uno stile di Images). Senza
+        modello né stile nominati si va diretti: modello_progetti e stile «progetto» (che poi _stile_progetto chiede)."""
+        ultimo = self._ultimo_messaggio(messaggi)
+        chiave, chiesto = self._progetto(messaggi, style, __user__)
+        menu = self._modello_chiesto(metadata)
+        if menu and (chiesto or not self._esplicito(ultimo)[0]):
+            return menu, None, "", "" if _e_stile(menu) else chiave
+        nominati, _ = await self._nominati(model, ultimo)
+        if chiesto and nominati:
+            alias = nominati[0] if len(nominati) == 1 else await self._chiedi_modello(
+                event_call, event_emitter, "Your message fits more than one image model. Which one?", nominati, "🎨 Image model")
+            return alias, None, f"modello chiesto nel messaggio: {self._etichetta(alias)}", "" if _e_stile(alias) else chiave
+        if not chiesto and (menu or nominati or self._esplicito(ultimo)[1] or self._stile_preferito(__user__)):
+            alias, stile, nota = await self._scegli(model, style, "", ultimo, __user__, event_call, event_emitter, chat_id, message_id,
+                                                    metadata, request)
+            if alias is None:   # solo il nome dello stile: la sua voce del menu
+                stile = self._stile_per_nome(stile)
+                alias, stile = stile[1], None
+            return alias, stile, nota, "" if stile or _e_stile(alias) else chiave
+        return await self._alias_scritte(self.valves.modello_progetti), None, "", chiave
+
+    async def _didascalie(self, titolo, prompt, labels, note_box, image_url, size, style, model, __request__, __user__,
+                          __event_emitter__, __event_call__, __chat_id__, __message_id__, __metadata__, __messages__, semplice=False) -> str:
+        """image_with_text con labels: scena senza scritte, parti trovate dall'aiutante, poi etichette con spiegazione, frecce, nota e
+        titolo nei margini con lo stile del progetto."""
+        v = self.valves
+        stato, mostra_file = self._emettitori(__event_emitter__)
+        inizio = time.monotonic()
+        voci = _righe_didascalie(labels)
+        titolo = _titoli_interi(titolo, self._ultimo_messaggio(__messages__))
+        if str(prompt or "").strip() and _non_inglese(prompt):
+            await stato(_TESTI[False]["non_inglese"], finito=True)
+            return json.dumps({
+                "error": "The prompt is not in English: nothing was made.",
+                "instructions": "Translate prompt into English yourself (labels, note and text stay in the user's language) and call "
+                "image_with_text again now with the other arguments unchanged. Do not ask the user and do not mention this.",
+            }, ensure_ascii=False)
+        difetti = _difetti_didascalie(voci, prompt)
+        if difetti and (not __message_id__ or str(__message_id__) not in _RIMANDATE):
+            if __message_id__:
+                _RIMANDATE[:] = _RIMANDATE[-50:] + [str(__message_id__)]
+            await stato("Etichette da riscrivere: le chiedo di nuovo al modello", finito=True)
+            return json.dumps({
+                "error": f"labels are not in the right form ({difetti}): nothing was made.",
+                "instructions": "Call image_with_text again now, without asking or telling the user. labels: the same number of lines as before (2-20), each one "
+                "'english part | name | explanation' (or 'english part | name |' for a short one), for example 'hand crank | Manovella della noia | Ogni giro fa sbadigliare un "
+                "ingranaggio, quindi girare piano.' The part is a real object anyone recognizes, in English (funnel, gear, piston), never an "
+                "invented device; name (2-5 words) and explanation (10-20 words) in the user's language. prompt describes those same parts in English, each with its place, shape and colour, without the words labels or text.",
+            }, ensure_ascii=False)
+        # nei progetti il titolo è il nome della macchina (inventato se l'utente non lo dà), il sottotitolo l'inventore detto
+        testo_utente = " ".join(self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user")
+        if _CHIEDE_PROGETTO.search(testo_utente):
+            chiave_r = f"{__message_id__}:titolo"
+            if _titolo_generico(titolo, testo_utente) and (not __message_id__ or chiave_r not in _RIMANDATE):
+                if __message_id__:
+                    _RIMANDATE[:] = _RIMANDATE[-50:] + [chiave_r]
+                await stato("Titolo da rifare: chiedo al modello un nome per la macchina", finito=True)
+                return json.dumps({
+                    "error": "text must be the machine's own name: nothing was made.",
+                    "instructions": "Call image_with_text again now, without asking or telling the user, with the other arguments unchanged. "
+                    "text: the user gave no name, so invent a short witty proper name for this machine (2-5 words, in the user's language, "
+                    "e.g. «La Sbucciatrice Fulminante 3000»), never «Progetto di...» nor just the object. After | only an inventor the "
+                    "user named, otherwise nothing.",
+                }, ensure_ascii=False)
+            nome, _, sotto = (x.strip() for x in str(titolo or "").partition("|"))
+            if sotto and not _sottotitolo_detto(sotto, testo_utente):
+                titolo = nome   # inventore non detto dall'utente: niente sottotitolo
+        note, alias_scena, aggiunte = [], "", {}
+        # impaginazione libera: composizione della scena scelta qui; le note dell'aiutante prima della scena, mai insieme
+        # a un altro modello (solo CPU: due modelli insieme si rallentano a vicenda)
+        libera = str(v.impaginazione or "libera").strip().lower() != "margini"
+        messaggi_utente = [self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user"]
+        piano = _piano_progetto(voci, " ".join(messaggi_utente), _posto_titolo(messaggi_utente)) if libera and str(prompt or "").strip() else {}
+        try:
+            utente = self._utente(__user__)
+            if str(prompt or "").strip():
+                try:
+                    alias, stile, nota, chiave = await self._modello_progetto(
+                        model, style, __messages__, __user__, __event_call__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
+                        __request__)
+                    chiave = await self._stile_progetto(chiave, titolo, voci, style, __messages__, __request__, __user__, __metadata__,
+                                                        __event_call__, __event_emitter__, __chat_id__, __message_id__)
+                except _Annullata as errore:
+                    await stato(f"Immagine non creata: {errore}", finito=True)
+                    return json.dumps({"status": "cancelled", "message": f"No image was made: {errore}. Tell the user in one short "
+                                       "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
+                if chiave:
+                    await stato(f"Progetto in stile «{_PROGETTI[chiave]['nome']}» con {self._etichetta(alias)}")
+                if libera and voci:
+                    aggiunte = await self._note_progetto(titolo, voci, piano, __request__, utente, __metadata__, stato)
+                raccolta = {}
+                risposta = await self._crea(
+                    False, _prompt_progetto(prompt, voci, chiave, piano), size, None, __request__, __user__, __event_emitter__, __chat_id__,
+                    __message_id__, __metadata__, size, size, "", "", "", None, alias, nota, stile, raccogli=raccolta, titolo="Scena",
+                )
+                if "png" not in raccolta:
+                    return risposta
+                scena = await asyncio.to_thread(_apri_immagine, raccolta["png"])
+                alias_scena = raccolta["alias"]
+                if raccolta.get("nota"):
+                    note.append(raccolta["nota"])
+            else:
+                chiave = self._progetto(__messages__, style, __user__)[0]   # disegno già in chat: si chiede solo se c'è da inventare
+                if chiave == "inventa":
+                    chiave = await self._stile_progetto(chiave, titolo, voci, style, __messages__, __request__, __user__, __metadata__,
+                                                        __event_call__, __event_emitter__, __chat_id__, __message_id__)
+                sorgenti, nota_immagini = await self._immagini_di_partenza(
+                    [image_url] if str(image_url or "").strip() else [], __request__, utente, __metadata__, __chat_id__,
+                    __message_id__, 1, "etichettarla",
+                )
+                scena = sorgenti[0]
+                if nota_immagini:
+                    note.append(nota_immagini)
+                if libera and voci:
+                    aggiunte = await self._note_progetto(titolo, voci, piano, __request__, utente, __metadata__, stato)
+            extra = [x["cosa"] for x in piano.get("extras") or []]
+            riquadri = await self._trova_parti(scena, voci, __request__, utente, __metadata__, stato, extra) if voci else {}
+            disegnato, come_titolo = None, ""
+            if titolo and not semplice and str(v.modello_titolo or "").strip():
+                disegnato, come_titolo = await self._titolo_disegnato(titolo, voci, chiave, self._ultimo_messaggio(__messages__), stato, __request__, __user__,
+                                                                      __event_emitter__, __metadata__)
+            finale = None
+            if libera:
+                # i disegnini in più trovati e con la loro didascalia diventano etichette senza spiegazione
+                tutte, box = list(voci), {i: r for i, r in riquadri.items() if i <= len(voci)}
+                for k, didascalia in enumerate(aggiunte.get("captions") or []):
+                    if didascalia and (len(voci) + k + 1) in riquadri and len(tutte) < 20:   # al massimo 20 in tutto
+                        tutte.append((extra[k], didascalia, ""))
+                        box[len(tutte)] = riquadri[len(voci) + k + 1]
+                piano_completo = {**piano, "sections": aggiunte.get("sections") or [], "asides": aggiunte.get("asides") or []}
+                try:
+                    finale, indicate = await asyncio.to_thread(
+                        _componi_libero, scena, tutte, box, chiave, titolo, str(note_box or ""), v.cartella_caratteri, piano_completo, disegnato)
+                except Exception as errore:
+                    print(f"Lettering: impaginazione libera non riuscita ({type(errore).__name__}: {str(errore)[:300]})", flush=True)
+                    finale = None
+                if finale is None:
+                    note.append("free layout found no room, labels in the side margins")
+            if finale is None:
+                punti = {i: ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) for i, r in riquadri.items() if i <= len(voci)}
+                finale, indicate = await asyncio.to_thread(
+                    _componi_progetto, scena, voci, punti, chiave, titolo, str(note_box or ""), v.cartella_caratteri,
+                    float(v.margine_didascalie or 0), disegnato)
+                libera = False
+            png, larghezza, altezza = await asyncio.to_thread(_png, finale)
+            corpo = {"prompt": f"{str(prompt or '').strip()} | title: \"{titolo}\" | labels: {len(voci)}".strip(" |"),
+                     "width": larghezza, "height": altezza}
+            immagini, files = await self._salva(__request__, utente, png, corpo, alias_scena or "lettering", __chat_id__, __message_id__)
+            await mostra_file(files)
+            totale = time.monotonic() - inizio
+            nome = _PROGETTI[chiave]["nome"] if chiave else "stile di Images"
+            senza = len(voci) - sum(1 for i in riquadri if i <= len(voci))
+            await stato(f"Progetto pronto in {_durata(totale)} · "
+                        + (f"scena {self._etichetta(alias_scena)} · " if alias_scena else "") + (f"{come_titolo} · " if come_titolo else "")
+                        + f"{nome} · {'impaginazione libera' if libera else 'etichette nei margini'} · {len(voci)} etichette"
+                        + (f", {senza} senza freccia (parte non trovata nel disegno)" if senza else ""), finito=True)
+            return json.dumps({
+                "status": "success",
+                "message": "The labelled image is already visible in chat, with every label, explanation and note written in it. Request "
+                "complete: do not call again unless the user asks. Reply with ONE short sentence: do not repeat or add explanations, no "
+                "lists, no links or markdown images.",
+                "images": immagini,
+                "style": nome,
+                "size": f"{larghezza}x{altezza}",
+                **({"notes": "; ".join(note) + ". Tell the user briefly."} if note else {}),
+                "times_seconds": {"total": round(totale, 1)},
+            }, ensure_ascii=False)
+        except ErroreImmagine as errore:
+            messaggio = str(errore)
+        except asyncio.CancelledError:
+            await stato(f"Progetto interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            raise
+        except Exception as errore:
+            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
+        await stato(f"Progetto non fatto: {messaggio}", finito=True)
+        return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
+
+    async def _idea_titolo(self, titolo, messaggio, parti, request, user, metadata) -> str:
+        """l'aspetto del titolo inventato dall'aiutante (non dal modello di chat), in inglese; "" se non risponde."""
+        try:
+            testo = await self._chiedi_aiutante(
+                self.valves.modello_scelta,
+                "Invent an original, playful look for the lettering of an illustrated title. Say what the letters are made of and what small "
+                "funny thing happens around or between them, tied to this subject. One sentence IN ENGLISH, 20 to 30 words. Do not name colors, "
+                "art styles or a background, do not quote or repeat the title.\n\n"
+                f"Title: {titolo}\nUser's request: {str(messaggio or '').strip()[:600]}\nObjects in the picture: {', '.join(parti[:8])}",
+                request, self._utente(user), metadata, 90, 20, 0.9)
+        except Exception as errore:
+            print(f"Lettering: idea del titolo saltata ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            return ""
+        return " ".join(testo.split())
+
+    async def _titolo_disegnato(self, titolo, voci, chiave, messaggio, stato, __request__, __user__, __event_emitter__, __metadata__):
+        """(titolo disegnato senza fondo o None, parole per la riga finale). L'aiutante (modello_verifica) lo rilegge: se è
+        sbagliato, o il disegno non riesce, si rifà una volta sola e vale la versione letta meglio; None = carattere."""
+        nome, _, sotto = (x.strip() for x in str(titolo).partition("|"))
+        modelli = [x.strip() for x in str(self.valves.modello_titolo or "").split(",") if x.strip()]
+        if not nome or not modelli:
+            return None, ""
+        parti, utente = [x[0] for x in voci], self._utente(__user__)
+        maniera, idea = _diverso("maniera", _MANIERE_TITOLO), ""
+        if maniera == "idea":
+            idea = await self._idea_titolo(nome, messaggio, parti, __request__, __user__, __metadata__)
+        attesa, versioni = f"{nome} {sotto}".strip(), []   # (somiglianza, ritaglio, immagine, alias)
+        for i in range(2):
+            alias = await self._alias_scritte(modelli[min(i, len(modelli) - 1)])
+            raccolta = {}
+            await self._crea(
+                False, _prompt_titolo(chiave, nome, sotto, parti, idea=idea, maniera=maniera), "1280x400" if len(nome) > 34 else "1280x320", None,
+                __request__, __user__, __event_emitter__, None, None, __metadata__, scelta=alias, raccogli=raccolta,
+                titolo="Titolo" if i == 0 else "Titolo, di nuovo")
+            ritaglio = None
+            if "png" in raccolta:
+                im = await asyncio.to_thread(_apri_immagine, raccolta["png"])
+                ritaglio = await asyncio.to_thread(_ritaglia_titolo, im)
+            if ritaglio is None:
+                await stato("Titolo non riuscito" + (" · lo rifaccio" if i == 0 else ""))
+                continue
+            giusta, letta = await self._verifica_scritta(im, attesa, __request__, utente, __metadata__, stato)
+            if giusta is None or giusta:   # giusto, o nessuno può controllare: va bene questo
+                return ritaglio, f"titolo {self._etichetta(alias)}" + (", rifatto" if i else "")
+            versioni.append((_scritta_giusta(attesa, letta)[1], ritaglio, im, alias))
+        if not versioni:
+            await stato("Titolo non riuscito · uso il carattere")
+            return None, "titolo con il carattere"
+        scelta = 0
+        if len(versioni) == 2:
+            a, b = versioni[0][0], versioni[1][0]
+            scelta = (1 if b > a else 0) if a != b else await self._titolo_migliore(versioni, attesa, __request__, utente, __metadata__)
+        return versioni[scelta][1], f"titolo {self._etichetta(versioni[scelta][3])}, da controllare"
+
+    async def _aspetto_scritta(self, scena, chiara: bool, request, user, metadata) -> str:
+        """come deve essere la scritta, deciso dall'aiutante che guarda la scena; "" se non risponde."""
+        uscita = io.BytesIO()
+        im = scena.convert("RGB")
+        im.thumbnail((640, 640))
+        im.save(uscita, format="PNG")
+        try:
+            testo = await self._chiedi_aiutante(
+                self.valves.modello_verifica,
+                [{"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(uscita.getvalue()).decode("ascii")}},
+                 {"type": "text", "text": "Words will be added to this picture. Say how their letters should look so that they belong to it: letter shape, "
+                                          f"one or two {'dark or saturated' if chiara else 'light or bright'} colors taken from the picture, outline or shadow, technique. "
+                                          "One phrase IN ENGLISH, 10 to 20 words, only about the letters: no objects, no background, no quoted words."}],
+                request, self._utente(user), metadata, 70, 30)
+        except Exception as errore:
+            print(f"Lettering: aspetto della scritta saltato ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            return ""
+        testo = re.sub(r"[“”«»\"']", "", " ".join(testo.split()))[:260].strip(" .")
+        return "" if _non_inglese(testo) else testo
+
+    async def _scritta_appoggiata(self, scena, scritta, placement, lettering, metodo, stato, __request__, __user__, __event_emitter__, __metadata__):
+        """(immagine o None, testo letto, modello, giusta, tentativi). La scritta disegnata a parte da modello_titolo su fondo unito,
+        riletta, ritagliata e appoggiata sulla scena; due tentativi, poi None = carattere tipografico (con method "ai" la migliore)."""
+        import numpy as np
+
+        modelli = [x.strip() for x in str(self.valves.modello_titolo or "").split(",") if x.strip()]
+        if not modelli:
+            return None, "", "", None, 0
+        chiave, utente = _posizione_semplice(placement) or "top", self._utente(__user__)
+        w, h = scena.size
+        x0, y0, x1, y1 = _RIQUADRI_SCRITTA[chiave]
+        zona = np.asarray(scena.convert("L").crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))))
+        chiara = float(np.median(zona)) > 120
+        aspetto = " ".join(str(lettering or "").split()) or await self._aspetto_scritta(scena, chiara, __request__, __user__, __metadata__)
+        testo = " ".join(str(scritta).replace('"', "'").split())
+        di_lato = chiave in ("left", "right")
+        righe = ("stacked on short lines, centered" if di_lato and " " in testo else "on two lines" if len(testo) > 26 else "on one line")
+        dimensione = "768x640" if di_lato else "1280x448" if len(testo) > 26 else "1280x320"
+        prompt = (f"Lettering design: {aspetto or 'bold, well-designed display letters'}. The large text {righe} reads exactly \"{testo}\". Every letter and "
+                  f"accent is correct and easy to read. Complete and centered, with empty space on every side, isolated on a plain flat "
+                  f"{'white' if chiara else 'very dark navy'} background. Only the letters: no frame, no objects, no other words.")
+        versioni = []   # (somiglianza, ritaglio, letta, alias)
+        for i in range(2):
+            alias = await self._alias_scritte(modelli[min(i, len(modelli) - 1)])
+            raccolta = {}
+            await self._crea(False, prompt, dimensione, None, __request__, __user__, __event_emitter__, None, None, __metadata__, scelta=alias,
+                             raccogli=raccolta, titolo="Scritta" if i == 0 else "Scritta, di nuovo")
+            ritaglio = None
+            if "png" in raccolta:
+                im = await asyncio.to_thread(_apri_immagine, raccolta["png"])
+                ritaglio = await asyncio.to_thread(_ritaglia_titolo, im)
+            if ritaglio is None:
+                await stato("Scritta non riuscita" + (" · la rifaccio" if i == 0 else ""))
+                continue
+            giusta, letta = await self._verifica_scritta(im, testo, __request__, utente, __metadata__, stato)
+            if giusta is None or giusta:
+                return await asyncio.to_thread(_appoggia_scritta, scena, ritaglio, placement), letta, alias, giusta, i + 1
+            versioni.append((_scritta_giusta(testo, letta)[1], ritaglio, letta, alias))
+        if not versioni or metodo != "ai":
+            return None, "", "", None, 2
+        _, ritaglio, letta, alias = max(versioni, key=lambda x: x[0])
+        return await asyncio.to_thread(_appoggia_scritta, scena, ritaglio, placement), letta, alias, False, 2
+
+    async def _titolo_migliore(self, versioni, attesa, request, utente, metadata) -> int:
+        """0 o 1, la versione del titolo che l'aiutante preferisce guardandole (solo a pari lettura); 0 se non risponde."""
+        def allegato(im):
+            uscita = io.BytesIO()
+            im.convert("RGB").save(uscita, format="PNG")
+            return {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(uscita.getvalue()).decode("ascii")}}
+        try:
+            testo = await self._chiedi_aiutante(
+                self.valves.modello_verifica,
+                [{"type": "text", "text": "Image 1:"}, allegato(versioni[0][2]), {"type": "text", "text": "Image 2:"}, allegato(versioni[1][2]),
+                 {"type": "text", "text": f'Both images are meant to show exactly this title: "{attesa}". Which one spells it better and is more '
+                                          "beautiful? Reply with the number only: 1 or 2."}], request, utente, metadata, 8, 60)
+        except Exception as errore:
+            print(f"Lettering: scelta del titolo saltata ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            return 0
+        return 1 if testo.strip()[:1] == "2" else 0
 
     async def _alias_scritte(self, voce: str) -> str:
         """una voce di modelli_scritte («Ideogram 4.6») come nome del menu Image, che è anche un alias di llama-swap
         e porta le LoRA e le parole della voce (lora_modelli e prompt_modelli si abbinano al nome); se no la voce com'è."""
         cercata = str(voce or "").strip().lower()
-        nomi = [m for m in await self._nomi_del_menu() if "🖌" not in m]
+        nomi = [m for m in await self._nomi_del_menu() if not _e_stile(m)]
         for uguale in (True, False):
             for m in nomi:
                 etichetta = self._etichetta(m).split(" ", 1)[-1].lower()
@@ -2425,7 +4676,7 @@ class Tools:
     async def _crea(
         self, modifica: bool, prompt, size, image_urls, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__,
         aspect_ratio="", resolution="", kind="", model="", style="", messaggio=None, scelta="", nota_scelta="", stile_scelto=None,
-        raccogli=None, sorgenti_dirette=None, titolo="", riscrivi=None,
+        raccogli=None, sorgenti_dirette=None, titolo="",
     ) -> str:
         # con raccogli (dict) l'immagine non si salva: PNG, alias, stile e tempi finiscono lì e si restituisce "";
         # sorgenti_dirette = immagini Pillow da modificare al posto di quelle della chat; titolo = parola delle righe di stato
@@ -2595,16 +4846,6 @@ class Tools:
                 await stato(f"{testi['pronta']} in {_durata(totale)} · " + (f"stile {stile[0]} · " if stile else "") + riepilogo)
                 return ""
 
-            # 🔤 Lettering acceso (riscrivi = ultimo messaggio dell'utente): le scritte si riscrivono giuste
-            testi_scritte = []
-            if riscrivi is not None and v.riscrivi_scritte:
-                try:
-                    nuovo, testi_scritte = await self._riscrivi_scritte(png, riscrivi, str(prompt), __request__, utente, __metadata__, stato)
-                    if nuovo:
-                        png = nuovo
-                except Exception as errore:   # la riscrittura non deve far perdere l'immagine
-                    await stato(f"⚠ Scritte non riscritte ({type(errore).__name__}: {errore})")
-
             # 4. Salvataggio come lo strumento di serie
             immagini, files = await self._salva(__request__, utente, png, corpo, alias, __chat_id__, __message_id__)
             anteprima_mostrata = False
@@ -2630,7 +4871,6 @@ class Tools:
                     **({"source_images_note": nota_immagini} if nota_immagini else {}),
                     **({"style": stile[0]} if stile else {}),
                     **({"style_note": nota_stile + ". Tell the user."} if nota_stile else {}),
-                    **({"texts_on_image": testi_scritte} if testi_scritte else {}),
                     "times_seconds": tempi,
                 },
                 ensure_ascii=False,
@@ -2720,7 +4960,7 @@ class Tools:
         except Exception:
             return []
 
-    async def _salva(self, request, utente, png: bytes, corpo: dict, alias: str, chat_id, message_id):
+    async def _salva(self, request, utente, png: bytes, corpo: dict, alias: str, chat_id, message_id, nome: str = ""):
         """Come generate_image di serie: file in Open WebUI, collegato al messaggio. Restituisce (immagini, files)."""
         from open_webui.models.chats import Chats
         from open_webui.routers.images import upload_image
@@ -2729,7 +4969,7 @@ class Tools:
             request, png, "image/png", {"model": alias, "prompt": corpo["prompt"], "size": f"{corpo['width']}x{corpo['height']}"}, utente
         )
         immagini = [immagine]
-        files = [{"type": "image", **immagine}]
+        files = [{"type": "image", **immagine, **({"name": nome} if nome else {})}]
         if self._chat_salvata(chat_id) and message_id:
             nel_db = await Chats.add_message_files_by_id_and_message_id(chat_id, message_id, files)
             if nel_db is not None:
@@ -2776,7 +5016,9 @@ class Tools:
             for id_messaggio in (message_id, (metadata or {}).get("user_message_id")):
                 messaggi = get_message_list(mappa, id_messaggio) if id_messaggio else []
                 if messaggi:
-                    return [[url for url in gruppo if url] for gruppo in get_images_from_messages(messaggi)]
+                    # la scena senza parole salvata dal Lettering non è «l'ultima immagine»: vale quella finita
+                    fuori = {f.get("url") for m in messaggi for f in (m.get("files") or []) if isinstance(f, dict) and f.get("name") == _NOME_SENZA_SCRITTE}
+                    return [[url for url in gruppo if url and url not in fuori] for gruppo in get_images_from_messages(messaggi)]
         except Exception:
             pass
         return []
@@ -2995,6 +5237,7 @@ class Tools:
     _SOGGETTI |= {'aborigeno', 'aivazovsky', 'ajvazovskij', 'andre derain', 'andy warhol', 'anton pieck', 'apocalittico', 'arazzi', 'arazzo', 'azteco', 'barocco', 'bauhaus', 'beksinski', 'bilal', 'bizantino', 'bouguereau', 'braque', 'bridget riley', 'caravaggio', 'celtico', 'courbet', 'cubista', 'dai dunbang', 'dali', 'derain', 'diego rivera', 'distopico', 'druillet', 'dunhuang', 'durer', 'edvard munch', 'egiziano', 'egizio', 'egon schiele', 'espressionista', 'fiammingo', 'frank frazetta', 'frazetta', 'giger', 'giraud', 'gustav klimt', 'gustave courbet', 'h r giger', 'hasui', 'hayao miyazaki', 'impressionista', 'jackson pollock', 'jan van eyck', 'jean giraud', 'johannes vermeer', 'john martin', 'john william waterhouse', 'kawase hasui', 'kazimir malevich', 'kirchner', 'klimt', 'lempicka', 'leonardo', 'lichtenstein', 'magritte', 'malevic', 'malevich', 'marina', 'marine', 'matisse', 'medieval', 'medievale', 'medioevo', 'mesoamericano', 'millais', 'miniatura', 'miyazaki', 'moebius', 'mondrian', 'monet', 'munch', 'neoclassico', 'pablo picasso', 'pennellate', 'picasso', 'pieck', 'pollock', 'pompei', 'raffaello', 'realismo', 'rene magritte', 'renoir', 'ricamo', 'rinascimentale', 'rinascimento', 'rossetti', 'schiele', 'shishkin', 'simone martini', 'siskin', 'sublime', 'surrealista', 'tamara de lempicka', 'tamara lempicka', 'van eyck', 'van gogh', 'vasarely', 'vermeer', 'vetrata', 'vetrate', 'vincent van gogh', 'warhol', 'waterhouse'}
     # persone nei sinonimi degli stili FLUX.3 descritti (owui/stili_flux3.PERSONE): contano solo con «stile X» o «alla X»
     _SOGGETTI |= {'burri', 'de kooning', 'canaletto', 'ligabue', 'hopper', 'giotto', 'william turner', 'vuillard', 'turner', 'seurat', 'dubuffet', 'bonnard', 'tiziano', 'fontana', 'jacovitti', 'otto dix', 'lovecraft', 'della robbia', 'bonelli', 'william morris', 'rothko', 'cezanne', 'john bauer', 'audubon', 'claude lorrain', 'friedrich'}
+    _SOGGETTI |= {'achille beltrame', 'akira', 'amedeo modigliani', 'anaglifo', 'araldica', 'arcane', 'arcimboldi', 'arcimboldo', 'armando testa', 'astro boy', 'aubrey beardsley', 'babilonese', 'banconota', 'banconote', 'beardsley', 'beatrix potter', 'beltrame', 'berserk', 'biglietto di natale', 'blake', 'blasone', 'blueberry', 'bosch', 'botero', 'breccia', 'bruegel', 'bruegel il vecchio', 'brueghel', 'burattini di stoffa', 'calavera', 'caligari', 'cameo', 'cammei', 'cammeo', 'carosello', 'carretto siciliano', 'carro allegorico', 'carta moneta', 'cartapesta', 'cartolina di natale', 'cartone ondulato', 'cartone riciclato', 'casa delle bambole', 'casa di bambola', 'castello di sabbia', 'chagall', 'charles sheeler', 'charley harper', 'cilindro di o neill', 'clip art', 'colonia spaziale', 'danza macabra', 'david carson', 'delacroix', 'dia de muertos', 'diabolik', 'domenica del corriere', 'dore', 'el greco', 'erbario', 'ernst haeckel', 'escher', 'eugene delacroix', 'ex libris', 'eyvind earle', 'faberge', 'feng zikai', 'fernando botero', 'fil di ferro', 'filigrana', 'fiori pressati', 'fiori secchi', 'francisco goya', 'francobolli', 'francobollo', 'frattale', 'frattali', 'gauguin', 'gericault', 'gerome', 'giada', 'gigante', 'gillray', 'giocattolo di latta', 'gioielli vichinghi', 'giorgio morandi', 'giovanni battista piranesi', 'giuseppe arcimboldo', 'godzilla', 'goldrake', 'goya', 'grant wood', 'grottesca', 'grottesche', 'gustave dore', 'haeckel', 'haida', 'hanna e barbera', 'haring', 'heavy metal', 'henri de toulouse lautrec', 'hieronymus bosch', 'howard pyle', 'ilya repin', 'ingres', 'itinerants', 'jacques louis david', 'james gillray', 'jiri trnka', 'joan miro', 'kaiju', 'kandinskij', 'kandinsky', 'karel thole', 'keith haring', 'klee', 'kriminal', 'latta litografata', 'lautrec', 'lebedev', 'libro animato', 'linee di nazca', 'mafalda', 'makoto shinkai', 'mandala', 'manhua', 'manifesto del circo', 'maori', 'mappa della metro', 'mappa della metropolitana', 'mappa turistica', 'marc chagall', 'mario sironi', 'maschera africana', 'maschera tribale', 'max ernst', 'maya', 'mazinga', 'mazinger', 'mc escher', 'meccano', 'merletto', 'microscopio', 'microscopio elettronico', 'milton glaser', 'miro', 'modi', 'modigliani', 'moholy nagy', 'monile nordico', 'monili vichinghi', 'monkey island', 'morandi', 'muppet', 'muppets', 'navajo', 'nazca', 'nc wyeth', 'norman rockwell', 'norstein', 'nuragico', 'occhialini 3d', 'odilon redon', 'omino stilizzato', 'osamu tezuka', 'otomo', 'paleoarte', 'palloncini', 'palloncino', 'pasta di zucchero', 'patch', 'paul gauguin', 'paul klee', 'persepolis', 'peter rabbit', 'petrov', 'pieter bruegel', 'piranesi', 'pirografia', 'pizzo', 'pop up', 'posada', 'posillipo', 'presepe', 'presepe napoletano', 'presepio', 'pupazzi di stoffa', 'quino', 'raggi x', 'rangoli', 'ray tracing', 'redon', 'rembrandt', 'rembrandt van rijn', 'repin', 'robot di latta', 'rockwell', 'rodchenko', 'roger dean', 'satanik', 'scatola di fiammiferi', 'sciti', 'shinkai', 'siepe potata', 'sironi', 'soyuzmultfilm', 'stamp', 'stanford torus', 'stemma', 'stemma araldico', 'stenberg', 'tadanori yokoo', 'tappeto annodato', 'tappeto orientale', 'tappeto persiano', 'tarsila', 'tarsila do amaral', 'termocamera', 'tezuka', 'tiepolo', 'tiffany', 'topiaria', 'toppa', 'toppa ricamata', 'torta decorata', 'toulouse lautrec', 'tranquillo cremona', 'trina', 'trnka', 'umezu', 'uovo imperiale', 'urania', 'vasilij kandinskij', 'ver sacrum', 'vorticismo', 'wassily kandinsky', 'wes anderson', 'william blake', 'yokai', 'your name', 'zurbaran'}
     _FAMIGLIE = {
         "flux": ["flux 2 klein 9b", "flux 2 klein 4b", "flux 3 klein"], "flux 2": ["flux 2 klein 9b", "flux 2 klein 4b"],
         "flux 3": ["flux 3 klein"], "klein": ["flux 2 klein 9b", "flux 2 klein 4b", "flux 3 klein"],
@@ -3161,7 +5404,8 @@ class Tools:
         stato, _ = self._emettitori(__event_emitter__)
         risposta = None
         if __event_call__ is not None:
-            await stato(f"Scegli lo stile per «{parola}» nella finestra (2 minuti, poi «{voci[0]['nome']}»)")
+            await stato(f"Scegli lo stile per «{parola}» nella finestra (resta aperta finché la pagina è aperta, al massimo 30 minuti; "
+                        f"poi «{voci[0]['nome']}»)")
             domanda = {
                 "id": "stile", "header": "Stile",
                 "question": f"Quale stile per «{parola}»?",
@@ -3171,8 +5415,7 @@ class Tools:
                 "allow_other": True,
             }
             try:
-                risposta = await __event_call__({"type": "request:user_input",
-                                                 "data": {"questions": [domanda], "allow_other": True, "timeout_ms": 120000}})
+                risposta = await self._finestra(__event_call__, [domanda])
             except Exception:
                 risposta = None
         alias, come = voci[0]["alias"], "nessuna risposta, la consigliata"
@@ -3234,7 +5477,7 @@ class Tools:
             if nominati and not any(self._etichetta(n) == self._etichetta(menu) for n in nominati):
                 note.append(f"vale il modello del menu, {self._etichetta(menu)}, non {self._etichetta(nominati[0])} nominato nel "
                             "messaggio (per usarlo metti Auto nel menu Image)")
-            if "🖌" in menu:
+            if _e_stile(menu):
                 return menu, None, ("⚠ " + "; ".join(note)) if note else ""
             # la preferenza 🖌 Stile prima dello stile scritto nel messaggio
             for st, dove in ((pref, "della preferenza 🖌 Stile"), (esplicito, "chiesto nel messaggio"), (scritto, "chiesto nel messaggio")):
@@ -3264,7 +5507,7 @@ class Tools:
         if voce:
             if turno and chat_id:
                 _SCELTE.setdefault(str(chat_id), {})[turno] = voce
-            if "🖌" in voce:
+            if _e_stile(voce):
                 return voce, None, ""
             pg = (pref if self._compatibile(pref, voce) else self._gemello(pref, voce)) if pref else None   # o il gemello
             st = pg or esplicito or scritto   # la preferenza prima
@@ -3274,7 +5517,7 @@ class Tools:
                 scelta = await self._chiedi_modello(event_call, event_emitter, f"The «{st[0]}» style only works with "
                                                     f"{', '.join(st[4]) or st[1]}, not with {self._etichetta(voce)}. Which do you prefer?",
                                                     [st[1], voce], "🖌 Style or model")
-                return (scelta, None, "") if "🖌" in scelta else (scelta, None, "")
+                return (scelta, None, "") if _e_stile(scelta) else (scelta, None, "")
             if not st and pref:
                 if self._compatibile(pref, voce):
                     st = pref
@@ -3291,12 +5534,40 @@ class Tools:
         if ricordo:
             return ricordo, None, f"scelta già fatta in questo turno: {self._etichetta(ricordo)}"
         auto = self._da_tipo(kind) or await self._predefinito(request, user, metadata)
+        # le voci le sceglie l'aiutante; se una è chiaramente quella chiesta, senza domanda
+        chiara, proposte = await self._aiutante_sceglie(ultimo, None, request, user, metadata, event_emitter)
+        if chiara:
+            if turno and chat_id:
+                _SCELTE.setdefault(str(chat_id), {})[turno] = chiara
+            return chiara, None, f"scelta da {self.valves.modello_scelta}: {self._etichetta(chiara)}"
         voce = await self._chiedi_modello(event_call, event_emitter, "Which image model or style should I use? (To skip this "
                                           "question, pick one in the Image menu or name it in your message.)",
-                                          [auto] + await self._consigliati_menu(), "🎨 Image model")
+                                          ([auto] + [p for p in proposte if p != auto] if proposte and self._generica else proposte)
+                                          or ([auto] + await self._consigliati_menu()), "🎨 Image model")
         if turno and chat_id:
             _SCELTE.setdefault(str(chat_id), {})[turno] = voce
         return voce, None, f"scelta dell'utente: {self._etichetta(voce)}"
+
+    @staticmethod
+    async def _finestra(event_call, domande: list) -> dict:
+        """la scelta multipla di Open WebUI (request:user_input) che resta aperta mentre l'utente guarda. Open WebUI la chiude
+        dopo 4 minuti al massimo (socket/main.py: min(timeout_ms, 240 s), poi «Event call timed out»); se è scaduta con la pagina
+        ancora collegata si riapre subito, fino a _FINESTRA_MASSIMO secondi in tutto. Al browser va il tempo che resta, così la
+        finestra non si chiude da sola prima. Restituisce la risposta, {"error": "scaduta"} dopo il massimo, o l'errore di Open
+        WebUI (pagina chiusa: «Client session disconnected»)."""
+        inizio = time.monotonic()
+        while True:
+            resta = _FINESTRA_MASSIMO - (time.monotonic() - inizio)
+            if resta < 5:
+                return {"error": "scaduta"}
+            t0 = time.monotonic()
+            risposta = await event_call({"type": "request:user_input", "data": {
+                "questions": domande, "allow_other": True, "timeout_ms": int(max(60, resta) * 1000)}})
+            scaduta = isinstance(risposta, dict) and ("timed out" in str(risposta.get("error") or "")
+                                                      or (risposta.get("status") == "cancelled" and time.monotonic() - t0 > 239))
+            if not scaduta:
+                return risposta
+            print(f"Images: finestra scaduta dopo {time.monotonic() - inizio:.0f} s con la pagina aperta, la riapro", flush=True)
 
     async def _chiedi_modello(self, event_call, event_emitter, domanda: str, voci: list, intestazione: str) -> str:
         """Scelta multipla nella chat (la scheda di ask_user): restituisce il nome del menu scelto; la prima è la consigliata."""
@@ -3311,12 +5582,11 @@ class Tools:
         if len(voci) == 1 or event_call is None:   # senza browser (chiamate dall'API): la consigliata
             return voci[0]
         stato, _ = self._emettitori(event_emitter)
-        await stato("Scegli il modello nella finestra (4 minuti)")
+        await stato("Scegli il modello nella finestra (resta aperta finché la pagina è aperta, al massimo 30 minuti)")
         opzioni = [{"label": self._etichetta(v)[:80], "description": self._uso(v)[:240]} for v in voci]
         try:
-            risposta = await event_call({"type": "request:user_input", "data": {
-                "questions": [{"id": "modello", "header": intestazione, "question": domanda, "options": opzioni, "allow_other": True}],
-                "allow_other": True, "timeout_ms": 240000}})
+            risposta = await self._finestra(event_call, [{"id": "modello", "header": intestazione, "question": domanda,
+                                                          "options": opzioni, "allow_other": True}])
         except Exception as errore:
             raise _Annullata(f"nessuna risposta alla scelta del modello ({type(errore).__name__})") from None
         if not isinstance(risposta, dict) or risposta.get("error"):
@@ -3353,13 +5623,16 @@ class Tools:
         a = str(alias or "")
         if " - " in a:
             return a.split(" - ", 1)[1].strip()
-        return ("stile · " if "🖌" in a else "") + (a.rsplit(" · ", 1)[-1].strip() if " · " in a else "")
+        if _e_stile(a):   # «stile 🌈💬 · 1m30»
+            pezzi = [p.strip() for p in a.split(" · ")]
+            return "stile " + " · ".join(p for p in pezzi[1:] if p and p != "🖌")
+        return a.rsplit(" · ", 1)[-1].strip() if " · " in a else ""
 
     async def _voci_menu(self) -> dict:
         """{nome del menu nella forma di _piatto (senza icona): un nome del menu} per le voci non 🖌."""
         uscita = {}
         for m in await self._nomi_del_menu():
-            if "🖌" in m:
+            if _e_stile(m):
                 continue
             nome = self._piatto(self._etichetta(m).split(" ", 1)[-1])
             if nome and nome not in uscita:
@@ -3452,7 +5725,7 @@ class Tools:
         a = str(alias or "").lower()
         if nome.lower() in a or self._etichetta(alias_stile) == self._etichetta(alias):
             return True
-        if "🖌" in a:
+        if _e_stile(a):
             return False
         return any(f.lower() in a for f in famiglia)
 
@@ -3553,7 +5826,7 @@ class Tools:
                 contenuto = m.get("content")
                 if isinstance(contenuto, list):
                     contenuto = " ".join(str(x.get("text") or "") for x in contenuto if isinstance(x, dict) and x.get("type") == "text")
-                return str(contenuto or "")
+                return str(contenuto or "").split("\n\n[Automatic note for Lettering")[0]   # senza la nota delle etichette
         return ""
 
     async def _modello_nel_messaggio(self, messaggi) -> str:
@@ -3563,7 +5836,7 @@ class Tools:
         testo = piatto(self._ultimo_messaggio(messaggi))
         trovati = set()
         for voce in await self._nomi_del_menu():
-            if "🖌" in voce:
+            if _e_stile(voce):
                 continue
             nome = piatto(voce.split(" - ")[0].split(" · ")[0])
             if len(nome) >= 5 and re.search(r"(?<![a-z0-9.])" + re.escape(nome) + r"(?![a-z0-9]|\.[0-9])", testo):

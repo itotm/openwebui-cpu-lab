@@ -1,7 +1,7 @@
 """
 title: Auto tools
 description: Switches on the tools a message needs (images, music, sounds, video, lettering, documents, web…); they stay on for the whole chat
-version: 0.3.1
+version: 0.4.1
 icon_url: @ICONA@
 """
 
@@ -41,25 +41,43 @@ SCELTE = {  # parola dell'aiutante -> strumenti di Open WebUI
 NOMI = {"immagini_sd_cpp": "Images", "scritte_sd_cpp": "Lettering", "ritocchi_sd_cpp": "Retouch", "visi_photomaker": "Faces", "video_sd_cpp": "Video",
         "musica_ace_step": "Music", "suoni_stable_audio": "Sounds", "remix_ace_step": "Remix", "documenti": "Documents", "web": "Web"}
 RIGA_SCRITTE = @RIGA@  # la stessa riga dell'interruttore Lettering (sito.py)
+RIGHE = {"scritte_sd_cpp": RIGA_SCRITTE, "documenti": @RIGA_DOC@}   # righe di sistema degli strumenti accesi
+@ETICHETTE@
 ESCLUSI = ("hy-mt", "traduzioni")
 CERCA = re.compile(r"https?://|\bwww\.|\b[\w-]+\.(?:it|com|org|net|eu|cz|io|dev|info)\b|\bcerc|\bricerc|\btrova|\binternet\b|\bweb\b|"
                    r"\bon[ -]?line\b|\b(?:in|sulla|dalla) rete\b|\bgoogl|\bsito\b|\bsiti\b|\bsearch|\blook (?:it )?up\b|\bfind\b", re.I)
+SCRITTE = re.compile(
+    r"[«“\"]\s*\w[^»”\"]*[»”\"]|\bscritt[aeio]\b|\bscriv|\bscriverci|\btest[oi]\b|\bparol[ae]\b|\bfras[ei]\b|\btitol|\bsottotitol|\bslogan|\bmotto\b|\bdidascali|"
+    r"\betichett|\blegend[ae]\b|\binsegn[ae]\b|\bcartell[oi]\b|\bcartellon|\btarg(?:a|he|hetta)\b|\blocandin|\bvolantin|\bbigliett|\binvit[oi]\b|\bcalendari|"
+    r"\bmen[uù]\b|\bmeme\b|\binfografic|\bblueprint|\bcianografi|\bprogett|\bschem[ai]\b|\bdiagramm|\bmapp[ae]\b|\bspaccato\b|\bbrevett|\btavol[ae] (?:tecnic|illustrat)|"
+    r"\bspiegazion|\bistruzion|\bnom[ei]\b|\bsi chiam|\bchiamat|\bche dic[ea]|\bdicend|\bdice\b|\bnuvolett|\bballoon|"
+    r"\btext|\bwords?\b|\bwrit(?:e|ten|ing)\b|\btitle|\bcaption|\blabel|\bsigns?\b|\bsay(?:s|ing)\b|\breads?\b|\bnamed?\b|\bcalled\b|\bflyer|\binvitation|"
+    r"\bdiagram|\bmaps?\b|\bproject|\bpatent", re.I)
+SENZA_SCRITTE = re.compile(r"\b(?:senza|niente|nessun\w*|non (?:voglio|mettere|metterci|aggiungere)|no|without|any)\s+(?:\w+\s+){0,2}?"
+                           r"(?:scritt\w+|test[oi]|parol\w+|titol\w+|etichett\w+|didascali\w+|text|words?|title|labels?|captions?)\b", re.I)
+# figure che solo Documents disegna giuste (grafici, geometria con misure, schemi a blocchi): se l'aiutante sceglie image
+# o lettering per queste, vale documents
+FIGURE = re.compile(r"\bteorem|\btriangol\w* (?:rettangol|isoscel|equilater|scalen)|\bcirconferenz|\bipotenus|\bcatet[oi]\b|"
+                    r"\bangol[oi] (?:interni|retto|acuto|ottuso)|\bpoligono regolare|\bfigur[ae] geometric|\bgrafico (?:della|di una|a torta|a barre|a linee)|"
+                    r"\bistogramm|\bdiagramma di flusso|\bschema a blocchi|\bflowchart|\bfunzione y\b|\by ?= ?[-\dx(]|\bpie chart|\bbar chart|"
+                    r"\bline chart|\bblock diagram", re.I)
 FILE_STATO = "/app/backend/data/auto_strumenti.json"
 MASSIMO_CHAT = 500
 
 ISTRUZIONI = """You route the last message of a chat (usually Italian) to the right tools. You do not answer it.
 Choices:
 - answer: the assistant just writes: questions, general knowledge, advice, explanations, translations, correcting or writing text, lyrics or code, summaries, describing an attached picture or document
-- image: new picture, drawing, painting or photo in any style or format, or a change to what a picture shows
-- lettering: picture that must show exact words: sign, poster with a title, logo with a name, blueprint or drawing with labelled parts, comic with captions
-- retouch: enlarge or upscale a picture, remove its background, repair faces or hands, convert it to SVG
+- image: new picture, drawing, painting or photo in any style or format, or a change to what a picture shows (not charts, diagrams or geometry)
+- lettering: picture that must show exact words: sign, poster with a title, logo with a name, book cover with a title, greeting card with written wishes, blueprint or drawing with labelled parts, comic with captions (not charts, diagrams or geometry)
+- retouch: enlarge or upscale a picture, remove its background, repair faces or hands, convert it to SVG (changing colours or objects in a picture is image)
 - faces: picture of a real person that keeps the face of an attached photo
 - video: video clip, or animate a picture
 - music: new song or sung piece
 - remix: change an existing song: other genre or version, separate voice and instruments
 - sounds: sound effects, ambience, loops, instrumental music without singing
-- documents: make a file to download: PDF, Word, Excel, slides, chart
+- documents: a file to download (PDF, Word, Excel, slides or presentation), or a chart or graph (also of a math function), diagram, flowchart, geometric figure or shape with measures (triangles, circles, angles) to explain a theorem or formula
 - web: the user asks to search, look online, or gives a link
+Summarizing, translating or explaining an attached document is answer, not documents. A blueprint or labelled drawing of a machine, object or place is lettering; charts, diagrams and geometric shapes with measures are documents.
 Pick the choice for what the user wants made now, more than one only if the message asks for more than one thing. A short follow-up ("again", "longer", "another one") refers to the previous message. If unsure, pick answer.
 Reply with JSON only, for example {"tools": ["answer"]}"""
 
@@ -67,7 +85,7 @@ Reply with JSON only, for example {"tools": ["answer"]}"""
 def _testo(contenuto) -> str:
     if isinstance(contenuto, list):
         contenuto = "\n".join(str(p.get("text") or "") for p in contenuto if isinstance(p, dict) and p.get("type") == "text")
-    return str(contenuto or "").strip()
+    return str(contenuto or "").split(SEGNO_ETICHETTE)[0].strip()   # senza la nota delle etichette (dell'interruttore)
 
 
 def _corto(t: str, inizio: int, fine: int) -> str:
@@ -91,6 +109,14 @@ def _allegati(messaggio: dict, utente: dict) -> str:
         else:
             tipi.add("document")
     return "".join(f" [attached: {t}]" for t in ("image", "audio", "document") if t in tipi)
+
+
+def _chiede_scritte(testo: str, prima: str = "") -> bool:
+    """Il messaggio chiede parole nell'immagine? Un messaggio breve («rifallo più grande») vale insieme a quello prima."""
+    pulito = SENZA_SCRITTE.sub(" ", testo)
+    if SCRITTE.search(pulito):
+        return True
+    return pulito == testo and len(testo) < 80 and bool(SCRITTE.search(SENZA_SCRITTE.sub(" ", prima)))
 
 
 class Filter:
@@ -143,22 +169,27 @@ class Filter:
     async def _nuovi(self, body, accesi, request, utente, metadata) -> list:
         messaggi = [m for m in body.get("messages") or [] if m.get("role") == "user"]
         if not messaggi:
-            return []
+            return [], []
         di_chat = metadata.get("user_message") or {}
         testo = _testo(di_chat.get("content")) or _testo(messaggi[-1].get("content"))
         allegati = _allegati(messaggi[-1], di_chat)
         if not testo:
-            return []
+            return [], []
         prima = _testo(messaggi[-2].get("content")) if len(messaggi) > 1 else ""
         domanda = (f"Previous user message: «{_corto(prima, 300, 100)}»\n" if prima else "") + \
             f"Last user message: «{_corto(testo, 1000, 500)}»{allegati}"
         scelte = await asyncio.wait_for(self._scegli(domanda, request, utente, metadata), timeout=self.valves.attesa)
         if "web" in scelte and not CERCA.search(testo):
             scelte.remove("web")
-        nuovi = []
+        if {"image", "lettering"} & set(scelte) and FIGURE.search(testo) and not CERCA.search(testo):   # 0.4.1
+            scelte = [x for x in scelte if x not in ("image", "lettering", "documents")] + ["documents"]
+        if "lettering" in scelte and not _chiede_scritte(testo, prima):
+            scelte = [x for x in scelte if x not in ("lettering", "image")] + ["image"]
+        nuovi, gia = [], []
         for s in scelte:
             nuovi += [t for t in SCELTE.get(s, []) if t not in accesi and t not in nuovi]
-        return nuovi
+            gia += [t for t in SCELTE.get(s, []) if t in accesi and t not in gia]
+        return nuovi, gia
 
     async def inlet(self, body: dict, __metadata__=None, __request__=None, __user__=None, __event_emitter__=None) -> dict:
         metadata = __metadata__ or {}
@@ -171,12 +202,12 @@ class Filter:
             a_mano = list(body.get("tool_ids") or [])
             tenuti = [t for t in self._leggi().get(chat_id, []) if t in NOMI] if chat_id else []
             accesi = a_mano + [t for t in tenuti if t not in a_mano]
-            nuovi = []
+            nuovi, gia = [], []
             if any(t not in accesi for t in NOMI):
                 avvio = time.monotonic()
                 try:
                     utente = UserModel(**{k: v for k, v in (__user__ or {}).items() if k != "valves"})
-                    nuovi = await self._nuovi(body, accesi, __request__, utente, metadata)
+                    nuovi, gia = await self._nuovi(body, accesi, __request__, utente, metadata)
                 except Exception as e:
                     print(f"auto_strumenti: scelta saltata ({type(e).__name__}: {str(e)[:200]})", flush=True)
                     if __event_emitter__:
@@ -189,20 +220,30 @@ class Filter:
             accesi += nuovi
             if accesi != a_mano:
                 body["tool_ids"] = accesi
+            for t, riga in RIGHE.items():
+                if t in tenuti + nuovi:
+                    self._riga(body, riga)
             if "scritte_sd_cpp" in tenuti + nuovi:
-                self._riga(body)
-            if nuovi and __event_emitter__:
-                nomi = ", ".join(NOMI[t] for t in nuovi)
-                await __event_emitter__({"type": "status", "data": {"description": f"Auto tools: {nomi} on", "done": True}})
+                if "scritte_sd_cpp" not in a_mano:
+                    testi = [_testo(m.get("content")) for m in body.get("messages") or [] if m.get("role") == "user"]
+                    ultimo = _testo((metadata.get("user_message") or {}).get("content")) or (testi[-1] if testi else "")
+                    metadata["scritte_auto"] = True
+                    metadata["scritte_chieste"] = _chiede_scritte(ultimo, testi[-2] if len(testi) > 1 else "")
+            if "scritte_sd_cpp" in accesi:   # quante etichette nei progetti
+                _nota_etichette(body, metadata)
+            gia = [NOMI[t] for t in gia if t in NOMI and t not in nuovi]
+            if (nuovi or gia) and __event_emitter__:
+                parti = ([", ".join(NOMI[t] for t in nuovi) + " on"] if nuovi else []) + ([", ".join(gia) + " already on"] if gia else [])
+                await __event_emitter__({"type": "status", "data": {"description": "Auto tools: " + "; ".join(parti), "done": True}})
         except Exception as e:
             print(f"auto_strumenti: {type(e).__name__}: {str(e)[:200]}", flush=True)
         return body
 
     @staticmethod
-    def _riga(body):
+    def _riga(body, riga):
         messaggi = body.setdefault("messages", [])
         if messaggi and messaggi[0].get("role") == "system" and isinstance(messaggi[0].get("content"), str):
-            if RIGA_SCRITTE not in messaggi[0]["content"]:
-                messaggi[0]["content"] = messaggi[0]["content"].rstrip() + "\n" + RIGA_SCRITTE
+            if riga not in messaggi[0]["content"]:
+                messaggi[0]["content"] = messaggi[0]["content"].rstrip() + "\n" + riga
         else:
-            messaggi.insert(0, {"role": "system", "content": RIGA_SCRITTE})
+            messaggi.insert(0, {"role": "system", "content": riga})
