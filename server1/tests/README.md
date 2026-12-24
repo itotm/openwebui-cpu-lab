@@ -26,7 +26,8 @@ together, without the model names. Differences below about 0.3 are within the no
 
 30 questions in Italian (technical, reasoning, writing, languages, facts), one answer per model, temperature 0.7 as in
 the configuration. Speed and time per answer are medians over the same 30 answers; the time includes thinking, which
-was not capped. Inkling 2 Mini is not in this test. Speeds were measured with the memory at 3200 MT/s: at the 3333 MT/s
+was not capped. Inkling 2 Mini is not in this test, and "Qwen3.6 abliterated" is the uncensored version used before
+[the heretic one](#uncensored-qwen36-abliterated-and-heretic). Speeds were measured with the memory at 3200 MT/s: at the 3333 MT/s
 of [hardware.md](../hardware.md) chat generation is 2–4 % faster ([memory bandwidth](#memory-bandwidth)). The Qwen4
 file of the configuration was graded in a separate test: see [Qwen4 on Janas](#qwen4-on-janas).
 
@@ -104,8 +105,9 @@ and use the tool result in the next turn; both find 4 out of 4 facts hidden in d
 Every chat entry of the configuration on its own server with the command line of its llama-swap entry, one at a time,
 machine otherwise idle: P1 an explanation and P2 Python code, up to 1,500 tokens each (thinking included), P3 a summary
 of a document of about 10k tokens; temperature of the entry, fixed seed, prompt cache off. Speeds are the engines' own
-timings. Measured on ik_llama.cpp 3fb19c50 and Janas v2026.12.11: the builds of the configuration give the same or a
-little more (see [engine versions](#engine-versions)).
+timings. The three Qwen entries on Janas and the translator were measured on the builds of the configuration, the others on
+ik_llama.cpp 3fb19c50: the build of the configuration gives the same or a little more (see
+[engine versions](#engine-versions)). The cold starts were measured with the previous files.
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
@@ -113,18 +115,18 @@ xychart-beta horizontal
     title "Generation speed, mean of P1 and P2"
     x-axis ["Qwen3.6 35B-A3B uncensored", "Qwen3.6 35B-A3B", "Qwen4 35B-A3B (Swift GSQ)", "Gemma 4 26B-A4B", "Qwen3-VL 30B-A3B Thinking", "Qwen3.6 35B-A3B · documents 128k", "Hy-MT3 30B (translator)", "Inkling 2 Mini 26B-A5B"]
     y-axis "tokens/s" 0 --> 35
-    bar [29.6, 27.9, 23, 21.7, 18.3, 17.8, 11.6, 7.6]
+    bar [31.8, 25.8, 22.6, 21.7, 18.3, 17.8, 13.8, 7.6]
 ```
 
 | Entry | Engine | P1 tokens/s | P2 tokens/s | Mean | Prompt reading P3 (tokens/s) | Generation after P3 | First token P1 (s) | Drafts accepted |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Qwen3.6 35B-A3B uncensored | Janas | 26.9 | 32.2 | **29.6** | 129.8 | 26.9 | 0.7 | – |
-| Qwen3.6 35B-A3B | Janas | 25.5 | 30.2 | **27.9** | 138.6 | 23.2 | 0.7 | – |
-| Qwen4 35B-A3B (Swift GSQ) | Janas | 19.0 | 26.9 | **23.0** | 92.7 | 21.5 | 1.0 | – |
+| Qwen3.6 35B-A3B uncensored | Janas | 29.9 | 33.6 | **31.8** | 129.0 | 28.2 | 0.6 | – |
+| Qwen3.6 35B-A3B | Janas | 22.3 | 29.4 | **25.8** | 136.6 | 23.9 | 0.9 | – |
+| Qwen4 35B-A3B (Swift GSQ) | Janas | 18.6 | 26.6 | **22.6** | 92.8 | 20.9 | 1.0 | – |
 | Gemma 4 26B-A4B | ik_llama.cpp, MTP | 20.8 | 22.5 | **21.7** | 122.5 | 16.8 | 0.7 | 72 % |
 | Qwen3-VL 30B-A3B Thinking | ik_llama.cpp | 18.4 | 18.3 | **18.3** | 93.2 | 11.7 | 0.6 | – |
 | Qwen3.6 35B-A3B · documents 128k | ik_llama.cpp, MTP | 17.0 | 18.6 | **17.8** | 128.3 | 15.0 | 0.7 | 71 % |
-| Hy-MT3 30B (translator) | llama.cpp | 11.6 | – | **11.6** | 78.6 | 7.5 | 2.2 | – |
+| Hy-MT3 30B (translator) | llama.cpp | 13.8 | – | **13.8** | 84.5 | 8.3 | 2.2 | – |
 | Inkling 2 Mini 26B-A5B | ik_llama.cpp | 7.6 | 7.6 | **7.6** | 75.7 | 6.9 | 1.5 | – |
 
 Hy-MT3 got a paragraph and a text of about 2.5k tokens (3,419 prompt tokens) instead of P1–P3. The 📄 documents entry with
@@ -138,12 +140,12 @@ does not show in its resident size.
 | --- | --- | --- | --- | --- | --- |
 | Qwen4 35B-A3B (Swift GSQ) | 36.8 | 39.4 | 39.4 | 0.0 | – |
 | Qwen3.6 35B-A3B | 22.3 | 21.8 | 21.8 | 0.0 | – |
-| Qwen3.6 35B-A3B uncensored | 21.7 | 21.3 | 21.3 | 0.0 | – |
+| Qwen3.6 35B-A3B uncensored | 20.4 | 20.0 | 20.0 | 0.0 | – |
 | Gemma 4 26B-A4B | 15.7 | 19.0 | 5.5 | 13.5 | 3740 |
 | Qwen3-VL 30B-A3B Thinking | 18.8 | 19.4 | 2.9 | 16.5 | 1632 |
 | Qwen3.6 35B-A3B · documents 128k | 23.8 | 28.4 | 7.1 | 21.3 | 1632 |
 | Inkling 2 Mini 26B-A5B | 18.3 | 20.9 | 20.9 | 0.0 | 3264 |
-| Hy-MT3 30B (translator) | 19.5 | 31.6 | 13.4 | 18.2 | – |
+| Hy-MT3 30B (translator) | 18.8 | 30.5 | 13.0 | 17.5 | – |
 
 Loading: "start" is the time until the server answers `/health`; Janas answers at once and reads the experts during the
 first answers, so the first short answer counts too. Cold = first read after a boot (file not in the page cache), warm =
@@ -306,7 +308,7 @@ used while writing the instructions, 30 new; plain image requests count as "no o
 
 | Model | First 60 | 30 new ones | Median (s) | Slowest (s) |
 | --- | --- | --- | --- | --- |
-| **Gemma 4 E4B Q8_0** (the configuration) | **58/60** | **28/30** | 1.3 | 3.4 |
+| Gemma 4 E4B Q8_0 | **58/60** | **28/30** | 1.3 | 3.4 |
 | Gemma 4 E2B UD-Q4_K_XL | 46/60 | 22/30 | **0.35** | 0.7 |
 
 The instructions decide as much as the model. Gemma 4 E4B with three versions of them, on the same 90 messages, on 15 real or
@@ -325,6 +327,18 @@ machine that squeezes lentils" and "block diagram of a power supply", both taken
 In a real chat the filter adds 1.5–1.7 s to a message, 3.7 s when the chat model has just been loaded. It switches on
 nothing for a plain question; it keeps the tools of the earlier turns and adds the new one; if the helper does not answer
 within 20 s the chat goes on without extra tools.
+
+**The configuration uses the QAT version of Gemma 4 E4B** (UD-Q4_K_XL, trained to be quantized) instead of Q8_0. The same 117
+messages one after the other, then a set of 199 messages with and without the checks that the code makes after the
+helper (words to draw only when they are asked for, figures to Documents, cut-outs to Retouch):
+
+| Gemma 4 E4B | File (GB) | RAM (GiB) | Generation (tokens/s) | Prompt reading (tokens/s) | 90 / 15 / 12 right | 117 messages (s) | 199 messages, helper alone | 199 messages, with the checks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Q8_0 | 8.2 | 9.1 | 7.5 | 142 | 87 / 14 / 11 | 159 | 187 | 195 |
+| **QAT UD-Q4_K_XL** (the configuration) | 4.2 | **7.8** | **13.5** | **173** | 86 / 13 / 11 | **97** | 182 | 193 |
+
+Alone the QAT version is slightly less accurate; with the checks two messages out of 199 separate them, and every message
+of the chat waits less.
 
 **Choosing the image styles** (Images tool): 20 requests in Italian with known right entries, the catalogue of 346 lines in
 the prompt. "Clear" = the model says whether one entry was plainly asked for. **Seeing** (Lettering tool): pointing at a
@@ -435,6 +449,93 @@ further question.
 
 In the configuration Gemma 4, Qwen4 and Qwen3.6 run on Janas; ik_llama.cpp runs the 128k documents entry of Qwen3.6,
 Inkling 2 Mini, Qwen3-VL 30B and the task model.
+
+### Output head at 4 bits (Janas)
+
+`JANAS_HEAD_BITS=4` makes Janas use a 4-bit copy of the output head, the last matrix, read in full for every token. The
+same 10 questions in Italian with the two heads; answers graded blind by two independent judges, in shuffled pairs:
+
+| Entry | Speed, normal → 4 bits (tokens/s) | 10 questions (s) | Grade, normal → 4 bits |
+| --- | --- | --- | --- |
+| Qwen3.6 35B-A3B | 26.9 → **28.9** (+7 %) | 692 → 693 | 7.62 → 7.45 |
+| Qwen3.6 35B-A3B uncensored (heretic) | 30.9 → **31.4** (+2 %) | 621 → 654 | 7.38 → 7.55 |
+| Swift Qwen4 35B-A3B | 21.1 → 21.3 (+1 %) | 764 → 631 | **7.03** → 5.95 |
+
+The times also depend on the length of the answers. On the two Qwen3.6 entries the grades move by 0.17 in opposite
+directions, which is within chance. Four launches of Qwen3.6 in alternating order (normal, 4 bits, 4 bits, normal), with
+the same requests and 9,140 tokens each, confirm the gain: 25.6 → 27.1 tokens/s (+5.8 %). On 8 programming tasks with 87
+automatic checks Qwen3.6 passes 60 with the normal head and 75 with the 4-bit one.
+
+Swift Qwen4 gets worse in 9 questions out of 10 and passes 69 checks instead of 72: it keeps the normal head. Both
+Qwen3.6 entries use the 4-bit one.
+
+### Uncensored Qwen3.6: abliterated and heretic
+
+Two versions without refusals, both on Janas with the MTP block, on the same 10 questions, graded blind:
+
+| Version | File (GB) | Grade | 10 questions (s) |
+| --- | --- | --- | --- |
+| **heretic**, i1-Q4_K_S (the configuration) | 20.4 | **7.47** | **609** |
+| abliterated by huihui-ai, Q4_K | 21.7 | 6.22 | 788 |
+
+### Swift Inkling 2 Mini, tried and not used
+
+Swift Inkling 2 Mini (GSQ-RCO IQ3_S, 11.4 GB) thinks less than Inkling 2 Mini and is a third smaller. Both on ik_llama.cpp with
+the same cap on the thinking (1,536 tokens); answers in Italian graded blind by two judges:
+
+| Model | Generation (tokens/s) | Checks passed | Tasks fully passed | 8 programming tasks (s) | Grade, 10 questions | 10 questions (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Inkling 2 Mini** (the configuration) | 7.5 | **64 / 87** | **6 / 8** | 2483 | **7.33** | 1835 |
+| Swift Inkling 2 Mini | **9.1–9.4** | 61 / 87 | 4 / 8 | **1600** | 6.40 | **768** |
+
+The entry is there for code, where the original completes more tasks.
+
+### Picture cache in Janas
+
+A client sends the whole conversation at every message, pictures included, and Janas encodes every picture again each
+time. The configuration runs Janas v2026.12.16 with one change of our own: the encoded pictures stay in memory (64 MB, key: the
+SHA-256 of the file and the token limit). Gemma 4 26B-A4B, 880×672 pictures, temperature 0, seconds before the first token:
+
+| Request | Original | With the cache |
+| --- | --- | --- |
+| New picture | 21.4 | 21.3 |
+| Second question about the same picture | 17.3 | **2.1** |
+| New picture in a chat that already has one | 34.2 | **19.0** |
+| The same two pictures in the other order | 34.1 | **3.6** |
+| Known picture in another chat | 17.0 | **1.9** |
+| Text only | 0.4 | 0.4 |
+
+The answers are identical word for word in every step, and the server takes the same memory (17.3 GiB).
+
+### Qwen3.6 35B at 4 bits throughout, tried and not used
+
+A Q4_K_S made here with `llama-quantize` from the Q8_0 with the MTP block and the importance matrix of
+`unsloth/Qwen3.6-35B-A3B-MTP-GGUF`, on Janas against the Q4_K_M of the configuration, both with the 4-bit output head. Answers in
+Italian graded blind by two judges; the 8 programming tasks run with three seeds:
+
+| Qwen3.6 35B-A3B | File (GB) | Generation (tokens/s) | Grade, 10 questions | 10 questions (s) | Checks passed | Tasks fully passed | 24 programming tasks (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Q4_K_M** (the configuration) | 22.3 | 27.3 | 7.10 | 693 | **230 / 261** | **16 / 24** | 2262 |
+| Q4_K_S made here | 20.4 | **31.3** | 7.30 | **645** | 206 / 261 | 11 / 24 | 2223 |
+
+It writes 15 % faster and the grades are equal within chance, but it does worse at code with two seeds out of three, and on
+code it does not even save time.
+
+### Other draft models for Gemma 4 26B, tried and not used
+
+Three alternatives to the MTP assistant of the configuration, on Janas with the same prompts:
+
+| Draft | Generation against the configuration |
+| --- | --- |
+| the same, with a draft vocabulary of 65,536 tokens (`JANAS_DRAFT_VOCAB=65536`) | +0.1 % |
+| D-PACE (`Scientist42/gemma-4-26B-A4B-it-mtp-dpace-Q4_0-GGUF`) | −0.3 % |
+| fresh-astra (`oneiron-dev/gemma-4-26B-A4B-it-MTP-GGUF`), its F16 tensors rewritten as Q8_0 so that Janas opens it | −11.9 % |
+
+### Hy-MT3 30B with Q8_0 in place of BF16
+
+The published Q4_K_M keeps 146 tensors in BF16. Rewritten as Q8_0 with [bf16_q8.py](../scripts/bf16_q8.py), the model
+translates at 14.3 tokens/s instead of 12.0 and takes 30.5 GiB instead of 31.2. Of four translations one is identical and the
+others differ in small details.
 
 ### Engine versions
 
@@ -687,6 +788,7 @@ to 5 s:
 | Mage-Flow Turbo | 40 | – | – |
 | RealVisXL V5 Lightning | 46 | 1 | 52 |
 | LUSTIFY ENDGAME | 62 | – | – |
+| Nova Comic XL v2 (Unsloth build) | 75 | – | – |
 | DreamShaper XL Lightning | 76 | – | – |
 | One Obsession v2.2 | 76 | 1 | 72 |
 | Raehoshi illust XL 1.2 | 76 | – | – |
@@ -697,8 +799,7 @@ to 5 s:
 | Iris-3B Turbo | 90 | – | – |
 | Anima Turbo 1.2 | 102 | – | – |
 | Anima Turbo 1.2b | 102 | 3 | 112 |
-| Nova Comic XL v2 | 104 | – | – |
-| RealArchvis XL v3 | 160 | – | – |
+| RealArchvis XL v3 (Unsloth build) | 109 | – | – |
 | MOSS-Image | 166 | 2 | 165 |
 | FLUX.2 klein 9B | 168 | 8 | 180 |
 | SD 1.5 + LCM, two passes | 196 | 5 | 210 |

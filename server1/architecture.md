@@ -76,7 +76,7 @@ At equal cost it stops as few models as possible: the router has no "least recen
 the AI services have about 100 and the servers outside llama-swap need the rest ([hardware](hardware.md#memory-budget-of-the-ai-services)).
 
 - Four entries are preloaded at start (`hooks.on_startup.preload`): the default chat model Gemma 4 26B, the helpers Gemma 4
-  E4B (every message goes through it) and Qwen3-VL 4B, and the task model Gemma 4 E2B: 40 of the 84 GiB. Another chat model
+  E4B (every message goes through it) and Qwen3-VL 4B, and the task model Gemma 4 E2B: 39 of the 84 GiB. Another chat model
   loads beside them, so going back to an earlier chat costs no loading.
 - Gemma 4 26B, Qwen4, Qwen3.6 and the uncensored Qwen3.6 run on Janas. Gemma 4 uses the GGUF as it is and reads pictures
   through the `.vision.jns` beside it ([how it is made](models.md#converted-quantized-or-modified-locally)); the others

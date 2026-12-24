@@ -1,7 +1,7 @@
 """
 title: Auto tools
 description: Switches on the tools a message needs (images, music, sounds, video, lettering, documents, web…); they stay on for the whole chat
-version: 0.4.1
+version: 0.4.2
 icon_url: @ICONA@
 """
 
@@ -61,6 +61,16 @@ FIGURE = re.compile(r"\bteorem|\btriangol\w* (?:rettangol|isoscel|equilater|scal
                     r"\bangol[oi] (?:interni|retto|acuto|ottuso)|\bpoligono regolare|\bfigur[ae] geometric|\bgrafico (?:della|di una|a torta|a barre|a linee)|"
                     r"\bistogramm|\bdiagramma di flusso|\bschema a blocchi|\bflowchart|\bfunzione y\b|\by ?= ?[-\dx(]|\bpie chart|\bbar chart|"
                     r"\bline chart|\bblock diagram", re.I)
+# tre controlli dopo l'aiutante, per gli errori visti con E4B QAT
+# a) un titolo o una scritta dettati nel messaggio vogliono lettering, non image
+DETTATE = re.compile(r"\bcon (?:la |il |lo |una |uno |un |sopra |su )*(?:scritt[ao]|slogan|motto|titolo|didascalia)\b(?! (?:a mano|del|della|di)\b)|[,;:.] ?(?:il )?titolo:? (?!del|della|di\b)\S|"
+                     r"\bche dic[ea]:? ?[«“\"]|\b(?:that says|titled|with the (?:words?|text|title))\b", re.I)
+# b) scontornare o togliere lo sfondo vuole retouch
+SCONTORNA = re.compile(r"\bscontorn|\b(?:togli|leva|elimina|rimuov|cancell)\w* (?:\w+ )?sfondo|\bremove the background", re.I)
+# c) grafici e schemi a blocchi chiesti senza verbo, o con un verbo che chiede di farli, vogliono documents anche se l'aiutante dice answer
+DISEGNO = r"(?:schema a blocchi|diagramma (?:di flusso|a blocchi)|istogramma|grafico (?:a torta|a barre|a linee|della|di una)|flowchart|block diagram|bar chart|pie chart|line chart)"
+SCHEMA = re.compile(r"^\W*(?:(?:mi )?(?:fai|fammi|fare|farmi|disegna\w*|crea\w*|genera\w*|prepara\w*|mostra\w*|voglio|vorrei|serve|puoi|make|draw|create|show|me|please|per favore)[ ,]+){0,4}"
+                    r"(?:un[oa]? |un'|lo |il |an? |the )?" + DISEGNO + r"\b(?! (?:è|e'|serve|si|is)\b)", re.I)
 FILE_STATO = "/app/backend/data/auto_strumenti.json"
 MASSIMO_CHAT = 500
 
@@ -68,17 +78,25 @@ ISTRUZIONI = """You route the last message of a chat (usually Italian) to the ri
 Choices:
 - answer: the assistant just writes: questions, general knowledge, advice, explanations, translations, correcting or writing text, lyrics or code, summaries, describing an attached picture or document
 - image: new picture, drawing, painting or photo in any style or format, or a change to what a picture shows (not charts, diagrams or geometry)
-- lettering: picture that must show exact words: sign, poster with a title, logo with a name, book cover with a title, greeting card with written wishes, blueprint or drawing with labelled parts, comic with captions (not charts, diagrams or geometry)
-- retouch: enlarge or upscale a picture, remove its background, repair faces or hands, convert it to SVG (changing colours or objects in a picture is image)
+- lettering: picture that must show exact words: sign, poster with a title, logo with a name, book cover with a title, greeting card with written wishes, comic with captions, or the design, blueprint, cutaway or labelled drawing of a machine, object or building (not charts, diagrams or geometry)
+- retouch: enlarge or upscale a picture, cut out a subject or remove the background, repair faces or hands, convert it to SVG (changing colours or objects in a picture is image)
 - faces: picture of a real person that keeps the face of an attached photo
 - video: video clip, or animate a picture
 - music: new song or sung piece
 - remix: change an existing song: other genre or version, separate voice and instruments
-- sounds: sound effects, ambience, loops, instrumental music without singing
-- documents: a file to download (PDF, Word, Excel, slides or presentation), or a chart or graph (also of a math function), diagram, flowchart, geometric figure or shape with measures (triangles, circles, angles) to explain a theorem or formula
+- sounds: sound effects, noises, ambience, loops, instrumental music without singing
+- documents: a file to download (PDF, Word, Excel, slides or presentation), or a chart or graph (also of a math function), diagram, block diagram, flowchart, geometric figure or shape with measures (triangles, circles, angles) to explain a theorem or formula
 - web: the user asks to search, look online, or gives a link
 Summarizing, translating or explaining an attached document is answer, not documents. A blueprint or labelled drawing of a machine, object or place is lettering; charts, diagrams and geometric shapes with measures are documents.
-Pick the choice for what the user wants made now, more than one only if the message asks for more than one thing. A short follow-up ("again", "longer", "another one") refers to the previous message. If unsure, pick answer.
+Pick the choice for what the user wants made now, more than one only if the message asks for more than one thing. A short follow-up ("again", "longer", "another one") refers to the previous message. A message that only names a thing to make ("a logo with a fox", "the noise of a train") asks to make it. If unsure, pick answer.
+Examples:
+«progetto di una bicicletta a vapore» -> {"tools": ["lettering"]}
+«organizza il progetto di scienze della classe» -> {"tools": ["answer"]}
+«locandina di un concerto jazz, titolo Notte blu» -> {"tools": ["lettering"]}
+«diagramma a blocchi di un frigorifero» -> {"tools": ["documents"]}
+«a cosa serve un diagramma di Gantt?» -> {"tools": ["answer"]}
+«ritaglia la persona» [attached: image] -> {"tools": ["retouch"]}
+«il ticchettio di un orologio» -> {"tools": ["sounds"]}
 Reply with JSON only, for example {"tools": ["answer"]}"""
 
 
@@ -117,6 +135,19 @@ def _chiede_scritte(testo: str, prima: str = "") -> bool:
     if SCRITTE.search(pulito):
         return True
     return pulito == testo and len(testo) < 80 and bool(SCRITTE.search(SENZA_SCRITTE.sub(" ", prima)))
+
+
+def _correggi(scelte: list, testo: str, allegati: str) -> list:
+    """I tre controlli su DETTATE, SCONTORNA e SCHEMA."""
+    foto = "[attached: image]" in allegati
+    if "image" in scelte and "lettering" not in scelte and not foto and DETTATE.search(SENZA_SCRITTE.sub(" ", testo)):
+        scelte = [x for x in scelte if x != "image"] + ["lettering"]
+    if "retouch" not in scelte and SCONTORNA.search(testo) and "?" not in testo:
+        solo = len(testo) < 60 and not re.search(r"\b(?:e|poi|and|then)\b|,", testo)   # chiede solo quello: Images non serve
+        scelte = [x for x in scelte if not (solo and x == "image")] + ["retouch"]
+    if not set(scelte) - {"answer"} and "?" not in testo and SCHEMA.search(testo):
+        scelte = ["documents"]
+    return scelte
 
 
 class Filter:
@@ -181,6 +212,7 @@ class Filter:
         scelte = await asyncio.wait_for(self._scegli(domanda, request, utente, metadata), timeout=self.valves.attesa)
         if "web" in scelte and not CERCA.search(testo):
             scelte.remove("web")
+        scelte = _correggi(scelte, testo, allegati)
         if {"image", "lettering"} & set(scelte) and FIGURE.search(testo) and not CERCA.search(testo):   # 0.4.1
             scelte = [x for x in scelte if x not in ("image", "lettering", "documents")] + ["documents"]
         if "lettering" in scelte and not _chiede_scritte(testo, prima):

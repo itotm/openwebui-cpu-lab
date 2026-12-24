@@ -3264,6 +3264,7 @@
 #owx-stato .owx-v+.owx-r{margin-top:2px}
 #owx-stato .owx-avv{font-weight:600}
 #owx-stato:hover{opacity:1}
+@media (min-width:701px){body:has(.absolute.end-3.bottom-3 button) #owx-stato{bottom:48px}}   /* above the «Edit Home» button of the widgets */
 html.dark #owx-stato{background:rgba(38,38,38,.88);color:#ccc;border-color:rgba(255,255,255,.08)}
 #owx-stato.owx-par{background:rgba(253,230,138,.95);color:#5b4300}
 html.dark #owx-stato.owx-par{background:rgba(120,90,10,.9);color:#fde68a}

@@ -121,18 +121,18 @@ llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf	14249047104	a7c5b
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns	1146617856	ba9ee2638a257fbfcfb8746cb7484242aa34c63d1e4c4e399baab22e67531581	local: converted from google/gemma-4-26B-A4B-it-qat-q4_0-unquantized	gemma-4-26b-a4b
 llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf	251939328	7272d97595f0d4c74bd7b623492b7dbdaafd8b7c72f329a8270ba4eca68f768a	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
 llm/gemma-4-e2b/gemma-4-E2B-it-UD-Q4_K_XL.gguf	3184496736	b52f438017efaec5debf1c0d8be690571e212a07c312f1102bbce927258cfc32	hf:unsloth/gemma-4-E2B-it-GGUF	gemma-4-e2b
-llm/gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf	8192953472		hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
+llm/gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf	4215695776	df0fd4ee07072c607c29a0a1cb4f98918426cca12f45a2776bdd6ee6d09a4de3	hf:unsloth/gemma-4-E4B-it-qat-GGUF	gemma-4-e4b
 llm/gemma-4-e4b/mmproj-F16.gguf	990372672		hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
-llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf	19502694048	6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea	hf:tencent/Hy-MT3-30B-A3B-GGUF	hy-mt3-30b
+llm/hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf	18790973088		local: converted from tencent/Hy-MT3-30B-A3B-GGUF	hy-mt3-30b
 llm/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf	17629760736	e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3	hf:unsloth/Inkling-2-Mini-GGUF	inkling-2-mini
 llm/inkling-2-mini/mmproj-F16.gguf	639348160	3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f	hf:unsloth/Inkling-2-Mini-GGUF	inkling-2-mini
-llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns	21714087936		local: converted from huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF	qwen3.6-35b-a3b-abliterated
 llm/janas/qwen3.6-35b-a3b-q4km.jns	22285709312		hf:prabanta-dev/Qwen3.6-35B-A3B-JNS	janas-qwen3.6-35b-a3b
 llm/qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf	17715664512	c2e4ae9c85890c5ee7b289e0e9897f2b6db1f11e727374b42ca81a1be0e91a87	hf:unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF	qwen3-vl-30b-a3b-thinking
 llm/qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf	1083500224	7c5d39a9dc4645fc49a39a1c5a96157825af4d1c6e0961bed5d667a65b4b9572	hf:unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF	qwen3-vl-30b-a3b-thinking
 llm/qwen3-vl-4b/mmproj-Qwen3VL-4B-Instruct-F16.gguf	836180256		hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	qwen3-vl-4b
 llm/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf	22853663008	55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
 llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
+llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns	20366438400		local: converted from mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF	qwen3.6-35b-a3b-abliterated
 llm/qwen4-langfix/langfix_v4.pt	30046716	5c9126410c4134b38753d3323f0c6848a629fd6fe8ffd919613f4fcbe8b5045b	GitHub yi-sudo/qwen4-langfix	qwen4-35b-a3b
 llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns	36792823808		local: converted from ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
 llm/unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf	3125988640	a47f8708d3c2c3a1f66a028143d87d03d3a0a518e0c79516fe7ed31e66553843	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited

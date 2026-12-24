@@ -102,11 +102,12 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "🔓 Qwen3.6 35B-A3B uncensored"
-    description: "No refusals (abliterated by huihui-ai): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~30 tokens/s, 32k context."
+    description: "No refusals (heretic version): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~32 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
-    cmd: ${janas} --name qwen3.6-35b-a3b-abliterated --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns
+      - "JANAS_HEAD_BITS=4"
+    cmd: ${janas} --name qwen3.6-35b-a3b-abliterated --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns
   gemma-4-26b-a4b:
     capacities:
       ram: 18
@@ -127,10 +128,11 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "🐉 Qwen3.6 35B-A3B"
-    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~28 tokens/s, 32k context."
+    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~27 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
+      - "JANAS_HEAD_BITS=4"
     cmd: ${janas} --name janas-qwen3.6-35b-a3b --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen3.6-35b-a3b-q4km.jns
 
   qwen3.6-35b-a3b-documenti:
@@ -169,7 +171,7 @@ models:
       ${ik} ${c16} -ctk q8_0 -ctv q8_0 -rea off --temp 0.2 -m ${llm}/gemma-4-e2b/gemma-4-E2B-it-UD-Q4_K_XL.gguf
   gemma-4-e4b:
     capacities:
-      ram: 10
+      ram: 9
       aiutanti: 1
     evict_cost: 3
     disableKeepAlives: true
@@ -178,7 +180,7 @@ models:
     unlisted: true
     ttl: 0
     cmd: >
-      ${lc} -c 16384 -ctk q8_0 -ctv q8_0 --temp 0.2 -m ${llm}/gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf
+      ${lc} -c 16384 -ctk q8_0 -ctv q8_0 --temp 0.2 -m ${llm}/gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
       --mmproj ${llm}/gemma-4-e4b/mmproj-F16.gguf
   qwen3-vl-4b:
     capacities:
@@ -200,9 +202,9 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "🌍 Hy-MT3 30B translator"
-    description: "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~12 tokens/s, 8k context."
+    description: "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~14 tokens/s, 8k context."
     cmd: >
-      ${lc} -c 8192 -ctk q8_0 -ctv q8_0 --temp 0.7 --top-p 1.0 --top-k 0 --repeat-penalty 1.0 -m ${llm}/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf
+      ${lc} -c 8192 -ctk q8_0 -ctv q8_0 --temp 0.7 --top-p 1.0 --top-k 0 --repeat-penalty 1.0 -m ${llm}/hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf
   embeddinggemma-2:
     capacities:
       ram: 1
@@ -1127,16 +1129,18 @@ models:
     disableKeepAlives: true
     name: "Nova Comic XL v2 + DMD2 (SDXL)"
     aliases:
-      - "💥 Nova Comic XL - fumetto occidentale · 1m45"
-    description: "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); ~1 min 45 s at 880x672"
+      - "💥 Nova Comic XL - fumetto occidentale · 1m15"
+    description: "Western comic-book illustrations on SDXL with the DMD2 LoRA at 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); ~1 min 15 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     filters:
       setParams:
         size: 768x768
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
-      ${sd} -m ${img}/sdxl/nova-comic-v2/NovaComicILV2.safetensors --type q8_0
+      ${sdu} -m ${img}/sdxl/nova-comic-v2/NovaComicILV2.safetensors --type q8_0
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
       --lora-model-dir ${img}/lora
   img-sdxl-base:
@@ -1250,16 +1254,18 @@ models:
     disableKeepAlives: true
     name: "RealArchvis XL v3 Lightning (SDXL)"
     aliases:
-      - "🏢 RealArchvis XL - architettura, interni · 2m40"
-    description: "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); images not for sale (license); ~2 min 40 s at 880x672"
+      - "🏢 RealArchvis XL - architettura, interni · 1m50"
+    description: "Architecture and interiors, photorealistic, SDXL Lightning 8 steps, fixed size of about 0.6 MP (880x672 at 4:3); images not for sale (license); ~1 min 50 s at 880x672"
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     filters:
       setParams:
         size: 768x768
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-u1cffa3d/sd-master-982-0518b34-u1cffa3d-bin-Linux-Ubuntu-22.04-x86_64"
     cmd: >
-      ${sd} -m ${img}/realarchvis-xl/RealArchvisXL_v3_Lightning.safetensors --type q8_0
+      ${sdu} -m ${img}/realarchvis-xl/RealArchvisXL_v3_Lightning.safetensors --type q8_0
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.5 --steps 8 -W 768 -H 768
   img-ideogram-4.6:
     capacities:

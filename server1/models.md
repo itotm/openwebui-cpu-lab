@@ -24,12 +24,13 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `immagini/realvisxl-v5-lightning/realvisxl-vae.safetensors` | the published RealVisXL V5 Lightning checkpoint | the `first_stage_model.*` tensors saved alone, with that prefix removed |
 | LUSTIFY, WAI-Illustrious, One Obsession, Nova Comic, RealArchvis (SDXL), BEYOND REALITY | the published safetensors | no file: quantized at load time with `--type q4_0` / `--type q8_0` in the llama-swap entry |
 | `llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | the image encoder of `google/gemma-4-26B-A4B-it-qat-q4_0-unquantized`, the original QAT model (its last layer differs from the one of the normal Gemma 4) | [estrai_visione.py](scripts/estrai_visione.py), then `hf2jns_vision` of Janas; at most 280 tokens per picture |
-| `llm/janas/qwen3.6-35b-a3b-abliterated-q4k.jns` | `Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf` of `huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF` (sha256 `63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81`) | [router_f32.py](scripts/router_f32.py) on a copy, then `gguf2jns copy.gguf flat.jns`, `jns_planes flat.jns result.jns` and `jns_check result.jns --verify` of Janas |
+| `llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns` | `Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved.i1-Q4_K_S.gguf` of `mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF` (sha256 `a01facbb6b3070693d1dcb236f8e24f595743a0873994c44b663f3db7196a1e2`) | `gguf2jns` and `jns_check --verify` of Janas; the MTP block stays inside the `.jns` |
+| `llm/hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf` | `Hy-MT3-30B-A3B-Q4_K_M.gguf` of `tencent/Hy-MT3-30B-A3B-GGUF` (sha256 `6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea`) | [bf16_q8.py](scripts/bf16_q8.py): the 146 tensors published in BF16 rewritten as Q8_0 |
 | `llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns` (+ `-mtp.jns`) | `Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` of `ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF`; as second part, the Q8_0 n-gram table `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf` of `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`, saved as `…-00002-of-00002.gguf` | `gguf2jns`, `jns_planes` and `jns_check --verify` of Janas; the n-gram table ends up inside the `.jns`, the MTP block in the `-mtp.jns` next to it |
 | `immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | safetensors metadata corrected: sd-server aborts on the published header |
 | `musica/adapters/blues-2b-base.safetensors`, `reggae-2b-base.safetensors` | the "Blues" and "Reggae" DoRA adapters for the ACE-Step 1.5 2B base DiT by ryanontheinside, Civitai modelVersion 2999441 and 3024671 | [converti_dora.py](scripts/converti_dora.py): DoRA rewritten as LoKr, which acestep.cpp loads |
 
-<!-- generated; files: 370, total 595 GB, unknown origin: 17 -->
+<!-- generated; files: 370, total 589 GB, unknown origin: 17 -->
 
 ## Chat and language models
 
@@ -40,18 +41,18 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | 1.15 | local: converted from google/gemma-4-26B-A4B-it-qat-q4_0-unquantized | ba9ee2638a25… | `gemma-4-26b-a4b` |
 | `gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf` | 0.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | 7272d97595f0… | `gemma-4-26b-a4b` |
 | `gemma-4-e2b/gemma-4-E2B-it-UD-Q4_K_XL.gguf` | 3.18 | HF `unsloth/gemma-4-E2B-it-GGUF` | b52f438017ef… | `gemma-4-e2b` |
-| `gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf` | 8.19 | HF `unsloth/gemma-4-E4B-it-GGUF` |  | `gemma-4-e4b` |
+| `gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf` | 4.22 | HF `unsloth/gemma-4-E4B-it-qat-GGUF` | df0fd4ee0707… | `gemma-4-e4b` |
 | `gemma-4-e4b/mmproj-F16.gguf` | 0.99 | HF `unsloth/gemma-4-E4B-it-GGUF` |  | `gemma-4-e4b` |
-| `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `hy-mt3-30b` |
+| `hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf` | 18.79 | local: converted from tencent/Hy-MT3-30B-A3B-GGUF |  | `hy-mt3-30b` |
 | `inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf` | 17.63 | HF `unsloth/Inkling-2-Mini-GGUF` | e64276656f07… | `inkling-2-mini` |
 | `inkling-2-mini/mmproj-F16.gguf` | 0.64 | HF `unsloth/Inkling-2-Mini-GGUF` | 3bff75ffeb2d… | `inkling-2-mini` |
-| `janas/qwen3.6-35b-a3b-abliterated-q4k.jns` | 21.71 | local: converted from huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF |  | `qwen3.6-35b-a3b-abliterated` |
 | `janas/qwen3.6-35b-a3b-q4km.jns` | 22.29 | HF `prabanta-dev/Qwen3.6-35B-A3B-JNS` |  | `janas-qwen3.6-35b-a3b` |
 | `qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf` | 17.72 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | c2e4ae9c8589… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf` | 1.08 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | 7c5d39a9dc46… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3-vl-4b/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` |  | `qwen3-vl-4b` |
 | `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documenti` |
+| `qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns` | 20.37 | local: converted from mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF |  | `qwen3.6-35b-a3b-abliterated` |
 | `qwen4-langfix/langfix_v4.pt` | 0.03 | GitHub yi-sudo/qwen4-langfix | 5c9126410c41… | `qwen4-35b-a3b` |
 | `qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns` | 36.79 | local: converted from ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF |  | `qwen4-35b-a3b` |
 | `unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf` | 3.13 | HF `Xylolabs/Unlimited-SVG-GGUF` | a47f8708d3c2… | `svg-unlimited` |

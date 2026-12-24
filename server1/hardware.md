@@ -19,7 +19,7 @@ servers outside it the rest.
 | up to 3 chat models | 18–35 each; the default Gemma 4 26B 18 |
 | up to 2 image models | 6–27 each |
 | task model Gemma 4 E2B, always loaded | 5 |
-| helpers of the tools Gemma 4 E4B and Qwen3-VL 4B, always loaded | 10 and 7 |
+| helpers of the tools Gemma 4 E4B and Qwen3-VL 4B, always loaded | 9 and 7 |
 | embeddings | 1 |
 | one sound model | 3–8 |
 | one video model | 28–30 |
@@ -27,7 +27,7 @@ servers outside it the rest.
 | **all of them together** | **84** |
 | ace-server (songs) and the voice service, outside llama-swap | up to about 10 while working |
 
-The four models loaded at start take 40 GiB. What does not fit makes room by unloading the models that cost least to bring
+The four models loaded at start take 39 GiB. What does not fit makes room by unloading the models that cost least to bring
 back.
 
 Model weights are read with `mmap`, so they live in the page cache and are shared by every process that maps them.
