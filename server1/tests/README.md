@@ -9,6 +9,8 @@ llama-swap, the way Open WebUI calls the models, with the model already loaded u
 Quality grades (0–10) were given **blind** by an LLM (Claude): all the answers or images for one question were graded
 together, without the model names. Differences below about 0.3 are within the noise of one answer per question.
 
+How these numbers compare with the first measurements: [progress.md](../progress.md).
+
 ## Contents
 
 1. [Chat models](#chat-models)

@@ -15,6 +15,7 @@ Intel Core i9-10900 with 128 GB of DDR4, no GPU.
 | [setup.md](setup.md) | how to replicate the configuration, step by step |
 | [models.md](models.md), [models.tsv](models.tsv) | every model file used: size, origin, sha256, which entries use it; local conversions |
 | [tests/](tests/README.md) | test results with charts: chat quality and speed, engines and their versions, threads, memory bandwidth, images, video, songs, sounds, voices |
+| [progress.md](progress.md) | from the first tests to today, with charts: how much faster chat, images, songs and video became, and why |
 
 ## Configuration and code
 

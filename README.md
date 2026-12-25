@@ -31,6 +31,7 @@ versions, configuration files, models with their origin and sha256, setup steps 
 | Image catalogue | [openwebui/admin/catalogo/](server1/openwebui/admin/catalogo/README.md) | [openwebui/admin/](server2/openwebui/admin/README.md) |
 | Chat entries | [config.yaml](server1/config/llama-swap/config.yaml) | [config.yaml](server2/config/llama-swap/config.yaml) |
 | Tests | [tests/](server1/tests/README.md) | [tests/](server2/tests/README.md) |
+| From the first tests to today | [progress.md](server1/progress.md) | – |
 
 The two servers side by side (speed, options, settings that differ): [comparison.md](comparison.md).
 
