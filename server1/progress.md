@@ -6,9 +6,56 @@ The first measurements (19 November 2026, stock engines, 65 W power limit) again
 (25 December 2026). Same machine, no GPU, same work on both sides: same model, same image area, same song, same clip.
 For the current results in detail see the [tests](tests/README.md).
 
-**In short:** almost everything runs about **twice as fast**, songs nearly three times.
+**In short:** almost everything runs about **twice as fast**, songs nearly three times. Most of it comes from engines and
+models: **1.4 to 2.1 times at equal power**. Going from 65 to 150 W gives about 1.3 times on images and songs, and almost
+nothing in chat.
 
-## How many times faster
+## Engines and models, at equal power
+
+Same work and same power limit before and after, so only the software changes.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Engines and models only, times faster"
+    x-axis ["60 s song (ACE-Step)", "Prompt reading, Gemma 4", "Image, Z-Image Turbo", "Image, ERNIE-Image Turbo", "Image, FLUX.2 klein 9B", "Image, FLUX.2 klein 4B", "Chat, Qwen3.6 35B-A3B", "Prompt reading, Qwen3.6", "Chat, Gemma 4 26B-A4B"]
+    y-axis "times faster" 0 --> 3
+    bar [2.1, 2, 1.9, 1.9, 1.9, 1.7, 1.7, 1.6, 1.4]
+```
+
+| Work | Before | After | Times faster | What changed | Power limit |
+| --- | --- | --- | --- | --- | --- |
+| 60 s song (ACE-Step) | 310 s | 148 s | **2.1×** | LLAMAFILE in acestep.cpp, metadata given in advance | 65 W |
+| Prompt reading, Gemma 4 | 57 tokens/s | 113 tokens/s | **2.0×** | ik_llama.cpp in place of llama.cpp | 65 W |
+| Image, Z-Image Turbo | 415 s | 214 s | **1.9×** | Unsloth build and 4-bit weights | 150 W |
+| Image, ERNIE-Image Turbo | 574 s | 300 s | **1.9×** | Unsloth build | 150 W |
+| Image, FLUX.2 klein 9B | 316 s | 168 s | **1.9×** | Unsloth build | 150 W |
+| Image, FLUX.2 klein 4B | 147 s | 86 s | **1.7×** | Unsloth build and 4-bit weights | 150 W |
+| Chat, Qwen3.6 35B-A3B | 11.3 tokens/s | 18.8 tokens/s | **1.7×** | MTP drafts on ik_llama.cpp, then Janas | 65 W |
+| Prompt reading, Qwen3.6 | 80 tokens/s | 129 tokens/s | **1.6×** | ik_llama.cpp in place of llama.cpp | 65 W |
+| Chat, Gemma 4 26B-A4B | 15.2 tokens/s | 20.9 tokens/s | **1.4×** | MTP drafts on ik_llama.cpp | 150 W |
+
+## Power and memory, on their own
+
+Same engine and same model, only the hardware changes. Chat is limited by memory bandwidth, not by the processor.
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Hardware only, times faster"
+    x-axis ["Image, FLUX.2 klein 4B", "60 s song (ACE-Step)", "Chat, Qwen3.6: memory", "Chat, Qwen3.6: power"]
+    y-axis "times faster" 0 --> 3
+    bar [1.3, 1.3, 1.03, 1.01]
+```
+
+| Work | Before | After | Times faster | What changed |
+| --- | --- | --- | --- | --- |
+| Image, FLUX.2 klein 4B | 193 s | 147 s | **1.3×** | 65 to 150 W, new cooler |
+| 60 s song (ACE-Step) | 148 s | 115 s | **1.3×** | 65 to 150 W |
+| Chat, Qwen3.6: memory | 25.9 tokens/s | 26.8 tokens/s | **1.03×** | memory from 3200 to 3333 MT/s |
+| Chat, Qwen3.6: power | 18.8 tokens/s | 19 tokens/s | **1.01×** | 65 to 150 W, on Janas |
+
+## In total, power included
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
@@ -55,7 +102,7 @@ xychart-beta
 | Qwen3.6 35B-A3B | 19 Nov | 11.3 | stock llama.cpp |
 | Qwen3.6 35B-A3B | 20 Nov | 16.3 | ik_llama.cpp with MTP drafts |
 | Qwen3.6 35B-A3B | 24 Nov | 18.8 | Janas, still at 65 W |
-| Qwen3.6 35B-A3B | 7 Dec | 26.8 | 150 W, memory at 3333 MT/s |
+| Qwen3.6 35B-A3B | 7 Dec | 26.8 | from here real answers instead of the short test; memory at 3333 MT/s |
 | Qwen3.6 35B-A3B | 16 Dec | 27.9 | newer Janas |
 | Qwen3.6 35B-A3B | 24 Dec | 25.8 | 4-bit output head (+5.8 % in the direct comparison) |
 | Gemma 4 26B-A4B | 19 Nov | 10.3 | stock llama.cpp |
@@ -122,7 +169,8 @@ xychart-beta
 
 ## Video
 
-Minutes for one second of draft video, 65 W with the stock cooler against 150 W with the new one:
+Minutes for one second of draft video. The gain is mostly hardware and cannot be split: power limit, cooler and the disk
+holding the models (hard disk, then NVMe) changed together.
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
@@ -147,7 +195,7 @@ xychart-beta horizontal
 | MTP drafts in chat | Gemma 4 15.2 → 20.9 tokens/s, Qwen3.6 12.4 → 16.3 | +31…+38 % |
 | Unsloth build of stable-diffusion.cpp | Z-Image, klein, Qwen-Image, ERNIE, Anima, klein 9B | 28–46 % less time |
 | 4-bit image weights (only on that build) | klein 105 → 86 s, Z-Image 268 → 214 s | 15–20 % less time |
-| New cooler and 150 W limit | klein 193 → 147 s | 24 % less time |
+| New cooler and 150 W limit | klein 193 → 147 s, song 148 → 115 s, Qwen3.6 in chat 18.8 → 19.0 tokens/s | 22–24 % less time on images and songs, almost nothing in chat |
 | ik_llama.cpp in place of llama.cpp | prompt reading: Qwen3.6 80 → 129 tokens/s, Gemma 4 57 → 113 | 1.6–2 times |
 | Janas in place of ik_llama.cpp | Qwen3.6 17.6 → 26.8 tokens/s, Gemma 4 20.7 → 22.2 | +52 % and +7 % |
 | LLAMAFILE in stable-diffusion.cpp and acestep.cpp | klein at 512×512 136 → 111 s, 30 s of music 131 → 85 s | 18–35 % less time |
