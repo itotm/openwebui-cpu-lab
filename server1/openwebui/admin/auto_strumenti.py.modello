@@ -1,7 +1,7 @@
 """
 title: Auto tools
 description: Switches on the tools a message needs (images, music, sounds, video, lettering, documents, web…); they stay on for the whole chat
-version: 0.4.2
+version: 0.4.9
 icon_url: @ICONA@
 """
 
@@ -14,7 +14,11 @@ icon_url: @ICONA@
 # - Web only if the message has a link or asks for a search (CERCA): checked here too, besides the helper.
 # - Music and Sounds together: the helper mixes them up when the music is instrumental.
 # - Images too: the Image button is off by default and serves to pick the model from the menu. The Terminal is left out.
-# - If the helper does not answer within "attesa" seconds, or fails, the chat goes on without extra tools.
+# - If the helper does not answer within "attesa" seconds (60: after a picture it may have to load again), or fails, the plain
+#   cases are decided by the rules below; otherwise the chat goes on without extra tools and says so.
+# - "Search the web" written in the message: a line in the system prompt (RIGA_WEB) makes the model really search, and first.
+# - Books (an attached EPUB to translate, or how far it is) is decided by the code, not by the helper; its tool is in the
+#   server/ folder of the Novel Translator plugin.
 # Priority 10: after the manual toggles (0) and before the time of day (100).
 
 import asyncio
@@ -37,20 +41,23 @@ SCELTE = {  # parola dell'aiutante -> strumenti di Open WebUI
     "remix": ["remix_ace_step"],
     "documents": ["documenti"],
     "web": ["web"],
+    "books": ["libri"],
 }
 NOMI = {"immagini_sd_cpp": "Images", "scritte_sd_cpp": "Lettering", "ritocchi_sd_cpp": "Retouch", "visi_photomaker": "Faces", "video_sd_cpp": "Video",
-        "musica_ace_step": "Music", "suoni_stable_audio": "Sounds", "remix_ace_step": "Remix", "documenti": "Documents", "web": "Web"}
+        "musica_ace_step": "Music", "suoni_stable_audio": "Sounds", "remix_ace_step": "Remix", "documenti": "Documents", "web": "Web", "libri": "Books"}
 RIGA_SCRITTE = @RIGA@  # la stessa riga dell'interruttore Lettering (sito.py)
-RIGHE = {"scritte_sd_cpp": RIGA_SCRITTE, "documenti": @RIGA_DOC@}   # righe di sistema degli strumenti accesi
+RIGHE = {"scritte_sd_cpp": RIGA_SCRITTE, "documenti": @RIGA_DOC@, "libri": @RIGA_LIBRI@}   # righe di sistema degli strumenti accesi
 @ETICHETTE@
+RIGA_WEB = ("The user explicitly asked for a web search in the last message: call search_web first, before any other function and before answering, "
+            "even if the subject looks absurd, invented or already known to you, and use what you find (names, ideas, details) in the result.")
 ESCLUSI = ("hy-mt", "traduzioni")
 CERCA = re.compile(r"https?://|\bwww\.|\b[\w-]+\.(?:it|com|org|net|eu|cz|io|dev|info)\b|\bcerc|\bricerc|\btrova|\binternet\b|\bweb\b|"
                    r"\bon[ -]?line\b|\b(?:in|sulla|dalla) rete\b|\bgoogl|\bsito\b|\bsiti\b|\bsearch|\blook (?:it )?up\b|\bfind\b", re.I)
 SCRITTE = re.compile(
     r"[«“\"]\s*\w[^»”\"]*[»”\"]|\bscritt[aeio]\b|\bscriv|\bscriverci|\btest[oi]\b|\bparol[ae]\b|\bfras[ei]\b|\btitol|\bsottotitol|\bslogan|\bmotto\b|\bdidascali|"
-    r"\betichett|\blegend[ae]\b|\binsegn[ae]\b|\bcartell[oi]\b|\bcartellon|\btarg(?:a|he|hetta)\b|\blocandin|\bvolantin|\bbigliett|\binvit[oi]\b|\bcalendari|"
+    r"\betichett|\blegend[ae]\b|\binsegn[ae]\b|\bcartell[oi]\b|\bcartellon|\btarg(?:a|he|hetta)\b|\blocandin|\bvolantin|\bbigliett|\bcartolin|\baugur|\bbuon (?:compleanno|natale|anno|onomastico)|\besplos[oaie]\b|\bcopertin[ae] (?:de[li]|dell[ao']|per (?:il|la))|\bbirthday\b|\bcards?\b|\bexploded\b|\bcutaway\b|\bpostcard|\bgreeting|\binvit[oi]\b|\bcalendari|"
     r"\bmen[uù]\b|\bmeme\b|\binfografic|\bblueprint|\bcianografi|\bprogett|\bschem[ai]\b|\bdiagramm|\bmapp[ae]\b|\bspaccato\b|\bbrevett|\btavol[ae] (?:tecnic|illustrat)|"
-    r"\bspiegazion|\bistruzion|\bnom[ei]\b|\bsi chiam|\bchiamat|\bche dic[ea]|\bdicend|\bdice\b|\bnuvolett|\bballoon|"
+    r"\bspiegazion|\bspiegat[aeio]\b|\bspieg(?:a|ando) (?:ogni|le|i)\b|\bistruzion|\bnom[ei]\b|\bsi chiam|\bchiamat|\bche dic[ea]|\bdicend|\bdice\b|\bnuvolett|\bballoon|"
     r"\btext|\bwords?\b|\bwrit(?:e|ten|ing)\b|\btitle|\bcaption|\blabel|\bsigns?\b|\bsay(?:s|ing)\b|\breads?\b|\bnamed?\b|\bcalled\b|\bflyer|\binvitation|"
     r"\bdiagram|\bmaps?\b|\bproject|\bpatent", re.I)
 SENZA_SCRITTE = re.compile(r"\b(?:senza|niente|nessun\w*|non (?:voglio|mettere|metterci|aggiungere)|no|without|any)\s+(?:\w+\s+){0,2}?"
@@ -71,6 +78,50 @@ SCONTORNA = re.compile(r"\bscontorn|\b(?:togli|leva|elimina|rimuov|cancell)\w* (
 DISEGNO = r"(?:schema a blocchi|diagramma (?:di flusso|a blocchi)|istogramma|grafico (?:a torta|a barre|a linee|della|di una)|flowchart|block diagram|bar chart|pie chart|line chart)"
 SCHEMA = re.compile(r"^\W*(?:(?:mi )?(?:fai|fammi|fare|farmi|disegna\w*|crea\w*|genera\w*|prepara\w*|mostra\w*|voglio|vorrei|serve|puoi|make|draw|create|show|me|please|per favore)[ ,]+){0,4}"
                     r"(?:un[oa]? |un'|lo |il |an? |the )?" + DISEGNO + r"\b(?! (?:è|e'|serve|si|is)\b)", re.I)
+# d) il progetto (blueprint, spaccato) di una cosa precisa è un disegno: lettering, anche se l'aiutante dice answer o image. Ci vuole
+#    l'articolo («di una moka», «della macchina»): «progetto di legge» o «di educazione civica» restano testo, come app, siti, corsi…
+_FARE = (r"\b(?:fai|fammi|fate|fare|farmi|facci|faresti|facessi|disegn\w+|crea\w*|gener\w+|prepar\w+|mostra\w*|inventa\w*|progetta\w*|realizz\w+|voglio|vorrei|mi serve|"
+         r"make|draw|create|design|show|generate|i want|i'd like)\b(?: (?:anche|ora|adesso|poi|subito|me|please|per favore|vedere|avere))*")
+_COSA = (r"(?: (?:un[oa]?|il|lo|la|i|an?|the|altro|altra|nuovo|bel|mio))* ?(?:un'|l')?(?:\w+ )?"
+         r"(?:progett[oi]|blueprints?|cianografi[ae]|spaccat[oi])\b(?: (?!(?:di|del|dello|della|dell|dei|degli|delle|per|of|for)\b)[\w-]+){0,5}?"
+         r"(?: ?[:,] ?(?:un[oa]? |un['’]|il |lo |la |an? |the )"
+         r"| (?:(?:di|per|of|for) (?:un[oa]? |un['’]|quest\w+ |quell\w+ |an? |the |this )|(?:del|dello|della|dei|degli|delle) |dell['’]))")
+_NO_COSA = (r"(?!(?:\w+ ){0,2}?(?:app|applicazion\w+|sit[oi]|software|programm\w+|gestional\w+|databas\w+|script|api|bot|cors[oi]|lezion\w+|laboratori\w+|ricerc\w+|tes[ii]|tesina|"
+            r"libr[oi]|romanz\w+|raccont\w+|scuol\w+|class[ei]|legg[ei]|social\w*|societ\w+|vit[ae]|famigli\w+|epoca|associazion\w+|aziend\w+|startup|event[oi]|"
+            r"viagg\w+|vacanz\w+|fest[ae]|marketing|website|web|course|book|company)\b)")
+PROGETTO = re.compile(r"(?:^\W*(?:ciao\W+)?|" + _FARE + r")" + _COSA + _NO_COSA, re.I)
+A_PAROLE = re.compile(r"\b(?:a parole|solo (?:il )?testo|senza (?:immagin\w+|disegn\w+|figur\w+)|text only|no (?:image|picture)s?)\b", re.I)
+IN_UN_FILE = re.compile(r"\b(?:pdf|word|docx?|excel|xlsx?|odt|pptx?|powerpoint|file|document[oi]|presentazion\w+|slides?|relazion\w+)\b", re.I)
+# d2) il progetto di una cosa nominata prima («ha inventato il motore a gatto imburrato!! fammi un progetto dettagliato»)
+_AGG = r"(?:dettagliat\w+|complet\w+|illustrat\w+|tecnic\w+|preciso|bell\w*|assurd\w+|foll\w+|divertent\w+|detailed|full|technical|complete|funny|crazy)"
+PROGETTO_DETTO = re.compile(_FARE + r" (?:(?:un|il|lo|uno|a|the) )?(?:" + _AGG + r" )?(?:progetto|blueprint|spaccato)(?: (?:molto |super |e )?" + _AGG + r"){0,3}\s*(?:[.,;:!]|$|\b(?:con|with|e)\b)", re.I)
+INVENZIONE = re.compile(r"\binventat\w+|\binvenzion\w+|\binventor\w+|\binvented\b|\binvention\b|\bmotor[ei]\b|\bmacchin(?:a|e|ari\w*)\b(?! fotografic)|\bmarchingegn\w+|\bcongegn\w+|"
+                        r"\bprototip\w+|\bmachine\b|\bengine\b|\bdevice\b", re.I)
+NO_INVENZIONE = re.compile(r"\b(?:app|applicazion\w+|sit[oi]|software|programm\w+|gestional\w+|cors[oi]|lezion\w+|scuol\w+|startup|marketing|website|tes[ii]|tesina)\b|"
+                           r"\bmotor[ei] di ricerca\b|\bsearch engine\b|\bmachine learning\b", re.I)
+# d3) chiede in modo esplicito di cercare in rete
+CERCA_WEB = re.compile(r"(?<!che )(?<!chi )(?<!si )\b(?:cerca(?:lo|la|li|le|ne|mi|re)?|cercami|googla\w*|informati|documentati|guarda|controlla|verifica|search|look(?: it)? up|look)\b[^.?!\n]{0,60}?"
+                       r"\b(?:(?:nel|sul|dal|in|su|per il) (?:web|internet|rete|google)|in rete|on[ -]?line|the web|the internet)\b", re.I)
+# e) spaccato o disegno esploso anche senza l'oggetto subito dopo («com'è fatta una fisarmonica? fammi vedere uno spaccato»)
+ESPLOSO = re.compile(r"(?:" + _FARE + r" ?(?:uno|lo|un|il|in|an?|the)? ?(?:spaccato|cutaway)\s*[.!?]*$)|(?:^\W*|" + _FARE + r" ?(?:un|il|lo|an?|the)? ?)"
+                     r"(?:(?:disegno|vista|schema) (?:esplos[oa]|in esploso)|exploded (?:view|drawing|diagram))\b", re.I)
+# f) un file da scaricare chiesto con un verbo («fanne un pdf», «mettilo in un file word»)
+FILE_CHIESTO = re.compile(r"\b(?:fa(?:i|mmi|nne|llo|lla|mmelo|mmela|mmene)|mettil[oaei]|salval[oaei]|convertil[oaei]|trasformal[oaei]|esportal[oaei]|esporta|crea|prepara\w*|genera|"
+                          r"voglio|vorrei|make|create|export|save)\b(?: (?!cap|legg|apri|vede)\w+){0,2}? (?:un|in|come|as|to|an?) (?:(?:file|documento|un|a) ){0,2}"
+                          r"(?:pdf|word|docx?|excel|xlsx?|odt|pptx?|powerpoint)\b", re.I)
+# g) scritte e colori su una foto li cambia Images; Retouch ingrandisce, scontorna, ripara e converte in SVG
+SU_FOTO = re.compile(r"\bscritt[ae]\b|\bscriv\w+|\btitolo\b|\btesto\b|\bcolor[ei]\b|\bgiall\w+|\bschiar\w+|\bscur\w+|\bluminos\w+|\bcontrast\w+|\bcolou?rs?\b|\btext\b|\bbright\w*", re.I)
+DI_RITOCCO = re.compile(r"\bsvg\b|\bvettorial|\bingrand|\brisoluzion|\bsfoc|\bnitid|\bsfondo|\bscontorn|\britagli|\bfacci[ae]\b|\bvis[oi]\b|\bman[oi]\b|\bupscal|\bbackground|\bfaces?\b|\bhands?\b", re.I)
+# h) tradurre un libro intero (serve un .epub allegato o nominato), o sapere a che punto è
+TRADUCI = re.compile(r"\btradu[cz]\w*|\btradott\w*|\btranslat\w*", re.I)
+_LIBRO = r"(?:libr[oi]|romanz[oi]|epub|traduzion[ei]|book|novel|translation)"
+STATO_LIBRO = re.compile(r"\ba che punto\b[^.?!]{0,40}\b" + _LIBRO + r"\b|\bquanto manca\b[^.?!]{0,30}\b" + _LIBRO + r"\b|"
+                         r"\b(?:è|e'|sono|hai)\s+(?:già |poi )?(?:pront|finit)\w+\s+(?:di tradurre )?(?:il|la|le|i)?\s*(?:mio |mia )?" + _LIBRO + r"\b|"
+                         r"\b(?:il|la|mio|mia) (?:libro|romanzo|epub|traduzione)(?: del (?:libro|romanzo)| dell'epub)? (?:è|e') (?:già )?(?:pront|finit)\w+|"
+                         r"\b(?:ferma|annulla|interrompi|blocca|stop|cancel) (?:la |the )?(?:traduzione|translation|book)\b|"
+                         r"\bhow (?:far|long)\b[^.?!]{0,40}\b(?:book|novel|translation|epub)\b|\bis (?:the|my) (?:book|translation|epub) (?:ready|done|finished)\b", re.I)
+# in una chat dove Books è già acceso basta «e quanto manca?»
+SEGUITO_LIBRO = re.compile(r"\ba che punto\b|\bquanto (?:ci )?(?:manca|vuole)\b|\bè (?:già )?(?:pront|finit)\w+|\bhow (?:far|long|much longer)\b|\bis it (?:ready|done|finished)\b", re.I)
 FILE_STATO = "/app/backend/data/auto_strumenti.json"
 MASSIMO_CHAT = 500
 
@@ -78,7 +129,7 @@ ISTRUZIONI = """You route the last message of a chat (usually Italian) to the ri
 Choices:
 - answer: the assistant just writes: questions, general knowledge, advice, explanations, translations, correcting or writing text, lyrics or code, summaries, describing an attached picture or document
 - image: new picture, drawing, painting or photo in any style or format, or a change to what a picture shows (not charts, diagrams or geometry)
-- lettering: picture that must show exact words: sign, poster with a title, logo with a name, book cover with a title, greeting card with written wishes, comic with captions, or the design, blueprint, cutaway or labelled drawing of a machine, object or building (not charts, diagrams or geometry)
+- lettering: picture that must show exact words: sign, poster with a title, logo with a name, book cover with a title, greeting card with written wishes, comic with captions, or the project (Italian «progetto»), blueprint, cutaway or labelled drawing of a machine, invention, object, vehicle or building: it is always drawn, also when the user only tells what the machine does or wants its parts explained (not charts, diagrams or geometry)
 - retouch: enlarge or upscale a picture, cut out a subject or remove the background, repair faces or hands, convert it to SVG (changing colours or objects in a picture is image)
 - faces: picture of a real person that keeps the face of an attached photo
 - video: video clip, or animate a picture
@@ -91,6 +142,7 @@ Summarizing, translating or explaining an attached document is answer, not docum
 Pick the choice for what the user wants made now, more than one only if the message asks for more than one thing. A short follow-up ("again", "longer", "another one") refers to the previous message. A message that only names a thing to make ("a logo with a fox", "the noise of a train") asks to make it. If unsure, pick answer.
 Examples:
 «progetto di una bicicletta a vapore» -> {"tools": ["lettering"]}
+«fammi il progetto di una macchina che pela le patate, con le parti descritte in modo buffo» -> {"tools": ["lettering"]}
 «organizza il progetto di scienze della classe» -> {"tools": ["answer"]}
 «locandina di un concerto jazz, titolo Notte blu» -> {"tools": ["lettering"]}
 «diagramma a blocchi di un frigorifero» -> {"tools": ["documents"]}
@@ -129,6 +181,30 @@ def _allegati(messaggio: dict, utente: dict) -> str:
     return "".join(f" [attached: {t}]" for t in ("image", "audio", "document") if t in tipi)
 
 
+def _di_libri(testo: str, messaggio: dict, utente: dict) -> bool:
+    """vuole la traduzione di un EPUB, o notizie di una già avviata?"""
+    if STATO_LIBRO.search(testo):
+        return True
+    nomi = [str(f.get("name") or (f.get("file") or {}).get("filename") or "") for f in (utente.get("files") or []) + (messaggio.get("files") or [])
+            if isinstance(f, dict)]
+    epub = any(n.lower().endswith(".epub") for n in nomi) or re.search(r"\bepub\b", testo, re.I)
+    return bool(epub and TRADUCI.search(testo) and not re.search(r"\bcome (?:si|posso|faccio)\b|\bhow (?:do|can|to)\b", testo, re.I))
+
+
+def _senza_ragionare(body: dict, metadata: dict, accesi: list) -> bool:
+    """come il selettore Reasoning su Off, per i soli messaggi che vanno a 📚 Books."""
+    messaggi = [m for m in body.get("messages") or [] if m.get("role") == "user"]
+    if "libri" not in accesi or not messaggi:
+        return False
+    di_chat = metadata.get("user_message") or {}
+    testo = _testo(di_chat.get("content")) or _testo(messaggi[-1].get("content"))
+    if not (_di_libri(testo, messaggi[-1], di_chat) or (len(testo) < 80 and SEGUITO_LIBRO.search(testo))):
+        return False
+    body["chat_template_kwargs"] = {**(body.get("chat_template_kwargs") or {}), "enable_thinking": False}
+    body.pop("thinking_budget_tokens", None)
+    return True
+
+
 def _chiede_scritte(testo: str, prima: str = "") -> bool:
     """Il messaggio chiede parole nell'immagine? Un messaggio breve («rifallo più grande») vale insieme a quello prima."""
     pulito = SENZA_SCRITTE.sub(" ", testo)
@@ -138,7 +214,7 @@ def _chiede_scritte(testo: str, prima: str = "") -> bool:
 
 
 def _correggi(scelte: list, testo: str, allegati: str) -> list:
-    """I tre controlli su DETTATE, SCONTORNA e SCHEMA."""
+    """i tre controlli su DETTATE, SCONTORNA e SCHEMA; PROGETTO."""
     foto = "[attached: image]" in allegati
     if "image" in scelte and "lettering" not in scelte and not foto and DETTATE.search(SENZA_SCRITTE.sub(" ", testo)):
         scelte = [x for x in scelte if x != "image"] + ["lettering"]
@@ -147,6 +223,22 @@ def _correggi(scelte: list, testo: str, allegati: str) -> list:
         scelte = [x for x in scelte if not (solo and x == "image")] + ["retouch"]
     if not set(scelte) - {"answer"} and "?" not in testo and SCHEMA.search(testo):
         scelte = ["documents"]
+    p = PROGETTO.search(testo)   # senza un verbo che chiede di farlo («il progetto di una casa quanto costa?») una domanda resta domanda
+    if p and "lettering" not in scelte and not A_PAROLE.search(testo) and not ("?" in testo and not re.search(_FARE, p.group(0), re.I)):
+        in_file = bool(IN_UN_FILE.search(testo))
+        if not (in_file and "documents" in scelte):
+            scelte = [x for x in scelte if x not in ("answer", "image", "documents")] + ["lettering"]
+    if not foto and not set(scelte) - {"answer", "image", "web"} and "?" not in testo and PROGETTO_DETTO.search(testo) and INVENZIONE.search(testo) \
+            and not NO_INVENZIONE.search(testo) and not A_PAROLE.search(testo) and not IN_UN_FILE.search(testo):
+        scelte = [x for x in scelte if x not in ("answer", "image")] + ["lettering"]
+    if not foto and not set(scelte) - {"answer", "image"} and ESPLOSO.search(testo) and not A_PAROLE.search(testo):
+        scelte = ["lettering"]
+    if not set(scelte) - {"answer"} and FILE_CHIESTO.search(testo) and not re.search(r"\bcome (?:si|posso|faccio)\b|\bhow (?:do|can|to)\b", testo, re.I):
+        scelte = ["documents"]
+    if foto and "retouch" in scelte and SU_FOTO.search(testo) and not DI_RITOCCO.search(testo):
+        scelte = [x for x in scelte if x not in ("retouch", "image")] + ["image"]
+    if "web" not in scelte and CERCA_WEB.search(testo) and not re.search(r"\bcome (?:si|posso|faccio)\b", testo, re.I):
+        scelte = [x for x in scelte if x != "answer"] + ["web"]
     return scelte
 
 
@@ -154,7 +246,7 @@ class Filter:
     class Valves(BaseModel):
         priority: int = Field(default=10)
         modello: str = Field(default="gemma-4-e4b", description="Modello di llama-swap che sceglie gli strumenti")
-        attesa: float = Field(default=20, description="Secondi al massimo per la scelta; poi la chat va avanti senza")
+        attesa: float = Field(default=60, description="Secondi al massimo per la scelta; poi la chat va avanti senza")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -209,7 +301,15 @@ class Filter:
         prima = _testo(messaggi[-2].get("content")) if len(messaggi) > 1 else ""
         domanda = (f"Previous user message: «{_corto(prima, 300, 100)}»\n" if prima else "") + \
             f"Last user message: «{_corto(testo, 1000, 500)}»{allegati}"
-        scelte = await asyncio.wait_for(self._scegli(domanda, request, utente, metadata), timeout=self.valves.attesa)
+        if _di_libri(testo, messaggi[-1], di_chat):
+            return [t for t in SCELTE["books"] if t not in accesi], [t for t in SCELTE["books"] if t in accesi]
+        try:
+            scelte = await asyncio.wait_for(self._scegli(domanda, request, utente, metadata), timeout=self.valves.attesa)
+        except Exception as e:   # l'aiutante non c'è: le richieste palesi le decidono le regole, se no come prima (avviso)
+            scelte = _correggi(["answer"], testo, allegati)
+            if not set(scelte) - {"answer"}:
+                raise
+            print(f"auto_strumenti: aiutante assente ({type(e).__name__}), decidono le regole: {scelte}", flush=True)
         if "web" in scelte and not CERCA.search(testo):
             scelte.remove("web")
         scelte = _correggi(scelte, testo, allegati)
@@ -252,9 +352,14 @@ class Filter:
             accesi += nuovi
             if accesi != a_mano:
                 body["tool_ids"] = accesi
+            _senza_ragionare(body, metadata, accesi)
             for t, riga in RIGHE.items():
                 if t in tenuti + nuovi:
                     self._riga(body, riga)
+            if "web" in accesi:
+                chiesti = [_testo(m.get("content")) for m in body.get("messages") or [] if m.get("role") == "user"]
+                if CERCA_WEB.search(_testo((metadata.get("user_message") or {}).get("content")) or (chiesti[-1] if chiesti else "")):
+                    self._riga(body, RIGA_WEB)
             if "scritte_sd_cpp" in tenuti + nuovi:
                 if "scritte_sd_cpp" not in a_mano:
                     testi = [_testo(m.get("content")) for m in body.get("messages") or [] if m.get("role") == "user"]

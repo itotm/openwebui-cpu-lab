@@ -4,7 +4,7 @@
 - **🧰 Auto tools** (auto_strumenti.py.modello): toggle in the + menu, on by default (defaultFilterIds in modelli.py).
   Before the answer Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for
   the whole chat.
-- The toggles of sito.INTERRUTTORI in the + menu, off by default: 🪄 Retouch, 🔤 Lettering, 📄 Documents, 🌐 Web; **Images** has
+- The toggles of sito.INTERRUTTORI in the + menu, off by default: 🪄 Retouch, 🔤 Lettering, 📄 Documents, 🌐 Web, 📚 Books; **Images** has
   no toggle of its own and follows the Image button of the chat. The other tools are switched on from + → Tools. Filters
   that are no longer in sito.INTERRUTTORI are deleted.
 - The **current time** filter (global, always on, invisible): appends the current time at the end of the last user
@@ -221,6 +221,7 @@ installa("traduzione_hy_mt", "Translator", open(f"{QUI}/filtro_traduzione.py").r
 auto = open(f"{QUI}/auto_strumenti.py.modello").read()
 auto = auto.replace("@ICONA@", ICONE["🧰"]).replace("@RIGA@", repr(INTERRUTTORI["attiva_scritte"][5]))
 auto = auto.replace("@RIGA_DOC@", repr(INTERRUTTORI["attiva_documenti"][5]))   # riga di Documents
+auto = auto.replace("@RIGA_LIBRI@", repr(INTERRUTTORI.get("attiva_libri", [""] * 6)[5]))   # riga di Books
 auto = auto.replace("@ETICHETTE@\n", ETICHETTE)   # quante etichette nei progetti di Lettering
 compile(auto, "auto_strumenti", "exec")
 installa("auto_strumenti", "Auto tools", auto, "Switches on the tools a message needs; they stay on for the whole chat")

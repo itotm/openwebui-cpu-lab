@@ -32,6 +32,9 @@ STRUMENTI = [
     ("documenti", "documenti.py", {"terminal_url": TERMINALE_URL, "terminal_key": TERMINALE_CHIAVE,
                                    "cartella": CARTELLA_LAVORI, "dove": DOVE, "home_host": HOME_HOST}),
     ("web", "web.py", {"searxng_url": SEARXNG_URL}),
+    # 📚 Books translates an EPUB in the background. libri.py and its service are in the server/ folder of the Novel Translator
+    # plugin (github.com/itotm/calibre-novel-translator): without them remove this line and "attiva_libri" below.
+    ("libri", "libri.py", {"queue": "/app/backend/data/libri"}),
 ]
 STRUMENTI_TOLTI = ["grafici"]
 
@@ -56,6 +59,11 @@ INTERRUTTORI = {
                          "triangles, with labels), one call per figure. Never write mermaid, svg or chart code in the chat answer: "
                          "the user sees only the code."),
     "attiva_web": ("🌐", "Web", "Search the web and read web pages (private SearXNG)", ["web"], None, ""),
+    # Auto tools switches it on too
+    "attiva_libri": ("📚", "Books", "Translate a whole EPUB book in the background and get the translated EPUB", ["libri"], None,
+                     "Books is on: when the user wants an attached EPUB translated, call translate_book once. Never open, read or "
+                     "translate the book in the chat. For how far it is, or to get the finished book, call book_status every time: "
+                     "earlier answers are out of date. Answer in the user's language, in two or three sentences."),
 }
 FUNZIONI_TOLTE = ["strumento_musica", "strumento_suoni", "strumento_video", "strumento_visi", "strumento_documenti",
                   "strumento_grafici", "immagini_ponte"]

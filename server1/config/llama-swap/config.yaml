@@ -162,7 +162,7 @@ models:
     capacities:
       ram: 5
       piccoli: 1
-    evict_cost: 3
+    evict_cost: 50   # needed by every message: stopped last
     disableKeepAlives: true
     ttl: 0   # always in memory
     name: "💧 Gemma 4 E2B"
@@ -173,7 +173,7 @@ models:
     capacities:
       ram: 9
       aiutanti: 1
-    evict_cost: 3
+    evict_cost: 50   # needed by every message: stopped last
     disableKeepAlives: true
     name: "💧 Gemma 4 E4B"
     description: "Small helper of the image tools (Google, 4B effective, reads images): picks the menu entries to offer and checks the text written in images."
@@ -197,14 +197,14 @@ models:
       --mmproj ${llm}/qwen3-vl-4b/mmproj-Qwen3VL-4B-Instruct-F16.gguf
   hy-mt3-30b:
     capacities:
-      ram: 21
+      ram: 22
       chat: 1
     evict_cost: 10
     disableKeepAlives: true
     name: "🌍 Hy-MT3 30B translator"
-    description: "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~14 tokens/s, 8k context."
+    description: "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~14 tokens/s, 24k context."
     cmd: >
-      ${lc} -c 8192 -ctk q8_0 -ctv q8_0 --temp 0.7 --top-p 1.0 --top-k 0 --repeat-penalty 1.0 -m ${llm}/hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf
+      ${lc} -c 24576 -ctk q8_0 -ctv q8_0 --temp 0.7 --top-p 1.0 --top-k 0 --repeat-penalty 1.0 -m ${llm}/hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf
   embeddinggemma-2:
     capacities:
       ram: 1

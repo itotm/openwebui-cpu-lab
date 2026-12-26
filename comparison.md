@@ -134,15 +134,16 @@ together. The order and the differences within one machine can be compared:
 
 ## Open WebUI
 
-The interface, the image catalogue and the tools are the same on both: Images, Retouch and Lettering 1.7.5 (the guide to
-Lettering is in [server1/lettering.md](server1/lettering.md)), 522 styles, 17 groups in the image menu, a symbol per model,
+The interface, the image catalogue and the tools are the same on both, except for the versions below (the guide to Lettering
+is in [server1/lettering.md](server1/lettering.md)): 522 styles, 17 groups in the image menu, a symbol per model,
 FLUX.3 klein as the default, Gemma 4 E4B that proposes image entries and switches the tools on, the status bar. What
 differs:
 
 | | server2 | server1 |
 | --- | --- | --- |
+| Images, Retouch, Lettering | 1.7.5 | 1.7.10 |
 | Image entries | 30 | 28 (no One Obsession Anima and Qwen-Image texfix) |
-| 🧰 Auto tools | waits up to 30 s, because Gemma 4 E4B may have to load; no faces or video among the choices | Gemma 4 E4B is always loaded; faces and video too |
+| 🧰 Auto tools | 0.4.1: waits up to 30 s, because Gemma 4 E4B may have to load; no faces or video among the choices | 0.4.9: Gemma 4 E4B is stopped last and has 60 s; faces, video and books too; rules decide the plain cases without it |
 | Music | 48 genres | 47 genres |
 
 ## Settings that differ

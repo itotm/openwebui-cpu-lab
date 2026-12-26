@@ -21,13 +21,14 @@ does it by hand.
 | "… with a simple title" | the title typeset with a font instead of drawn |
 | "… with the title at the bottom right" (top, left…) | the title there, with a scene composed to leave it room |
 | "The project of a machine that irons socks" | the large title is a name invented for the machine; a name given by the user is kept |
-| "… invented by prof. Ada Bianchi" | the inventor in the subtitle, with a portrait; never invented when the message names nobody |
+| "… invented by prof. Ada Bianchi" | the inventor in the subtitle and drawn inside the scene; never invented when the message names nobody |
 | "Add labels to this image" | labels on the latest image of the chat |
 | "A bakery with the sign *Da Gino*" | a scene with one piece of text |
 | "Write *Happy birthday* at the top", after an image | the words laid over the latest image of the chat, which stays as it is |
 
 The user valve `progetto` sets the usual project style: with a fixed style, or with "✨ Custom · a new description every
-time", the window does not appear. The valve `impaginazione` chooses between the free layout (`libera`, the default) and the
+time", the window does not appear. With `progetto` on automatic, a style chosen in the general valve `stile` counts for the
+projects too. The valve `impaginazione` chooses between the free layout (`libera`, the default) and the
 fixed one with side margins (`margini`).
 
 ## Use cases
@@ -102,11 +103,11 @@ flowchart TD
     SC --> TP{"Are there<br/>labels?"}
     subgraph F4["4a · Project"]
         PA["Qwen3-VL finds the parts"] --> TI["MOSS-Image draws the title"]
-        TI --> R1["Gemma 4 E4B reads it back: if wrong,<br/>it is drawn once more and the better one is used"]
+        TI --> R1["Qwen3-VL reads it back: if wrong,<br/>it is drawn once more and the better one is used"]
         R1 --> CO["The program places title, labels, arrows<br/>and notes on the empty paper"]
     end
     subgraph F5["4b · Title or sign"]
-        SW["MOSS-Image draws the words apart;<br/>on signs Ideogram adds them"] --> R2["Gemma 4 E4B reads them back:<br/>if wrong, once more, then a font"]
+        SW["MOSS-Image draws the words apart;<br/>on signs Ideogram adds them"] --> R2["Qwen3-VL reads them back:<br/>if wrong, once more, then a font"]
     end
     TP -- "yes" --> PA
     TP -- "no" --> SW
@@ -137,9 +138,9 @@ Blue steps are done by models, green ones by the program. The chat model calls o
 | Invents a style and the idea of a title | Gemma 4 E4B | `modello_scelta`, else `modello_verifica` |
 | Writes captions, section names and side notes of a project | Gemma 4 E4B | `modello_scelta` |
 | Draws a title or caption to lay over a scene | MOSS-Image | `modello_titolo` |
-| Chooses the look of those words from the scene | Gemma 4 E4B | `modello_verifica` |
+| Chooses the look of those words from the scene | Qwen3-VL 4B | `modello_verifica` |
 | Adds words on an object of the scene (sign, label) | Ideogram 4.6, then FLUX.3 klein | `modelli_scritte` |
-| Reads the drawn words back | Gemma 4 E4B | `modello_verifica` |
+| Reads the drawn words back | Qwen3-VL 4B | `modello_verifica` |
 | Writes labels, explanations, note and arrows | none: the program (Pillow), with real fonts | – |
 
 ## Project route
@@ -155,6 +156,8 @@ The chat model can be small, so the tool repairs the call or sends it back:
 - **Labels in the wrong form**: sent back once per message; the second time the tool goes on anyway.
 - **No name for the machine**: with an empty title, "Project of…" or just the object the user wrote, the call goes back once,
   to have a name invented.
+- **Two labels for the same part** ("spinning cat" and "rotating cat", "butter droplets" and "butter spray"): sent back once
+  with the others; if they come back, the one without explanation is dropped.
 - **Subtitle**: it is the inventor, and stays only if the user wrote those words.
 
 Labels are in the wrong form when:
@@ -163,7 +166,8 @@ Labels are in the wrong form when:
 2. the parts are not in English;
 3. fewer than 40 % of the lines have an explanation (short labels, `part | name |`, are fine up to there);
 4. more than half of the names are longer than 7 words;
-5. the scene does not mention more than half of the parts.
+5. two lines label the same part or have the same name;
+6. the scene does not mention more than half of the parts.
 
 ### 2. Style and model
 
@@ -171,7 +175,7 @@ The style comes from the first of these that is present:
 
 1. the last message of the user ("invent a style", "surprise me" = a new one);
 2. the style passed by the chat model, if the user wrote it in an earlier message;
-3. the user valve `progetto`;
+3. the user valve `progetto`, or on automatic the general valve `stile`;
 4. the style used before in the same chat, if the message asks for a change ("again", "bigger", "correct", "add");
 5. the window.
 
@@ -200,7 +204,8 @@ switch or from Auto tools; it goes at the end of the message, so the prompt cach
 
 **Composition.** One of 8 compositions, never the same twice in a row, says where the subject stands and where the paper
 stays empty; a place for the title given in the chat picks one that leaves room there. Sometimes the scene gets one or two
-small extra drawings: a magnified detail of a part and, only if the user names an inventor, their portrait.
+small extra drawings, such as a magnified detail of a part. Only if the user names an inventor, that person appears inside the
+scene, busy with the machine; a medallion portrait only on request.
 
 **Notes.** Before the scene, one short call to Gemma 4 E4B writes the captions of the extra drawings, up to three section
 names and two or three side notes. It runs alone: beside another model, on a CPU, both slow down. The tool decides the
@@ -226,7 +231,7 @@ flowchart TD
     A{"Simple title<br/>asked for?"} -- "yes" --> Z["Title typeset with<br/>the font of the style"]
     A -- "no" --> B["Pick the manner: an idea of E4B,<br/>letters made of objects, decoration"]
     B --> C["MOSS-Image draws only title<br/>and subtitle on a plain background"]
-    C --> D["Gemma 4 E4B reads it back"]
+    C --> D["Qwen3-VL 4B reads it back"]
     D --> E{"Right words?"}
     E -- "yes" --> F["The background is removed and<br/>the title goes on the plate"]
     E -- "no, first time" --> C
@@ -236,12 +241,13 @@ flowchart TD
 ```
 
 - Size 1280×320, or 1280×400 on two lines when the title is longer than 34 characters.
+- The title must be read back exactly; for the small line with the inventor 85 % of the letters is enough, because the reader
+  gets such small print wrong even when it is right.
 - It is drawn again only once. If both are wrong, the better one is used and the status line says "to be checked". The font
   is used only when neither drawing is usable, for example when the background is not plain.
 - The three manners are an idea of E4B, letters built from parts of the project, and one of the decorations of the style
   (banners, frames, plaques, scrolls); the same one is never used twice in a row.
-- The check is not perfect: on 120 drawn titles judged by eye, E4B accepts 57 of 69 right ones and stops 38 of 51 wrong
-  ones.
+- The check is not perfect. Qwen3-VL 4B does it since it judged 42 of 48 drawn titles correctly against 32 for Gemma 4 E4B.
 - With the valve `modello_titolo` empty the title is always typeset.
 
 ### 6. Layout
@@ -249,7 +255,8 @@ flowchart TD
 With the free layout nothing has a fixed place:
 
 1. the program maps the empty paper of the scene;
-2. the title goes near the place of the composition, or where the user asked, as large as fits, on one to three lines;
+2. the title goes near the place of the composition, or where the user asked, as large as fits, on one to three lines: at least
+   42 % of the width or 20 % of the height, else the plate grows to make room;
 3. each label has about thirty possible places near its part; the combination with short arrows that do not cross each other or
    any words wins. Arrows curve or bend according to the style;
 4. sections go beside their labels, the note and the side notes where paper is left, slightly tilted;
@@ -260,7 +267,8 @@ frame), or with the valve `impaginazione` = `margini`, the fixed layout is used:
 (`margine_didascalie`) on both sides, each label left or right according to its part, title above, note in the largest free
 area.
 
-Fonts, colours, arrows, box and paper are those of the style. Everything is drawn at twice the size and then reduced, for
+Fonts, colours, arrows, box and paper are those of the style. When an image style of the menu draws the scene, the plate
+continues in the most common colour of its edge, without grid. Everything is drawn at twice the size and then reduced, for
 clean edges.
 
 ### Who talks to whom
@@ -293,7 +301,7 @@ sequenceDiagram
     opt unless a simple title is asked for
         L->>M: title and subtitle, plain background
         M-->>L: drawn title
-        L->>G: what does it say?
+        L->>V: what does it say?
         G-->>L: the words it reads
         opt wrong words, once
             L->>M: the same title, again
@@ -319,13 +327,13 @@ flowchart TD
     E -- "no" --> P{"Where do they go?"}
     P -- "top, bottom, centre, side" --> S1["Gemma 4 E4B looks at the scene<br/>and describes the letters"]
     S1 --> S2["MOSS-Image draws only the words,<br/>on a plain background"]
-    S2 --> S3["Gemma 4 E4B reads them back"]
+    S2 --> S3["Qwen3-VL 4B reads them back"]
     S3 -- "wrong, first attempt" --> S2
     S3 -- "wrong, second attempt" --> K
     S3 -- "right" --> S4["The background is removed and the words<br/>are laid where there is room"]
     P -- "on an object of the scene" --> F["Ideogram adds the words;<br/>FLUX.3 at the second attempt"]
     F --> G["Only the changed area is kept:<br/>the rest is the original scene"]
-    G --> H["Gemma 4 E4B reads them back"]
+    G --> H["Qwen3-VL 4B reads them back"]
     H -- "wrong, first attempt" --> F
     H -- "wrong, second attempt" --> K
     H -- "right" --> M["Save and show the image"]
@@ -349,7 +357,7 @@ off.
 **Reading back**
 
 - The check compares letters, accents and digits; case, spaces and punctuation do not count.
-- Gemma is not told which text to expect: it gets the image and writes what it reads.
+- The model is not told which text to expect: it gets the image and writes what it reads.
 - If the check cannot run, the words are kept and the status line says they were not verified.
 - The font is chosen from the words of the `lettering` field ("neon", "handwritten", "gothic"), through the table in the
   valve `caratteri` ([fonts](software.md#fonts-of-the-lettering-tool)).
@@ -398,7 +406,7 @@ Main valves:
 | `impaginazione` | libera | layout of the projects: `libera` = different every time, `margini` = scene in the middle, labels at the sides |
 | `modello_titolo` | MOSS-Image | draws the title of the projects and the words laid over a scene; with two names separated by a comma the second one does the second attempt; empty = always the font |
 | `modello_vista` | qwen3-vl-4b | finds the parts |
-| `modello_verifica` | gemma-4-e4b | reads the words back; empty = no check |
+| `modello_verifica` | qwen3-vl-4b | reads the words back; empty = no check |
 | `modelli_scritte` | Ideogram 4.6, FLUX.3 klein | add the words on objects of the scene, in order of attempt |
 | `tentativi_scritta` | 2 | attempts before the font |
 | `max_caratteri_scritta` | 80 | longer texts go straight to the font |
@@ -416,7 +424,7 @@ A project with 5 labels in an invented style, scene at 880×672, whose title had
 | Finding 5 parts (Qwen3-VL 4B) | 38 s |
 | Title (MOSS-Image), first drawing with model loading | 2 min 6 s |
 | Title, second drawing | 1 min 56 s |
-| Reading each title back (Gemma 4 E4B) | 6–7 s |
+| Reading each title back (then with Gemma 4 E4B; about 11 s with Qwen3-VL 4B) | 6–7 s |
 | **Total** | **9 min 36 s** |
 
 With a title that is right the first time it takes about 2 minutes less; with a simple title about 4.
@@ -450,7 +458,7 @@ Images, Retouch and Lettering come from
 | A label has no arrow | the part is not in the drawing, or was not recognised | make the image again, or ask for simpler, common parts |
 | Misspelt words inside the scene | FLUX wrote in spite of the ban | make the image again |
 | The title is in a plain font | a simple title was asked for, or neither drawing was usable | the status line gives the reason |
-| A wrong letter in the title | E4B missed it, or both drawings were wrong ("to be checked") | make the image again, or ask for a simple title |
+| A wrong letter in the title | the check missed it, or both drawings were wrong ("to be checked") | make the image again, or ask for a simple title |
 | Language mistakes in the labels | the chat model writes them | say which one to correct, or use a larger chat model |
 
 ## Limits

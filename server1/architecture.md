@@ -56,7 +56,7 @@ Every entry declares how much memory it takes and its kind; an entry starts besi
 | `ram` | 84 GiB | all: each one declares its GiB (1–35), measured where possible, otherwise estimated from the files |
 | `chat` | 3 | chat and vision models, and the translator Hy-MT3 30B |
 | `immagini` | 2 | image models, fine upscaler (SeedVR2), face and hand repair, PhotoMaker |
-| `aiutanti` | 2 | helpers of the tools: Gemma 4 E4B (picks tools and image entries, reads words back) and Qwen3-VL 4B (finds the parts of a drawing to label) |
+| `aiutanti` | 2 | helpers of the tools: Gemma 4 E4B (picks tools and image entries) and Qwen3-VL 4B (finds the parts of a drawing to label, reads words back) |
 | `piccoli` | 2 | Gemma 4 E2B (task model) |
 | `suoni`, `video` | 1 each | sound entries; video entries |
 | only `ram` | – | EmbeddingGemma 2, upscaler, background removal, track separation, image to SVG |
@@ -67,12 +67,16 @@ When there is no room, llama-swap stops the entries with the lowest `evict_cost`
 | --- | --- |
 | 1 | sounds, utilities, embeddings |
 | 2 | video |
-| 3 | helpers, task model, face and hand repair |
+| 3 | the vision helper Qwen3-VL 4B, face and hand repair |
 | 5 | image models |
 | 10 | chat models |
 | 12 | Gemma 4 26B, the default |
+| 50 | Gemma 4 E4B and E2B, needed by every message |
 
-At equal cost it stops as few models as possible: the router has no "least recently used" rule. The limit is 84 GiB because
+The router adds up the costs of the entries it would stop and takes the cheapest set. With E4B and E2B at 3 each, an image
+model stopped both (6) rather than one idle translator (10), and the next message found Auto tools without its helper. At 50
+they go only when stopping everything else is not enough: in a simulation of 2,240 loads they were at risk in 1,259 before
+and in none now. At equal cost it stops as few models as possible: there is no "least recently used" rule. The limit is 84 GiB because
 the AI services have about 100 and the servers outside llama-swap need the rest ([hardware](hardware.md#memory-budget-of-the-ai-services)).
 
 - Four entries are preloaded at start (`hooks.on_startup.preload`): the default chat model Gemma 4 26B, the helpers Gemma 4
@@ -150,13 +154,15 @@ Three small services are started by llama-swap like any other entry: the face se
   so none is tied to a model and the built-in ones are off. The Auto tools filter, on by default on the chat models (not
   on the translator), gives the last message, the one before and the kind of the attachments to Gemma 4 E4B, which answers
   with the tools needed: Images, Lettering, Retouch, Faces, Video, Music and Sounds (always together), Remix, Documents,
-  Web. They stay on for the whole chat, because a change of tools makes the model read the whole prompt again. Web also
+  Web, Books. They stay on for the whole chat, because a change of tools makes the model read the whole prompt again. Web also
   needs a link or a search request in the message; the Open Terminal *Machine* is always switched on by hand. What is
   switched on by hand is never switched off. A line above the answer says what was added ("Auto tools: Music, Sounds on")
   or that the right tool was on already. Two rules in the code correct the helper: Lettering counts only if the message asks
   for words, labels or a project (else Images), and charts, flowcharts and geometry go to Documents, not to an image model.
-  If the helper fails or takes more than 20 s, the chat goes on without extra tools and the line says so. Cost: 1.5–1.7 s
-  per message ([tests](tests/README.md#small-helper-models)).
+  The helper has 60 s, because after a picture it may have to load again; if it does not answer, rules in the code decide
+  the plain cases, and otherwise the chat goes on without extra tools and the line says so. Cost: 1.5–1.7 s per message
+  ([tests](tests/README.md#small-helper-models)). When the message says "search the web", a line in the system prompt makes
+  the model really search, and first: without it, it skipped the search for a subject it found absurd.
 - **By hand**: 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web have a switch in the *+* menu, the other tools are under
   *+ → Tools*. The *Image* button switches on Images and opens the menu of the image models; it is off by default. The
   system prompt tells the model to name the switch instead of faking a song, a document, an upscale or a search.
@@ -194,7 +200,7 @@ Three small services are started by llama-swap like any other entry: the face se
   explanation"; how many is drawn at random for each message and passed in a note at the end of it; a call in the wrong form
   is sent back once. FLUX.3 klein draws the scene without words in one of 12 project styles; when the message names none, a
   window asks which one, or lets Gemma 4 E4B invent a new one. Qwen3-VL 4B finds each part with a box; MOSS-Image draws the
-  title, which Gemma 4 E4B reads back and has drawn once more if it is wrong; the tool then places title, names,
+  title, which Qwen3-VL 4B reads back and has drawn once more if it is wrong; the tool then places title, names,
   explanations, arrows and notes where the drawing leaves empty paper. A part that is not in the drawing keeps its label
   without an arrow. A title or caption alone is drawn by MOSS-Image and laid over the scene, which stays as it is; words on an
   object of the scene (a sign) are written into it by a lettering model (Ideogram 4.6, then FLUX.3 klein). Both are read back

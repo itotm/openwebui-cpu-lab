@@ -15,6 +15,8 @@
    7. accordion: each group heading opens and closes with a click (▸/▾ and the number of entries); the open groups are
       remembered in the browser (localStorage), the group of the chosen entry opens with the menu, and typing in the
       search shows every entry.
+   8. in the valves of the image tools the project style is chosen from a grid of thumbnails, and under the general style
+      appears the card of the chosen one, with a warning when projects do not use it.
    A second part adds a drop-down with every voice, grouped by engine, next to "Set Voice" in Settings → Audio.
    Only the displayed text changes: the model name saved and sent stays the full one. If an update changes the menu,
    the script finds nothing and breaks nothing. */
@@ -3149,9 +3151,117 @@
     }
   }
 
+  // 3e. valvole: il menu è un <select> del browser (sulle sue voci non si può aprire niente) con aria-label = titolo della valvola
+  if (!document.getElementById('ow-valvole')) {
+    const st = document.createElement('style');
+    st.id = 'ow-valvole';
+    st.textContent = `
+      .ow-scheda { display: flex; gap: .75rem; align-items: flex-start; margin-top: .5rem; font-size: .75rem; line-height: 1.35; }
+      .ow-scheda img { width: 11rem; max-width: 45%; height: auto; border-radius: .4rem; flex: none; }
+      .ow-scheda b { display: block; margin-bottom: .2rem; }
+      .ow-scheda span { white-space: pre-line; opacity: .8; }
+      .ow-scheda em { display: block; margin-top: .35rem; font-style: normal; font-weight: 600; color: #b45309; }
+      .dark .ow-scheda em { color: #fbbf24; }
+      .ow-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; margin-top: .5rem; }
+      .ow-griglia button { display: flex; flex-direction: column; gap: .25rem; padding: .25rem; border-radius: .5rem; border: 2px solid transparent;
+        text-align: left; font-size: .7rem; line-height: 1.2; cursor: pointer; background: rgba(128, 128, 128, .12); }
+      .ow-griglia button[aria-pressed="true"] { border-color: #3b82f6; }
+      .ow-griglia button.ow-testo { justify-content: center; text-align: center; min-height: 3rem; }
+      .ow-griglia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .3rem; }`;
+    document.head.appendChild(st);
+  }
+  const schedaStile = (v) => PROGETTI[v] || (DESCR[chiave(v)] || ESEMPI[chiave(v)] ? { d: DESCR[chiave(v)], ...ESEMPI[chiave(v)] } : null);
+  function nuovoEl(tipo, classe, testo) {
+    const e = document.createElement(tipo);
+    if (classe) e.className = classe;
+    if (testo) e.textContent = testo;
+    return e;
+  }
+  function immagine(src) {
+    const i = nuovoEl('img');
+    i.alt = ''; i.loading = 'lazy'; i.src = src;
+    return i;
+  }
+  // il menu si riconosce dalle voci, non dal titolo (nel pannello laterale non c'è); Open WebUI lo riusa passando da uno
+  // strumento all'altro: se le voci cambiano (firma) griglia e scheda si rifanno
+  const valvole = new Map();   // select -> { firma, scheda, griglia, visto }
+  const noti = new WeakMap();   // select senza stili -> firma, per non ricontrollarli
+  const firma = (sel) => { const o = sel.options; return `${o.length}|${o.length ? `${o[0].value}|${o[Math.min(2, o.length - 1)].value}|${o[o.length - 1].value}` : ''}`; };
+  function togli(sel) {
+    const v = valvole.get(sel);
+    if (v) for (const e of [v.griglia, v.scheda]) if (e) e.remove();
+    valvole.delete(sel);
+  }
+  function costruisci(sel, f) {
+    const voci = [...sel.options].map((o) => o.value);
+    const progetti = voci.filter((x) => PROGETTI[x]).length > 5 && voci.length < 60;
+    if (!progetti && voci.filter(schedaStile).length < Math.max(6, voci.length / 2)) { noti.set(sel, f); return null; }
+    const v = { firma: f, scheda: nuovoEl('div', 'ow-scheda'), griglia: null, visto: null };
+    if (progetti) {
+      v.griglia = nuovoEl('div', 'ow-griglia');
+      for (const x of voci) {
+        const s = schedaStile(x);
+        const b = nuovoEl('button', s && s.m ? '' : 'ow-testo');
+        b.type = 'button';
+        b.dataset.valore = x;
+        if (s && s.m) b.appendChild(immagine(s.m));
+        b.appendChild(nuovoEl('span', '', x.split(' · ')[0]));
+        b.addEventListener('click', () => {
+          sel.value = x;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));   // come una scelta dal menu: la riceve Open WebUI
+          sistemaValvola(sel);
+        });
+        v.griglia.appendChild(b);
+      }
+    }
+    valvole.set(sel, v);
+    return v;
+  }
+  function sistemaValvola(sel) {
+    const f = firma(sel);
+    let v = valvole.get(sel);
+    if (v && v.firma !== f) { togli(sel); v = null; }
+    if (!v) {
+      if (noti.get(sel) === f) return;
+      v = costruisci(sel, f);
+      if (!v) return;
+    }
+    let dopo = sel;
+    for (const e of [v.griglia, v.scheda]) {
+      if (!e) continue;
+      if (dopo.nextSibling !== e) dopo.after(e);
+      dopo = e;
+    }
+    // «🖌 Stile» non conta nei progetti se «📐 Stile dei progetti» ha uno stile scelto: lo si dice nella scheda
+    const p = v.griglia ? null : [...valvole].find(([s, w]) => w.griglia && s.isConnected && PROGETTI[s.value]);
+    const ora = `${sel.value}|${p ? p[0].value : ''}`;
+    if (v.visto === ora) return;
+    v.visto = ora;
+    if (v.griglia) for (const b of v.griglia.children) b.setAttribute('aria-pressed', String(b.dataset.valore === sel.value));
+    v.scheda.textContent = '';
+    const s = schedaStile(sel.value);
+    v.scheda.style.display = s ? '' : 'none';
+    if (!s) return;
+    if (s.m) v.scheda.appendChild(immagine(s.m));
+    const testo = nuovoEl('div');
+    if (s.e) testo.appendChild(nuovoEl('b', '', s.e));
+    if (s.d) testo.appendChild(nuovoEl('span', '', s.d));
+    if (p) testo.appendChild(nuovoEl('em', '', `⚠ Non usato nei progetti: lì vale «${p[0].value}». Per usarlo anche lì, metti «📐 Stile dei progetti» su «automatico».`));
+    v.scheda.appendChild(testo);
+  }
+  function tutteLeValvole() {
+    try {
+      for (const sel of [...valvole.keys()]) if (!sel.isConnected) togli(sel);
+      document.querySelectorAll('select').forEach(sistemaValvola);
+    } catch (e) { console.warn('loader.js (valvole):', e); }
+  }
+  document.addEventListener('change', () => { if (valvole.size) tutteLeValvole(); });   // subito dopo una scelta
+  setInterval(() => { if (valvole.size) tutteLeValvole(); }, 400);   // il valore può cambiare senza che cambi la pagina
+
   let atteso = false;
   function giro() {
     atteso = false;
+    tutteLeValvole();
     try {
       auto();
       fisarmonica();

@@ -1,7 +1,7 @@
 """
 title: Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool).
-version: 1.7.5
+version: 1.7.10
 """
 
 
@@ -1422,6 +1422,27 @@ _PAROLE_INVENTORE = {"inventore", "inventrice", "inventori", "progettista", "pro
                      "designed", "invented", "created", "inventor", "designer", "progetto", "invenzione"}
 
 
+# «ha inventato il motore a gatto imburrato» (articolo determinativo dopo il verbo), «si chiama…» o il titolo fra virgolette
+_HA_INVENTATO = r"(?:inventat|creat|costruit|progettat|realizzat|brevettat|ideat)[oa](?: \w+)? (?:il|lo|la|l|gli|i|le) |(?:invented|created|built|designed|patented) the "
+_SI_CHIAMA = r"(?:si chiama|chiamat[oa]|battezzat[oa]|di nome|intitolat[oa]|called|named)(?: (?:il|lo|la|l|the))? "
+
+
+def _nome_dato(titolo: str, testo_utente: str) -> bool:
+    """True se l'utente ha presentato quelle parole, di fila, come nome della macchina anche senza maiuscole. «La macchina per
+    sbucciare…» dice a che cosa serve: resta generico, e il nome si inventa."""
+    piatto = lambda s: " ".join(re.findall(r"[^\W_]+", str(s or "").lower()))
+    nome = re.sub(r"^(?:il|lo|la|l|i|gli|le|un|uno|una|the|a|an) ", "", piatto(titolo))
+    testo = piatto(testo_utente)
+    if not nome or not re.search(r"\b" + re.escape(nome) + r"\b", testo):
+        return False
+    if re.search(r"\b(?:" + _SI_CHIAMA + r")" + re.escape(nome) + r"\b", testo) \
+            or any(piatto(x) in (nome, piatto(titolo)) for x in re.findall(r"[«“\"]([^«»“”\"]{3,80})[»”\"]", str(testo_utente or ""))):
+        return True
+    vere = [w for w in nome.split() if w not in _PAROLE_VUOTE and len(w) > 2]
+    return len(vere) > 1 and not re.search(r"\b(?:per|che|for|to|that)\b", nome) \
+        and bool(re.search(r"\b(?:" + _HA_INVENTATO + r")" + re.escape(nome) + r"\b", testo))
+
+
 def _titolo_generico(titolo: str, testo_utente: str) -> bool:
     """True se il titolo di un progetto non è un nome: vuoto, «Progetto di…» (se l'utente non l'ha scritto così), oppure solo
     parole che l'utente ha scritto e mai con la maiuscola (l'oggetto: «La moka» per «una moka»; «La Moka» resta se l'ha scritta)."""
@@ -1432,6 +1453,8 @@ def _titolo_generico(titolo: str, testo_utente: str) -> bool:
     if (re.match(r"(?i)^(?:(?:il|lo|la|l['’]|the)\s*)?(?:progett\w*|project|schema|disegno|tavola|blueprint|brevetto)\b", t)
             and _normale_scritta(t) not in _normale_scritta(testo)):
         return True
+    if _nome_dato(t, testo):
+        return False
     parole = [w for w in re.findall(r"[^\W\d_]+", t) if w.lower() not in _PAROLE_VUOTE and len(w) > 2]
     for w in parole:
         if not re.search(r"(?i)\b" + re.escape(w), testo):
@@ -1451,6 +1474,33 @@ def _sottotitolo_detto(sottotitolo: str, testo_utente: str) -> bool:
 _RIMANDATE = []   # chiamate già rimandate una volta al modello di chat (id del messaggio): la seconda volta si va avanti comunque
 
 
+_PARTE_GENERICA = re.compile(r"(?i)\b(?:the|a|an|spinning|rotating|turning|revolving|whirling|moving|big|large|huge|giant|small|little|tiny|main|central|single|melting|melted|molten)\b")
+_GOCCE = re.compile(r"(?i)\b(?:droplets?|drops?|sprays?|splash(?:es)?|splatters?|spatters?|splotch(?:es)?)$")
+
+
+def _doppioni(voci) -> list:
+    """gli indici (da 0) delle etichette che ripetono una parte o un nome già messi: «rotating cat» dopo «spinning cat», «butter
+    spray» dopo «butter droplets». «adoring cats» dopo «cat» no: è un'altra cosa. Delle due resta quella con la spiegazione."""
+    visti, via = {}, []
+    for i, v in enumerate(voci):
+        parte = " ".join(_PARTE_GENERICA.sub(" ", str(v[0]).lower()).split())
+        chiavi = [("parte", _GOCCE.sub("spray", parte))] if parte else []
+        nome = _normale_scritta(v[1])
+        chiavi += [("nome", nome)] if nome else []
+        prima = next((visti[k] for k in chiavi if k in visti), None)
+        if prima is None:
+            tenuta = i
+        elif v[2] and not voci[prima][2]:
+            via.append(prima)
+            tenuta = i
+        else:
+            via.append(i)
+            tenuta = prima
+        for k in chiavi:
+            visti[k] = tenuta
+    return sorted(set(via))
+
+
 def _difetti_didascalie(voci, prompt: str = "") -> str:
     """Che cosa non va nelle etichette scritte dal modello di chat ("" se vanno bene): con le parti in italiano FLUX le scrive nel
     disegno come parole storte e l'aiutante non le trova."""
@@ -1463,7 +1513,11 @@ def _difetti_didascalie(voci, prompt: str = "") -> str:
         return "the explanations are missing"
     if sum(len(v[1].split()) > 7 for v in voci) > len(voci) / 2:
         return "the second field must be a short name (2-5 words), with the explanation in the third"
-    if str(prompt or "").strip():
+    doppie = _doppioni(voci)
+    if doppie:
+        return ("these lines repeat an object already labelled by another line: " + ", ".join(voci[i][0] for i in doppie)
+                + "; name its part more precisely if it is another object (adoring cats, not cat), otherwise replace it with a different visible object, described in prompt")
+    if str(prompt or "").strip():   # parti mai descritte: FLUX disegna una macchina qualunque e ci scrive i nomi
         scena = " " + re.sub(r"[^a-z]+", " ", prompt.lower())
         capi = [re.sub(r"(?:es|s)$", "", (re.findall(r"[a-z]+", re.split(r" (?:with|of|for|on|full) ", v[0].lower())[0]) or ["?"])[-1]) for v in voci]
         manca = [v[0] for v, c in zip(voci, capi) if " " + c not in scena]
@@ -1800,17 +1854,72 @@ _COMPOSIZIONI = [
 _CORSIVI = {"GreatVibes-Regular"}
 # i disegnini in più: (che cosa, in inglese per FLUX e Qwen3-VL); {parte} = una delle parti etichettate, {posto} = dalla composizione
 _EXTRA_PROGETTO = [
-    "a small oval portrait medallion of the inventor, in the {posto}",
     "a round inset circle with a magnified close-up of the {parte}, in the {posto}",
+]
+# l'inventore nominato dall'utente, dentro la scena; senza didascalia né freccia (il nome è nel sottotitolo)
+_MEDAGLIONE = "a small oval portrait medallion of {chi}, in the {posto}"
+_INVENTORE_SCENA = [
+    "{chi} at work on the machine, sleeves rolled up, both hands busy with the {parte}",
+    "{chi}, a small figure climbing on the machine near the {parte} with a tool in hand",
+    "{chi} peeking out from behind the machine near the {parte}, with a proud smile",
+    "{chi} sitting against the side of the machine, sketching in a notebook",
+    "{chi} happily trying out the machine, in the middle of the action",
+    "{chi} standing next to the machine, about as tall as it, showing off the {parte} with an open hand",
+    "{chi} leaning over the {parte}, inspecting it closely through a magnifying glass",
+    "{chi} running after a loose piece that has just popped out of the {parte}",
+    "a quick loose pen study of {chi}, head and hands, fading into the paper in the {posto}",
+    _MEDAGLIONE,
 ]
 _CARTA_LIBERA = (" Plain empty paper where the composition leaves room. No text, letters, numbers, labels, arrows or callout lines "
                  "anywhere in the image.")
 
 
-_CHIEDE_INVENTORE = re.compile(
-    r"\b(?:inventor[ei]?|progettist[ai]|ideat(?:ore|rice)|medaglion[ei]|medallion|designed by|invented by)\b|"
-    r"\britratt[oi] (?:del|dell|della|di)\b|\bportrait of\b|"
-    r"\b(?:inventat|progettat|ideat|disegnat|creat)[aoie] da(?:l|lla|llo|ll['’]|i|gli|lle)?\b|\bchi l'ha (?:inventat|progettat|ideat)", re.I)
+# conta il nome detto dall'utente («inventata dal prof. Ettore Girandola»), o la richiesta di disegnare l'inventore
+_CHI_INVENTA = r"(?:inventor[ei]|inventrice|progettist[ai]|ideator[ei]|ideatrice|autor[ei]|autrice|inventors?)"
+_TITOLO_PERSONA = (r"(?:(?i:prof|dott|ing|arch|sig|cav|comm|avv|geom|rag|dr|mr|mrs|ms)(?:\.?(?i:ssa|ra))?\.?|(?i:professor(?:e|essa)?|dottor(?:e|essa)?|"
+                   r"ingegner(?:e|a)?|architett[oa]|signor(?:e|a|ina)?|maestr[oa]|mastro|nonn[oa]|zi[oa]|cont(?:e|essa)|baron(?:e|essa)|capitan[oa]))(?![\w])")
+_NOME_PERSONA = (r"((?:" + _TITOLO_PERSONA + r"\s*)*[A-ZÀ-ÖØ-ÞČŘŠŽĎŤŇŮĚ][\w'’-]+(?:\s+(?:(?i:d[aei]|del|della|von|van)\s+)?[A-ZÀ-ÖØ-ÞČŘŠŽĎŤŇŮĚ][\w'’-]*\.?)*)")
+_DICE_INVENTORE = re.compile(
+    r"(?:(?i:\b(?:inventat|progettat|ideat|creat|costruit|realizzat|brevettat)[aoie]\s+da(?:l|lla|llo|ll['’]|i|gli|lle)?\s*)|"
+    r"(?i:\b(?:designed|invented|created|built|patented) by\s+(?:the\s+)?)|"
+    r"(?i:\b" + _CHI_INVENTA + r"\s*(?:è|e'|:|,|si chiama|sarà|is)?\s*(?:il|la|lo|l['’]|the)?\s*))" + _NOME_PERSONA)
+_VUOLE_INVENTORE = re.compile(
+    r"(?i)\b(?:con|mett\w*|aggiung\w*|inserisc\w*|disegna\w*|ritra\w*|anche|with|add|draw)\b[^.;!?\n]{0,40}\b" + _CHI_INVENTA + r"\b")
+_VUOLE_MEDAGLIONE = re.compile(r"(?i)\b(?:medaglion[ei]|came[oi]|medallion)\b")
+_SENZA_INVENTORE = re.compile(r"(?i)\b(?:senza|nessun\w*|niente|non (?:\w+ ){0,2}?|no|without)\s*(?:\w+ ){0,2}?(?:il |la |l['’]|the |un['’]?\s?)?" + _CHI_INVENTA + r"\b")
+_DONNA = re.compile(r"(?i)\b(?:inventrice|ideatrice|autrice|(?:prof|dott|ing)\.?ssa|professoressa|dottoressa|ingegnera|architetta|signora|signorina|"
+                    r"sig\.?ra|maestra|nonna|zia|contessa|baronessa|capitana|mrs|ms)\b")
+
+
+def _senza_stile_inventore(testo: str) -> str:
+    """Il testo senza lo stile «Taccuino dell'inventore», che non parla di una persona."""
+    return re.sub(r"(?i)\b(?:taccuin\w*|quadern\w*|notebook|stile|style)\s+(?:d(?:i|el|ell['’]|a|al|all['’])\s*|of an? )?(?:un\s+)?inventor\w*(?:['’]s\s+notebook)?", " ", str(testo or ""))
+
+
+def _nome_inventore(messaggi: list) -> str:
+    """il nome dell'inventore detto dall'utente, com'è scritto; "" se non c'è. Dall'ultima richiesta di un progetto in poi:
+    l'inventore di un progetto di prima, nella stessa chat, non passa a quello nuovo."""
+    testi = [_senza_stile_inventore(x) for x in messaggi]
+    inizio = max([i for i, x in enumerate(testi) if _CHIEDE_PROGETTO.search(x)] or [0])
+    for x in reversed(testi[inizio:]):
+        m = _DICE_INVENTORE.search(x)
+        if m:
+            return " ".join(m.group(1).split()).strip(" .,;:")[:80]
+    return ""
+
+
+def _figura_inventore(messaggi: list, nome: str, prompt: str) -> str:
+    """la frase per FLUX con l'inventore dentro la scena, o "" se l'utente non ne parla o se la scena scritta
+    dal modello di chat ce l'ha già. Il nome non va nel prompt: FLUX lo scriverebbe nel disegno."""
+    testi = [_senza_stile_inventore(x) for x in messaggi]
+    ultimo = testi[-1] if testi else ""
+    if _SENZA_INVENTORE.search(ultimo) or not (nome or _VUOLE_INVENTORE.search(ultimo)):
+        return ""
+    if re.search(r"(?i)\binventor\b", str(prompt or "")):
+        return ""
+    frase = _MEDAGLIONE if _VUOLE_MEDAGLIONE.search(ultimo) else _diverso("inventore", _INVENTORE_SCENA)
+    chi = "the inventor, a woman" if _DONNA.search(nome or ultimo) else "the inventor"
+    return frase.replace("{chi}", chi)
 
 
 # il posto del titolo detto in chat (il più preciso prima) e le composizioni che lasciano carta vuota lì
@@ -1874,9 +1983,9 @@ def _domanda_note(titolo, voci, extra) -> tuple:
     return domanda, altra
 
 
-def _piano_progetto(voci, testo_utente: str = "", posto: str = "") -> dict:
+def _piano_progetto(voci, inventore: str = "", posto: str = "") -> dict:
     """{"composition", "title_place", "extras": [{"en": per FLUX, "cosa": per Qwen3-VL e l'aiutante}]} per una scena nuova.
-    Il medaglione dell'inventore solo se l'utente lo nomina (_CHIEDE_INVENTORE), e allora c'è sempre.
+    inventore = la frase di _figura_inventore, "" se l'utente non ne parla: allora non c'è mai.
     posto = il posto del titolo chiesto in chat (_posto_titolo): composizione con carta vuota lì."""
     import random
 
@@ -1885,15 +1994,13 @@ def _piano_progetto(voci, testo_utente: str = "", posto: str = "") -> dict:
     if posto in _COMPOSIZIONI_PER_POSTO:
         posto_titolo = posto
     extra = []
-    inventore = bool(_CHIEDE_INVENTORE.search(str(testo_utente or "")))
-    possibili = [x for x in _EXTRA_PROGETTO if inventore or "inventor" not in x]
-    scelti = random.sample(possibili, min(len(possibili), random.choices((0, 1, 2), (3, 5, 2))[0]))
-    if inventore and not any("inventor" in x for x in scelti):
-        scelti = [x for x in _EXTRA_PROGETTO if "inventor" in x] + scelti[:1]
-    for k, modello in enumerate(scelti):
+    scelti = [(x, True) for x in _EXTRA_PROGETTO if random.random() < (0.35 if inventore else 0.7)]
+    if inventore:
+        scelti.insert(0, (inventore, ""))
+    for k, (modello, cosa) in enumerate(scelti):
         parte = random.choice(voci)[0].lower() if voci else "main part"
-        cosa = modello.format(parte=parte, posto="").rsplit(", in the", 1)[0]
-        extra.append({"en": modello.format(parte=parte, posto=posti[k % len(posti)]), "cosa": cosa})
+        testo = modello.format(parte=parte, posto=posti[k % len(posti)])
+        extra.append({"en": testo, "cosa": cosa and testo.rsplit(", in the", 1)[0]})
     return {"composition": composizione, "title_place": posto_titolo, "extras": extra}
 
 
@@ -2030,6 +2137,13 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
     q0, q1 = round(min(w0, h0) * 0.05), round(min(w0, h0) * 0.08)
     cornice = np.concatenate([a[q0:q1].reshape(-1, 3), a[-q1:-q0].reshape(-1, 3), a[:, q0:q1].reshape(-1, 3), a[:, -q1:-q0].reshape(-1, 3)])
     sfondo = tuple(int(c) for c in np.median(cornice, axis=0))
+    if not chiave:
+        # con uno stile di Images niente griglia, e il colore è quello più comune del contorno (il cielo o la carta), non la
+        # mediana, che con prato e alberi dà un marrone che nella scena non c'è
+        st = {**st, "carta_tipo": ""}
+        gruppi = (cornice // 24 * np.array([10000, 100, 1])).sum(axis=1)
+        valori, quanti = np.unique(gruppi, return_counts=True)
+        sfondo = tuple(int(c) for c in np.median(cornice[gruppi == valori[int(np.argmax(quanti))]], axis=0))
     unita = float(np.mean(np.abs(cornice - np.array(sfondo)).max(axis=1) < 60)) > 0.6
     inchiostro, accento, tinta = st["colori"]
     chiara = _luce(sfondo) > 130
@@ -2091,6 +2205,10 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
                     continue
                 for q in sorted({q, max(22.0, round(q * 0.8)), max(22.0, round(q * 0.64))}, reverse=True):
                     prove_titolo.append(misura(q, lt))
+    # sotto questa misura il titolo non si
+    # rimpicciolisce per entrare nella carta libera, si allunga la tavola. I titoli corti, che non ci arrivano: il più grande
+    titoli_grandi = [p for p in prove_titolo if p[0] >= w0 * 0.42 or p[1] >= h0 * 0.2] or \
+        [p for p in prove_titolo if p[5] == max(x[5] for x in prove_titolo)]
 
     def tenta(estesa, ultimo=False):
         """Un giro di impaginazione sulla tela allargata di estesa = {lato: pixel}. (posti, mancanti)"""
@@ -2147,7 +2265,8 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
         zona = zone.get(str(piano.get("title_place") or ""), (0.5, 0.08))
         tit = None
         if prove_titolo:
-            for bw, bh, q, qs, righe, grande in prove_titolo:
+            a_lato = zona[1] == 0.5   # posto a sinistra o a destra, chiesto dall'utente: lì vale qualsiasi misura
+            for bw, bh, q, qs, righe, grande in prove_titolo if ultimo or a_lato else titoli_grandi:
                 c = cerca(bw, bh, zona=zona, tolleranza=0.006)
                 if os.environ.get("LETTERING_DEBUG"):
                     print("  titolo", round(bw), round(bh), q, len(righe[0]) if righe else 0, bool(c))
@@ -2157,7 +2276,7 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
                     if tit is None or punti > tit["punti"]:
                         tit = {"r": (x, y, x + bw, y + bh), "q": q, "qs": qs, "righe": righe[0] if righe else None, "sotto": righe[1] if righe else [], "punti": punti}
             if tit is None:
-                return None, {"t" if zona[1] < 0.5 else "b": round(150 * u if disegnato is None else w0 * 0.4 / disegnato.width * disegnato.height + 40 * u)}
+                return None, {"t" if zona[1] < 0.5 else "b": round(min(p[1] for p in titoli_grandi) * 1.15 + 44 * u)}
             sp.occupa(tit["r"], 10 * u)
         attorno_titolo = [(tit["r"][0] - 12 * u, tit["r"][1] - 12 * u, tit["r"][2] + 12 * u, tit["r"][3] + 12 * u)] if tit else []
 
@@ -2420,7 +2539,7 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
         return {"W": W, "H": H, "L": L, "T": T, "tela": tela, "tit": tit, "posti": posti, "sezioni": sezioni, "note": note}, {}
 
     estesa = {}
-    giri = 4 + max(0, (len(voci) - 9) // 3)   # con tante etichette (fino a 20) servono più allargamenti: 7 con 20
+    giri = 5 + max(0, (len(voci) - 9) // 3)   # uno in più per il titolo; con tante etichette (fino a 20) servono più allargamenti: 7 con 20
     for giro in range(giri):
         imp, serve = tenta(estesa, ultimo=giro == giri - 1)
         if os.environ.get("LETTERING_DEBUG"):
@@ -2436,7 +2555,7 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
     z2 = 2
     W, H = imp["W"], imp["H"]
     tela = imp["tela"]
-    if estesa and unita:   # le bande aggiunte con la grana o la griglia della carta: si sfuma il bordo della scena
+    if estesa and (unita or not chiave):   # le bande aggiunte con la grana o la griglia della carta: si sfuma il bordo della scena
         base = Image.new("RGB", (W, H), sfondo)
         if st["carta_tipo"] == "griglia":
             d = ImageDraw.Draw(base)
@@ -2993,7 +3112,7 @@ class Tools:
         # salvato che non è fra le scelte non fa fallire la validazione (si ricade sul predefinito).
         progetto: str = Field(
             default=_PROGETTO_AUTO,
-            description="Stile dei progetti con le etichette quando nel messaggio non ne scrivi uno.",
+            description="Per i progetti e i disegni con etichette, se nel messaggio non scrivi uno stile. Su «automatico» vale il menu 🖌 Stile qui sotto; se anche quello è su «nessuno», te lo chiedo.",
             json_schema_extra={"enum": _OPZIONI_PROGETTO},
         )
         formato: str = Field(
@@ -3617,7 +3736,7 @@ class Tools:
     ) -> str:
         """Image with exact words: labelled projects and drawings (machines, inventions, diagrams, maps) or a title, caption or sign. Use it instead of generate_image only when the user asks for words, labels, a project or a blueprint. Never add a title or slogan nobody asked for.
 
-        :param text: Title or main words: exactly as the user wrote them (never translate); write them yourself only if the user asks for words without saying which. With labels for a project or machine: "name | inventor": the big title is the machine's name, the one the user gave or else a short witty name you invent (never "Progetto di..." or just the object); after | only an inventor the user named, as written, with ALL the titles the user gave (e.g. "prof. dott. ing. arch."), otherwise nothing.
+        :param text: Title or main words: exactly as the user wrote them (never translate); write them yourself only if the user asks for words without saying which. With labels for a project or machine: "name | inventor": the big title is the machine's name, the one the user gave or else a short witty name you invent (never "Progetto di..." or just the object); after | only an inventor the user named, as written, with ALL the titles the user gave (e.g. "prof. dott. ing. arch."), otherwise nothing. The tool draws a named inventor by itself: put them in prompt only if the user says what they do.
         :param prompt: ENGLISH ONLY: the scene without any words: what the object is, then every labelled part with its place, shape and colour; no art style or paper. Empty = write on the latest chat image.
         :param labels: For labelled drawings: 2-20 lines, as many as the automatic note in the message says (about 7 if there is none), each "english part | name | explanation", or "english part | name |" for a short label with no explanation, e.g. "hand crank | Manovella della noia | Ogni giro fa sbadigliare un ingranaggio, quindi girare piano." The part is a real object anyone recognizes, IN ENGLISH (funnel, gear, piston, glass bottle), never an invented device: the fantasy goes in the name (2-5 words) and explanation (10-20 words) in the user's language and tone. Empty for a title or sign only.
         :param note: With labels: one warning or tip, "heading | text".
@@ -4024,7 +4143,7 @@ class Tools:
             return {}
         avvio = time.monotonic()
         await stato(f"Sezioni e appunti del progetto ({modello})…")
-        extra = [x["cosa"] for x in (piano or {}).get("extras") or []]
+        extra = [x["cosa"] for x in (piano or {}).get("extras") or [] if x["cosa"]]
         testo, altra = _domanda_note(titolo, voci, extra)
         try:
             risposta = await self._chiedi_aiutante(modello, testo, request, utente, metadata, 300, 90, 0.8)
@@ -4245,7 +4364,12 @@ class Tools:
                 "ingranaggio, quindi girare piano.' The part is a real object anyone recognizes, in English (funnel, gear, piston), never an "
                 "invented device; name (2-5 words) and explanation (10-20 words) in the user's language. prompt describes those same parts in English, each with its place, shape and colour, without the words labels or text.",
             }, ensure_ascii=False)
-        testo_utente = " ".join(self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user")
+        doppie = _doppioni(voci)   # il modello le ha ripetute anche la seconda volta
+        if doppie and len(voci) - len(doppie) >= 2:
+            voci = [x for i, x in enumerate(voci) if i not in doppie]
+        # nei progetti il titolo è il nome della macchina (inventato se l'utente non lo dà), il sottotitolo l'inventore detto
+        messaggi_utente = [self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user"]
+        testo_utente, inventore = " ".join(messaggi_utente), ""
         if _CHIEDE_PROGETTO.search(testo_utente):
             chiave_r = f"{__message_id__}:titolo"
             if _titolo_generico(titolo, testo_utente) and (not __message_id__ or chiave_r not in _RIMANDATE):
@@ -4260,13 +4384,14 @@ class Tools:
                     "user named, otherwise nothing.",
                 }, ensure_ascii=False)
             nome, _, sotto = (x.strip() for x in str(titolo or "").partition("|"))
-            if sotto and not _sottotitolo_detto(sotto, testo_utente):
-                titolo = nome   # inventore non detto dall'utente: niente sottotitolo
+            if sotto and (not _sottotitolo_detto(sotto, testo_utente) or _SENZA_INVENTORE.search(_senza_stile_inventore(messaggi_utente[-1]))):
+                sotto = ""   # inventore non detto dall'utente: niente sottotitolo
+            inventore = sotto or _nome_inventore(messaggi_utente)   # anche se il modello di chat se lo dimentica
+            titolo = f"{nome} | {inventore}" if inventore else nome
         note, alias_scena, aggiunte = [], "", {}
         # impaginazione libera: composizione della scena scelta qui; le note dell'aiutante prima della scena, mai insieme
         libera = str(v.impaginazione or "libera").strip().lower() != "margini"
-        messaggi_utente = [self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user"]
-        piano = _piano_progetto(voci, " ".join(messaggi_utente), _posto_titolo(messaggi_utente)) if libera and str(prompt or "").strip() else {}
+        piano = _piano_progetto(voci, _figura_inventore(messaggi_utente, inventore, prompt), _posto_titolo(messaggi_utente)) if libera and str(prompt or "").strip() else {}
         try:
             utente = self._utente(__user__)
             if str(prompt or "").strip():
@@ -4309,7 +4434,7 @@ class Tools:
                     note.append(nota_immagini)
                 if libera and voci:
                     aggiunte = await self._note_progetto(titolo, voci, piano, __request__, utente, __metadata__, stato)
-            extra = [x["cosa"] for x in piano.get("extras") or []]
+            extra = [x["cosa"] for x in piano.get("extras") or [] if x["cosa"]]   # vuoto = l'inventore, senza etichetta
             riquadri = await self._trova_parti(scena, voci, __request__, utente, __metadata__, stato, extra) if voci else {}
             disegnato, come_titolo = None, ""
             if titolo and not semplice and str(v.modello_titolo or "").strip():
@@ -4413,6 +4538,9 @@ class Tools:
                 await stato("Titolo non riuscito" + (" · lo rifaccio" if i == 0 else ""))
                 continue
             giusta, letta = await self._verifica_scritta(im, attesa, __request__, utente, __metadata__, stato)
+            if giusta is False and sotto and _scritta_giusta(nome, letta)[0] and _scritta_giusta(sotto, letta)[1] >= 0.85:
+                giusta = True   # il titolo è giusto; la riga piccola con l'inventore la rilegge male anche quando è giusta
+                await stato("Titolo giusto ✔ (la riga con il nome è piccola: letta quasi uguale)")
             if giusta is None or giusta:   # giusto, o nessuno può controllare: va bene questo
                 return ritaglio, f"titolo {self._etichetta(alias)}" + (", rifatto" if i else "")
             versioni.append((_scritta_giusta(attesa, letta)[1], ritaglio, im, alias))
