@@ -67,16 +67,21 @@ When there is no room, llama-swap stops the entries with the lowest `evict_cost`
 | --- | --- |
 | 1 | sounds, utilities, embeddings |
 | 2 | video |
-| 3 | the vision helper Qwen3-VL 4B, face and hand repair |
-| 5 | image models |
+| 3 | the vision helper Qwen3-VL 4B |
 | 10 | chat models |
+| 11 | image models, face and hand repair |
 | 12 | Gemma 4 26B, the default |
 | 50 | Gemma 4 E4B and E2B, needed by every message |
 
 The router adds up the costs of the entries it would stop and takes the cheapest set. With E4B and E2B at 3 each, an image
 model stopped both (6) rather than one idle translator (10), and the next message found Auto tools without its helper. At 50
 they go only when stopping everything else is not enough: in a simulation of 2,240 loads they were at risk in 1,259 before
-and in none now. At equal cost it stops as few models as possible: there is no "least recently used" rule. The limit is 84 GiB because
+and in none now. At equal cost it stops as few models as possible: there is no "least recently used" rule.
+
+Image models cost more than idle chat models because the image tools draw through `/upstream`, which llama-swap does not
+count as a request in progress. At 5, loading the vision helper stopped FLUX.3 in the middle of a drawing while an idle
+chat model stayed in memory. At 11 the idle chat model goes first and the default Gemma 4 26B still stays: in a simulation
+of 912 loads, those that stop an image model fell from 253 to 49. Those 49 can still interrupt a drawing. The limit is 84 GiB because
 the AI services have about 100 and the servers outside llama-swap need the rest ([hardware](hardware.md#memory-budget-of-the-ai-services)).
 
 - Four entries are preloaded at start (`hooks.on_startup.preload`): the default chat model Gemma 4 26B, the helpers Gemma 4

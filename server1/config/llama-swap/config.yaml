@@ -219,7 +219,7 @@ models:
     capacities:
       ram: 10
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "FLUX.2 klein 4B"
     aliases:
@@ -248,7 +248,7 @@ models:
     capacities:
       ram: 13
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Z-Image Turbo"
     aliases:
@@ -275,7 +275,7 @@ models:
     capacities:
       ram: 13
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Z-Image Turbo NSFW v2"
     aliases:
@@ -296,7 +296,7 @@ models:
     capacities:
       ram: 20
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "FLUX.2 klein 9B"
     aliases:
@@ -324,7 +324,7 @@ models:
     capacities:
       ram: 15
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "FLUX.3 Klein"
     aliases:
@@ -823,7 +823,7 @@ models:
     capacities:
       ram: 10
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Mage-Flow Turbo"
     aliases:
@@ -843,7 +843,7 @@ models:
     capacities:
       ram: 19
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Qwen-Image 2.1 Turbo"
     aliases:
@@ -864,7 +864,7 @@ models:
     capacities:
       ram: 11
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "LUSTIFY ENDGAME DMD2 (SDXL)"
     aliases:
@@ -886,7 +886,7 @@ models:
     capacities:
       ram: 11
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "RealVisXL V5 Lightning (SDXL)"
     aliases:
@@ -911,7 +911,7 @@ models:
     capacities:
       ram: 22
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "MiniMax-H3-Image"
     aliases:
@@ -930,7 +930,7 @@ models:
     capacities:
       ram: 10
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Mage-Flow Edit Turbo"
     description: "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo"
@@ -949,7 +949,7 @@ models:
     capacities:
       ram: 8
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Anima Turbo 1.2"
     aliases:
@@ -970,7 +970,7 @@ models:
     capacities:
       ram: 14
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "ERNIE-Image Turbo"
     aliases:
@@ -990,7 +990,7 @@ models:
     capacities:
       ram: 11
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Iris-3B Turbo"
     aliases:
@@ -1013,7 +1013,7 @@ models:
     capacities:
       ram: 6
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Anima Turbo 1.2b"
     aliases:
@@ -1035,7 +1035,7 @@ models:
     capacities:
       ram: 13
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "MOSS-Image SFT + 4-step LoRA"
     aliases:
@@ -1057,7 +1057,7 @@ models:
     capacities:
       ram: 12
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "WAI-Illustrious v17 + DMD2 (SDXL)"
     aliases:
@@ -1080,7 +1080,7 @@ models:
     capacities:
       ram: 12
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "One Obsession v2.2 + DMD2 (SDXL)"
     aliases:
@@ -1103,7 +1103,7 @@ models:
     capacities:
       ram: 12
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Raehoshi-illust-XL 12 + DMD2 (SDXL)"
     aliases:
@@ -1125,7 +1125,7 @@ models:
     capacities:
       ram: 12
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Nova Comic XL v2 + DMD2 (SDXL)"
     aliases:
@@ -1147,7 +1147,7 @@ models:
     capacities:
       ram: 14
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "SDXL 1.0 base + DMD2"
     aliases:
@@ -1183,7 +1183,7 @@ models:
     capacities:
       ram: 12
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "DreamShaper XL Lightning (SDXL)"
     aliases:
@@ -1205,7 +1205,7 @@ models:
     capacities:
       ram: 11
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Stable Diffusion 1.5 + LCM"
     aliases:
@@ -1233,7 +1233,7 @@ models:
     capacities:
       ram: 25
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "MiniMax-H3-Image · 2-step pDMD"
     aliases:
@@ -1250,7 +1250,7 @@ models:
     capacities:
       ram: 12
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "RealArchvis XL v3 Lightning (SDXL)"
     aliases:
@@ -1271,7 +1271,7 @@ models:
     capacities:
       ram: 19
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Ideogram 4.6 dev + TurboTime"
     aliases:
@@ -1289,7 +1289,7 @@ models:
     capacities:
       ram: 20
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Ming-Image 0.2 Design"
     aliases:
@@ -1308,7 +1308,7 @@ models:
     capacities:
       ram: 13
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "BEYOND REALITY 3.0 (Z-Image Turbo)"
     aliases:
@@ -1340,7 +1340,7 @@ models:
     capacities:
       ram: 27
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "Fine upscale x2 (SeedVR2 3B)"
     description: "Upscales x2 redrawing fine detail (skin, hair, textures), several minutes; called by upscale_image (quality fine) of the Retouch tool"
@@ -1354,7 +1354,7 @@ models:
     capacities:
       ram: 12
       immagini: 1
-    evict_cost: 3
+    evict_cost: 11
     disableKeepAlives: true
     name: "Fix faces and hands (YOLOv8 + RealVisXL)"
     description: "Repairs faces and hands in photos with an SDXL inpaint of each detected area; called by fix_faces of the Retouch tool"
@@ -1516,7 +1516,7 @@ models:
     capacities:
       ram: 14
       immagini: 1
-    evict_cost: 5
+    evict_cost: 11
     disableKeepAlives: true
     name: "PhotoMaker (face service)"
     description: "Face service: starts its own sd-server and builds the PhotoMaker v1/v2 DGL programs on RealVisXL Lightning"
