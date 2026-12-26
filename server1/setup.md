@@ -102,12 +102,14 @@ python3 -m venv ~/venv-tts    && ~/venv-tts/bin/pip install kokoro==0.7.16 piper
     torch==2.15.0+cpu --extra-index-url https://download.pytorch.org/whl/cpu transformers==5.24.1 onnxruntime==1.32.0 soundfile==0.14.0
 python3 -m venv ~/venv-volti  && ~/venv-volti/bin/pip install insightface==0.7.3 onnxruntime==1.32.0 pillow==13.0.0
 python3 -m venv ~/venv-sfondo && ~/venv-sfondo/bin/pip install rembg==2.0.88 onnxruntime==1.32.0 pillow
+python3 -m venv ~/coda-ai/venv && ~/coda-ai/venv/bin/pip install aiohttp==3.14.5 PyYAML==6.0.5
 python3 -m venv ~/venv-stems  && ~/venv-stems/bin/pip install demucs==4.1.0 \
     torch==2.15.0+cpu torchaudio==2.11.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu
 
 mkdir -p ~/voci ~/trascrizione ~/servizio-volti ~/servizio-utilita
 cp services/voices/voci_server.py services/voices/audiocpp.json ~/voci/
 cp services/transcription/trascrizione_server.py services/transcription/audiocpp.json ~/trascrizione/
+cp services/queue/coda.py ~/coda-ai/
 cp services/faces/servizio_volti.py ~/servizio-volti/
 cp services/utilities/*.py ~/servizio-utilita/
 ```
@@ -119,11 +121,14 @@ sudo install -d /etc/llama-swap /etc/llama
 sudo cp config/llama-swap/config.yaml /etc/llama-swap/config.yaml
 echo "LLAMA_API_KEY=$(openssl rand -hex 32)" | sudo tee /etc/llama/llama-swap.env > /dev/null
 sudo chmod 600 /etc/llama/llama-swap.env
-sudo cp config/systemd/{llama-swap,ace-server,voci,trascrizione}.service /etc/systemd/system/
+sudo cp config/systemd/{llama-swap,coda-ai,ace-server,voci,trascrizione}.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now llama-swap ace-server voci trascrizione
+sudo systemctl enable --now llama-swap coda-ai ace-server voci trascrizione
 curl -s -H "Authorization: Bearer <llama-swap key>" http://localhost:8080/v1/models | head
 ```
+
+`coda-ai` is the queue: it answers on port 8080 and passes the requests on to llama-swap on 127.0.0.1:8081
+([one heavy job at a time](architecture.md#one-heavy-job-at-a-time)). Without it, start llama-swap with `--listen 0.0.0.0:8080`.
 
 The first start loads four models (Gemma 4 26B, E4B and E2B, Qwen3-VL 4B); the others load at the first request. ace-server reads its
 adapters when it starts: restart it after adding one.

@@ -1,7 +1,7 @@
 """
 title: 👤 Faces (PhotoMaker)
 description: New images with the face of a person taken from 1–4 of their photos in the conversation (PhotoMaker on SDXL, sd-server via llama-swap). Progress and timings in the chat.
-version: 0.3.1
+version: 0.3.2
 """
 
 #
@@ -23,6 +23,7 @@ version: 0.3.1
 # la aggiunge da solo se manca, usando il parametro subject.
 
 import asyncio
+import uuid
 import base64
 import io
 import json
@@ -85,7 +86,8 @@ class _Segnaposto:
     sd-server, sa3-server e del servizio volti però sono asincroni (si avvia il lavoro e se ne chiede lo stato),
     quindi fra un controllo e l'altro llama-swap non vede niente in corso. Qui si tiene aperta per tutto il
     lavoro una POST con il corpo mandato un byte ogni 2 secondi (senza Content-Length: a pezzi): il server
-    aspetta il resto del corpo e non fa niente, llama-swap la conta come richiesta in corso. Alla fine si
+    aspetta il resto del corpo e non fa niente, llama-swap la conta come richiesta in corso (con la v278; la v283
+    non conta più /upstream: ci pensa la coda unica, che tiene il turno finché questa POST resta aperta). Alla fine si
     chiude la connessione. Il percorso deve essere uno che legge il corpo prima di rispondere: per i server
     in cpp-httplib (sd-server, sa3-server) va bene qualsiasi percorso, per il servizio volti (aiohttp) serve
     una POST che legge il JSON.
@@ -97,6 +99,10 @@ class _Segnaposto:
         self._url = f"{radice}{percorso}"
         self._fine = asyncio.Event()
         self._compito = None
+        # coda unica davanti a llama-swap (GET /coda). Il codice lega il segnaposto alle altre richieste del lavoro.
+        self.codice = uuid.uuid4().hex
+        self.coda = False   # True se la coda unica c'è
+        sessione.headers["X-Lavoro"] = self.codice
 
     async def __aenter__(self):
         self._compito = asyncio.ensure_future(self._tieni())
@@ -132,6 +138,34 @@ class _Segnaposto:
                 await risposta.read()
         except (asyncio.CancelledError, Exception):
             return
+
+    async def turno(self, stato, titolo: str) -> float:
+        """Coda unica: aspetta il proprio turno mostrando chi lavora e quanti ci sono davanti. Restituisce i secondi di attesa,
+        da togliere dal tempo del lavoro. Senza la coda (llama-swap diretto) torna subito e vale in_coda()."""
+        inizio, assente = time.monotonic(), 0
+        while True:
+            try:
+                async with self._sessione.get(f"{self._base}/coda", params={"lavoro": self.codice},
+                                              timeout=aiohttp.ClientTimeout(total=5)) as risposta:
+                    if risposta.status in (401, 403, 404):
+                        return 0.0
+                    dati = await risposta.json(content_type=None)
+                    davanti, lavora = dati["davanti"], dati.get("lavora") or {}
+                self.coda = True
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError, AttributeError):
+                davanti, lavora = None, {}
+            if davanti == 0:
+                return time.monotonic() - inizio
+            if davanti is None:   # il segnaposto non è ancora arrivato, o la coda non risponde
+                assente += 1
+                if assente > 5:
+                    return time.monotonic() - inizio
+                await asyncio.sleep(1)
+                continue
+            assente = 0
+            secondi = int(time.monotonic() - inizio)
+            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await asyncio.sleep(2)
 
     async def in_coda(self) -> bool:
         """True se llama-swap non sta caricando niente e tutti i modelli sono pronti: la richiesta aspetta che
@@ -304,6 +338,9 @@ class Tools:
             radice = f"{base}/upstream/{quote(str(v.voce or 'img-photomaker'), safe='')}"
             scadenza = inizio + max(120, int(v.timeout))
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=120), headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice, "/photomaker/jobs") as segnaposto:
+                attesa = await segnaposto.turno(stato, etichetta)
+                inizio += attesa
+                scadenza += attesa
                 info, caricamento = await self._carica(sessione, base, radice, stato, etichetta, segnaposto)
                 if versione not in (info.get("versioni") or []):
                     if versione == "v2" and "v1" in (info.get("versioni") or []):

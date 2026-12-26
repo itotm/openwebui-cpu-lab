@@ -93,8 +93,10 @@ out = ["# 🧰 Guida agli strumenti", "",
        "- **Pulsante ⬇️ Export files** sotto ogni risposta (freccia in un vassoio, accanto a copia e rigenera): salva la "
        "risposta in Markdown e PDF e ogni blocco come file (un diagramma Mermaid come SVG, PNG e .mmd, un grafico, il "
        "codice con la sua estensione), nello stesso pannello di Documents. Non passa dal modello e non costa token.",
-       "- Se nella stessa chat chiedi due immagini (o due video, due suoni) con modelli diversi, la seconda aspetta che "
-       "finisca la prima: la riga di stato dice «in coda, aspetto che finisca un'altra generazione».", "",
+       "- **Un lavoro pesante per volta** (coda unica): chat con i modelli grandi, immagini, video, suoni, musica e libri si mettono in "
+       "fila in ordine di arrivo. Gli strumenti dicono «in coda, 2 davanti · ora lavora …» e l’attesa non conta nel loro tempo massimo; una "
+       "chat che aspetta resta senza testo, ma la barra di stato dice «⏸ 1 in coda». I modelli piccoli (scelta degli strumenti, "
+       "titoli, lettura delle immagini) lavorano sempre.", "",
        "Ci sono due tipi di parametri, con un'icona che li fa riconoscere:", "",
        "- **I tuoi menu** (valgono solo per te): nella chat **Chat Controls → Valves → nome dello strumento**. Se nel "
        "messaggio chiedi qualcosa di diverso (formato, variante, modello), vale il messaggio. ⭐ = consigliato.",

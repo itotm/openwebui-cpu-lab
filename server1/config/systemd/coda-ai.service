@@ -1,0 +1,17 @@
+[Unit]
+Description=Coda unica davanti a llama-swap: un lavoro pesante per volta (8080 -> 127.0.0.1:8081)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=user
+Group=user
+EnvironmentFile=/etc/llama/llama-swap.env
+ExecStart=/home/user/coda-ai/venv/bin/python -u /home/user/coda-ai/coda.py --porta 8080 --swap http://127.0.0.1:8081 --config /etc/llama-swap/config.yaml
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+OOMScoreAdjust=-200
+
+[Install]
+WantedBy=multi-user.target

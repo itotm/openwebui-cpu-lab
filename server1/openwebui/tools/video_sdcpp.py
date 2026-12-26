@@ -1,7 +1,7 @@
 """
 title: 🎬 Video (sd.cpp)
 description: Short videos (with audio when the model supports it) from text, from a start (and end) image or with reference people and objects, made with stable-diffusion.cpp sd-server via llama-swap; progress, preview and timings in the chat.
-version: 0.3.3
+version: 0.3.4
 """
 
 
@@ -26,6 +26,7 @@ version: 0.3.3
 # sono già nell'immagine di Open WebUI; ffmpeg anche, tranne che nella variante "slim").
 
 import asyncio
+import uuid
 import base64
 import html
 import io
@@ -165,7 +166,8 @@ class _Segnaposto:
     sd-server, sa3-server e del servizio volti però sono asincroni (si avvia il lavoro e se ne chiede lo stato),
     quindi fra un controllo e l'altro llama-swap non vede niente in corso. Qui si tiene aperta per tutto il
     lavoro una POST con il corpo mandato un byte ogni 2 secondi (senza Content-Length: a pezzi): il server
-    aspetta il resto del corpo e non fa niente, llama-swap la conta come richiesta in corso. Alla fine si
+    aspetta il resto del corpo e non fa niente, llama-swap la conta come richiesta in corso (con la v278; la v283
+    non conta più /upstream: ci pensa la coda unica, che tiene il turno finché questa POST resta aperta). Alla fine si
     chiude la connessione. Il percorso deve essere uno che legge il corpo prima di rispondere: per i server
     in cpp-httplib (sd-server, sa3-server) va bene qualsiasi percorso, per il servizio volti (aiohttp) serve
     una POST che legge il JSON.
@@ -177,6 +179,10 @@ class _Segnaposto:
         self._url = f"{radice}{percorso}"
         self._fine = asyncio.Event()
         self._compito = None
+        # coda unica davanti a llama-swap (GET /coda). Il codice lega il segnaposto alle altre richieste del lavoro.
+        self.codice = uuid.uuid4().hex
+        self.coda = False   # True se la coda unica c'è
+        sessione.headers["X-Lavoro"] = self.codice
 
     async def __aenter__(self):
         self._compito = asyncio.ensure_future(self._tieni())
@@ -212,6 +218,34 @@ class _Segnaposto:
                 await risposta.read()
         except (asyncio.CancelledError, Exception):
             return
+
+    async def turno(self, stato, titolo: str) -> float:
+        """Coda unica: aspetta il proprio turno mostrando chi lavora e quanti ci sono davanti. Restituisce i secondi di attesa,
+        da togliere dal tempo del lavoro. Senza la coda (llama-swap diretto) torna subito e vale in_coda()."""
+        inizio, assente = time.monotonic(), 0
+        while True:
+            try:
+                async with self._sessione.get(f"{self._base}/coda", params={"lavoro": self.codice},
+                                              timeout=aiohttp.ClientTimeout(total=5)) as risposta:
+                    if risposta.status in (401, 403, 404):
+                        return 0.0
+                    dati = await risposta.json(content_type=None)
+                    davanti, lavora = dati["davanti"], dati.get("lavora") or {}
+                self.coda = True
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError, AttributeError):
+                davanti, lavora = None, {}
+            if davanti == 0:
+                return time.monotonic() - inizio
+            if davanti is None:   # il segnaposto non è ancora arrivato, o la coda non risponde
+                assente += 1
+                if assente > 5:
+                    return time.monotonic() - inizio
+                await asyncio.sleep(1)
+                continue
+            assente = 0
+            secondi = int(time.monotonic() - inizio)
+            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await asyncio.sleep(2)
 
     async def in_coda(self) -> bool:
         """True se llama-swap non sta caricando niente e tutti i modelli sono pronti: la richiesta aspetta che
@@ -750,6 +784,9 @@ class Tools:
             scadenza = inizio + max(300, int(v.timeout))
             tempi_http = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=120)
             async with aiohttp.ClientSession(timeout=tempi_http, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
+                attesa = await segnaposto.turno(stato, nome_modello)
+                inizio += attesa
+                scadenza += attesa
                 try:
                     _, caricamento = await self._carica(sessione, base, radice, voce, inizio, stato, nome_modello, segnaposto)
                 except ErroreVideo as errore:
@@ -782,7 +819,9 @@ class Tools:
 
                 # Video finito: si lascia il modello video, così la voce dell'audio può prendere il suo posto
                 # (tenerlo occupato qui la farebbe aspettare in coda per sempre).
-                await segnaposto.chiudi()
+                # Con la coda unica il turno resta di questo lavoro: l'audio usa lo stesso codice e non si rimette in fila.
+                if not segnaposto.coda:
+                    await segnaposto.chiudi()
 
                 # 6. Audio aggiunto con Stable Audio (dopo il video: la CPU è una sola)
                 wav, secondi_audio = None, 0.0

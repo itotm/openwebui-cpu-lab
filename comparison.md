@@ -141,7 +141,7 @@ differs:
 
 | | server2 | server1 |
 | --- | --- | --- |
-| Images, Retouch, Lettering | 1.7.5 | 1.7.11 |
+| Images, Retouch, Lettering | 1.7.5 | 1.7.12 |
 | Image entries | 30 | 28 (no One Obsession Anima and Qwen-Image texfix) |
 | 🧰 Auto tools | 0.4.1: waits up to 30 s, because Gemma 4 E4B may have to load; no faces or video among the choices | 0.4.9: Gemma 4 E4B is stopped last and has 60 s; faces, video and books too; rules decide the plain cases without it |
 | Music | 48 genres | 47 genres |
@@ -153,7 +153,8 @@ differs:
 | Containers | Docker, everything in containers (supervisord in the `ai` container) | engines and services as systemd units on the host, Open WebUI stack in containers |
 | ik_llama.cpp threads and batch | `-t 6 -tb 12 -b 2048 -ub 2048` for every ik entry | `-t 6 -tb 20`, default batch |
 | llama.cpp threads | 12 | 10 generate, 20 read the prompt |
-| llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools: one chat model, one image model and two helpers at a time | `capacity` router with 84 GiB: up to 3 chat and 2 image models together |
+| llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools: one chat model, one image model and two helpers at a time | `capacity` router with 84 GiB: up to 3 chat and 2 image models in memory together |
+| Jobs at the same time | no queue in front of llama-swap | a [queue](server1/architecture.md#one-heavy-job-at-a-time): one heavy job at a time, helpers always free |
 | Preloaded model | none (chat models and helpers load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | Gemma 4 26B, the helpers Gemma 4 E4B and Qwen3-VL 4B and the task model; no model has a time limit, each stays until its memory is needed |
 | Two Janas models at once | not possible (one chat slot) | possible, with `--no-store` in the common command |
 | Qwen4 file on Janas (Swift GSQ-RCO IQ3_XXS) | the GGUF opened directly | converted to `.jns` |

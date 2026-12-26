@@ -3398,6 +3398,8 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
   }
 
   // contatori uno sopra l'altro nell'angolo
+  // coda unica: chi aspetta, con i nomi dei modelli quando si conoscono
+  const inCoda = (d) => ((d.coda || {}).aspettano || []).length;
   function htmlBarra(d) {
     const pc = d.pc;
     const riga = (e, v, cl = '') => `<span class="owx-e ${cl}">${e}</span><span class="owx-v ${cl}">${v}</span>`;
@@ -3410,6 +3412,7 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     for (const m of d.modelli || [])
       r.push(tutta(esc(breve(m.nome)) + (m.richieste ? ' ✍️' : m.stato !== 'ready' ? ' ⏳' : '')));
     if (!(d.modelli || []).length) r.push(tutta('nessun modello', 'owx-e'));
+    if (inCoda(d)) r.push(tutta(`⏸ ${inCoda(d)} in coda`, 'owx-avv'));
     if (!d.collegato) r.push(tutta('llama-swap non risponde', 'owx-avv'));
     return r.join('');
   }
@@ -3421,7 +3424,7 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     const cosa = !d.collegato ? 'llama-swap non risponde'
       : attivi.length ? attivi.map((m) => esc(breve(m.nome)) + (m.richieste ? ' ✍️' : ' ⏳')).join(' · ')
       : tutti.length === 1 ? '1 modello' : tutti.length ? `${tutti.length} modelli` : 'nessun modello';
-    return `<span class="owx-e">RAM</span> ${g(d.pc.ram_usata)}/${g(d.pc.ram_totale)} GiB · ${cosa}`;
+    return `<span class="owx-e">RAM</span> ${g(d.pc.ram_usata)}/${g(d.pc.ram_totale)} GiB · ${cosa}${inCoda(d) ? ` · ⏸ ${inCoda(d)} in coda` : ''}`;
   }
 
   function colonna() {   // la colonna della chat, se ci sono messaggi (sul telefono la barra ha già il suo posto)
@@ -3487,6 +3490,10 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     for (const c of d.container || [])
       righe.push(`<tr><td>${esc(c.nome)}</td><td class="n">${c.cpu == null ? '' : c.cpu.toFixed(1) + '%'}</td><td class="n">${mem(c.ram)}</td></tr>`);
     righe.push('</table>');
+    if (d.coda && (d.coda.lavora || inCoda(d))) {
+      const riga = (x, k) => `<tr><td>${k}</td><td>${esc(x.modello)}</td><td class="n">${mmss(x.da_s)}</td></tr>`;
+      righe.push('<h4>Coda</h4><table>', d.coda.lavora ? riga(d.coda.lavora, 'lavora') : '', ...d.coda.aspettano.map((x, i) => riga(x, `${i + 1}ª in attesa`)), '</table>');
+    }
     const eta = Math.max(0, Math.round(Date.now() / 1000 - d.t));
     righe.push(`<div class="grigio" style="margin-top:6px">aggiornato ${eta < 5 ? 'adesso' : `${eta} s fa`} · CPU dei container in % di tutto il PC</div>`);
     return righe.join('');

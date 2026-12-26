@@ -136,6 +136,18 @@ class Llama:
         except Exception:
             return {}
 
+    @staticmethod
+    def coda():
+        """La coda unica davanti a llama-swap ({"lavora": {...}, "aspettano": [...]}); None se non c'è o non risponde."""
+        try:
+            c = http.client.HTTPConnection(*LLAMA, timeout=5)
+            c.request("GET", "/coda", headers={"Authorization": "Bearer " + chiave()})
+            r = c.getresponse()
+            d = json.loads(r.read()) if r.status == 200 else None
+            return d if isinstance(d, dict) and "aspettano" in d else None
+        except Exception:
+            return None
+
     def _capacita(self):
         """GiB prenotati per modello e tetto del pool ram, dalla config di llama-swap
         nel container ai (incus file pull, ogni 60 s)."""
@@ -320,7 +332,7 @@ def main():
     while True:
         inizio = time.monotonic()
         try:
-            dati = {"t": round(time.time()), "passo": PASSO, "pc": pc.stato(), "container": pc.container(), **llama.stato()}
+            dati = {"t": round(time.time()), "passo": PASSO, "pc": pc.stato(), "container": pc.container(), "coda": llama.coda(), **llama.stato()}
             tmp = os.path.join(USCITA, ".stato.json.tmp")
             with open(tmp, "w") as f:
                 json.dump(dati, f, ensure_ascii=False, separators=(",", ":"))

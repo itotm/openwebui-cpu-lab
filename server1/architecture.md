@@ -14,7 +14,9 @@ reach the host).
    └───────────────┬─────────────────────────────────────┘
                    │
    ┌───────────────▼──────────── AI host (ai-host) ───────────────────────────────────┐
-   │ llama-swap :8080 ─┬─ llama-server (ik_llama.cpp, llama.cpp), janas-server          │
+   │ queue :8080 (one heavy job at a time)                                              │
+   │   └─ llama-swap 127.0.0.1:8081                                                     │
+   │                   ├─ llama-server (ik_llama.cpp, llama.cpp), janas-server          │
    │                   ├─ sd-server (leejet build, Unsloth build)                       │
    │                   ├─ sa3-server, audiocpp_server                                   │
    │                   └─ face service, utility services      (ports 10001 and up)      │
@@ -31,7 +33,8 @@ reach the host).
 | Port | Service | Who calls it |
 | --- | --- | --- |
 | 3000 | Open WebUI | the browser |
-| ai-host:8080 | llama-swap (API key `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections), the tools and the Auto tools filter |
+| ai-host:8080 | the queue, which passes everything on to llama-swap (same API key, `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections), the tools and the Auto tools filter |
+| 127.0.0.1:8081 | llama-swap | the queue only |
 | ai-host:8085 | ace-server | Music and Remix tools |
 | ai-host:8086 | voice service | Open WebUI text-to-speech |
 | 127.0.0.1:8087 | audiocpp_server for Kokoro, Kitten, Reverb and Libra | voice service only |
@@ -81,7 +84,8 @@ and in none now. At equal cost it stops as few models as possible: there is no "
 Image models cost more than idle chat models because the image tools draw through `/upstream`, which llama-swap does not
 count as a request in progress. At 5, loading the vision helper stopped FLUX.3 in the middle of a drawing while an idle
 chat model stayed in memory. At 11 the idle chat model goes first and the default Gemma 4 26B still stays: in a simulation
-of 912 loads, those that stop an image model fell from 253 to 49. Those 49 can still interrupt a drawing. The limit is 84 GiB because
+of 912 loads, those that stop an image model fell from 253 to 49. The queue takes care of those 49: before a helper loads
+during a job, it stops the idle heavy models itself ([below](#one-heavy-job-at-a-time)). The limit is 84 GiB because
 the AI services have about 100 and the servers outside llama-swap need the rest ([hardware](hardware.md#memory-budget-of-the-ai-services)).
 
 - Four entries are preloaded at start (`hooks.on_startup.preload`): the default chat model Gemma 4 26B, the helpers Gemma 4
@@ -102,6 +106,34 @@ the AI services have about 100 and the servers outside llama-swap need the rest 
   Gemma 4 26B alone has `--kv 16`.
 - Every entry has `disableKeepAlives: true`.
 - With `-watch-config`, saving the configuration reloads it and stops every loaded model.
+
+### One heavy job at a time
+
+Two jobs at once on a CPU slow each other down and fill the memory, so a small proxy
+([services/queue/coda.py](services/queue/README.md)) sits on port 8080 in front of llama-swap and lets one heavy job
+through at a time, in order of arrival. Addresses and API key stay the same for every client.
+
+| Passes at once | Waits for its turn |
+| --- | --- |
+| the helpers (Gemma 4 E4B, Qwen3-VL 4B), the task model Gemma 4 E2B, EmbeddingGemma 2, background removal | chat with the other models (a translated book queues again at every request), images, retouching, video, sounds, faces, SVG, track separation, and the songs of ace-server |
+
+- **Why the tools need it.** Image and sound servers work with asynchronous jobs polled every second. The tools used to
+  protect a job with a placeholder: a POST to `/upstream/<model>` kept open until the end. llama-swap v278 counted it as a
+  request in progress; v283 does not count anything sent to `/upstream`, and could stop the model that was drawing. Now the
+  queue holds the placeholder, and the turn lasts as long as it stays open.
+- **One job, several models.** A tool sends the same code in the `X-Lavoro` header with the placeholder and with its other
+  requests: they all belong to one turn, so a job that needs a second heavy model does not wait for itself.
+- **ace-server** is outside llama-swap: Music and Remix take their turn with `POST /coda/turno/ace-server`.
+- **A helper that has to load during a job**: the queue first stops the heavy models that are idle, cheapest first, until
+  there is room; never the one at work.
+- **Stop** closes the connection and gives the turn to the next job at once.
+- **What the user sees**: "in queue, 2 ahead" with the model at work in the status line of the tools (waiting does not count
+  towards their time limit), and "⏸ 2 in coda" in the status bar, with the list in its details. A chat that waits shows
+  no text; its stream receives a comment every 10 seconds, so the connection stays open.
+- `GET /coda` (with the API key) returns the job at work and those that wait. If the queue is not there, the tools get a
+  404 and work as before.
+- It was tested with the real llama-swap and fake models: an image then a chat and a video, two jobs on the same model,
+  a client that leaves while it waits or works, nested models, a helper that needs room.
 
 ### Macros
 
@@ -126,7 +158,8 @@ the AI services have about 100 and the servers outside llama-swap need the rest 
 | voice service | [voci.service](config/systemd/voci.service) | [services/voices/](services/voices/README.md) | 27 voices: Kokoro 8, Kitten 4, Reverb 3 and Libra 8 through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora 1 (torch) and Piper 3 (onnx) in process; loaded at first use, unloaded after 15 minutes idle. Open WebUI lists the voices without sending a key, so the service is not behind llama-swap |
 | transcription service | [trascrizione.service](config/systemd/trascrizione.service) | [services/transcription/](services/transcription/README.md) | dictation: Fluid Speech Pro (verbatim and clean, the default) and Cohere Transcribe 2.0 Nano through a child `audiocpp_server` ([audiocpp.json](services/transcription/audiocpp.json)); ffmpeg turns the browser recording (webm, ogg, mp4) into 16 kHz mono WAV, the only input audio.cpp takes; one transcription at a time, model unloaded after 15 minutes idle |
 
-| status service | [stato-ai.service](config/systemd/stato-ai.service) (user unit) | [services/status/](services/status/README.md) | every 5 s writes memory, CPU, temperature, loaded models and containers to `stato.json`, which the Open WebUI container mounts read-only and serves as `/static/stato/stato.json`; it follows the event stream of llama-swap and reads `/proc` and the cgroups; no keys and no chat content in the file, but `/static` asks for no login |
+| queue | [coda-ai.service](config/systemd/coda-ai.service) | [services/queue/](services/queue/README.md) | port 8080: one heavy job at a time, in front of llama-swap |
+| status service | [stato-ai.service](config/systemd/stato-ai.service) (user unit) | [services/status/](services/status/README.md) | every 5 s writes memory, CPU, temperature, loaded models, containers and the queue to `stato.json`, which the Open WebUI container mounts read-only and serves as `/static/stato/stato.json`; it follows the event stream of llama-swap and reads `/proc` and the cgroups; no keys and no chat content in the file, but `/static` asks for no login |
 
 Three small services are started by llama-swap like any other entry: the face service
 ([services/faces/](services/faces/README.md), entry `img-photomaker`), background removal

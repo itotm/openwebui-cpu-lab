@@ -1,7 +1,7 @@
 """
 title: 🎛️ Remix (ACE-Step)
 description: Reworks a song of the chat or an attached audio file with ACE-Step: remix in a new style, cover, repaint or extend a part, and separates vocals and instruments (Demucs); played in the chat. Generated from the Music tool by ~/owui/remix.py.
-version: 0.11.5
+version: 0.11.6
 """
 
 
@@ -41,6 +41,8 @@ version: 0.11.5
 #
 
 import asyncio
+import contextlib
+import uuid
 import base64
 import shutil
 import tempfile
@@ -231,6 +233,108 @@ def _stima(
     composizione = 0.0 if variante in _SENZA_LM else (fissa + 0.77 * durata) * costo_lm
     sintesi = 5.0 + durata * (0.45 + 0.57 * costo_dit)
     return composizione * correzione, sintesi * correzione
+
+
+class _Segnaposto:
+    """Tiene occupato il modello in llama-swap per tutta la durata di un lavoro, così le richieste che lo
+    chiuderebbero (un altro modello dello stesso tipo, una chat che non ci sta in memoria) aspettano in coda.
+
+    llama-swap non chiude un modello che ha richieste HTTP in corso: le richieste che lo dovrebbero sfrattare
+    restano in coda (scheduler FIFO, verificato nel sorgente della v278 e provato il 2026-12-02). I lavori di
+    sd-server, sa3-server e del servizio volti però sono asincroni (si avvia il lavoro e se ne chiede lo stato),
+    quindi fra un controllo e l'altro llama-swap non vede niente in corso. Qui si tiene aperta per tutto il
+    lavoro una POST con il corpo mandato un byte ogni 2 secondi (senza Content-Length: a pezzi): il server
+    aspetta il resto del corpo e non fa niente, llama-swap la conta come richiesta in corso (con la v278; la v283
+    non conta più /upstream: ci pensa la coda unica, che tiene il turno finché questa POST resta aperta). Alla fine si
+    chiude la connessione. Il percorso deve essere uno che legge il corpo prima di rispondere: per i server
+    in cpp-httplib (sd-server, sa3-server) va bene qualsiasi percorso, per il servizio volti (aiohttp) serve
+    una POST che legge il JSON.
+    """
+
+    def __init__(self, sessione, base: str, radice: str, percorso: str = "/llama-swap-segnaposto"):
+        self._sessione = sessione
+        self._base = base
+        self._url = f"{radice}{percorso}"
+        self._fine = asyncio.Event()
+        self._compito = None
+        # coda unica davanti a llama-swap (GET /coda). Il codice lega il segnaposto alle altre richieste del lavoro.
+        self.codice = uuid.uuid4().hex
+        self.coda = False   # True se la coda unica c'è
+        sessione.headers["X-Lavoro"] = self.codice
+
+    async def __aenter__(self):
+        self._compito = asyncio.ensure_future(self._tieni())
+        await asyncio.sleep(0.3)  # arriva a llama-swap prima delle richieste del lavoro (stessa coda)
+        return self
+
+    async def __aexit__(self, *eccezione):
+        await self.chiudi()
+        return False
+
+    async def chiudi(self):
+        self._fine.set()
+        if self._compito is not None and not self._compito.done():
+            self._compito.cancel()
+            await asyncio.gather(self._compito, return_exceptions=True)
+
+    async def _corpo(self):
+        while not self._fine.is_set():
+            yield b" "
+            try:
+                await asyncio.wait_for(self._fine.wait(), 2)
+            except asyncio.TimeoutError:
+                pass
+
+    async def _tieni(self):
+        try:
+            async with self._sessione.post(
+                self._url,
+                data=self._corpo(),
+                headers={"Content-Type": "application/octet-stream"},
+                timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=None),
+            ) as risposta:
+                await risposta.read()
+        except (asyncio.CancelledError, Exception):
+            return
+
+    async def turno(self, stato, titolo: str) -> float:
+        """Coda unica: aspetta il proprio turno mostrando chi lavora e quanti ci sono davanti. Restituisce i secondi di attesa,
+        da togliere dal tempo del lavoro. Senza la coda (llama-swap diretto) torna subito e vale in_coda()."""
+        inizio, assente = time.monotonic(), 0
+        while True:
+            try:
+                async with self._sessione.get(f"{self._base}/coda", params={"lavoro": self.codice},
+                                              timeout=aiohttp.ClientTimeout(total=5)) as risposta:
+                    if risposta.status in (401, 403, 404):
+                        return 0.0
+                    dati = await risposta.json(content_type=None)
+                    davanti, lavora = dati["davanti"], dati.get("lavora") or {}
+                self.coda = True
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError, AttributeError):
+                davanti, lavora = None, {}
+            if davanti == 0:
+                return time.monotonic() - inizio
+            if davanti is None:   # il segnaposto non è ancora arrivato, o la coda non risponde
+                assente += 1
+                if assente > 5:
+                    return time.monotonic() - inizio
+                await asyncio.sleep(1)
+                continue
+            assente = 0
+            secondi = int(time.monotonic() - inizio)
+            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await asyncio.sleep(2)
+
+    async def in_coda(self) -> bool:
+        """True se llama-swap non sta caricando niente e tutti i modelli sono pronti: la richiesta aspetta che
+        finisca un lavoro di un altro modello (mentre carica, il modello nuovo è "starting" e il vecchio "stopping")."""
+        try:
+            async with self._sessione.get(f"{self._base}/running", timeout=aiohttp.ClientTimeout(total=5)) as risposta:
+                dati = await risposta.json(content_type=None)
+            stati = [str(m.get("state") or "") for m in (dati.get("running") or [])]
+            return bool(stati) and all(s == "ready" for s in stati)
+        except Exception:
+            return False
 
 
 class ErroreMusica(Exception):
@@ -1024,16 +1128,12 @@ class Tools:
 
             if _CODA.locked():
                 await stato("Canzone in coda: un'altra generazione è in corso, attendo che finisca…")
+            await _CODA.acquire()   # si aspetta il turno senza limite
             try:
-                await asyncio.wait_for(_CODA.acquire(), timeout=max(30, int(v.timeout)))
-            except asyncio.TimeoutError:
-                raise ErroreMusica(
-                    "Un'altra generazione sta occupando ace-server da troppo tempo: riprova più tardi."
-                ) from None
-            try:
-                inizio = time.monotonic()
-                await stato(f"Variante: {scelta} ({descrizione})" + "".join(f" · {avviso}" for avviso in avvisi))
-                composto, mp3, tempi_fasi = await self._genera(richiesta, inizio, stato, stime, senza_lm)
+                async with self._turno_ace(stato, "Canzone"):
+                    inizio = time.monotonic()
+                    await stato(f"Variante: {scelta} ({descrizione})" + "".join(f" · {avviso}" for avviso in avvisi))
+                    composto, mp3, tempi_fasi = await self._genera(richiesta, inizio, stato, stime, senza_lm)
             finally:
                 _CODA.release()
 
@@ -1249,15 +1349,13 @@ class Tools:
 
             if _CODA.locked():
                 await stato("In coda: un'altra generazione è in corso, attendo che finisca…")
+            await _CODA.acquire()   # si aspetta il turno senza limite
             try:
-                await asyncio.wait_for(_CODA.acquire(), timeout=max(30, int(v.timeout)))
-            except asyncio.TimeoutError:
-                raise ErroreMusica("Un'altra generazione sta occupando ace-server da troppo tempo: riprova più tardi.") from None
-            try:
-                inizio = time.monotonic()
-                await stato(f"{_MODI_RIFAI[modo]} · variante {scelta}" + (f" · stile {stile_lora['nome']}" if stile_lora else "")
-                            + (f" ({nota_stile})" if nota_stile else ""))
-                mp3 = await self._sintesi_con_audio(richiesta, dati, nome, riferimento, inizio, stima, stato)
+                async with self._turno_ace(stato, "Canzone"):
+                    inizio = time.monotonic()
+                    await stato(f"{_MODI_RIFAI[modo]} · variante {scelta}" + (f" · stile {stile_lora['nome']}" if stile_lora else "")
+                                + (f" ({nota_stile})" if nota_stile else ""))
+                    mp3 = await self._sintesi_con_audio(richiesta, dati, nome, riferimento, inizio, stima, stato)
             finally:
                 _CODA.release()
             trascorso = time.monotonic() - inizio
@@ -1323,7 +1421,10 @@ class Tools:
             intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
             scadenza = inizio + max(60, int(v.timeout))
             tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.http_timeout)))
-            async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione:
+            async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
+                attesa = await segnaposto.turno(stato, f"Separazione ({descrizione})")
+                inizio += attesa
+                scadenza += attesa
                 async def richiedi(metodo, percorso, corpo=None, lettura=None):
                     opzioni = {"timeout": aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=lettura)} if lettura else {}
                     try:
@@ -1480,16 +1581,16 @@ class Tools:
         avvisi = " · niente stili: valgono solo per ACE-Step" if stile_chiesto else ""
         if _CODA.locked():
             await stato("Canzone in coda: un'altra generazione è in corso, attendo che finisca…")
-        try:
-            await asyncio.wait_for(_CODA.acquire(), timeout=max(30, int(v.timeout)))
-        except asyncio.TimeoutError:
-            raise ErroreMusica("Un'altra generazione occupa il server da troppo tempo: riprova più tardi.") from None
+        await _CODA.acquire()   # si aspetta il turno senza limite
         try:
             inizio = time.monotonic()
             scadenza = self._scadenza(inizio, stima, 60)
             ogni = max(2.0, float(v.status_interval))
             tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.http_timeout)))
-            async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione:
+            async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
+                attesa = await segnaposto.turno(stato, "Canzone con ACE-Music")
+                inizio += attesa
+                scadenza += attesa
                 async def richiedi(metodo, percorso, dati=None, lettura=None):
                     try:
                         async with sessione.request(metodo, radice + percorso, json=dati,
@@ -1686,6 +1787,17 @@ class Tools:
         except Exception:
             pass
         raise ErroreMusica("Non trovo nessun audio nella conversazione: genera una canzone o allega un file audio (mp3, wav...).")
+
+    @contextlib.asynccontextmanager
+    async def _turno_ace(self, stato, titolo: str):
+        """ace-server non passa da llama-swap: prende il turno nella coda unica con /coda/turno/ace-server (senza la coda: niente)."""
+        v = self.valves
+        base = re.sub(r"/v1$", "", str(v.llama_swap_url or "").strip().rstrip("/"))
+        chiave = str(v.llama_swap_api_key or "").strip() or await self._chiave_da_open_webui(base)
+        async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {chiave}"} if chiave else {}) as sessione, \
+                _Segnaposto(sessione, base, f"{base}/coda/turno/ace-server", "") as segnaposto:
+            await segnaposto.turno(stato, titolo)
+            yield
 
     async def _sintesi_con_audio(self, richiesta: dict, dati: bytes, nome: str, riferimento: bool, inizio: float, stima: float, stato) -> bytes:
         """POST /synth multipart (request + audio [+ ref_audio]), attesa, MP3 del risultato."""
