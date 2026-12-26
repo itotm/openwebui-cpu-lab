@@ -269,6 +269,60 @@ xychart-beta horizontal
 Hy-MT3 30B translates as well as the chat models in a sixth of the time. It runs on llama.cpp: on ik_llama.cpp the
 speed is the same (11.6 tokens/s).
 
+### Translating a novel
+
+One real chapter (10,417 words, 196 paragraphs, English to Italian) through the code of a calibre plugin that translates
+chapter by chapter with a glossary, forms of address, the author's style and a running summary. The versions were shuffled
+at every paragraph and graded blind by one LLM (Claude): with one chapter and one judge this is an indication, not a precise
+measurement. Hours and cost are estimates for a book of 145,043 words, from the power read at the wall socket and 0.35 €/kWh.
+Index-Translate is on the server for this use only and is not in the configuration of this repository.
+
+| Version | Errors of meaning | Errors of grammar | Literal renderings | Paragraphs without errors | Chapter | Book | Cost per book |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Reference: an earlier translation made with the plugin | 3 | 1 | 9 | 183 / 196 | | | |
+| Hy-MT3 30B-A3B, 24k context | **5** | 29 | 19 | **146** / 196 | 91 min | 21 h | 1.37 € |
+| Index-Translate 35B-A3B, 50 paragraphs per request | 17 | **11** | 29 | 144 / 196 | **26 min** | **6.0 h** | **0.33 €** |
+| Gemma 4 26B-A4B | 18 | 36 | 36 | 116 / 196 | 27 min | 6.2 h | 0.42 € |
+| Qwen3.6 35B-A3B | 23 | 55 | 89 | 73 / 196 | 29 min | 6.8 h | 0.43 € |
+
+With 50 paragraphs per request Index-Translate loses two of them and the plugin does not notice; with 20 it loses none.
+
+**In the producer's format.** The plugin sends a long system prompt and asks for JSON; Hy-MT3 and Index-Translate are made
+for a short request of their own. Here Gemma 4 first writes the summary, the glossary and the forms of address (6 minutes per
+chapter, included in the book), then the translator works on small pieces in its own format. 120 paragraphs, three versions
+shuffled, graded more severely than the table above: the two tables do not compare with each other.
+
+| Version | Errors of meaning | Errors of grammar | Literal renderings | Paragraphs without errors | Chapter | Book | Cost per book |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hy-MT3, producer's format | **10** | 21 | **17** | **81** / 120 | 39 + 6 min | 10.5 h | 0.68 € |
+| Index-Translate, plugin, 20 paragraphs per request | 18 | 16 | 21 | 69 / 120 | 23 min | **5.4 h** | **0.29 €** |
+| Index-Translate, producer's format | 23 | **13** | 24 | 69 / 120 | 18 + 6 min | 5.5 h | 0.32 € |
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Hours to translate a book"
+    x-axis ["Index-Translate, 20 paragraphs", "Index-Translate, producer's format", "Index-Translate, 50 paragraphs", "Gemma 4 26B-A4B", "Qwen3.6 35B-A3B", "Hy-MT3, producer's format", "Hy-MT3, plugin"]
+    y-axis "hours" 0 --> 24
+    bar [5.4, 5.5, 6, 6.2, 6.8, 10.5, 21]
+```
+
+- Index-Translate at 20 paragraphs per request is the best compromise with the plugin as it is; Hy-MT3 makes fewer errors of
+  meaning in both readings, and in its own format takes half the time.
+- No model follows the given forms of address (*tu*, *Lei*, *voi*) reliably.
+- **Automatic corrections are not worth it.** Gemma 4 or Qwen3.6 reread the draft and propose single changes, judged blind
+  (228 in all). The bar was a third of the known errors removed and at most one new error every five removed: only Qwen3.6 on
+  Index-Translate passes, barely, and mostly on words left in English.
+
+| Draft and corrector | Changes | Remove an error | Add an error | Time per chapter |
+| --- | --- | --- | --- | --- |
+| Hy-MT3, Gemma 4, prompt aimed at the errors | 28 | 5 | 2 | 8 min |
+| Hy-MT3, Gemma 4, generic prompt | 57 | 10 | 8 | 11 min |
+| Hy-MT3, Qwen3.6, prompt aimed at the errors | 32 | 4 | 3 | 26 min |
+| Hy-MT3, Qwen3.6, generic prompt | 69 | 10 | 4 | 16 min |
+| Index-Translate, Gemma 4, prompt aimed at the errors | 15 | 3 | 1 | 7 min |
+| Index-Translate, Qwen3.6, prompt aimed at the errors | 43 | 11 | 2 | 12 min |
+
 ### Reasoning levels
 
 The levels of the reasoning selector (`thinking_budget_tokens`, as Open WebUI sends it), on 7 questions with a checkable
@@ -479,6 +533,17 @@ Two versions without refusals, both on Janas with the MTP block, on the same 10 
 | --- | --- | --- | --- |
 | **heretic**, i1-Q4_K_S (the configuration) | 20.4 | **7.47** | **609** |
 | abliterated by huihui-ai, Q4_K | 21.7 | 6.22 | 788 |
+
+Heretic against the Qwen3.6 of the configuration, reasoning capped at 2,048 tokens: 24 general questions asked twice and graded
+blind by three judges, 8 programming tasks run three times:
+
+| Model | Grade | Seconds per answer | Checks passed | Tasks fully passed | Seconds per task |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3.6 35B-A3B (the configuration) | **7.32** | 78 | **230 / 261** | **16 / 24** | 94 |
+| Qwen3.6 uncensored, heretic | 7.14 | **70** | 222 / 261 | 12 / 24 | **80** |
+
+On general questions the difference is within chance (−0.19, 95 % interval from −0.53 to +0.15); on code the uncensored one does a
+little worse. It is 10–15 % faster.
 
 ### Swift Inkling 2 Mini, tried and not used
 
