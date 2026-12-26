@@ -295,16 +295,16 @@ shuffled, graded more severely than the table above: the two tables do not compa
 | Version | Errors of meaning | Errors of grammar | Literal renderings | Paragraphs without errors | Chapter | Book | Cost per book |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Hy-MT3, producer's format | **10** | 21 | **17** | **81** / 120 | 39 + 6 min | 10.5 h | 0.68 € |
-| Index-Translate, plugin, 20 paragraphs per request | 18 | 16 | 21 | 69 / 120 | 23 min | **5.4 h** | **0.29 €** |
-| Index-Translate, producer's format | 23 | **13** | 24 | 69 / 120 | 18 + 6 min | 5.5 h | 0.32 € |
+| Index-Translate, plugin, 20 paragraphs per request | 18 | 16 | 21 | 69 / 120 | 25 min | 5.8 h | **0.31 €** |
+| Index-Translate, producer's format | 23 | **13** | 24 | 69 / 120 | 18 + 6 min | **5.5 h** | 0.32 € |
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Hours to translate a book"
-    x-axis ["Index-Translate, 20 paragraphs", "Index-Translate, producer's format", "Index-Translate, 50 paragraphs", "Gemma 4 26B-A4B", "Qwen3.6 35B-A3B", "Hy-MT3, producer's format", "Hy-MT3, plugin"]
+    x-axis ["Index-Translate, producer's format", "Index-Translate, 20 paragraphs", "Index-Translate, 50 paragraphs", "Gemma 4 26B-A4B", "Qwen3.6 35B-A3B", "Hy-MT3, producer's format", "Hy-MT3, plugin"]
     y-axis "hours" 0 --> 24
-    bar [5.4, 5.5, 6, 6.2, 6.8, 10.5, 21]
+    bar [5.5, 5.8, 6, 6.2, 6.8, 10.5, 21]
 ```
 
 - Index-Translate at 20 paragraphs per request is the best compromise with the plugin as it is; Hy-MT3 makes fewer errors of
