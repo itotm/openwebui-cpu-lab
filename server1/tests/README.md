@@ -323,6 +323,33 @@ xychart-beta horizontal
 | Index-Translate, Gemma 4, prompt aimed at the errors | 15 | 3 | 1 | 7 min |
 | Index-Translate, Qwen3.6, prompt aimed at the errors | 43 | 11 | 2 | 12 min |
 
+**One model reads, another translates, a third judges.** The plugin can now send the producer's request to Hy-MT3 and give
+each step to a model of its own. Three configurations, on the same 120 paragraphs in new shuffled versions; the judge was
+the same, but the counts compare within this table only.
+
+| Configuration | Errors of meaning | Errors of grammar | Literal renderings | Wrong form of address | Paragraphs with an error of meaning or grammar | Book | Cost per book |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fast: Index-Translate alone, 20 paragraphs per request | 16 | **7** | **23** | 30 | 22 / 120 | **5.8 h** | **0.31 €** |
+| Recommended: Gemma 4 reads the whole book, Hy-MT3 translates | 9 | 12 | 30 | 5 | 20 / 120 | 12.2 h | 0.73 € |
+| Most accurate: Qwen3.6 also marks the doubtful paragraphs, Index-Translate redoes them, the better version stays | **7** | 9 | 26 | **4** | **15** / 120 | 15.6 h | 0.94 € |
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Paragraphs with an error of meaning or grammar, out of 120"
+    x-axis ["Most accurate", "Recommended", "Fast"]
+    y-axis "paragraphs" 0 --> 25
+    bar [15, 20, 22]
+```
+
+- The second opinion redid 42 paragraphs of the 196 of the chapter and replaced 22; it adds about three and a half hours to
+  a book.
+- Qwen3.6 finds 12 errors of meaning out of 18 among the 30 paragraphs it doubts most, Gemma 4 finds 6: the model that reads
+  and the one that judges are separate settings.
+- Reading the whole book first takes Gemma 4 74 minutes (measured) and settles 139 pairs of characters, one of them wrong.
+  Hy-MT3 does not always follow the form it is given.
+- The hours are estimated from one chapter, except the reading of the book.
+
 ### Reasoning levels
 
 The levels of the reasoning selector (`thinking_budget_tokens`, as Open WebUI sends it), on 7 questions with a checkable
