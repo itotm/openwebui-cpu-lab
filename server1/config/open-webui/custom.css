@@ -25,7 +25,7 @@
    (StatusItem di Open WebUI 0.14.0 ha line-clamp-1). */
 .status-description .line-clamp-1 {
   display: block;
-  overflow: visible;
+  overflow: hidden;   /* con visible l'effetto .shimmer (::after largo il 200%) usciva e dava una barra orizzontale sotto la chat */
   -webkit-line-clamp: unset;
   line-clamp: unset;
 }

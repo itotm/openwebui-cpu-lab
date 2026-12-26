@@ -168,7 +168,8 @@ Three small services are started by llama-swap like any other entry: the face se
   system prompt tells the model to name the switch instead of faking a song, a document, an upscale or a search.
 - **Status bar**: a small box in the corner shows the memory of the machine and of the AI services, the CPU and the loaded
   models, marking those at work and those being loaded; a click opens the details (memory and CPU of each model, GiB
-  reserved in the router, containers, temperature). On a phone it shows only memory and models.
+  reserved in the router, containers, temperature). When there is no room beside the messages, it becomes one line in the
+  empty part of the header, so it never covers the chat. On a phone it shows only memory and models.
 - **Image catalogue.** Models, styles, groups, names, synonyms, LoRA files and prompt words are in
   [catalogo_immagini.py](openwebui/admin/catalogo/catalogo_immagini.py) and the files beside it; the scripts of that
   [folder](openwebui/admin/catalogo/README.md) write from it the image connections, the hover texts, the valves of the

@@ -3359,7 +3359,7 @@
   const breve = (nome) => nome.split(' · ')[0].replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
   const mmss = (s) => s == null ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null;
+  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null, larga = 0, stretta = false;
 
   function stile() {
     const s = document.createElement('style');
@@ -3379,6 +3379,7 @@ html.dark #owx-stato{background:rgba(38,38,38,.88);color:#ccc;border-color:rgba(
 #owx-stato.owx-par{background:rgba(253,230,138,.95);color:#5b4300}
 html.dark #owx-stato.owx-par{background:rgba(120,90,10,.9);color:#fde68a}
 #owx-stato.owx-vecchio{opacity:.45}
+#owx-stato.owx-riga{display:block;font-size:12.5px;padding:2px 9px;max-width:min(420px,40vw);overflow:hidden;text-overflow:ellipsis}
 #owx-stato-p{position:fixed;right:8px;z-index:46;font:14px/1.45 ui-sans-serif,system-ui,sans-serif;
   padding:10px 12px;border-radius:12px;min-width:380px;max-width:min(640px,92vw);max-height:70vh;overflow:auto;
   background:rgba(250,250,250,.97);color:#333;border:1px solid rgba(0,0,0,.1);box-shadow:0 6px 24px rgba(0,0,0,.15)}
@@ -3411,6 +3412,51 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     if (!(d.modelli || []).length) r.push(tutta('nessun modello', 'owx-e'));
     if (!d.collegato) r.push(tutta('llama-swap non risponde', 'owx-avv'));
     return r.join('');
+  }
+
+  // Se accanto alla
+  // colonna della chat non c'è posto, una riga sola nello spazio vuoto dell'intestazione: RAM e modelli al lavoro; il resto nel dettaglio
+  function htmlRiga(d) {
+    const tutti = d.modelli || [], attivi = tutti.filter((m) => m.richieste || m.stato !== 'ready');
+    const cosa = !d.collegato ? 'llama-swap non risponde'
+      : attivi.length ? attivi.map((m) => esc(breve(m.nome)) + (m.richieste ? ' ✍️' : ' ⏳')).join(' · ')
+      : tutti.length === 1 ? '1 modello' : tutti.length ? `${tutti.length} modelli` : 'nessun modello';
+    return `<span class="owx-e">RAM</span> ${g(d.pc.ram_usata)}/${g(d.pc.ram_totale)} GiB · ${cosa}`;
+  }
+
+  function colonna() {   // la colonna della chat, se ci sono messaggi (sul telefono la barra ha già il suo posto)
+    if (innerWidth <= 700) return null;
+    const m = document.querySelectorAll('#messages-container .message-listitem');
+    const c = m.length ? m[m.length - 1].getBoundingClientRect() : null;
+    return c && c.width ? c : null;
+  }
+
+  function posto() {
+    if (!barra || barra.style.display === 'none') return;
+    const c = colonna(), ora = !!c && innerWidth - 8 - larga < c.right - 8;   // 8: il margine della casella
+    if (ora !== stretta) { stretta = ora; disegna(); return; }
+    if (!stretta) { barra.style.top = barra.style.right = barra.style.bottom = ''; return; }
+    const w = barra.offsetWidth, h = barra.offsetHeight;
+    const nav = [...document.querySelectorAll('nav')].map((n) => [n, n.getBoundingClientRect()])
+      .find(([, r]) => r.height > 0 && r.height < 90 && r.top < 60 && r.left <= c.left + 1 && r.right >= c.right - 1);
+    let top = 52, right = 8;
+    if (nav) {
+      const [n, r] = nav, pezzi = [];
+      for (const e of n.querySelectorAll('*')) {
+        let q;
+        if (e.matches('button,a,svg,img,input')) q = e.getBoundingClientRect();
+        else if (!e.children.length && e.textContent.trim()) { const x = document.createRange(); x.selectNodeContents(e); q = x.getBoundingClientRect(); const y = e.getBoundingClientRect(); q = { left: Math.max(q.left, y.left), right: Math.min(q.right, y.right) }; }
+        if (q && q.right > q.left) pezzi.push([q.left, q.right]);
+      }
+      pezzi.push([r.right, r.right + 1]); pezzi.sort((a, b) => a[0] - b[0]);
+      let fine = r.left, trovato = false;
+      for (const [a, b] of pezzi) {
+        if (a - fine >= w + 20) { right = innerWidth - a + 10; trovato = true; }   // resta l'ultimo spazio buono, il più a destra
+        fine = Math.max(fine, b);
+      }
+      top = trovato ? r.top + (r.height - h) / 2 : r.bottom + 2;
+    }
+    barra.style.bottom = 'auto'; barra.style.top = `${Math.round(top)}px`; barra.style.right = `${Math.round(right)}px`;
   }
 
   function testoPannello(d) {
@@ -3463,8 +3509,14 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     }
     const vecchio = Date.now() / 1000 - ultimo.t > 30;
     const html = vecchio ? '<span class="owx-r">Stato dell\u2019AI<br>non aggiornato</span>' : htmlBarra(ultimo);
-    if (barra.innerHTML !== html) barra.innerHTML = html;
+    if (barra.dataset.pieno !== html || !larga) {   // la larghezza che avrebbe da intera decide se c'è posto
+      barra.classList.remove('owx-riga'); barra.innerHTML = html; larga = barra.offsetWidth; barra.dataset.pieno = html;
+    }
+    const mostra = stretta && !vecchio ? htmlRiga(ultimo) : html;
+    if (barra.innerHTML !== mostra) barra.innerHTML = mostra;
+    barra.classList.toggle('owx-riga', stretta);
     barra.classList.toggle('owx-vecchio', vecchio);
+    posto();
     if (aperto) {
       if (!pannello) { pannello = document.createElement('div'); pannello.id = 'owx-stato-p'; document.body.appendChild(pannello); }
       pannello.innerHTML = testoPannello(ultimo);
@@ -3485,7 +3537,7 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     } catch (e) { /* servizio fermo: la barra diventa grigia */ }
     if (document.body) disegna();
   }
-  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); } };
+  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); setInterval(() => { if (document.visibilityState === 'visible') posto(); }, 400); addEventListener('resize', posto); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leggi(); });
 })();
