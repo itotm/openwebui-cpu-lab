@@ -1,7 +1,7 @@
 """
 title: 🔤 Lettering (sd.cpp)
 description: Images with exact words: labelled projects, machines and diagrams with explanations, arrows and their own styles, titles, captions and signs; the scene from any image model, the words typeset or drawn and read back.
-version: 1.7.10
+version: 1.7.11
 """
 
 
@@ -2137,14 +2137,19 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
     q0, q1 = round(min(w0, h0) * 0.05), round(min(w0, h0) * 0.08)
     cornice = np.concatenate([a[q0:q1].reshape(-1, 3), a[-q1:-q0].reshape(-1, 3), a[:, q0:q1].reshape(-1, 3), a[:, -q1:-q0].reshape(-1, 3)])
     sfondo = tuple(int(c) for c in np.median(cornice, axis=0))
+    vicini = lambda c: float(np.mean(np.abs(cornice - np.array(c)).max(axis=1) < 60)) > 0.6
+    unita = vicini(sfondo)
+    # Il colore più comune del contorno (il cielo o la carta), non la mediana, che con prato e
+    # alberi dà un marrone che nella scena non c'è. Se i due sono quasi uguali resta la mediana, come prima
+    gruppi = (cornice // 24 * np.array([10000, 100, 1])).sum(axis=1)
+    valori, quanti = np.unique(gruppi, return_counts=True)
+    comune = tuple(int(c) for c in np.median(cornice[gruppi == valori[int(np.argmax(quanti))]], axis=0))
     if not chiave:
-        # con uno stile di Images niente griglia, e il colore è quello più comune del contorno (il cielo o la carta), non la
-        # mediana, che con prato e alberi dà un marrone che nella scena non c'è
-        st = {**st, "carta_tipo": ""}
-        gruppi = (cornice // 24 * np.array([10000, 100, 1])).sum(axis=1)
-        valori, quanti = np.unique(gruppi, return_counts=True)
-        sfondo = tuple(int(c) for c in np.median(cornice[gruppi == valori[int(np.argmax(quanti))]], axis=0))
-    unita = float(np.mean(np.abs(cornice - np.array(sfondo)).max(axis=1) < 60)) > 0.6
+        st = {**st, "carta_tipo": ""}   # niente griglia: è dello stile normale dei progetti
+        sfondo, unita = comune, vicini(comune)
+    altra = max(abs(x - y) for x, y in zip(comune, sfondo)) > 12 and float(np.mean(np.abs(cornice - np.array(comune)).max(axis=1) < 24)) > 0.2
+    if chiave and altra:
+        sfondo, unita = comune, unita or vicini(comune)
     inchiostro, accento, tinta = st["colori"]
     chiara = _luce(sfondo) > 130
     if (_luce(inchiostro) > 130) == chiara:
@@ -2555,7 +2560,7 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
     z2 = 2
     W, H = imp["W"], imp["H"]
     tela = imp["tela"]
-    if estesa and (unita or not chiave):   # le bande aggiunte con la grana o la griglia della carta: si sfuma il bordo della scena
+    if estesa and (unita or altra or not chiave):   # le bande aggiunte con la grana o la griglia della carta: si sfuma il bordo della scena
         base = Image.new("RGB", (W, H), sfondo)
         if st["carta_tipo"] == "griglia":
             d = ImageDraw.Draw(base)

@@ -267,8 +267,9 @@ frame), or with the valve `impaginazione` = `margini`, the fixed layout is used:
 (`margine_didascalie`) on both sides, each label left or right according to its part, title above, note in the largest free
 area.
 
-Fonts, colours, arrows, box and paper are those of the style. When an image style of the menu draws the scene, the plate
-continues in the most common colour of its edge, without grid. Everything is drawn at twice the size and then reduced, for
+Fonts, colours, arrows, box and paper are those of the style. The plate continues in the most
+common colour of the edge of the scene, not in the average one, which on light paper with grass and trees gave a brown band.
+When an image style of the menu draws the scene, there is no grid. Everything is drawn at twice the size and then reduced, for
 clean edges.
 
 ### Who talks to whom

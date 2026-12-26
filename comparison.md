@@ -141,7 +141,7 @@ differs:
 
 | | server2 | server1 |
 | --- | --- | --- |
-| Images, Retouch, Lettering | 1.7.5 | 1.7.10 |
+| Images, Retouch, Lettering | 1.7.5 | 1.7.11 |
 | Image entries | 30 | 28 (no One Obsession Anima and Qwen-Image texfix) |
 | 🧰 Auto tools | 0.4.1: waits up to 30 s, because Gemma 4 E4B may have to load; no faces or video among the choices | 0.4.9: Gemma 4 E4B is stopped last and has 60 s; faces, video and books too; rules decide the plain cases without it |
 | Music | 48 genres | 47 genres |
