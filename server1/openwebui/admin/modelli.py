@@ -26,13 +26,9 @@ INTEGRATI = {c: False for c in ("automations", "calendar", "channels", "chats", 
                                 "knowledge", "memory", "notes", "notifications", "skills", "subagents", "tasks", "time", "tools",
                                 "user_input", "users", "video_generation", "visualizations")}
 PREDEFINITO = "gemma-4-26b-a4b"
-SISTEMA = ("Today is {{CURRENT_WEEKDAY}}, {{CURRENT_DATE}}. The user is {{USER_NAME}}, in <COUNTRY> (<TIMEZONE>). "
-           "Always answer in Italian, unless asked for another language.\n"
-           "Images, upscaling, background removal, face repair, SVG conversion, songs, music, sounds, videos, face pictures, "
-           "document files, charts and web search work only through their function. If that function is not in this "
-           "request, do not write lyrics, a description or a fake result: answer only, in one sentence, that they can "
-           "switch it on from + (Image for pictures; Retouch for upscaling, backgrounds, face repair and SVG; Tools → Music, Sounds, Video, Faces, Documents, "
-           "Web) and resend the request.")
+SISTEMA = ("Today is {{CURRENT_WEEKDAY}}, {{CURRENT_DATE}}. The user is {{USER_NAME}}, in <COUNTRY> (<TIMEZONE>). Always answer in Italian, unless asked for another language.\n"
+           "Anything made of words you write yourself, directly in the chat: poems, haiku, lyrics, stories, jokes, letters, translations, code, advice. No function is needed for that.\n"
+           "Only images, upscaling, background removal, face repair, SVG conversion, audio (songs to listen to, music, sounds), videos, face pictures, document files, charts and web search work through a function. If the user asks for one of these and its function is not in this request, do not make up a result: answer only, in one sentence, that they can switch it on from + (Image for pictures; Retouch for upscaling, backgrounds, face repair and SVG; Tools → Music, Sounds, Video, Faces, Documents, Web) and resend the request.")
 conf = open("/home/user/owui/config-attuale.yaml").read()
 
 
