@@ -78,9 +78,14 @@ server1 adds video (stable-diffusion.cpp), faces (PhotoMaker) and stem separatio
 
 ## License
 
-Documentation, configuration files and code in this repository are released under the
-[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-license ([LICENSE](LICENSE)): changed versions must be shared under the same license. The models, engines and images listed here keep their own licenses.
+| Part | License |
+| --- | --- |
+| Code: scripts, Open WebUI tools and functions, services, configuration files, everything not listed below | [GNU General Public License v3.0](LICENSE) |
+| Documentation: all Markdown files (`*.md`) and the model tables (`models.tsv`) | [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSE-docs) |
+| Third-party code: the llama.cpp patch in [server2/config/ai-image/patch](server2/config/ai-image/patch/README.md) | MIT, as llama.cpp |
+
+Both licenses ask that changed versions be shared under the same license. The models, engines and images listed here
+keep their own licenses.
 
 ## About this repository
 
