@@ -119,7 +119,7 @@ through at a time, in order of arrival. Addresses and API key stay the same for 
 
 - **Why the tools need it.** Image and sound servers work with asynchronous jobs polled every second. The tools used to
   protect a job with a placeholder: a POST to `/upstream/<model>` kept open until the end. llama-swap v278 counted it as a
-  request in progress; v283 does not count anything sent to `/upstream`, and could stop the model that was drawing. Now the
+  request in progress; since v283 it does not count anything sent to `/upstream`, and could stop the model that was drawing. Now the
   queue holds the placeholder, and the turn lasts as long as it stays open.
 - **One job, several models.** A tool sends the same code in the `X-Lavoro` header with the placeholder and with its other
   requests: they all belong to one turn, so a job that needs a second heavy model does not wait for itself.
@@ -144,8 +144,8 @@ through at a time, in order of arrival. Addresses and API key stay the same for 
 | `mtp` | speculative decoding with the model's MTP head (`--spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks`) |
 | `lc` | llama.cpp `llama-server`, `-t 10 -tb 20 --jinja`, without `LLAMA_API_KEY` in its environment |
 | `janas` | `janas-server` |
-| `sd`, `sdv` | leejet `sd-server`, 10 threads, `nice -n 19`, model folder `immagini` / `video` |
-| `sdu` | Unsloth `sd-server`, 20 threads, `nice -n 19` |
+| `sd`, `sdh` | leejet `sd-server`, 10 threads, `nice -n 19`, model folder `immagini` / `video`; `sdh` is for the MiniMax-H3 video entries |
+| `sdu`, `sdv` | Unsloth `sd-server`, `nice -n 19`: images with 20 threads, LTX video with 10 |
 | `sa3`, `acpp` | sa3.cpp and audio.cpp servers, 10 threads, `nice -n 19` |
 | `llm`, `img`, `tae`, `upscaler`, `vid`, `mus` | model folders under `/srv/modelli` |
 | `h3comuni` | the VAE, audio VAE and text encoder shared by the MiniMax-H3 video entries |

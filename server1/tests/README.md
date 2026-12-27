@@ -649,7 +649,7 @@ Same entries and parameters on two builds of each engine: chat with 6 questions 
 
 Same tests as [speed, memory and loading](#speed-memory-and-loading). Only Gemma 4 gains clearly (+7 % in generation);
 the rest moves by a few percent, within the noise of one run. Janas' `k8v4` cache (4-bit values) reads the prompt 10 %
-slower on Qwen4 and is not used. The configuration runs ik_llama.cpp 30df28a3f and Janas v2026.12.16 with `--kv 8`.
+slower on Qwen4 and is not used. The configuration runs ik_llama.cpp 8de58eeb9 and Janas v2026.12.16 with `--kv 8`.
 
 llama.cpp v1.1.1 → v1.2.0 (Hy-MT3 30B and EmbeddingGemma 2): the same translation of a paragraph, 12.1 tokens/s on v1.2.0,
 and identical embedding vectors (768 dimensions, cosine 1.0).
@@ -662,8 +662,16 @@ Images and sounds are identical byte for byte on the two builds of each engine:
 | stable-diffusion.cpp, Unsloth | ucfeb012 → u1cffa3d | Z-Image Turbo 90 → 90, FLUX.2 klein 4B 46 → 46 |
 | audio.cpp | v0.9.7 → main efef6322 | MOSS-SoundEffect 181 → **162**, MiDashengLM-Gen 26 → 26 |
 
-The configuration runs later builds: stable-diffusion.cpp master-1248 for every image entry, the upscaler and the face
-service, and audio.cpp 4a41a5df.
+The configuration runs later builds, taken without measuring them against the previous ones: ik_llama.cpp 8de58eeb9,
+stable-diffusion.cpp master-1350 and Unsloth ua1f8282, sa3.cpp 5e04b64, audio.cpp cc24933d, llama-swap v286. Every kind of
+entry was tried once through the real tools: six chat models, voice, dictation, every image entry, upscaling, face repair,
+faces, sounds, songs, video. What came out:
+
+- MiniMax-H3 video does not start on the Unsloth build, which takes it for P-H3-Image and asks for another VAE: it stays on
+  the leejet build. LTX works on Unsloth: 576×320, 8 steps in 6 min 5 s with the model already loaded.
+- MiniMax-H3 images from master-1248 and master-1350 are identical, with the same times.
+- Faces had stopped working at master-1248, which moved the job status from `/sdcpp/v1/dgl/jobs/<id>` to
+  `/sdcpp/v1/jobs/<id>`; the face service now follows the address sd-server returns (`poll_url`).
 
 ### Threads
 
@@ -1008,6 +1016,15 @@ checked by eye; "read back as right" is the verdict of Gemma 4 E4B, which is not
 MOSS-Image was chosen for its looks; the check and the second drawing make up for part of its mistakes. Over the 120 titles
 Gemma 4 E4B accepts 57 of the 69 right ones and stops 38 of the 51 wrong ones. Between a right and a wrong version of a title
 the reading picks the right one 196 times, ties 60 and is wrong 11; looking at the two without reading, 21 times out of 35.
+
+Drafts in real chats, written by Gemma 4 26B with Auto tools (Lettering 1.8, on the build of the last engine update):
+
+| Request | Result |
+| --- | --- |
+| automatic umbrella in the style of Bruegel | 4 min 23 s in all, 2 min 28 s for the tool; fonts, wooden title and light paper in the style; 3 of 6 parts found |
+| poster with "VISITA GENOVA" in the Liberty style | 2 min 8 s in all; words right |
+| supersonic toaster, version 1.8.0 | no drawing: two refusals one after the other, then the chat model wrote the call as text |
+| supersonic toaster, version 1.8.1 | one refusal, then the drawing: 4 of 4 parts found, title right (timing not comparable, other jobs were in the queue) |
 
 ### Ideogram 4.6
 

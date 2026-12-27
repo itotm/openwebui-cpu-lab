@@ -293,6 +293,8 @@ async def crea_lavoro(request):
             return web.Response(text=testo, status=r.status, content_type="application/json")
         lavoro = json.loads(testo)
     request.app["cartelle"][str(lavoro.get("id"))] = (cartella, time.time())
+    # Where to follow the job comes from sd-server (poll_url): master-1248 replaced /sdcpp/v1/dgl/jobs/<id> with /sdcpp/v1/jobs/<id>
+    request.app["indirizzi"][str(lavoro.get("id"))] = str(lavoro.get("poll_url") or f"/sdcpp/v1/jobs/{lavoro.get('id')}")
     lavoro["seed"] = int(p["seed"])
     lavoro["note"] = note
     lavoro["foto_usate"] = min(len(immagini_b64), int(ARG.max_foto))
@@ -311,7 +313,7 @@ async def stato_lavoro(request):
     i = request.match_info["id"]
     if i in request.app["annullati"]:
         return web.json_response({"id": i, "status": "cancelled"})
-    codice, corpo = await inoltra(request, "GET", f"/sdcpp/v1/dgl/jobs/{i}")
+    codice, corpo = await inoltra(request, "GET", request.app["indirizzi"].get(i, f"/sdcpp/v1/jobs/{i}"))
     try:
         if json.loads(corpo).get("status") in ("completed", "failed", "cancelled"):
             pulisci(request.app, i)
@@ -330,7 +332,7 @@ async def annulla(request):
         return web.Response(body=corpo, status=codice, content_type="application/json")
     # lavoro DGL: sd-server non lo annulla; se è ancora in corso si ferma chiudendo sd-server
     try:
-        st, testo = await inoltra(request, "GET", f"/sdcpp/v1/dgl/jobs/{i}")
+        st, testo = await inoltra(request, "GET", request.app["indirizzi"].get(i, f"/sdcpp/v1/jobs/{i}"))
         stato = json.loads(testo).get("status") if st < 400 else None
     except Exception:
         stato = None
@@ -387,6 +389,7 @@ def pulisci(app, id_lavoro=None):
 async def all_avvio(app):
     app["sessione"] = ClientSession(timeout=ClientTimeout(total=None, sock_connect=10, sock_read=600))
     app["cartelle"] = {}
+    app["indirizzi"] = {}
     app["annullati"] = set()
     app["riavvio"] = False
     app["blocco_riavvio"] = asyncio.Lock()

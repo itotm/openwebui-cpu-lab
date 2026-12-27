@@ -20,8 +20,8 @@ mkdir -p ~/src && cd ~/src
 J=$(nproc)
 
 # ik_llama.cpp (chat models)
-git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-30df28a3f
-( cd ik_llama.cpp-30df28a3f && git checkout 30df28a3f \
+git clone https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-8de58eeb9
+( cd ik_llama.cpp-8de58eeb9 && git checkout 8de58eeb9 \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON \
   && cmake --build build -j $J --target llama-server )
 
@@ -37,31 +37,31 @@ git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON && cmake --build build -j $J --target llama-server )
 
 # stable-diffusion.cpp (leejet)
-git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-1248
-( cd stable-diffusion.cpp-1248 && git checkout c48ce01 && git submodule update --init --recursive \
-  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=ON \
+git clone --recursive https://github.com/leejet/stable-diffusion.cpp stable-diffusion.cpp-1350
+( cd stable-diffusion.cpp-1350 && git checkout f8259ea && git submodule update --init --recursive \
+  && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_WEBM=ON -DSD_WEBP=ON -DSD_SERVER_BUILD_FRONTEND=OFF \
   && cmake --build build -j $J )
 
 # stable-diffusion.cpp, Unsloth build (prebuilt)
-T=master-982-0518b34-u1cffa3d; Z=sd-$T-bin-Linux-Ubuntu-22.04-x86_64.zip
+T=master-982-0518b34-ua1f8282; Z=sd-$T-bin-Linux-Ubuntu-22.04-x86_64.zip
 mkdir -p sd-unsloth/$T && cd sd-unsloth/$T
 curl -fLO "https://github.com/unslothai/stable-diffusion.cpp/releases/download/$T/$Z"
-echo "b9e032c42e26480d3a97654a1a1a05159f5197c4054717f5fed5076c505e11fd  $Z" | sha256sum -c
+echo "33dccd06427d9b717d74f8cd47974919b51409ccc4df9f2569f95a951123d79d  $Z" | sha256sum -c
 python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" $Z ${Z%.zip}
 chmod +x ${Z%.zip}/sd-*      # sd-server must end up in ${Z%.zip}/sd-server
 cd ~/src
 
 # sa3.cpp
-git clone --recursive https://github.com/betweentwomidnights/sa3.cpp.git sa3.cpp-2f61cb0
-( cd sa3.cpp-2f61cb0 && git checkout 2f61cb0 && git submodule update --init --recursive \
+git clone --recursive https://github.com/betweentwomidnights/sa3.cpp.git sa3.cpp-5e04b64
+( cd sa3.cpp-5e04b64 && git checkout 5e04b64 && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DSA3_BUILD_TOOLS=ON -DSA3_BUILD_SAT=ON \
   && cmake --build build -j $J )
 
 # audio.cpp, for the sound entries, the voice service and the transcription service
-git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-4a41a5df
-( cd audio.cpp-4a41a5df && git checkout 4a41a5df && git submodule update --init --recursive \
+git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-cc24933d
+( cd audio.cpp-cc24933d && git checkout cc24933d && git submodule update --init --recursive \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DAUDIOCPP_DEPLOYMENT_BUILD=ON \
-       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=main-4a41a5df \
+       -DAUDIOCPP_MODEL_SET=full -DAUDIOCPP_STATIC_ESPEAK=ON -DAUDIOCPP_VERSION=main-cc24933d \
   && cmake --build build -j $J )
 
 # acestep.cpp (ace-server)
@@ -79,7 +79,7 @@ After a conversion, start the entry once and run the Janas calibration (`POST /j
 `janas-server`, about 30 s; `GET` on the same path shows when it has finished): it chooses the threads of each phase
 for that model on this machine.
 
-llama-swap: download the v283 Linux amd64 binary from its
+llama-swap: download the v286 Linux amd64 binary from its
 [releases](https://github.com/mostlygeek/llama-swap/releases), check it against the published sha256 and install it as
 `/usr/local/bin/llama-swap`.
 
@@ -152,7 +152,8 @@ cd /srv/open-webui/stack && docker compose up -d
 
 `/srv/open-webui/esempi` holds the thumbnails that `loader.js` shows beside image models and styles; it can stay empty, and
 [miniature.py](openwebui/admin/catalogo/miniature.py) makes them. The fonts of the Lettering tool
-([list](software.md#fonts-of-the-lettering-tool)) go in `/srv/open-webui/data/caratteri`. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
+([list](software.md#fonts-of-the-lettering-tool)) go in `/srv/open-webui/data/caratteri`;
+[lettering_controlla.py](openwebui/admin/catalogo/lettering_controlla.py) checks `lettering.json` and copies it there. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
 and keeps logins valid for 52 weeks (`JWT_EXPIRES_IN`).
 
 The status bar needs its service, which runs as the user (no root). Set in `stato_ai.py` the address of llama-swap (`LLAMA`),
