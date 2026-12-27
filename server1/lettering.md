@@ -1,7 +1,7 @@
 # Lettering: images with exact words
 
 Image models misspell words, above all the small ones. The 🔤 Lettering tool
-([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py), version 1.7.5) splits the work: one model draws the scene without
+([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py), version 1.8.1) splits the work: one model draws the scene without
 words, another finds the parts, a third draws the title, and the program typesets all the other words with real fonts. It
 makes labelled projects (machines, inventions, diagrams), titles, captions and signs.
 
@@ -16,8 +16,10 @@ does it by hand.
 | Request | Result |
 | --- | --- |
 | "Draw the project of a lentil-squeezing machine, with its parts and explanations" | a project with labels; a window asks for the style first |
-| "… in steampunk style", "… as a comic" | the same project in another of the 12 styles |
+| "… in steampunk style", "… as a comic" | the same project in another of the 32 styles, or in one of the 522 styles of the Image menu |
 | "… and invent a style" | a new style, made up by Gemma 4 E4B, without the window |
+| "… as a draft", "in bozza" | a small, quick version to try an idea ([drafts](#drafts)) |
+| "… with a detail of the lever" | the part also drawn enlarged in a circle; otherwise it happens once in five, and "without details" prevents it |
 | "… with a simple title" | the title typeset with a font instead of drawn |
 | "… with the title at the bottom right" (top, left…) | the title there, with a scene composed to leave it room |
 | "The project of a machine that irons socks" | the large title is a name invented for the machine; a name given by the user is kept |
@@ -147,18 +149,24 @@ Blue steps are done by models, green ones by the program. The chat model calls o
 
 ### 1. Checking the call
 
-The chat model can be small, so the tool repairs the call or sends it back:
+The chat model can be small, so the tool repairs the call. What it cannot repair goes back to the chat model **once per
+message, with everything that is wrong in one answer**. Up to version 1.8.0 each fault went back on its own: after the second
+one Gemma 4 26B wrote the call as text in the chat, and after 10 minutes there was no drawing.
+
+Repaired by the tool:
 
 - **All the parameters ended up inside `labels`**: they are put back in place.
 - **Shortened titles of people** ("prof. dott. ing. arch."): restored as the user wrote them.
-- **Scene not in English**: sent back to the chat model, which writes it again.
 - **Labels all on one line**: split again into groups of three fields.
-- **Labels in the wrong form**: sent back once per message; the second time the tool goes on anyway.
-- **No name for the machine**: with an empty title, "Project of…" or just the object the user wrote, the call goes back once,
-  to have a name invented.
-- **Two labels for the same part** ("spinning cat" and "rotating cat", "butter droplets" and "butter spray"): sent back once
-  with the others; if they come back, the one without explanation is dropped.
 - **Subtitle**: it is the inventor, and stays only if the user wrote those words.
+
+Sent back, once:
+
+- **Scene not in English.**
+- **Labels in the wrong form** (below). The second time the tool goes on with what it has; of two labels for the same part
+  ("spinning cat" and "rotating cat") it keeps one.
+- **No name for the machine**: an empty title, "Project of…" or just the object the user wrote. If the name is still missing
+  the second time, Gemma 4 E4B invents it in a few seconds.
 
 Labels are in the wrong form when:
 
@@ -179,12 +187,12 @@ The style comes from the first of these that is present:
 4. the style used before in the same chat, if the message asks for a change ("again", "bigger", "correct", "add");
 5. the window.
 
-**The window** lists the 12 styles and **✨ Custom**; a style already used in the chat comes first.
+**The window** lists the 32 styles and **✨ Custom**; a style already used in the chat comes first.
 
 - **✨ Custom** writes a new description. Picked from the list, Gemma 4 E4B makes it up from two techniques drawn at random
   from a list of 44 (stained glass, linocut, embroidery, mosaic…), never the latest ones. With words in the *Other* field,
   the description follows them.
-- E4B gives the name, the look, the lettering of the title and the closest of the 12 styles: fonts, arrows, box and paper
+- E4B gives the name, the look, the lettering of the title and the closest of the 32 styles: arrows, box and paper
   come from that one. The description must be in English, 12 to 80 words; after two failed attempts the colour technical
   plate is used. The status line shows name and description.
 - The latest 20 invented styles can be asked for by name until Open WebUI restarts.
@@ -196,15 +204,44 @@ The blueprint is used only when it is written in the message, picked or set as t
 a blueprint" does not select it. A model picked in the Image menu or named in the message wins over FLUX.3; if it is an
 image style, the drawing follows that style.
 
-### 3. Scene and notes
+### 3. Fonts and title by tags
+
+Fonts and title follow the style and change every time. The data are in
+[lettering.json](openwebui/admin/catalogo/lettering.json), which the tool reads again by itself when it changes:
+
+| Table | Content |
+| --- | --- |
+| `tag` | 44 tags in four groups: period, world (comics, manga, East…), technique, tone; each group has a weight, period the heaviest |
+| `caratteri` | the 65 fonts: 4–5 tags, what each is good for (title, labels, small text), the words that ask for it, a size correction |
+| `stili` | the 522 styles of the Image menu, 3–5 tags each; the 32 project styles have theirs in the tool source |
+| `titoli` | 52 ways of drawing a title: tags, letters, ornaments |
+| `forme` | 14 shapes of the letters (tall and narrow, arched upwards…), and the tags they go with |
+
+```mermaid
+flowchart LR
+    A["Tags of the style"] --> B["Fonts and ways of drawing the title<br/>with the most tags in common"]
+    B --> C["A few are drawn at random"]
+    C --> D["Gemma 4 E4B picks three fonts<br/>and invents letters and ornament"]
+    D --> E["Fonts for the program,<br/>description for MOSS-Image"]
+```
+
+- The program narrows the choice, the helper decides: shown every font, E4B always picks the most typical one, so it sees
+  four per role. It takes about 13 s. If it does not answer, the choice is random among the same candidates.
+- The chat model has no part in it; a font asked for in the message still wins.
+- Before, the 12 styles had three fixed fonts each, and every style of the Image menu got those of the technical plate.
+- To change a font or a tag: edit the file, then run
+  [lettering_controlla.py](openwebui/admin/catalogo/lettering_controlla.py), which checks it, measures new fonts and
+  publishes it. No restart.
+
+### 4. Scene and notes
 
 **How many labels.** Chat models always write eight if left alone. A note at the end of the user message gives a number drawn
 at random, from 2 to 20 (median 6.8); beyond 4–5 some are short, a name without explanation. The note comes from the 🔤
 switch or from Auto tools; it goes at the end of the message, so the prompt cache is kept.
 
 **Composition.** One of 8 compositions, never the same twice in a row, says where the subject stands and where the paper
-stays empty; a place for the title given in the chat picks one that leaves room there. Sometimes the scene gets one or two
-small extra drawings, such as a magnified detail of a part. Only if the user names an inventor, that person appears inside the
+stays empty; a place for the title given in the chat picks one that leaves room there. Once in five, or when the message
+asks for it, the scene gets a magnified detail of a part. Only if the user names an inventor, that person appears inside the
 scene, busy with the machine; a medallion portrait only on request.
 
 **Notes.** Before the scene, one short call to Gemma 4 E4B writes the captions of the extra drawings, up to three section
@@ -215,21 +252,22 @@ are dropped; without an answer the plate has no sections and no side notes.
 
 **Drawing.** The prompt is the description of the style, the composition, the subject, the list of the parts to show
 clearly and a ban on words. First the tool removes what spoils the result: other styles, the kind of paper, "labeled
-parts". With those, FLUX draws misspelt words.
+parts". With those, FLUX draws misspelt words. "Album cover", "movie poster" and the like become
+"illustration", or an unreadable word would appear under the real title.
 
-### 4. Finding the parts
+### 5. Finding the parts
 
 Qwen3-VL 4B gets the drawing and the list, and answers with a box per part or "not there". The arrow points to the centre
 of the box; if that is empty paper, it moves to the nearest stroke. A part that is not found keeps its label **without an
 arrow**, and the status line says so. If two parts fall on the same point, the first one counts. The same call finds the extra
 drawings, for their captions.
 
-### 5. Title
+### 6. Title
 
 ```mermaid
 flowchart TD
     A{"Simple title<br/>asked for?"} -- "yes" --> Z["Title typeset with<br/>the font of the style"]
-    A -- "no" --> B["Pick the manner: an idea of E4B,<br/>letters made of objects, decoration"]
+    A -- "no" --> B["Pick the manner: an idea of E4B,<br/>letters made of objects, decoration<br/>of the style"]
     B --> C["MOSS-Image draws only title<br/>and subtitle on a plain background"]
     C --> D["Qwen3-VL 4B reads it back"]
     D --> E{"Right words?"}
@@ -245,12 +283,12 @@ flowchart TD
   gets such small print wrong even when it is right.
 - It is drawn again only once. If both are wrong, the better one is used and the status line says "to be checked". The font
   is used only when neither drawing is usable, for example when the background is not plain.
-- The three manners are an idea of E4B, letters built from parts of the project, and one of the decorations of the style
-  (banners, frames, plaques, scrolls); the same one is never used twice in a row.
+- The three manners are an idea of E4B, letters built from parts of the project (only in funny or childish styles), and the
+  letters and ornament chosen by tags; the same one is never used twice in a row.
 - The check is not perfect. Qwen3-VL 4B does it since it judged 42 of 48 drawn titles correctly against 32 for Gemma 4 E4B.
 - With the valve `modello_titolo` empty the title is always typeset.
 
-### 6. Layout
+### 7. Layout
 
 With the free layout nothing has a fixed place:
 
@@ -267,8 +305,12 @@ frame), or with the valve `impaginazione` = `margini`, the fixed layout is used:
 (`margine_didascalie`) on both sides, each label left or right according to its part, title above, note in the largest free
 area.
 
-Fonts, colours, arrows, box and paper are those of the style. The plate continues in the most
+Arrows, box and paper are those of the style, or of the closest project style when an image style of the menu draws the
+scene; the label colours are then taken from the scene. The plate continues in the most
 common colour of the edge of the scene, not in the average one, which on light paper with grass and trees gave a brown band.
+**The words must always be readable**: on a middle tone neither black nor white stands out, so the paper becomes the most
+common light colour of the scene (snow, sky, parchment) or the same colour made lighter; it stays dark only when the
+whole scene is dark.
 When an image style of the menu draws the scene, there is no grid. Everything is drawn at twice the size and then reduced, for
 clean edges.
 
@@ -291,7 +333,7 @@ sequenceDiagram
     end
     opt no style named
         L->>U: which style?
-        U-->>L: one of the 12, or Custom
+        U-->>L: one of the 32, or Custom
     end
     L->>G: captions, sections, side notes
     G-->>L: in the language of the labels
@@ -360,11 +402,24 @@ off.
 - The check compares letters, accents and digits; case, spaces and punctuation do not count.
 - The model is not told which text to expect: it gets the image and writes what it reads.
 - If the check cannot run, the words are kept and the status line says they were not verified.
-- The font is chosen from the words of the `lettering` field ("neon", "handwritten", "gothic"), through the table in the
-  valve `caratteri` ([fonts](software.md#fonts-of-the-lettering-tool)).
+- The font is chosen from the words of the `lettering` field ("neon", "handwritten", "gothic") and from the tags of the style
+  ([fonts](software.md#fonts-of-the-lettering-tool)).
 - "Simple title" leads to the font here too.
 
-## The 12 project styles
+## Drafts
+
+"As a draft" or "in bozza" in the message, or the size *draft* in the valves, makes a small and quick version, in Lettering and
+Images alike. It is for trying a style, a subject or the tool itself: the final version is a new drawing, not the same one
+enlarged.
+
+- The scene has the area of a 256×256 square, in the proportions asked for, and half the steps (at least 4). Some models need
+  more, found by trying every entry of the menu: 384 for Anima; 512 for MiniMax-H3, SDXL and SD 1.5, the last two with all their steps;
+  768 for Iris. Below that they repeat the subject or do not compose the scene.
+- The title is drawn at half its size and is not read back, so it may contain a mistake.
+- Labels, fonts and layout are those of the final version.
+- A project takes about 2 min 30 s.
+
+## The 32 project styles
 
 | Style | Name in the tool | Selected by (Italian or English) | Arrows |
 | --- | --- | --- | --- |
@@ -380,9 +435,32 @@ off.
 | Designer's sketch | Schizzo da designer | schizzo, da designer, concept art | marker |
 | Hologram of the future | Ologramma del futuro | ologramma, hologram, futuristic, sci-fi | neon |
 | Natural history plate | Tavola da museo naturale | botanica, museo naturale, natural history | ornate |
+| Flemish village | Villaggio fiammingo | villaggio fiammingo | pen |
+| Illuminated manuscript | Codice miniato | codice miniato, amanuense | ornate |
+| Heavy metal | Heavy metal | heavy metal, stile metal | elbow |
+| Art Deco poster | Manifesto Art Déco | art déco, anni 20 | elbow |
+| Constructivist poster | Manifesto costruttivista | costruttivista, constructivist | elbow |
+| Circus poster | Manifesto da circo | manifesto da circo, vecchio west | ribbon |
+| School blackboard | Lavagna di scuola | stile lavagna, gessetti, chalkboard | chalk |
+| 8-bit videogame | Videogioco a 8 bit | 8 bit, pixel art | elbow |
+| Clay model | Modellino di plastilina | in plastilina, claymation | marker |
+| Assembly sheet | Foglio di montaggio | istruzioni di montaggio | thin, technical |
+| Psychedelic 1970s | Psichedelico anni '70 | anni 70, psichedelico, seventies | ribbon |
+| Cubist painting | Dipinto cubista | cubista, cubism | elbow |
+| 1980s synthwave | Synthwave anni '80 | synthwave, outrun, vaporwave | neon |
+| Linocut | Linoleografia | linoleografia, linocut | marker |
+| Technical ink drawing | Disegno tecnico a china | disegno tecnico, technical drawing | thin, technical |
+| Children's picture book | Libro illustrato per bambini | libro illustrato, storybook | pen |
+| Neon cyberpunk | Cyberpunk al neon | cyberpunk | neon |
+| Ink sketch | Schizzo a china | schizzo a china, ink sketch | pen |
+| Greek vase | Vaso greco | stile vaso greco, figure nere | pen |
+| Ice sculpture | Scultura di ghiaccio | scultura di ghiaccio, ice sculpture | thin, technical |
 
-Scene, fonts, colours and trigger words of each style are in `_PROGETTI`, in the tool source; letters and decorations of
-the titles in `_TITOLI`, the grey line of the window in `_USI_PROGETTO`. A new style needs an entry in all three.
+A style of the Image menu named in the message ("in the style of Bruegel") works for a project too: the scene follows it, and
+fonts, title and arrows are chosen by its tags.
+
+Scene, tags, colours and trigger words of each style are in `_PROGETTI`, in the tool source; its fallback letters and
+decorations in `_TITOLI`, the grey line of the window in `_USI_PROGETTO`. A new style needs an entry in all three.
 
 ## Parameters and valves
 
@@ -397,7 +475,7 @@ Parameters of `image_with_text`, written by the chat model:
 | `simple_title` | `yes` only if the user asks for a simple title |
 | `placement`, `lettering` | where the words go and how they look (titles and signs) |
 | `method` | `font` or `ai`, only if asked for |
-| `image_url`, `size`, `style`, `model` | starting image, format, style and model, only if asked for |
+| `image_url`, `size`, `style`, `model` | starting image, format (or `draft`), style and model, only if asked for |
 
 Main valves:
 
@@ -406,6 +484,8 @@ Main valves:
 | `modello_progetti` | FLUX.3 klein | draws the scene of the projects |
 | `impaginazione` | libera | layout of the projects: `libera` = different every time, `margini` = scene in the middle, labels at the sides |
 | `modello_titolo` | MOSS-Image | draws the title of the projects and the words laid over a scene; with two names separated by a comma the second one does the second attempt; empty = always the font |
+| `modello_scelta` | gemma-4-e4b | picks the fonts, invents the letters of the title, writes captions and side notes |
+| `caratteri` | empty | exceptions to the fonts of `lettering.json`: `words=file.ttf[:weight]` |
 | `modello_vista` | qwen3-vl-4b | finds the parts |
 | `modello_verifica` | qwen3-vl-4b | reads the words back; empty = no check |
 | `modelli_scritte` | Ideogram 4.6, FLUX.3 klein | add the words on objects of the scene, in order of attempt |

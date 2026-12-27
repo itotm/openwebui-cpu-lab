@@ -2831,6 +2831,106 @@
 "d": "Antique natural history museum plate: the machine drawn like a rare botanical specimen, fine lithograph lines, delicate hand-painted watercolor in greens, golden yellow and brown, sprigs of lentil plant and pineapple leaves intertwined with the mechanism, ivory paper.",
 "e": "litografia con foglie e fiori",
 "m": "/static/esempi/progetto-botanica.webp"
+},
+"Villaggio fiammingo": {
+"d": "Flemish Renaissance painting on an old oak panel, 1560s: the subject stands in the square of a village with thatched brick houses, bare trees and a pale winter sky, many small busy peasants in plain wool clothes work and gape around it, flat patches of brick red, ochre, moss green and off-white, thin oil paint with warm ground showing through, humorous small episodes, pale parchment-colored snow and sky toward the edges, fine craquelure.",
+"e": "olio su tavola, folla di paesani",
+"m": "/static/esempi/progetto-fiamminga.webp"
+},
+"Codice miniato": {
+"d": "Page of a medieval illuminated manuscript, about 1400: flat figures with fine dark ink outlines, tempera in lapis blue, vermilion red and leaf green, burnished gold leaf details, naive perspective, thin ivy tendrils with small gold leaves near the subject, cream vellum with slight wrinkles.",
+"e": "oro, blu e rosso su pergamena",
+"m": "/static/esempi/progetto-miniatura.webp"
+},
+"Heavy metal": {
+"d": "Heavy metal fantasy painting of the 1980s in airbrush and acrylic: the subject as a menacing relic of black iron and scratched chrome with spikes, chains and rivets, blue lightning and molten orange fire behind it, skulls and smoking ruins low in the distance, detailed metal reflections, low heroic viewpoint, theatrical contrast, plain near-black background toward the edges.",
+"e": "cromo, catene, fulmini e fiamme",
+"m": "/static/esempi/progetto-metal.webp"
+},
+"Manifesto Art Déco": {
+"d": "Art Deco travel poster illustration, about 1928: bold simplified geometry, stepped shapes and sunburst rays, smooth airbrushed gradients, black, gold, deep teal and cream palette, long elegant shadows, monumental low viewpoint, plain cream background.",
+"e": "geometrie nere, oro e petrolio",
+"m": "/static/esempi/progetto-deco.webp"
+},
+"Manifesto costruttivista": {
+"d": "Constructivist poster illustration, 1920s: strong diagonals, circles and wedges, flat red, black and warm grey on off-white paper, subject simplified into bold geometric blocks with halftone shading, rough letterpress texture, dynamic industrial energy.",
+"e": "diagonali rosse e nere, anni '20",
+"m": "/static/esempi/progetto-costruttivista.webp"
+},
+"Manifesto da circo": {
+"d": "Nineteenth-century circus and wild west show poster: colored wood-engraving look, bold black outlines, cherry red, mustard yellow and faded blue inks slightly out of register, theatrical pose of the subject, small stars and pennants, aged off-white poster paper.",
+"e": "caratteri di legno, rosso e senape",
+"m": "/static/esempi/progetto-circo.webp"
+},
+"Lavagna di scuola": {
+"d": "Chalk drawing on a dark green school blackboard: white chalk outlines with a few strokes of yellow, pink and light blue chalk, soft smudges, visible dusty strokes, simple shading with the side of the chalk, clear hand-drawn teacher's sketch.",
+"e": "gessetti colorati su verde scuro",
+"m": "/static/esempi/progetto-lavagna.webp"
+},
+"Videogioco a 8 bit": {
+"d": "Classic 16-bit video game pixel art: crisp square pixels, limited palette of bright cyan, magenta, orange and violet with dark outlines, dithered shading, side view like a game level, small floating platforms and coins near the subject, plain very dark blue background.",
+"e": "pixel colorati su blu notte",
+"m": "/static/esempi/progetto-pixel.webp"
+},
+"Modellino di plastilina": {
+"d": "Stop-motion clay model photographed on a plain pastel tabletop: soft rounded handmade shapes with visible fingerprints, bright matte modelling clay in red, yellow, turquoise and lime, tiny clay bolts, soft studio light and gentle shadows, seamless pale cream background.",
+"e": "pongo colorato con le impronte",
+"m": "/static/esempi/progetto-plastilina.webp"
+},
+"Foglio di montaggio": {
+"d": "Wordless furniture assembly manual illustration: uniform thin black outlines, no color except small light grey areas, clean isometric exploded view with dashed guide lines, simple smiling round-headed figure showing how it works, screws and dowels drawn large, pure white paper.",
+"e": "omino e viti, bianco e nero",
+"m": "/static/esempi/progetto-istruzioni.webp"
+},
+"Psichedelico anni '70": {
+"d": "Psychedelic poster illustration of the early 1970s: swelling liquid shapes, concentric rainbow bands in orange, hot pink, purple, mustard and turquoise, thick smooth outlines, flowers and rays bursting from the subject, flat silkscreen color, plain warm cream background.",
+"e": "bande arcobaleno e fiori",
+"m": "/static/esempi/progetto-settanta.webp"
+},
+"Dipinto cubista": {
+"d": "Analytic Cubist oil painting, Paris about 1911: the subject broken into faceted overlapping planes and geometric shards, several viewpoints at once but every part still recognizable, muted browns, ochre, olive and warm grey with a few cream facets, small grid-like brushstrokes, plain pale ochre canvas background.",
+"e": "piani spezzati, ocra e grigio",
+"m": "/static/esempi/progetto-cubista.webp"
+},
+"Synthwave anni '80": {
+"d": "Synthwave retro 1980s digital artwork: the subject in polished chrome with magenta and cyan rim lights, glowing neon wireframe grid on the floor, a striped orange and hot pink sun low behind it, airbrushed gradients, soft bloom, plain very dark midnight purple background with a few stars.",
+"e": "cromo, griglia al neon e tramonto a strisce",
+"m": "/static/esempi/progetto-synthwave.webp"
+},
+"Linoleografia": {
+"d": "Linocut relief print in black ink with one flat brick red second color on cream rice paper: bold carved shapes, chunky gouge marks and parallel cutting lines that follow the forms, large areas of solid black, simplified shapes, uneven ink coverage, plain cream paper background.",
+"e": "nero e mattone, segni di sgorbia",
+"m": "/static/esempi/progetto-linoleum.webp"
+},
+"Disegno tecnico a china": {
+"d": "Mid-twentieth-century mechanical engineering drawing in monochrome black ink on off-white vellum: precise lines of varied weights, one large three-quarter view of the subject with a cutaway part showing the inside, hatching on cut surfaces, thin centre lines, drafting office precision, plain off-white background.",
+"e": "china nera di precisione, sezioni e tratteggi",
+"m": "/static/esempi/progetto-tecnico.webp"
+},
+"Libro illustrato per bambini": {
+"d": "Children's storybook illustration in ink and watercolor: gentle rounded shapes, soft warm greens, yellow and orange, friendly expressive details, small curious animals peeking from behind the subject, light textured paper, plain pale cream background.",
+"e": "acquerello caldo e animaletti curiosi",
+"m": "/static/esempi/progetto-fiaba.webp"
+},
+"Cyberpunk al neon": {
+"d": "Cyberpunk digital painting: the subject as gritty worn high-tech equipment with tangled cables, vents and small glowing screens without writing, electric magenta, cyan and acid green neon light, wet reflections on the floor, thin steam, plain blue-black dark background.",
+"e": "cavi, vapore e neon magenta e ciano",
+"m": "/static/esempi/progetto-cyberpunk.webp"
+},
+"Schizzo a china": {
+"d": "Loose urban-sketcher drawing in black ink: quick confident pen lines of varied thickness, some lines drawn twice, light cross-hatching in the shadows, a thin transparent grey wash, small ink splashes, plain warm white paper background.",
+"e": "penna veloce, tratteggi e un velo di grigio",
+"m": "/static/esempi/progetto-china.webp"
+},
+"Vaso greco": {
+"d": "Archaic Greek black-figure vase painting unrolled as a flat frieze: glossy black silhouettes on orange terracotta clay with fine incised details, touches of purple-red and white, stiff stylized figures in profile working around the subject, meander border above and below, small chips and wear, plain light terracotta background.",
+"e": "figure nere su terracotta, greche",
+"m": "/static/esempi/progetto-greco.webp"
+},
+"Scultura di ghiaccio": {
+"d": "Carved ice sculpture photographed at night: the subject made entirely of clear crystal ice with crisp chisel facets, trapped air bubbles and white frost veins, lit from below by cold blue and cyan light with a few violet accents, bright glints, frosted base on packed snow, plain very dark blue background.",
+"e": "cristallo trasparente, luce blu nella notte",
+"m": "/static/esempi/progetto-ghiaccio.webp"
 }
 };   // stili della finestra «✍️ Project style» del Lettering (scena, uso, miniatura)
   const SEGNI = {"🐇": "stile su 🐇 FLUX.2 klein 4B", "🎨": "stile su 🎨 FLUX.2 klein 9B", "🌈": "stile su 🌈 FLUX.3 klein", "🔮": "stile su 🔮 Mage-Flow", "📸": "stile su 📸 RealVisXL", "📷": "stile su 📷 Z-Image", "🌅": "stile su 🌅 BEYOND REALITY", "🧷": "stile su 🧷 MiniMax-H3-Image", "🧩": "stile su 🧩 MiniMax-H3 2-step", "🏆": "stile su 🏆 Qwen-Image 2.1", "🌸": "stile su 🌸 Anima Turbo", "🌷": "stile su 🌷 Anima 1.2b", "🍡": "stile su 🍡 WAI v17", "🌠": "stile su 🌠 Raehoshi XL", "📼": "stile su 📼 One Obsession XL", "🪻": "stile su 🪻 Iris-3B Turbo", "📰": "stile su 📰 ERNIE-Image Turbo", "🔞": "stile su 🔞 LUSTIFY", "🔓": "stile su 🔓 Z-Image NSFW", "🌿": "stile su 🌿 MOSS-Image", "🪧": "stile su 🪧 Ming-Image Design", "🔤": "stile su 🔤 Ideogram 4.6", "🧱": "stile su 🧱 SDXL 1.0 base", "💭": "stile su 💭 DreamShaper XL", "🦕": "stile su 🦕 SD 1.5", "💥": "stile su 💥 Nova Comic XL", "🏢": "stile su 🏢 RealArchvis XL", "🍥": "stile su 🍥 One obsession Anima", "🥇": "stile su 🥇 Qwen-Image 2.1 texture-fix", "👤": "stile su 👤 Zenith", "🪄": "stile su 🪄 Mage-Flow Edit", "🧬": "LoRA: stile addestrato su immagini", "💬": "solo istruzioni nel prompt, nessuna LoRA"};   // simbolo -> tooltip (modello dello stile, 🧬 LoRA, 💬 solo istruzioni)

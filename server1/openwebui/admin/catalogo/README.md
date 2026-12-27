@@ -14,6 +14,8 @@ Image catalogue: models, styles, menu groups, measured times, and the scripts th
 | [connessioni.py](connessioni.py) | Open WebUI image connections from the catalogue |
 | [genera_loader.py](genera_loader.py) | Writes loader.js from loader_modello.js, filling the tables DESCR (description of each entry and style of the image menu, with base model, LoRA or prompt only, and largest size in megapixels from massimi.json), DOPPI (groups of the entries that are in more than one group, for the ⧉), ESEMPI (example sentence and thumbnail address) and SEGNI (tooltip of each symbol) from the catalogue, config.yaml and lora.txt (only the entries and styles present) |
 | [icone_valvole.py](icone_valvole.py) | Icons and Italian labels of the valves of the Open WebUI image tools, so that they are easy to recognise in Chat Controls → Valves |
+| [lettering.json](lettering.json) | Lettering: tags of the 65 fonts and of the 522 image styles, ways of drawing titles, shapes of the letters (names and tags in Italian) |
+| [lettering_controlla.py](lettering_controlla.py) | Checks lettering.json, measures new fonts and publishes it in the font folder of Open WebUI, where the tool reads it again by itself |
 | [loader_modello.js](loader_modello.js) | template of loader.js: genera_loader.py fills in the tables of descriptions, groups and examples |
 | [massimi.json](massimi.json) | largest image size of each model in megapixels, shown in the hover box of the image menu |
 | [miniature.py](miniature.py) | Makes the example thumbnails of the image menu and measures the time of each entry |
