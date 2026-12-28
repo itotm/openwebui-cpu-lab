@@ -9,6 +9,7 @@ Configuration files.
 | Name | Content |
 | --- | --- |
 | [ai-image/](ai-image/README.md) | Image of the `ai` container: every engine built for this CPU, run by supervisord |
+| [books/](books/README.md) | Container of the book translator |
 | [llama-swap/](llama-swap/README.md) | llama-swap configuration |
 | [open-terminal/](open-terminal/README.md) | Open Terminal image with the document converter |
 | [open-webui/](open-webui/README.md) | Open WebUI files |

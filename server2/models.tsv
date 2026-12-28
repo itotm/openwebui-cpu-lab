@@ -12,14 +12,19 @@ immagini/detectors/hand_yolov8n.pt	6237883	3991202eb69e9ddcb3b9ba80cdeb41e734ffa
 immagini/detectors/hand_yolov8n.safetensors			local: converted from Bingsu/adetailer hand_yolov8n.pt	img-ritocco
 immagini/ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf	3651679520	920163471715241a9d99367d507e2ad94d1ebc34d0d169d25e5d97a49ec72556	hf:unsloth/Ministral-3-3B-Instruct-2512-GGUF	img-ernie-image-turbo
 immagini/ernie-image-turbo/ernie-image-turbo-Q8_0.gguf	8694907584	c90af9c9a2cf6f7d0404c3fb17e84391c59b240362284f702168f8d71cfeba5d	hf:unsloth/ERNIE-Image-Turbo-GGUF	img-ernie-image-turbo
+immagini/fibo2/fibo2_edit_turbo-Q8_0.gguf	9354461696	84ce1f2bbe5904d171f7d1a2acbcf2d005d2308cb868afcce54e99827b1ef41d	hf:vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF	img-fibo2
 immagini/flux2-klein-4b/Qwen3-4B-Q8_0.gguf	4280405792	eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d	hf:unsloth/Qwen3-4B-GGUF	img-flux2-klein-4b
 immagini/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf	2460394048	d7d4c306c1ad9568a26d33cfd32a35aefdb180ca134e76e40d7acdf04b7e62f5	hf:unsloth/FLUX.2-klein-4B-GGUF	img-flux2-klein-4b
-immagini/flux2-klein-4b/flux2-vae.safetensors	336211292	868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3	hf:Comfy-Org/Flux-2-Klein-4B	img-ernie-image-turbo,img-flux2-klein-4b,img-flux2-klein-9b,img-flux3-klein,img-ideogram-4.6
+immagini/flux2-klein-4b/flux2-vae.safetensors	336211292	868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3	hf:Comfy-Org/Flux-2-Klein-4B	img-ernie-image-turbo,img-fibo2,img-flux2-klein-4b,img-flux2-klein-9b,img-flux3-klein,img-ideogram-4.6
 immagini/flux2-klein-9b/Qwen3-8B-Q8_0.gguf	8709519168	0cfbf745760f07a76ddeb358dd025a27f2e11d1ca9c9a4169a373d52990fe86e	hf:unsloth/Qwen3-8B-GGUF	img-flux2-klein-9b
 immagini/flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf	9978284192	67ca777c7aa2d6a0d63d4a7564f823c63af88e9688643df727e1867789062982	hf:leejet/FLUX.2-klein-9B-GGUF	img-flux2-klein-9b
 immagini/flux3-klein/flux-3-image-klein-Q8_0.gguf	6092755872	af562de40a975439a0f55340221bf48c951e2fc5ad0e11df0bdd73c8091eefcf	hf:unsloth/flux-3-image-klein-GGUF	img-flux3-klein
 immagini/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf	5808999520	9eab2ae11245f83db74bae76af1a6fae24d68f5de6fdcfb90ff8bd84a4323f0e	hf:leejet/Ideogram-4.6-dev-GGUF	img-ideogram-4.6
 immagini/iris/iris-3b-turbo.safetensors	5975089200	7148dbba3117567e34c86fadaae6e10325feb2c0ff3f43fe4938c15c75b356e1	hf:speridlabs/iris-3b	img-iris-3b-turbo
+immagini/juggernaut-moss/juggernaut_moss_turbo_v1-Q8_0.gguf	5706346688	7e01c141762c9c7ce4eca95ce3adc74e28b402da21fe02f2c0508372eb60745b	hf:Kandoo/Juggernaut-Moss-Turbo-Beta	img-juggernaut
+immagini/kandinsky-imagesr-flash/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors	2077009336	8f40eb1821cf3391f54a688fa955c701d06cd577b27ac5b191636b6bd85f38d9	hf:kandinskylab/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot	img-seedvr2
+immagini/krea2/krea2_turbo-Q4_0.gguf	7486289184	f72f8aabe0996072e74a3240a6f5d66739d8e03d50080d27338bb63ed13611d6	hf:vantagewithai/Krea-2-Turbo-GGUF	img-krea2
+immagini/krea2/wan_2.1_vae.safetensors	253815318	2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b	hf:Comfy-Org/Wan_2.1_ComfyUI_repackaged	img-krea2
 immagini/lora/anima_hiroshige.safetensors		75e103e03ae2214e3593321225ff045080b49d0a79b531a9a6fe2a874a5fe2eb	civitai:modelVersion 2969752	img-anima-turbo-12b (Ukiyo-e)
 immagini/lora/anima_pc98.safetensors	91982656	5d37e2a326526ac6fb3d10087cfd140deba2bf469de4cd2bc55a888961fb17e8	hf:Melon-Bread/anima-pc98-gal-style-v0.2	img-anima-turbo-12b (Anime retrò PC-98)
 immagini/lora/anima_urasawa_manga.safetensors		b9b696306262ff9ee3ad75c471cce3cfc303d257d4d40d6719faad4b6b36ee8c	civitai:modelVersion 3445857	img-anima-turbo-12b (Manga in bianco e nero)
@@ -32,6 +37,7 @@ immagini/lora/f3_opulent_darkness.safetensors	160696384	cf9da7c0e16c40ed25426c61
 immagini/lora/f3_sketchator.safetensors	160695848	92c207f60e16ad35973484f29f02e58737f1acf41b9ea51782baa7e2fa2f727b	civitai:modelVersion 3497278	img-flux3-klein (Schizzo a china)
 immagini/lora/f3base_pastel.safetensors	321356368	f564cd4d3ff66facce6e017c06f66fbe06cc621d062813fbfa23679da984b64c	civitai:modelVersion 3409162	img-flux3-klein (Pastello)
 immagini/lora/f3base_retro_film.safetensors	160696384	0299cb75975cf5190a58bdeedb60efa3439afd9877ae1e7b3d993e7572393c21	civitai:modelVersion 3517358	img-flux3-klein (Pellicola retrò)
+immagini/lora/flux3_klein_outpaint.safetensors	160697104	25385da7f6bfac0c18513e52729dc29f96cda543f0d086df9e5dda3842dede83	hf:ausboss/FLUX-3-Image-Klein-Outpaint-LoRA	img-flux3-klein
 immagini/lora/ideogram_4_turbotime_v1.safetensors	846778576	e44a95e54b417d90492538f0bdfdb73be4f2234399035a10fa53f534399672ef	hf:ostris/ideogram_4_turbotime_lora	img-ideogram-4.6
 immagini/lora/il_ep_tarot.safetensors		5f835adc0e6d16914f07a6e2838855178d6c387ad2634b4c4b54ab3f8fbe58c0	civitai:modelVersion 1360079	img-wai-illustrious (Carta dei tarocchi)
 immagini/lora/klein4b_anatomy_fixer.safetensors		e035a00e66790d203f93eb714fa57f768847f316fa5810758dc563fd093a4eb9	civitai:modelVersion 2617474	img-flux2-klein-4b (Ritratto in studio)
@@ -50,6 +56,7 @@ immagini/lora/klein9b_ep_stained_glass.safetensors		d69c4dd21965fd6afa6e97f7fed2
 immagini/lora/klein9b_painterly_fantasy.safetensors		f723989d6af323287a3f3edec6c4d0470551ee75bd7400f5617fb94557b55222	civitai:modelVersion 2922113	img-flux2-klein-9b (Illustrazione fantasy)
 immagini/lora/klein9b_tintin_comic.safetensors		af3e9113a4b66972ffc7411f9dcc0194c4821eaa6d5b288a48245d21b714973e	civitai:modelVersion 2826724	img-flux2-klein-9b (Fumetto belga alla Tintin)
 immagini/lora/klein9bbase_ep_pop_art.safetensors		fab97c1131855580e15ae3c44a15f8d608a855541de514f7d1b12aa1b8fcbff2	civitai:modelVersion 2973981	img-flux2-klein-9b (Pop Art)
+immagini/lora/krea2_turbo_2passi_comfyui.safetensors	438142480	96751c921337cc7108e4aff475d68d611326607213389b9dae8b949966f411cd	hf:lvladikov/Krea2-Turbo-Distill-2step-LoRA	img-krea2
 immagini/lora/lcm_lora_sd15.safetensors	134621556	8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4	hf:latent-consistency/lcm-lora-sdv1-5	img-sd15,img-sd15 (Frazetta),img-sd15 (Pennellate impressioniste),img-sd15 (Pittura accademica),img-sd15 (Shishkin),img-sd15 (Xiaorenshu)
 immagini/lora/lenovo_ultrareal_zit.safetensors	85094840	b77465f098a65455364d1118a0c2465091f38fa3ced7cfb64be7ac123ec0e773	hf:Danrisi/Lenovo_UltraReal_Z_Image	img-z-image-turbo (Foto realistica)
 immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors	1956194168	5feaeef13df31f98f36364a95e7ce9e8ff0afd71570d1c53d7c3be599e3a0f22	hf:akhaliq/minimax-h3-image-pdmd-2step	img-minimax-h3-2passi
@@ -81,13 +88,13 @@ immagini/lora/zit_ep_klimt.safetensors		ca01fd24755584dba946fe9c62cae1b512d8991a
 immagini/lora/zit_ep_schiele.safetensors		7ae460e9c7f4a4603328a4e0ac6b5b9ea0a999ce261afcf8109a361093611312	civitai:modelVersion 2540951	img-z-image-turbo (Schiele)
 immagini/lora/zit_retro_vintage_comics.safetensors		10556fae3427c94201278e72d60eaac54aa2bddfc2c4b610a7252d005fe81ba7	civitai:modelVersion 2550274	img-z-image-turbo (Fumetto americano vintage)
 immagini/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors	6938066874	d6507210883702affe8ca166274ef9b1bb3a7c45e331a56825712d794d756e89	hf:vvv111/lustifySDXLNSFW_endgameDMD2	img-lustify-endgame
-immagini/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf	4280406144	054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-flux3-klein,img-iris-3b-turbo,img-mage-flow-edit,img-mage-flow-turbo,qwen3-vl-4b
+immagini/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf	4280406144	054721f478bc5fa6beffb7f38eae575d45298f88cbb8d2f83ef675a727863eb1	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-fibo2,img-flux3-klein,img-iris-3b-turbo,img-krea2,img-mage-flow-edit,img-mage-flow-turbo,qwen3-vl-4b
 immagini/mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf			local: converted or derived	img-mage-flow-edit
 immagini/mage-flow-turbo/mage_flow_edit_turbo_bf16.safetensors	8231536760	29c3726ecd64afe149eef28af3e27b6b40de52646bfd16757a37da4b6fbcf288	hf:Comfy-Org/Mage-Flow	(source of a local conversion)
 immagini/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf			local: converted or derived	img-mage-flow-turbo
 immagini/mage-flow-turbo/mage_flow_turbo_bf16.safetensors	8231536760	6df47df3d7efc9ebdad075b87b3e9e4f74d09dca672d592271788f0ee27ab97d	hf:Comfy-Org/Mage-Flow	(source of a local conversion)
 immagini/mage-flow-turbo/mage_flow_vae_bf16.safetensors	345053056	34e076dc1e8a15321e1e07be5111d59cf16dd10b804b7c7e20b4de29013427e0	hf:Comfy-Org/Mage-Flow	img-mage-flow-edit,img-mage-flow-turbo
-immagini/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf	836180256	256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-mage-flow-edit,qwen3-vl-4b
+immagini/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf	836180256	256f3a43bd4205ffef48d6b92715e1e70b5b0e9aef06522584967513a9985331	hf:Qwen/Qwen3-VL-4B-Instruct-GGUF	img-fibo2,img-mage-flow-edit,qwen3-vl-4b
 immagini/ming-image/Ming-Image-0.2-Design-Q8_0.gguf	7224676384	5c892e08dacd506e7def84b7f0ddf118c37bbe0c24512b67da73e12c01184710	hf:realrebelai/Ming-Image-Design-0.2_GGUFs	img-ming-image
 immagini/ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf	9689373120	021e02f2b967d90ab13171f508c2b710e8d929df690535e34bb1729e9acf2c03	hf:Abiray/Ming-Image-0.2-Design-GGUF	img-ming-image
 immagini/ming-image/ming_image_vae_bf16.safetensors	253816696	7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a	hf:Comfy-Org/Ming-Image	img-ming-image
@@ -95,9 +102,9 @@ immagini/ming-image/tokenizer.json	12210709	e7ff01708d504f7bf4dbf7f5815adde57bab
 immagini/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf	13607428832	90616d8cef7d4c234485c17ba63db85db1cbe38f50400e66e704060c2494ffdd	hf:unsloth/MiniMax-H3-Image-GGUF	img-minimax-h3-2passi,img-minimax-h3-image
 immagini/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors	1168505312	d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af	hf:Comfy-Org/MiniMax-H3-Image	img-minimax-h3-2passi,img-minimax-h3-image
 immagini/moss-image/MOSS-Image-SFT-Q8_0.gguf	5482213536	f18beeb8c6101a3edaff379acce2bdf9fcc1272dfb4c40530c9070f7a0650458	hf:unsloth/MOSS-Image-SFT-GGUF	img-moss-image
-immagini/moss-image/Qwen3.5-9B-Q4_K_M.gguf	5680522464	03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8	hf:unsloth/Qwen3.5-9B-GGUF	img-moss-image
-immagini/moss-image/flux2-vae-small.safetensors	249521372	c3bdf94dc67ec69b30ea9fe1fa8340085679cae64d019f7c7e4a9921f1a7f17a	hf:unsloth/MOSS-Image-SFT-FP8	img-moss-image
-immagini/moss-image/tokenizer.json	19989325	06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523	hf:unsloth/MOSS-Image-SFT-FP8	img-moss-image
+immagini/moss-image/Qwen3.5-9B-Q4_K_M.gguf	5680522464	03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8	hf:unsloth/Qwen3.5-9B-GGUF	img-juggernaut,img-moss-image
+immagini/moss-image/flux2-vae-small.safetensors	249521372	c3bdf94dc67ec69b30ea9fe1fa8340085679cae64d019f7c7e4a9921f1a7f17a	hf:unsloth/MOSS-Image-SFT-FP8	img-juggernaut,img-moss-image
+immagini/moss-image/tokenizer.json	19989325	06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523	hf:unsloth/MOSS-Image-SFT-FP8	img-juggernaut,img-moss-image
 immagini/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf	8709519456	0d264b3941185d00a74f75c4245521dae088ff1efc90ab8d1754e83f5844adb0	hf:Qwen/Qwen3-VL-8B-Instruct-GGUF	img-ideogram-4.6,img-qwen-image-2.1-texfix,img-qwen-image-2.1-turbo
 immagini/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf			local: converted or derived	img-qwen-image-2.1-texfix,img-qwen-image-2.1-turbo
 immagini/qwen-image-2.1-turbo/qwen_image_2.1_turbo_bf16.safetensors	14230280616	8b74237a7f505773e2c66726fa696444b4c704585c93a347cff9044937f7914a	hf:Comfy-Org/Qwen-Image-2.1	(source of a local conversion)
@@ -121,24 +128,25 @@ immagini/wai-illustrious/waiIllustriousSDXL_v170.safetensors		f116b0c78ff441467b
 immagini/z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors	12309881296	9474b16ff3af80f397ad7c4819d8991a9cd888def6f2cd86a16532f99118463b	civitai:modelVersion 2648189	img-beyond-reality
 immagini/z-image-turbo-nsfw/z_image_nsfw_v2-Q8_0.gguf	7224707264	e5924b423618390e72ba478997307fa1a7e8d85aaa755c6e2dd57bbeb6430034	hf:lesliemore/z-image-turbo-nsfw-v2-GGUF	img-z-image-turbo-nsfw
 immagini/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf	4280405600	391c1e410fd9f4cf2de2b510273b56a84c19ce18f4fa3bfb3774031dac4ef068	hf:unsloth/Qwen3-4B-Instruct-2507-GGUF	img-beyond-reality,img-z-image-turbo,img-z-image-turbo-nsfw
-immagini/z-image-turbo/ae.safetensors	335304388	afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38	hf:Comfy-Org/Z-Image-Turbo	img-beyond-reality,img-z-image-turbo,img-z-image-turbo-nsfw
+immagini/z-image-turbo/ae.safetensors	335304388	afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38	hf:Comfy-Org/Z-Image-Turbo	img-beyond-reality,img-seedvr2,img-z-image-turbo,img-z-image-turbo-nsfw
 immagini/z-image-turbo/z_image_turbo-Q8_0.gguf	6577440704	df1c5baa86d1398c979495a6072dbcee79444fdb884a2445582ba0769c44e9a1	hf:leejet/Z-Image-Turbo-GGUF	img-z-image-turbo
 llm/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf	309855520	6f1bd4ac6c5df7444f9cca7ca36cafe6cfa34cd6f49fefb1e0b4be8143aed8bc	hf:unsloth/embeddinggemma-2-GGUF	embeddinggemma-2
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf	14249047104	a7c5bc715f5ff8e99a3e8901ce7d2b42b402c669bf24f7c5250747633d0f5891	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns	1146617856	ba9ee2638a257fbfcfb8746cb7484242aa34c63d1e4c4e399baab22e67531581	local: made with hf2jns_vision of Janas	gemma-4-26b-a4b
 llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf	251939328	7272d97595f0d4c74bd7b623492b7dbdaafd8b7c72f329a8270ba4eca68f768a	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
 llm/gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf	5048352864	605d3c2647d7c58c1e4b5375ccb5702acf94c2611b4c8d4877812f8fdd32d053	hf:unsloth/gemma-4-E2B-it-GGUF	gemma-4-e2b-compiti
-llm/gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf	8192953472	f8854aa4480df62585a279e7ca0a881554fc18a41c59c4f62642d16a2ae47012	hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
-llm/gemma-4-e4b/mmproj-F16.gguf	990372672	ddf46c21d7078e95338cfc22306b19b276a29a5ad089023449dd54d4b6170a51	hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
-llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf	19502694048	6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea	hf:tencent/Hy-MT3-30B-A3B-GGUF	hy-mt3-30b-a3b
-llm/inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf	17627940768	cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4	hf:ggml-org/Inkling-2-Mini-GGUF	inkling-2-mini
-llm/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf	345910944	233287272ec5ac39b4168677aba54a4c024f202410f5629fac1830e1059f8abb	hf:ggml-org/Inkling-2-Mini-GGUF	inkling-2-mini
-llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf	21712409824	63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81	hf:huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF	qwen3.6-35b-a3b-abliterated
-llm/qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf	899283616	284a01871fea0abae77672967576d53717cf7fa465ba3eb9d6deb98521f943a6	hf:mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-GGUF	qwen3.6-35b-a3b-abliterated
+llm/gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf	4215695776	df0fd4ee07072c607c29a0a1cb4f98918426cca12f45a2776bdd6ee6d09a4de3	hf:unsloth/gemma-4-E4B-it-qat-GGUF	gemma-4-e4b
+llm/gemma-4-e4b-qat/mmproj-F16.gguf	990372672	ddf46c21d7078e95338cfc22306b19b276a29a5ad089023449dd54d4b6170a51	hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
+llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf	18790973088	d949d32638ecc7897cda2e4f5b8766188852600f53f378ae5717b1d3eef3cd94	local: converted from tencent/Hy-MT3-30B-A3B-GGUF (Q4_K_M)	hy-mt3-30b-a3b
+llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf	19502694048	6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea	hf:tencent/Hy-MT3-30B-A3B-GGUF	(source of a local conversion)
+llm/nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf	1827190720	fb2f2b7bd583683da7ed12e3db68cc5c8ce62071a074860758d26be878e9beac	hf:ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF	nemochonk-nano
+llm/nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf	37009231456	2cf406d8e2e4d1ac09012c77a5e47a0933ff91d2a80b174dffa053b067285276	hf:ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF	nemochonk-nano
 llm/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns			local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M)	qwen3.6-35b-a3b-janas
 llm/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf	22853663008	55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
 llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
-llm/qwen36-langfix/langfix_qwen36.pt			local: derived from yi-sudo/qwen4-langfix	qwen3.6-35b-a3b-janas
+llm/qwen3.6-heretic/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved.i1-Q4_K_S.gguf	20365814304	a01facbb6b3070693d1dcb236f8e24f595743a0873994c44b663f3db7196a1e2	hf:mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF	(source of a local conversion)
+llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns	20366438400	1eb493f282d2d81209dd6286da2163d2edd9230223fde991a2bf3f150e399622	local: converted from mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF (Q4_K_S)	qwen3.6-35b-a3b-abliterated
+llm/qwen36-langfix/langfix_qwen36.pt			local: derived from yi-sudo/qwen4-langfix	qwen3.6-35b-a3b-janas,qwen3.6-35b-a3b-abliterated
 llm/qwen4-langfix/langfix_v4.pt			GitHub yi-sudo/qwen4-langfix (v4)	qwen4-35b-a3b
 llm/swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf	15537914080	f16bc2bd2fec98d1b9157920e7d02cd7aa7aa5f6d7fa950d97e5a02ca3ec1a8c	hf:ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
 llm/swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf	21760487616	537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e	hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b

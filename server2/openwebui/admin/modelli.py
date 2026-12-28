@@ -11,7 +11,7 @@ projector exists), tags, context length, default model (PREDEFINITO), menu order
   fixed request parameters, so no extra process is started. None is defined.
 - The task model gets a hidden card (meta.hidden): Open WebUI uses a task model only if it is in its model list,
   otherwise the chat model writes the titles and the first answer waits 10-20 s."""
-import re, sys
+import re, sys, time
 sys.path.insert(0, "/home/user/.local/share/ai/owui")
 from owui import api
 import voci_en as v
@@ -35,7 +35,7 @@ TAG = {
     "qwen3.6-35b-a3b-janas": ["fast", "code", "analysis", "translation", "long texts", "reasoning", "thorough"],
     "qwen3.6-35b-a3b-abliterated": ["uncensored", "fast", "reasoning"],
     "qwen3.6-35b-a3b-documenti": ["documents", "128k", "reasoning", "slow"],
-    "inkling-2-mini": ["code", "slow"],
+    "nemochonk-nano": ["code", "reasoning", "slow"],
     "hy-mt3-30b-a3b": ["translation", "102 languages", "slow"],
 }
 
@@ -62,8 +62,12 @@ cap_base = dict(base.get("capabilities") or {})
 cap_base["builtin_tools"] = False
 base.update({"capabilities": cap_base, "toolIds": STRUMENTI, "defaultFeatureIds": FUNZIONI_DI_SERIE, "defaultFilterIds": FILTRI})
 
-elenco = {m["id"]: m for m in api("GET", "/api/models")["data"]}
 CHAT = {k: x for k, x in v.CHAT.items() if re.search(rf"^  {re.escape(k)}:$", conf, re.M)}
+for _ in range(10):   # una voce appena aggiunta: llama-swap rilegge la config ogni 2 s, e Open WebUI tiene l'elenco in memoria
+    elenco = {m["id"]: m for m in api("GET", "/api/models?refresh=true")["data"]}
+    if not set(CHAT) - set(elenco):
+        break
+    time.sleep(2)
 for mid, (nome, descr, vede, _) in CHAT.items():
     assert mid in elenco, f"{mid} non è fra i modelli di Open WebUI"
     info = elenco[mid].get("info") or {}

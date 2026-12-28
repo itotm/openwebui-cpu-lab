@@ -1,0 +1,32 @@
+diff --git a/src/common/sysinfo_linux.c b/src/common/sysinfo_linux.c
+index ff175bb..55d3814 100644
+--- a/src/common/sysinfo_linux.c
++++ b/src/common/sysinfo_linux.c
+@@ -263,8 +263,10 @@ static uint64_t meminfo(const char *field)
+ /*
+  * The memory limit of this process's control group (cgroup v2) and of its
+  * parents - a container, systemd's MemoryMax, a VM's slice: the tightest
+- * one, and what it leaves (its limit less what the group holds, the
+- * inactive file pages counted as free, as MemAvailable counts them).
++ * one, and what it leaves (its limit less what the group holds, the file
++ * pages, inactive and active, counted as free, as MemAvailable counts them:
++ * with the inactive ones alone, a container that had read other models left
++ * the experts 3 GiB instead of 13 and the model ran at half its speed).
+  * UINT64_MAX when there is none. A process in an 8 GB container on a 32 GB
+  * machine sized its caches from the machine's MemAvailable and was killed.
+  */
+@@ -306,10 +308,10 @@ static void cgroup_mem(uint64_t *limit, uint64_t *left)
+                 if (st) {
+                     char l2[128];
+                     while (fgets(l2, sizeof(l2), st))
+-                        if (strncmp(l2, "inactive_file ", 14) == 0) {
+-                            inact = strtoull(l2 + 14, NULL, 10);
+-                            break;
+-                        }
++                        if (strncmp(l2, "inactive_file ", 14) == 0)
++                            inact += strtoull(l2 + 14, NULL, 10);
++                        else if (strncmp(l2, "active_file ", 12) == 0)
++                            inact += strtoull(l2 + 12, NULL, 10);
+                     fclose(st);
+                 }
+                 uint64_t lf = cur > mx ? 0 : mx - cur;

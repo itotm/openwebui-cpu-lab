@@ -32,6 +32,8 @@ bin/converti-q8.sh                                                           # t
 | `immagini/iris/iris-3b-turbo.safetensors` | the file published by speridlabs | renamed only |
 | `llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | the image encoder of `google/gemma-4-26B-A4B-it-qat-q4_0-unquantized`, the original QAT model (its last layer differs from the one of the normal Gemma 4) | [estrai_visione.py](../server1/scripts/estrai_visione.py), then `hf2jns_vision` of Janas; Janas finds the file beside the GGUF and reads images with it (it does not use the `mmproj` file) |
 | `llm/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` | `Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf` of `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF` | converted to the Janas format with the Janas tools; the GGUF can be deleted afterwards |
+| `llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns` | the "heretic" Q4_K_S GGUF of `mradermacher` (row marked "source of a local conversion") | converted with `gguf2jns` of Janas and checked with `jns_check verify` (0 wrong tensors of 10496); the GGUF can be deleted afterwards |
+| `llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf` | `Hy-MT3-30B-A3B-Q4_K_M.gguf` of `tencent/Hy-MT3-30B-A3B-GGUF` | its 146 bf16 tensors rewritten in Q8_0 by [bf16_q8.py](scripts/bf16_q8.py), the others identical; the source can be deleted afterwards |
 | `llm/qwen36-langfix/langfix_qwen36.pt` | `langfix_v4.pt` of [yi-sudo/qwen4-langfix](https://github.com/yi-sudo/qwen4-langfix) (Apache-2.0) | rebuilt for Qwen3.6, which has the same tokenizer and hidden size as Qwen4: the table of penalties for words in other scripts, used by Janas `--langfix` |
 | `immagini/detectors/face_yolov8n.safetensors`, `hand_yolov8n.safetensors` | `face_yolov8n.pt`, `hand_yolov8n.pt` of `Bingsu/adetailer` | `scripts/convert_yolov8_to_safetensors.py` of stable-diffusion.cpp; used by the face and hand repair of the Retouch tool |
 | `musica/adapters/eurobeat-2b/` | `adapter_model.originale.safetensors` of `tarn59/super_eurobeats_ACE_STEP-1.5-lora` | tensor names fixed (the `base_model.model.` prefix repeated four times becomes one) and an `adapter_config.json` written like the other genre adapters (r 128, alpha 256) |
@@ -39,7 +41,7 @@ bin/converti-q8.sh                                                           # t
 | BEYOND REALITY 3.0 (Z-Image Turbo) | the published bf16 safetensors | no file: quantized to Q8_0 when the entry loads (`--type q8_0`) |
 | LUSTIFY, RealVisXL, WAI-Illustrious, RealArchvis and the other SDXL models | the published safetensors | no file: used as published (16 bit) |
 
-<!-- generated; files: 438, total 475 GB -->
+<!-- generated; files: 439, total 508 GB -->
 
 ## Chat and language models
 
@@ -50,17 +52,18 @@ bin/converti-q8.sh                                                           # t
 | `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | 1.15 | local: made with hf2jns_vision of Janas | ba9ee2638a25… | `gemma-4-26b-a4b` |
 | `gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf` | 0.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | 7272d97595f0… | `gemma-4-26b-a4b` |
 | `gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf` | 5.05 | HF `unsloth/gemma-4-E2B-it-GGUF` | 605d3c2647d7… | `gemma-4-e2b-compiti` |
-| `gemma-4-e4b/gemma-4-E4B-it-Q8_0.gguf` | 8.19 | HF `unsloth/gemma-4-E4B-it-GGUF` | f8854aa4480d… | `gemma-4-e4b` |
-| `gemma-4-e4b/mmproj-F16.gguf` | 0.99 | HF `unsloth/gemma-4-E4B-it-GGUF` | ddf46c21d707… | `gemma-4-e4b` |
-| `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `hy-mt3-30b-a3b` |
-| `inkling-2-mini/Inkling-2-Mini-IQ4_NL.gguf` | 17.63 | HF `ggml-org/Inkling-2-Mini-GGUF` | cbdf3fa9dc50… | `inkling-2-mini` |
-| `inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf` | 0.35 | HF `ggml-org/Inkling-2-Mini-GGUF` | 233287272ec5… | `inkling-2-mini` |
-| `qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf` | 21.71 | HF `huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF` | 63b75afb4b68… | `qwen3.6-35b-a3b-abliterated` |
-| `qwen3.6-35b-a3b-abliterated-mtp/Huihui-Qwen3.6-35B-A3B-abliterated.mmproj-f16.gguf` | 0.90 | HF `mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-GGUF` | 284a01871fea… | `qwen3.6-35b-a3b-abliterated` |
+| `gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf` | 4.22 | HF `unsloth/gemma-4-E4B-it-qat-GGUF` | df0fd4ee0707… | `gemma-4-e4b` |
+| `gemma-4-e4b-qat/mmproj-F16.gguf` | 0.99 | HF `unsloth/gemma-4-E4B-it-GGUF` | ddf46c21d707… | `gemma-4-e4b` |
+| `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `(source of a local conversion)` |
+| `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf` | 18.79 | local: converted from tencent/Hy-MT3-30B-A3B-GGUF | d949d32638ec… | `hy-mt3-30b-a3b` |
+| `nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` | 1.83 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | fb2f2b7bd583… | `nemochonk-nano` |
+| `nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf` | 37.01 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | 2cf406d8e2e4… | `nemochonk-nano` |
 | `qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` |  | local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M) |  | `qwen3.6-35b-a3b-janas` |
 | `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documenti` |
-| `qwen36-langfix/langfix_qwen36.pt` |  | local: derived from yi-sudo/qwen4-langfix |  | `qwen3.6-35b-a3b-janas` |
+| `qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns` | 20.37 | local: converted from the GGUF below | 1eb493f282d2… | `qwen3.6-35b-a3b-abliterated` |
+| `qwen3.6-heretic/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved.i1-Q4_K_S.gguf` | 20.37 | HF `mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF` | a01facbb6b30… | `(source of a local conversion)` |
+| `qwen36-langfix/langfix_qwen36.pt` |  | local: derived from yi-sudo/qwen4-langfix |  | `qwen3.6-35b-a3b-abliterated`, `qwen3.6-35b-a3b-janas` |
 | `qwen4-langfix/langfix_v4.pt` |  | GitHub yi-sudo/qwen4-langfix (v4) |  | `qwen4-35b-a3b` |
 | `swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 15.54 | HF `ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF` | f16bc2bd2fec… | `qwen4-35b-a3b` |
 | `swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf` | 21.76 | HF `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` | 537fac733dd3… | `qwen4-35b-a3b` |
@@ -84,14 +87,19 @@ bin/converti-q8.sh                                                           # t
 | `detectors/hand_yolov8n.safetensors` |  | local: converted from Bingsu/adetailer hand_yolov8n.pt |  | `img-ritocco` |
 | `ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf` | 3.65 | HF `unsloth/Ministral-3-3B-Instruct-2512-GGUF` | 920163471715… | `img-ernie-image-turbo` |
 | `ernie-image-turbo/ernie-image-turbo-Q8_0.gguf` | 8.69 | HF `unsloth/ERNIE-Image-Turbo-GGUF` | c90af9c9a2cf… | `img-ernie-image-turbo` |
+| `fibo2/fibo2_edit_turbo-Q8_0.gguf` | 9.35 | HF `vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF` | 84ce1f2bbe59… | `img-fibo2` |
 | `flux2-klein-4b/Qwen3-4B-Q8_0.gguf` | 4.28 | HF `unsloth/Qwen3-4B-GGUF` | eed555233267… | `img-flux2-klein-4b` |
 | `flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf` | 2.46 | HF `unsloth/FLUX.2-klein-4B-GGUF` | d7d4c306c1ad… | `img-flux2-klein-4b` |
-| `flux2-klein-4b/flux2-vae.safetensors` | 0.34 | HF `Comfy-Org/Flux-2-Klein-4B` | 868fe7b343cc… | `img-ernie-image-turbo`, `img-flux2-klein-4b`, `img-flux2-klein-9b`, `img-flux3-klein`, `img-ideogram-4.6` |
+| `flux2-klein-4b/flux2-vae.safetensors` | 0.34 | HF `Comfy-Org/Flux-2-Klein-4B` | 868fe7b343cc… | `img-ernie-image-turbo`, `img-fibo2`, `img-flux2-klein-4b`, `img-flux2-klein-9b`, `img-flux3-klein`, `img-ideogram-4.6` |
 | `flux2-klein-9b/Qwen3-8B-Q8_0.gguf` | 8.71 | HF `unsloth/Qwen3-8B-GGUF` | 0cfbf745760f… | `img-flux2-klein-9b` |
 | `flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf` | 9.98 | HF `leejet/FLUX.2-klein-9B-GGUF` | 67ca777c7aa2… | `img-flux2-klein-9b` |
 | `flux3-klein/flux-3-image-klein-Q8_0.gguf` | 6.09 | HF `unsloth/flux-3-image-klein-GGUF` | af562de40a97… | `img-flux3-klein` |
 | `ideogram-4.6/ideogram_4.6-Q4_K_M.gguf` | 5.81 | HF `leejet/Ideogram-4.6-dev-GGUF` | 9eab2ae11245… | `img-ideogram-4.6` |
 | `iris/iris-3b-turbo.safetensors` | 5.98 | HF `speridlabs/iris-3b` | 7148dbba3117… | `img-iris-3b-turbo` |
+| `juggernaut-moss/juggernaut_moss_turbo_v1-Q8_0.gguf` | 5.71 | HF `Kandoo/Juggernaut-Moss-Turbo-Beta` | 7e01c141762c… | `img-juggernaut` |
+| `kandinsky-imagesr-flash/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors` | 2.08 | HF `kandinskylab/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot` | 8f40eb1821cf… | `img-seedvr2` |
+| `krea2/krea2_turbo-Q4_0.gguf` | 7.49 | HF `vantagewithai/Krea-2-Turbo-GGUF` | f72f8aabe099… | `img-krea2` |
+| `krea2/wan_2.1_vae.safetensors` | 0.25 | HF `Comfy-Org/Wan_2.1_ComfyUI_repackaged` | 2fc39d31359a… | `img-krea2` |
 | `lora/anima_hiroshige.safetensors` |  | Civitai modelVersion 2969752 | 75e103e03ae2… | `img-anima-turbo-12b` (Ukiyo-e) |
 | `lora/anima_pc98.safetensors` | 0.09 | HF `Melon-Bread/anima-pc98-gal-style-v0.2` | 5d37e2a32652… | `img-anima-turbo-12b` (Anime retrò PC-98) |
 | `lora/anima_urasawa_manga.safetensors` |  | Civitai modelVersion 3445857 | b9b696306262… | `img-anima-turbo-12b` (Manga in bianco e nero) |
@@ -104,6 +112,7 @@ bin/converti-q8.sh                                                           # t
 | `lora/f3_sketchator.safetensors` | 0.16 | Civitai modelVersion 3497278 | 92c207f60e16… | `img-flux3-klein` (Schizzo a china) |
 | `lora/f3base_pastel.safetensors` | 0.32 | Civitai modelVersion 3409162 | f564cd4d3ff6… | `img-flux3-klein` (Pastello) |
 | `lora/f3base_retro_film.safetensors` | 0.16 | Civitai modelVersion 3517358 | 0299cb75975c… | `img-flux3-klein` (Pellicola retrò) |
+| `lora/flux3_klein_outpaint.safetensors` | 0.16 | HF `ausboss/FLUX-3-Image-Klein-Outpaint-LoRA` | 25385da7f6bf… | `img-flux3-klein` |
 | `lora/ideogram_4_turbotime_v1.safetensors` | 0.85 | HF `ostris/ideogram_4_turbotime_lora` | e44a95e54b41… | `img-ideogram-4.6` |
 | `lora/il_ep_tarot.safetensors` |  | Civitai modelVersion 1360079 | 5f835adc0e6d… | `img-wai-illustrious` (Carta dei tarocchi) |
 | `lora/klein4b_anatomy_fixer.safetensors` |  | Civitai modelVersion 2617474 | e035a00e6679… | `img-flux2-klein-4b` (Ritratto in studio) |
@@ -122,6 +131,7 @@ bin/converti-q8.sh                                                           # t
 | `lora/klein9b_painterly_fantasy.safetensors` |  | Civitai modelVersion 2922113 | f723989d6af3… | `img-flux2-klein-9b` (Illustrazione fantasy) |
 | `lora/klein9b_tintin_comic.safetensors` |  | Civitai modelVersion 2826724 | af3e9113a4b6… | `img-flux2-klein-9b` (Fumetto belga alla Tintin) |
 | `lora/klein9bbase_ep_pop_art.safetensors` |  | Civitai modelVersion 2973981 | fab97c113185… | `img-flux2-klein-9b` (Pop Art) |
+| `lora/krea2_turbo_2passi_comfyui.safetensors` | 0.44 | HF `lvladikov/Krea2-Turbo-Distill-2step-LoRA` | 96751c921337… | `img-krea2` |
 | `lora/lcm_lora_sd15.safetensors` | 0.13 | HF `latent-consistency/lcm-lora-sdv1-5` | 8f90d840e075… | `img-sd15`, `img-sd15` (Frazetta), `img-sd15` (Pennellate impressioniste), `img-sd15` (Pittura accademica), `img-sd15` (Shishkin), `img-sd15` (Xiaorenshu) |
 | `lora/lenovo_ultrareal_zit.safetensors` | 0.09 | HF `Danrisi/Lenovo_UltraReal_Z_Image` | b77465f098a6… | `img-z-image-turbo` (Foto realistica) |
 | `lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | 1.96 | HF `akhaliq/minimax-h3-image-pdmd-2step` | 5feaeef13df3… | `img-minimax-h3-2passi` |
@@ -153,13 +163,13 @@ bin/converti-q8.sh                                                           # t
 | `lora/zit_ep_schiele.safetensors` |  | Civitai modelVersion 2540951 | 7ae460e9c7f4… | `img-z-image-turbo` (Schiele) |
 | `lora/zit_retro_vintage_comics.safetensors` |  | Civitai modelVersion 2550274 | 10556fae3427… | `img-z-image-turbo` (Fumetto americano vintage) |
 | `lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors` | 6.94 | HF `vvv111/lustifySDXLNSFW_endgameDMD2` | d65072108837… | `img-lustify-endgame` |
-| `mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf` | 4.28 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 054721f478bc… | `img-flux3-klein`, `img-iris-3b-turbo`, `img-mage-flow-edit`, `img-mage-flow-turbo`, `qwen3-vl-4b` |
+| `mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf` | 4.28 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 054721f478bc… | `img-fibo2`, `img-flux3-klein`, `img-iris-3b-turbo`, `img-krea2`, `img-mage-flow-edit`, `img-mage-flow-turbo`, `qwen3-vl-4b` |
 | `mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf` |  | local: converted or derived |  | `img-mage-flow-edit` |
 | `mage-flow-turbo/mage_flow_edit_turbo_bf16.safetensors` | 8.23 | HF `Comfy-Org/Mage-Flow` | 29c3726ecd64… | `(source of a local conversion)` |
 | `mage-flow-turbo/mage_flow_turbo-Q8_0.gguf` |  | local: converted or derived |  | `img-mage-flow-turbo` |
 | `mage-flow-turbo/mage_flow_turbo_bf16.safetensors` | 8.23 | HF `Comfy-Org/Mage-Flow` | 6df47df3d7ef… | `(source of a local conversion)` |
 | `mage-flow-turbo/mage_flow_vae_bf16.safetensors` | 0.35 | HF `Comfy-Org/Mage-Flow` | 34e076dc1e8a… | `img-mage-flow-edit`, `img-mage-flow-turbo` |
-| `mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 256f3a43bd42… | `img-mage-flow-edit`, `qwen3-vl-4b` |
+| `mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 256f3a43bd42… | `img-fibo2`, `img-mage-flow-edit`, `qwen3-vl-4b` |
 | `ming-image/Ming-Image-0.2-Design-Q8_0.gguf` | 7.22 | HF `realrebelai/Ming-Image-Design-0.2_GGUFs` | 5c892e08dacd… | `img-ming-image` |
 | `ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf` | 9.69 | HF `Abiray/Ming-Image-0.2-Design-GGUF` | 021e02f2b967… | `img-ming-image` |
 | `ming-image/ming_image_vae_bf16.safetensors` | 0.25 | HF `Comfy-Org/Ming-Image` | 7f5bed402dc8… | `img-ming-image` |
@@ -167,9 +177,9 @@ bin/converti-q8.sh                                                           # t
 | `minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf` | 13.61 | HF `unsloth/MiniMax-H3-Image-GGUF` | 90616d8cef7d… | `img-minimax-h3-2passi`, `img-minimax-h3-image` |
 | `minimax-h3-image/minimax_h3_image_vae_fp16.safetensors` | 1.17 | HF `Comfy-Org/MiniMax-H3-Image` | d80e9c2e5cfc… | `img-minimax-h3-2passi`, `img-minimax-h3-image` |
 | `moss-image/MOSS-Image-SFT-Q8_0.gguf` | 5.48 | HF `unsloth/MOSS-Image-SFT-GGUF` | f18beeb8c610… | `img-moss-image` |
-| `moss-image/Qwen3.5-9B-Q4_K_M.gguf` | 5.68 | HF `unsloth/Qwen3.5-9B-GGUF` | 03b74727a860… | `img-moss-image` |
-| `moss-image/flux2-vae-small.safetensors` | 0.25 | HF `unsloth/MOSS-Image-SFT-FP8` | c3bdf94dc67e… | `img-moss-image` |
-| `moss-image/tokenizer.json` | 0.02 | HF `unsloth/MOSS-Image-SFT-FP8` | 06b9509352d2… | `img-moss-image` |
+| `moss-image/Qwen3.5-9B-Q4_K_M.gguf` | 5.68 | HF `unsloth/Qwen3.5-9B-GGUF` | 03b74727a860… | `img-juggernaut`, `img-moss-image` |
+| `moss-image/flux2-vae-small.safetensors` | 0.25 | HF `unsloth/MOSS-Image-SFT-FP8` | c3bdf94dc67e… | `img-juggernaut`, `img-moss-image` |
+| `moss-image/tokenizer.json` | 0.02 | HF `unsloth/MOSS-Image-SFT-FP8` | 06b9509352d2… | `img-juggernaut`, `img-moss-image` |
 | `qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf` | 8.71 | HF `Qwen/Qwen3-VL-8B-Instruct-GGUF` | 0d264b394118… | `img-ideogram-4.6`, `img-qwen-image-2.1-texfix`, `img-qwen-image-2.1-turbo` |
 | `qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf` |  | local: converted or derived |  | `img-qwen-image-2.1-texfix`, `img-qwen-image-2.1-turbo` |
 | `qwen-image-2.1-turbo/qwen_image_2.1_turbo_bf16.safetensors` | 14.23 | HF `Comfy-Org/Qwen-Image-2.1` | 8b74237a7f50… | `(source of a local conversion)` |
@@ -193,7 +203,7 @@ bin/converti-q8.sh                                                           # t
 | `z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors` | 12.31 | Civitai modelVersion 2648189 | 9474b16ff3af… | `img-beyond-reality` |
 | `z-image-turbo-nsfw/z_image_nsfw_v2-Q8_0.gguf` | 7.22 | HF `lesliemore/z-image-turbo-nsfw-v2-GGUF` | e5924b423618… | `img-z-image-turbo-nsfw` |
 | `z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf` | 4.28 | HF `unsloth/Qwen3-4B-Instruct-2507-GGUF` | 391c1e410fd9… | `img-beyond-reality`, `img-z-image-turbo`, `img-z-image-turbo-nsfw` |
-| `z-image-turbo/ae.safetensors` | 0.34 | HF `Comfy-Org/Z-Image-Turbo` | afc8e28272cd… | `img-beyond-reality`, `img-z-image-turbo`, `img-z-image-turbo-nsfw` |
+| `z-image-turbo/ae.safetensors` | 0.34 | HF `Comfy-Org/Z-Image-Turbo` | afc8e28272cd… | `img-beyond-reality`, `img-seedvr2`, `img-z-image-turbo`, `img-z-image-turbo-nsfw` |
 | `z-image-turbo/z_image_turbo-Q8_0.gguf` | 6.58 | HF `leejet/Z-Image-Turbo-GGUF` | df1c5baa86d1… | `img-z-image-turbo` |
 
 ## Images: shared encoders

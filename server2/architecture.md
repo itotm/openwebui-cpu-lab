@@ -1,8 +1,8 @@
 # server2 — architecture
 
-Four Docker containers from one [compose file](config/compose.yaml), all in the folder `~/.local/share/ai` of the
+Five Docker containers from one [compose file](config/compose.yaml), all in the folder `~/.local/share/ai` of the
 host user: `ai` runs every inference engine and the Python services, `open-webui` the interface, `searxng` the web
-search, `strumenti` the Open Terminal sandbox. There is no systemd inside the containers: supervisord keeps the
+search, `strumenti` the Open Terminal sandbox, `libri` the translator of whole books. There is no systemd inside the containers: supervisord keeps the
 services of `ai` running. One small service runs on the host itself, the [status service](#status-service) behind the
 status bar of Open WebUI.
 
@@ -13,9 +13,10 @@ status bar of Open WebUI.
  │  open-webui :8080 ───────────────┬──────────────────────────────┐                      │
  │                                  ▼                              ▼                      │
  │  ai 10.0.0.30                                            searxng 10.0.0.40:8080        │
- │   llama-swap :8080 ─┬─ llama-server (ik_llama.cpp, llama.cpp)                          │
- │   (also 127.0.0.1:  ├─ sd-server (leejet build, Unsloth build)                         │
- │    8080 on the host)├─ sa3-server, audiocpp_server                                     │
+ │   queue :8080 (also 127.0.0.1:8080 on the host)          libri (no port): books        │
+ │   llama-swap :8081 ─┬─ janas-server, llama-server (ik_llama.cpp, llama.cpp)            │
+ │                     ├─ sd-server (leejet build, Unsloth build)                         │
+ │                     ├─ sa3-server, audiocpp_server                                     │
  │                     └─ background removal service        (ports 10001 and up)          │
  │   ace-server :8085 (songs)                                                             │
  │   voice service :8086 ── audiocpp_server 127.0.0.1:8087                                │
@@ -32,8 +33,9 @@ status bar of Open WebUI.
 | Address | Service | Who calls it |
 | --- | --- | --- |
 | 127.0.0.1:3000 | Open WebUI | the browser on this machine |
-| 127.0.0.1:8080 | llama-swap web interface and API (API key as password) | the user on this machine, the status service |
-| 10.0.0.30:8080 | llama-swap (API key `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections), the Auto tools filter and the tools (also for their helpers Gemma 4 E4B and Qwen3-VL 4B) |
+| 127.0.0.1:8080 | the queue, which passes on the web interface and API of llama-swap (API key as password) | the user on this machine, the status service |
+| 10.0.0.30:8080 | the queue, which passes everything on to llama-swap (same API key, `LLAMA_API_KEY`) | Open WebUI (chat, task model, embeddings, image connections), the Auto tools filter, the tools (also for their helpers Gemma 4 E4B and Qwen3-VL 4B) and the book translator |
+| 127.0.0.1:8081 (in `ai`) | llama-swap | the queue only |
 | 10.0.0.30:8085 | ace-server | Music tool |
 | 10.0.0.30:8086 | voice service | Open WebUI text-to-speech |
 | 127.0.0.1:8087 (in `ai`) | audiocpp_server for the Kokoro, Kitten, Reverb and Libra voices | voice service only |
@@ -63,15 +65,32 @@ images (5), the chat model last (10). The task model is in `piccoli` and the hel
 stay loaded beside the chat model without evicting it; if chat, image and helper do not fit together, the helper goes
 first and loads again in about 3 seconds. The translator is in `chat`, so picking it unloads the chat model. The sizes are written in the file, not measured by llama-swap.
 
-llama-swap does not stop a model that is answering an HTTP request; it waits for it to finish. So two chats with the
-same model queue (llama-server has one slot), and a chat that does not fit beside an image being drawn waits for the
-image. Image and sound servers work with asynchronous jobs polled every second, so the Images, Retouch, Lettering and Sounds
-tools keep a placeholder request open for the whole job (a POST to the same entry whose body is sent one byte every 2
-s): the model is not evicted halfway and the status line says "in queue" while another job runs. Within one request nothing runs in parallel: the chat model waits
-while a tool works, and a tool calls its models one after the other, because on a CPU two models at work slow each other
-down. Every entry has
+Every entry has
 `disableKeepAlives: true`, so a closed connection is not reused for the next request. `sendLoadingState:
 true` lets llama-swap write the loading progress into the answer, which the ⏱ Timings filter reads.
+
+### One heavy job at a time
+
+Two jobs at once on a CPU slow each other down, so a small proxy ([services/queue/coda.py](services/queue/README.md)) sits on
+port 8080 in front of llama-swap and lets one heavy job through at a time, in order of arrival. Addresses and API key are the
+same for every client. It is the program of [server1](../server1/architecture.md#one-heavy-job-at-a-time), with two
+differences:
+
+- **A helper that has to load during a job.** With 44 GiB (84 on server1) stopping idle heavy models is not enough or costs too
+  much, so the queue counts the idle helpers too and stops the cheapest first: the other helper goes, loads again in 3 s, and
+  the chat model stays. What was removed without need is put back in the count before anything is stopped.
+- **Requests with a known length keep their `Content-Length`.** A body passed on as it arrives is otherwise sent in chunks, and a
+  server that reads `Content-Length`, as the [background removal service](services/background/README.md) does, sees an empty
+  request ([tests](tests/README.md#queue)).
+
+| Passes at once | Waits for its turn |
+| --- | --- |
+| the helpers (Gemma 4 E4B, Qwen3-VL 4B), the task model Gemma 4 E2B, EmbeddingGemma 2, background removal | chat with the other models (a translated book queues again at every request), images, retouching, sounds, SVG, and the songs of ace-server |
+
+Image and sound servers work with asynchronous jobs polled every second: the Images, Retouch, Lettering, Music, Remix and Sounds
+tools keep a placeholder request open for the whole job, and the turn lasts as long as it stays open. Within one request nothing
+runs in parallel either: the chat model waits while a tool works, and a tool calls its models one after the other. `GET /coda`
+(with the API key) returns the job at work and those that wait; the status bar shows them as "⏸ 2 in coda".
 
 ### Macros
 
@@ -92,28 +111,31 @@ true` lets llama-swap write the loading progress into the answer, which the ⏱ 
 
 | Entry | Engine and options | Context | Declared size | Speed |
 | --- | --- | --- | --- | --- |
-| 💎 `gemma-4-26b-a4b` (default) | Janas, QAT UD-Q4_K_XL (the GGUF opened directly), MTP assistant Q4_0 (`--mtp`), images through a `.vision.jns` file beside the GGUF, `--kv 16`, `--think on --reasoning-budget 2048`, `--keep-memory 3`, temperature 0.7, top-k 64, top-p 0.95, min-p 0.05 | 32k | 23 GiB | 35 tokens/s, about 60 while thinking |
+| 💎 `gemma-4-26b-a4b` (default) | Janas, QAT UD-Q4_K_XL (the GGUF opened directly), MTP assistant Q4_0 (`--mtp`), images through a `.vision.jns` file beside the GGUF, `--kv 16`, `--think on --reasoning-budget 2048`, `--keep-memory 3`, temperature 0.7, top-k 64, top-p 0.95, min-p 0.05 | 32k | 22 GiB | 38 tokens/s (36–50 in real chats); prompt read at 340 tokens/s |
 | 🐲 `qwen4-35b-a3b` | Janas, Swift Qwen4 GSQ-RCO IQ3_XXS (two-part GGUF), `--kv 16`, `--langfix` (removes words in the wrong language), `--reasoning-budget 2048`, temperature 0.7; text only | 32k | 18 GiB | 32 tokens/s |
-| 🐉 `qwen3.6-35b-a3b-janas` | Janas, Q4_K_M converted to Janas' `.jns` format, `--kv 16`, `--langfix` (a probe retrained for Qwen3.6), `--reasoning-budget 2048`, temperature 0.7, min-p 0.05; text only | 32k | 21 GiB | 41 tokens/s |
-| 🔓 `qwen3.6-35b-a3b-abliterated` | ik_llama.cpp, Huihui abliterated Q4_K with MTP head, temperature 0.7 | 32k | 26 GiB | 38 tokens/s |
-| 📄 `qwen3.6-35b-a3b-documenti` | ik_llama.cpp, UD-Q4_K_XL with MTP head (`mtp`), projector F16, temperature 0.7 | 128k | 35 GiB | 33 tokens/s; prompt read at about 190 tokens/s |
-| 💻 `inkling-2-mini` | ik_llama.cpp, IQ4_NL, projector Q8_0, `--reasoning-budget 1536`, temperature 0.7 | 32k | 26 GiB | 14 tokens/s |
-| 🌍 `hy-mt3-30b-a3b` | llama.cpp, Q4_K_M, temperature 0.7, top-p 1.0, top-k 0, min-p 0, repeat penalty 1.0; translations only, 102 languages | 8k | 21 GiB | 21 tokens/s |
+| 🐉 `qwen3.6-35b-a3b-janas` | Janas, Q4_K_M converted to Janas' `.jns` format, `--kv 16`, `--langfix` (a probe retrained for Qwen3.6), `--reasoning-budget 2048`, temperature 0.7, min-p 0.05; text only | 32k | 21 GiB | 44–55 tokens/s |
+| 🔓 `qwen3.6-35b-a3b-abliterated` | Janas, Qwen3.6 "heretic" Q4_K_S converted to `.jns`, same options and language fix as 🐉 Qwen3.6; text only (the id of the entry is still the one of the abliterated model it replaced) | 32k | 20 GiB | 54–59 tokens/s |
+| 📄 `qwen3.6-35b-a3b-documenti` | ik_llama.cpp, UD-Q4_K_XL with MTP head (`mtp`), projector F16, temperature 0.7 | 128k | 35 GiB | 30 tokens/s; prompt read at 716 tokens/s up to 6k tokens, about 190 on a 97k-token document |
+| 💻 `nemochonk-nano` | ik_llama.cpp, NemoChonk Nano 95B-A7B GSQ-RCO IQ3_XXS, projector Q8_0, `--reasoning-budget 2048`, temperature 0.7: the entry for code | 32k | 37 GiB | 15.2 tokens/s; prompt read at 354 tokens/s |
+| 🌍 `hy-mt3-30b-a3b` | llama.cpp, Q4_K_M with the bf16 tensors in Q8_0, temperature 0.7, top-p 1.0, top-k 0, min-p 0, repeat penalty 1.0; translations only, 102 languages; 24k because the book translator sends long blocks | 24k | 23 GiB | 20 tokens/s on long texts |
 | `gemma-4-e2b-compiti` (hidden) | llama.cpp, Gemma 4 E2B Q8_0, thinking off (`enable_thinking: false` in the chat template), temperature 0.2: the Open WebUI task model | 16k | 7 GiB (`piccoli`) | about 2 s per task |
-| `gemma-4-e4b` (hidden) | llama.cpp, Gemma 4 E4B Q8_0 with projector F16, temperature 0.2, always without thinking: picks tools and image entries, writes the notes of the Lettering projects, reads drawn words back | 16k | 10 GiB (`aiutanti`) | 0.7–1.3 s per choice; loads in 2.7 s |
-| `qwen3-vl-4b` (hidden) | llama.cpp, Qwen3-VL 4B Q8_0 with projector F16 (the text-encoder files of Mage-Flow and FLUX.3), temperature 0.2: finds the parts to label in a drawing | 16k | 7 GiB (`aiutanti`) | about 30 s per drawing; loads in 3.6 s |
+| `gemma-4-e4b` (hidden) | llama.cpp, Gemma 4 E4B QAT UD-Q4_K_XL with projector F16, temperature 0.2, always without thinking: picks tools and image entries, writes the notes of the Lettering projects, reads drawn words back | 16k | 6 GiB (`aiutanti`) | 22 tokens/s; 0.4 s per choice, about 4 s when it has to load |
+| `qwen3-vl-4b` (hidden) | llama.cpp, Qwen3-VL 4B Q8_0 with projector F16 (the text-encoder files of Mage-Flow and FLUX.3), temperature 0.2: finds the parts to label in a drawing and reads the drawn titles back | 16k | 7 GiB (`aiutanti`) | about 30 s per drawing; loads in 3.6 s |
 | `embeddinggemma-2` (hidden) | llama.cpp `--embedding`, Q8_0 | 8k | 1 GiB | – |
 | `svg-unlimited` (hidden) | llama.cpp, Unlimited-SVG Q8_0 with BF16 projector, `-np 1`, temperature 0: image to SVG code, called by the Retouch tool | 32k | 7 GiB | 80–95 tokens/s |
 
-The ik_llama.cpp chat entries have no `--reasoning-budget` (except Inkling): they follow the thinking cap sent with
+The ik_llama.cpp chat entries have no `--reasoning-budget` (except NemoChonk Nano): they follow the thinking cap sent with
 each request by the reasoning selector of Open WebUI. Janas has a cap of 2048 in the command and also honours the cap
-of each request. The Janas entries keep the KV cache in 16 bits: with 8 bits the two Qwen were slower (Qwen4 35.1 against
+of each request. The Janas entries keep the KV cache in 16 bits: with 8 bits the Qwen were slower (Qwen4 35.1 against
 40.8 tokens/s, Qwen3.6 36.7 against 40.9). Janas has no option for the threads: it calibrates itself at the first start and
 keeps the result in `cache-janas/` (12 threads for Gemma 4).
 
 Gemma 4 runs on Janas because it thinks faster there (61 against 47 tokens/s); ik_llama.cpp reads long prompts and images
-faster ([tests](tests/README.md#threads-and-engine-of-the-chat-entries)). Janas encodes the images of a chat again at every
-message. The router has one `chat` slot, so two Janas servers never run together; with more slots each would need
+faster ([tests](tests/README.md#threads-and-engine-of-the-chat-entries)). A local patch keeps the encoded
+pictures in memory, so the photos of a chat are not read again at every message; a second one makes Janas count the file cache of
+the container as free memory, without which the default model slowed down after a few model changes
+([tests](tests/README.md#janas-in-a-container)). NemoChonk Nano declares 37 GiB, less than its file and context take together: the file is
+memory-mapped, and at 37 a helper of 6 or 7 GiB still fits beside it in the 44 of the router. The router has one `chat` slot, so two Janas servers never run together; with more slots each would need
 `--no-store`, because they would share the same store folder.
 
 ### Image, sound and utility entries
@@ -122,7 +144,7 @@ message. The router has one `chat` slot, so two Janas servers never run together
   this machine. Each image entry has several aliases: the names of the Open WebUI image menu ("icon name - use ·
   time") and one alias per style, so changing style does not reload the model.
 - Utility entries driven by the Retouch tool: `img-mage-flow-edit` (edits only), `img-upscale` (x4 with MoSR/ESRGAN),
-  `img-seedvr2` (fine upscale x2) and `img-ritocco` (fix faces and hands: YOLOv8 face and hand detectors, then an SDXL
+  `img-seedvr2` (fine upscale x2 and x4 with Kandinsky ImageSR 2.0 Flash; SeedVR2, x2 only, can still be chosen in the valves) and `img-ritocco` (fix faces and hands: YOLOv8 face and hand detectors, then an SDXL
   inpaint of each area with RealVisXL V5 Lightning); the last three are `sd-server` with no model at start, driven by
   the DGL programs the tool sends (the x4 models are listed by `/sdapi/v1/upscalers`; the status line counts the tiles
   and the job can be cancelled). `img-sfondo` is background removal ([services/background/](services/background/README.md)).
@@ -139,34 +161,37 @@ time; warm time of a 768×768 image through llama-swap):
 | --- | --- | --- | --- | --- | --- |
 | `img-anima-turbo-12b` | Anima Turbo 1.2b | anime, flat, base of the styles | Unsloth, Q8_0, 8 | 20s | 6 GiB |
 | `img-one-obsession-anima` | One obsession Anima v5 | anime fine-tune | Unsloth, Q8_0, 8 | 20s | 6 GiB |
-| `img-wai-illustrious` | WAI-Illustrious v17 + DMD2 (SDXL) | anime, popular | leejet, 16 bit, 8 | 30s | 12 GiB |
-| `img-raehoshi` | Raehoshi illust XL 1.2 + DMD2 (SDXL) | anime, Illustrious, softer colors | leejet, 16 bit, 8 | 30s | 12 GiB |
-| `img-one-obsession` | One Obsession v2.2 + DMD2 (SDXL) | anime, retro | leejet, 16 bit, 8 | 25s | 12 GiB |
-| `img-nova-comic` | Nova Comic XL v2 + DMD2 (SDXL) | western comics | leejet, 16 bit, 8 | 25s | 12 GiB |
-| `img-beyond-reality` | BEYOND REALITY 3.0 (Z-Image Turbo) | very real photos | Unsloth, Q8_0 at load (bf16 file), 10 | 1m | 13 GiB |
-| `img-flux3-klein` | FLUX.3 Image Klein | the default: art styles, text, edits | Unsloth, Q8_0, 8 | 40s | 15 GiB |
-| `img-sdxl-base` | SDXL 1.0 base + DMD2 | classic, painting styles | leejet, 16 bit, 8 | 25s | 14 GiB |
-| `img-dreamshaper-xl` | DreamShaper XL Lightning (SDXL) | artistic, quick | leejet, 16 bit, 5 | 25s | 12 GiB |
-| `img-sd15` | Stable Diffusion 1.5 + LCM | old classic, 2 passes | leejet, 16 bit, 6 | 30s | 11 GiB |
-| `img-realarchvis` | RealArchvis XL v3 Lightning (SDXL) | architecture, interiors | leejet, 16 bit, 8 | 45s | 12 GiB |
-| `img-moss-image` | MOSS-Image SFT + 4-step LoRA | text, layouts, styles | Unsloth, Q8_0, 4 | 25s | 13 GiB |
-| `img-ming-image` | Ming-Image 0.2 Design | posters, graphic design | Unsloth, Q8_0, 12 | 1m25 | 20 GiB |
-| `img-ideogram-4.6` | Ideogram 4.6 dev + TurboTime | typography, logos | leejet, Q4_K_M, 4 | 1m05 | 19 GiB |
-| `img-minimax-h3-2passi` | MiniMax-H3-Image · 2-step pDMD | references, quick | leejet, UD-Q4_K_XL, 2 | 10s | 25 GiB |
-| `img-qwen-image-2.1-texfix` | Qwen-Image 2.1 Turbo · texture-fix VAE | cleaner textures | Unsloth, Q8_0, 8 | 1m | 19 GiB |
-| `img-flux2-klein-4b` | FLUX.2 klein 4B | everyday, edits | Unsloth, Q4_0, 4 | 20s | 10 GiB |
-| `img-z-image-turbo` | Z-Image Turbo | best photos | Unsloth, Q8_0, 8 | 50s | 13 GiB |
-| `img-z-image-turbo-nsfw` | Z-Image Turbo NSFW v2 | explicit, follows the prompt | Unsloth, Q8_0, 8 | 55s | 13 GiB |
-| `img-flux2-klein-9b` | FLUX.2 klein 9B | high quality | Unsloth, Q8_0, 4 | 40s | 20 GiB |
-| `img-mage-flow-turbo` | Mage-Flow Turbo | lettering, follows the prompt | Unsloth, Q8_0, 4 | 10s | 10 GiB |
-| `img-qwen-image-2.1-turbo` | Qwen-Image 2.1 Turbo | top quality, text | Unsloth, Q8_0, 8 | 1m | 19 GiB |
-| `img-lustify-endgame` | LUSTIFY ENDGAME DMD2 (SDXL) | explicit photos, quick | leejet, 16 bit, 8 | 30s | 11 GiB |
-| `img-realvisxl-v5-lightning` | RealVisXL V5 Lightning (SDXL) | quick photos | leejet, 16 bit, 6 | 20s | 11 GiB |
+| `img-wai-illustrious` | WAI-Illustrious v17 + DMD2 (SDXL) | anime, popular | Unsloth, 16 bit, 8 | 20s | 12 GiB |
+| `img-raehoshi` | Raehoshi illust XL 1.2 + DMD2 (SDXL) | anime, Illustrious, softer colors | Unsloth, 16 bit, 8 | 20s | 12 GiB |
+| `img-one-obsession` | One Obsession v2.2 + DMD2 (SDXL) | anime, retro | Unsloth, 16 bit, 8 | 25s | 12 GiB |
+| `img-nova-comic` | Nova Comic XL v2 + DMD2 (SDXL) | western comics | Unsloth, 16 bit, 8 | 25s | 12 GiB |
+| `img-beyond-reality` | BEYOND REALITY 3.0 (Z-Image Turbo) | very real photos | Unsloth, Q8_0 at load (bf16 file), 10 | 55s | 13 GiB |
+| `img-flux3-klein` | FLUX.3 Image Klein | the default: art styles, text; outpainting with a LoRA | Unsloth, Q8_0, 8 | 30s | 15 GiB |
+| `img-fibo2` | Fibo 2.0 Edit Turbo | the default for edits; styles on request | Unsloth, Q8_0, 4 | 40 s (1 min 28 s per edit) | 16 GiB |
+| `img-krea2` | Krea 2 Turbo + 2-step LoRA | quick, watercolours | Unsloth, Q4_0, 2 | 25 s | 14 GiB |
+| `img-juggernaut` | Juggernaut-Moss Turbo | photos, film stills | Unsloth, Q8_0, 6 | 30 s | 13 GiB |
+| `img-sdxl-base` | SDXL 1.0 base + DMD2 | classic, painting styles | Unsloth, 16 bit, 8 | 25s | 14 GiB |
+| `img-dreamshaper-xl` | DreamShaper XL Lightning (SDXL) | artistic, quick | Unsloth, 16 bit, 5 | 20s | 12 GiB |
+| `img-sd15` | Stable Diffusion 1.5 + LCM | old classic, 2 passes | Unsloth, 16 bit, 6 | 20s | 11 GiB |
+| `img-realarchvis` | RealArchvis XL v3 Lightning (SDXL) | architecture, interiors | Unsloth, 16 bit, 8 | 35s | 12 GiB |
+| `img-moss-image` | MOSS-Image SFT + 4-step LoRA | text, layouts, styles | Unsloth, Q8_0, 4 | 30s | 13 GiB |
+| `img-ming-image` | Ming-Image 0.2 Design | posters, graphic design | Unsloth, Q8_0, 12 | 1m15 | 20 GiB |
+| `img-ideogram-4.6` | Ideogram 4.6 dev + TurboTime | typography, logos | leejet, Q4_K_M, 4 | 50s | 19 GiB |
+| `img-minimax-h3-2passi` | MiniMax-H3-Image · 2-step pDMD | references, quick | leejet, UD-Q4_K_XL, 2 | 15s | 25 GiB |
+| `img-qwen-image-2.1-texfix` | Qwen-Image 2.1 Turbo · texture-fix VAE | cleaner textures | Unsloth, Q8_0, 8 | 55s | 19 GiB |
+| `img-flux2-klein-4b` | FLUX.2 klein 4B | everyday, edits | Unsloth, Q4_0, 4 | 15s | 10 GiB |
+| `img-z-image-turbo` | Z-Image Turbo | best photos | Unsloth, Q8_0, 8 | 45s | 13 GiB |
+| `img-z-image-turbo-nsfw` | Z-Image Turbo NSFW v2 | explicit, follows the prompt | Unsloth, Q8_0, 8 | 50s | 13 GiB |
+| `img-flux2-klein-9b` | FLUX.2 klein 9B | high quality | Unsloth, Q8_0, 4 | 35s | 20 GiB |
+| `img-mage-flow-turbo` | Mage-Flow Turbo | lettering, follows the prompt | Unsloth, Q8_0, 4 | 5s | 10 GiB |
+| `img-qwen-image-2.1-turbo` | Qwen-Image 2.1 Turbo | top quality, text | Unsloth, Q8_0, 8 | 55s | 19 GiB |
+| `img-lustify-endgame` | LUSTIFY ENDGAME DMD2 (SDXL) | explicit photos, quick | Unsloth, 16 bit, 8 | 20s | 11 GiB |
+| `img-realvisxl-v5-lightning` | RealVisXL V5 Lightning (SDXL) | quick photos | Unsloth, 16 bit, 6 | 15s | 11 GiB |
 | `img-minimax-h3-image` | MiniMax-H3-Image | up to 16 references | leejet, UD-Q4_K_XL, 6 | 30s | 22 GiB |
 | `img-mage-flow-edit` | Mage-Flow Edit Turbo | edits | leejet, Q8_0, 4 | not measured | 10 GiB |
 | `img-anima-turbo` | Anima Turbo 1.2 | anime, the best | Unsloth, Q8_0, 8 | 20s | 8 GiB |
-| `img-ernie-image-turbo` | ERNIE-Image Turbo | long text, posters | Unsloth, Q8_0, 8 | 1m05 | 14 GiB |
-| `img-iris-3b-turbo` | Iris-3B Turbo | always 1024 px | leejet, 16 bit, 4 | 50s | 11 GiB |
+| `img-ernie-image-turbo` | ERNIE-Image Turbo | long text, posters | Unsloth, Q8_0, 8 | 1m | 14 GiB |
+| `img-iris-3b-turbo` | Iris-3B Turbo | always 1024 px | leejet, 16 bit, 4 | 45s | 11 GiB |
 
 ### Styles
 
@@ -183,6 +208,10 @@ Italian variants, artists and references):
 | MOSS-Image | 2 | LoRA |
 | RealVisXL, WAI-Illustrious, One Obsession | 1 each | LoRA |
 
+The 467 described styles also run on Fibo 2.0, when it is named ("in oil painting style, with Fibo") or chosen in the user valve
+`modello_stili`. Edits use Fibo 2.0 at 0.59 megapixels, or FLUX.2 klein 4B when it is picked or named. The user valve `passi` or
+"with 4 steps" in the message changes the steps, except for the models with a LoRA made for few steps.
+
 15 of the LoRA styles have a FLUX.3 description too, but their LoRA is better (`ALLA_LORA` in
 [stili_scelte.py](openwebui/admin/stili_scelte.py)). LoRA, strengths, prompt words and synonyms are in
 [voci_en.py](openwebui/admin/voci_en.py) (`STILI`, `SINONIMI_STILI`), with the larger catalogues in
@@ -192,7 +221,7 @@ descriptions); the files are listed in [models.md](models.md).
 
 ## Services outside llama-swap
 
-They run in the `ai` container under [supervisord](config/ai-image/supervisord.conf), restarted if they stop:
+They run in the `ai` container under [supervisord](config/ai-image/supervisord.conf), like the queue and llama-swap, restarted if they stop:
 
 | Service | Command | Notes |
 | --- | --- | --- |
@@ -200,12 +229,21 @@ They run in the `ai` container under [supervisord](config/ai-image/supervisord.c
 | voice service | [voci_server.py](services/voices/voci_server.py) on `:8086` | 27 voices: Kokoro (8), Libra (8), Kitten (4) and Reverb (3) through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora (1, torch) and Piper (3, onnx) in process; loaded at first use, unloaded after 15 minutes idle |
 | dictation service | [trascrizione_server.py](services/transcription/trascrizione_server.py) on `:8088` | ffmpeg turns the browser recording into 16 kHz WAV; a child `audiocpp_server` (127.0.0.1:8089, [audiocpp.json](services/transcription/audiocpp.json)) transcribes it with Fluid Speech Pro clean (the default), Fluid Speech Pro or Cohere Transcribe 2.0 Nano |
 
+### Book translator
+
+The `libri` container ([config/books/](config/books/README.md)) watches `open-webui/data/libri`, where the
+[Books tool](openwebui/tools/libri.py) puts the attached EPUB, and translates one book at a time through the queue: Gemma 4 26B reads
+the book and notes characters and terms, Hy-MT3 translates it in blocks. It has no port. If it stops, or the machine is switched
+off, it goes on from where it was (`libri/dati`). [config.json](config/books/config.json) offers one quality, `recommended` (those
+of server1 that use other models are left out), with the pace measured here for the estimate given in the chat
+([tests](tests/README.md#books)).
+
 ### Status service
 
 [stato_ai.py](services/status/stato_ai.py) runs on the host as a systemd user service
 ([stato-ai.service](config/systemd/stato-ai.service)). Every 5 seconds it writes `monitor/uscita/stato.json`: memory, swap, CPU and
 temperature of the machine, CPU and memory of each container (from the cgroup files), and the loaded models with their state,
-declared GiB and minutes to unloading (from the event stream of llama-swap). A model counts as at work also when llama-swap
+declared GiB and minutes to unloading (from the event stream of llama-swap), and the queue. A model counts as at work also when llama-swap
 sees no request: the image and sound tools call `/upstream/<model>`, so the service looks at the CPU of the process too. The
 folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. The file holds no keys and no chat content, but
 `/static` asks for no login.
@@ -238,13 +276,21 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
   no model has fixed tools and the built-in ones are off. The Auto tools filter, on by default on the chat models
   (`defaultFilterIds`, not on the translator), gives the last message, the one before and the kind of the attachments to
   Gemma 4 E4B, which answers with the tools needed: Images, Lettering, Retouch, Music and Sounds (always together), Remix,
-  Documents, Web. They stay on for the whole chat, because a change of tools makes the model read the whole prompt again.
+  Documents, Web; Books, for an attached EPUB to translate or a question on one in progress, is chosen by the code. They stay on for the whole chat, because a change of tools makes the model read the whole prompt again.
   Web also needs a link or a search request in the message. What is switched on by hand is never switched off. A line
-  above the answer says what was added ("Auto tools: Images on") or that the right tool was on already. Two rules in the
-  code correct the helper: Lettering counts only if the message asks for words, labels or a project (else Images), and
-  charts, flowcharts and geometry go to Documents, not to an image model. If the helper fails or takes more than 30 s, the
-  chat goes on without extra tools and the line says so. Cost: 0.8–2.9 s per message, loading of the helper included.
-- **By hand**: 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web have a toggle at the first level of the "+" menu, off by
+  above the answer says what was added ("Auto tools: Images on") or that the right tool was on already. Rules in the
+  code correct the helper, among them: Lettering counts only if the message asks for words, labels or a project (else Images), and
+  charts, flowcharts and geometry go to Documents, not to an image model; to put, remove or change something in a photo is a job
+  for Images, not Retouch. When a message names an image model whose name could also be drawn ("con Juggernaut", "con Iris"), the
+  filter tells the chat model that it is only a model name. If the helper fails or takes more than 60 s, the
+  rules decide the plain cases and otherwise the chat goes on without extra tools and the line says so. Cost: 0.4 s per message,
+  about 4 s when the helper has to load.
+- **Checks in the image tools.** `edit_image` uses the image model written in the message, when that model can edit. `generate_image`
+  sends the prompt back once when the name of the chosen model is still in it.
+- **Books without thinking.** For a message that goes to Books the filter switches the reasoning off. Without reasoning Gemma 4 does
+  not notice the attached book (it receives its text as context) and asks for it, so the filter also writes the name of the file
+  in the message: with it the tool was called every time ([tests](tests/README.md#books)).
+- **By hand**: 🪄 Retouch, 🔤 Lettering, 📄 Documents, 🌐 Web and 📚 Books have a toggle at the first level of the "+" menu, off by
   default; 🎵 Music, 🎛️ Remix and 🔊 Sounds are in the Tools submenu; the Open Terminal sandbox is the Machine entry of the
   "+" menu. The *Image* button, off by default, switches on 🎨 Images and opens the menu of the image models. Code
   Interpreter is off (the Machine replaces it).
@@ -269,9 +315,10 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
   not in English is refused, so the chat model writes it again in English.
 - **Lettering**: for a project the chat model writes the title, a note and 2–20 lines "part in English | name |
   explanation"; how many is drawn at random for each message and passed in a note at the end of it. FLUX.3 klein draws the
-  scene without words in one of 12 project styles; when the message names none, a window asks which one, or lets Gemma 4
-  E4B invent a new one. Before the scene E4B also writes captions, sections and side notes, in the language of the labels.
-  Qwen3-VL 4B finds each part; MOSS-Image draws the title, which E4B reads back and has drawn once more if it is wrong; the
+  scene without words in one of 32 project styles; when the message names none, a window asks which one (a grid of thumbnails in
+  the valves), or lets Gemma 4 E4B invent a new one. Fonts and titles are chosen by tags for the style, also for the styles of the
+  image menu, and change a little every time. "In bozza" (draft) gives a small, quick version. Before the scene E4B also writes captions, sections and side notes, in the language of the labels.
+  Qwen3-VL 4B finds each part; MOSS-Image draws the title, which Qwen3-VL 4B reads back and has drawn once more if it is wrong; the
   tool then places title, names, explanations, arrows and notes where the drawing leaves empty paper (valve
   `impaginazione`: `libera`, or `margini` for a fixed layout). A part that is not in the drawing keeps its label without an
   arrow. A title or caption alone is drawn by MOSS-Image and laid over the scene, which stays as it is; words on an object of

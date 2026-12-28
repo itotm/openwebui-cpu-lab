@@ -50,9 +50,9 @@ CHAT = [  # id, quando usarlo, legge immagini, contesto
     ("gemma-4-26b-a4b", "**Predefinito.** Gemma 4 26B-A4B (Google): uso generale, scrittura, analisi, domande di tutti i giorni; motore Janas; ragiona (selettore); **legge le immagini**", "sì", "32k"),
     ("qwen4-35b-a3b", "Qwen4 35B-A3B (Qwen) nella versione Swift, motore Janas: codice, analisi, strumenti, traduzioni e testi lunghi; ragiona meno degli altri (selettore, parte da Medium); solo testo", "no", "32k"),
     ("qwen3.6-35b-a3b-janas", "Il più accurato: codice, analisi, strumenti; motore Janas con la correzione delle lingue; ragiona (selettore, parte da High); solo testo (per le immagini 💎 Gemma 4)", "no", "32k"),
-    ("inkling-2-mini", "Inkling 2 Mini (Thinking Machines): codice e agenti; ragiona (tetto ~1500 token); **legge le immagini**; italiano meno curato; più lento", "sì", "32k"),
-    ("hy-mt3-30b-a3b", "**Traduzioni** (Tencent, 102 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "8k"),
-    ("qwen3.6-35b-a3b-abliterated", "Nessun rifiuto: immagini esplicite e argomenti delicati; ragiona", "sì", "32k"),
+    ("nemochonk-nano", "NemoChonk Nano 95B-A7B: **codice**, il più accurato qui; ragiona (tetto ~2000 token); **legge le immagini**; lento, e occupa quasi tutta la memoria dei modelli", "sì", "32k"),
+    ("hy-mt3-30b-a3b", "**Traduzioni** (Tencent, 102 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "24k"),
+    ("qwen3.6-35b-a3b-abliterated", "Nessun rifiuto (versione heretic): immagini esplicite e argomenti delicati; motore Janas; ragiona; chiama gli strumenti di immagini ma non legge le foto (solo testo)", "no", "32k"),
     ("qwen3.6-35b-a3b-documenti", "Documenti lunghi, fino a circa 100 pagine: leggerli richiede minuti", "sì", "128k"),
 ]
 
@@ -63,7 +63,7 @@ def velocita(mid):
         return v.v("gemma-4-26b-a4b", "21")
     if mid.startswith("qwen4") and mid not in v._T:
         return "? (da misurare a PC fermo)"
-    if mid.startswith(("inkling", "nemotron", "flint", "lfm", "hy-mt", "qwen4")):
+    if mid.startswith(("nemochonk", "inkling", "nemotron", "flint", "lfm", "hy-mt", "qwen4")):
         return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt3-30b-a3b": "20"}.get(mid, "?"))
     if mid == "qwen3.6-35b-a3b-janas":
         return v.v("qwen3.6-35b-a3b-janas", "?")
@@ -72,7 +72,7 @@ def velocita(mid):
     return v.v("qwen3.6-35b-a3b", "18")
 
 IMMAGINI = {  # id -> per cosa
-    "img-flux2-klein-4b": "**Uso di tutti i giorni e modifiche** (predefinito per le modifiche)",
+    "img-flux2-klein-4b": "**Uso di tutti i giorni e modifiche rapide**",
     "img-mage-flow-turbo": "Scritte, prompt seguito alla lettera",
     "img-realvisxl-v5-lightning": "Foto realistica rapida (censura leggera), sempre 768×768",
     "img-minimax-h3-image": "Immagini e modifiche con fino a 16 riferimenti (licenza che esclude l'UE)",
@@ -98,6 +98,9 @@ IMMAGINI = {  # id -> per cosa
     "img-qwen-image-2.1-texfix": "Qwen-Image 2.1 con decodifica che corregge le texture",
     "img-zenith": "Persone e ritratti realistici (Z-Image fine-tune)",
     "img-realarchvis": "Architettura e interni, sempre 768×768 (immagini non vendibili)",
+    "img-krea2": "Rapido: acquerelli e disegni, 2 passi con la sua LoRA; debole nelle scene di notte",
+    "img-fibo2": "Immagini ricche e ben composte; **predefinito per le modifiche** (non commerciale)",
+    "img-juggernaut": "Foto e fotogrammi da film (MOSS riaddestrato su foto)",
     "img-flux3-klein": "FLUX.3 klein (Black Forest Labs): scritte e modifiche; licenza non commerciale",
     "img-sdxl-base": "SDXL 1.0 base di Stability AI (2023), con DMD2 a 4 passi: la base di molti stili di pittura, 768×768",
     "img-dreamshaper-xl": "DreamShaper XL Lightning: SDXL artistico e rapido, 768×768",
@@ -115,7 +118,7 @@ def guida_modelli():
          "## Scelta rapida", "",
          "- 💎 **Predefinito:** Gemma 4 26B-A4B, per quasi tutto; legge anche le immagini allegate (foto, schermate, "
          "documenti fotografati).",
-         "- 🐲 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (solo testo); 💻 Inkling 2 Mini per un terzo parere (più lento).",
+         "- 🐲 **Un altro parere, codice e agenti:** Qwen4 35B-A3B (solo testo). 💻 **Codice da fare bene:** NemoChonk Nano (il più accurato, ma lento).",
          "- ⚡ **Domanda veloce o chiacchiera:** 💎 Gemma 4 con il menu **Reasoning** su **Off**: risponde subito, senza ragionare.",
          "- 🧠 **Quanto ragionare:** il menu **Reasoning** sopra la chat (Off, Low, Medium, High) vale per Gemma 4, Qwen4 e Qwen3.6; High arriva a circa 4.000 token.",
          "- 🐉 **Problema difficile** (codice, analisi, calcoli lunghi): Qwen3.6 35B-A3B (solo testo).",
@@ -129,7 +132,7 @@ def guida_modelli():
          "- 🌸 **Anime:** Anima 1.2b (il consigliato, base degli stili), WAI v17 (SDXL, molto popolare), One obsession Anima; manga in bianco e nero con lo stile «Manga in bianco e nero».",
          "- 🖌 **Pittura, acquerello, fumetti, cinema:** gli **stili** (voci con il nome del genere in italiano, per esempio «Pittura a olio», «Acquerello», «Fumetto francese»): stesso modello di base con una LoRA e le sue parole chiave aggiunte da sole. Si possono anche chiedere per nome («stile Acquerello»).",
          "- 🏺 **Pittura di un'epoca o di un pittore:** gli stili dei gruppi 🏺 Ancient & medieval, 🖼 Renaissance to Romanticism, 🌻 Modern art e 🌏 Asia & world art («stile Van Gogh», «alla Vermeer», «stile ukiyo-e»). Un nome di pittore o un aggettivo comune («medievale», «barocco») vale come stile solo con «stile» o «alla» davanti.",
-         "- ✂️ **Togliere lo sfondo** («togli lo sfondo a questa immagine», pochi secondi) e 🔬 **ingrandimento fine** («ingrandisci con più dettagli», x2 con SeedVR2, alcuni minuti): strumento 🪄 **Retouch**, da accendere nel menu «+», sopra Image.",
+         "- ✂️ **Togliere lo sfondo** («togli lo sfondo a questa immagine», pochi secondi) e 🔬 **ingrandimento fine** («ingrandisci con la massima qualità», ×2 o ×4 con Kandinsky ImageSR, alcuni minuti) e ↔ **allargare un'immagine** oltre i bordi («allarga questa immagine»): strumento 🪄 **Retouch**, da accendere nel menu «+», sopra Image.",
          "- 📐 **Da immagine a SVG** (loghi, icone, diagrammi, grafici: «trasforma questo logo in SVG», circa 20 s): ancora 🪄 Retouch.",
          "- 🏛 **Architettura e interni:** RealArchvis XL; 🪧 **poster e grafica:** Ming-Image Design; 🔤 **tipografia:** Ideogram 4.6 o MOSS-Image.",
          "- 🌍 **Traduzione di un testo:** Hy-MT3 30B translator.",
@@ -156,7 +159,7 @@ def guida_modelli():
           "la risposta. Su Gemma 4, Qwen4 e Qwen3.6 lo decide il menu **Reasoning** in cima alla chat: **Off** risponde "
           "subito, **Low** ragiona al massimo ~1000 token, **Medium** ~2000 (il valore di serie), **High** ~4000. "
           "Partono da High 🐉 Qwen3.6 35B-A3B, 📄 documents e 🔓 uncensored: su domande difficili ragionano per qualche minuto. "
-          "Inkling ha un tetto "
+          "NemoChonk ha un tetto "
           "fisso di ~1500 token. Cambiare livello non ricarica niente; su Off i modelli sbagliano più spesso calcoli e logica.", "",
           "**Strumenti.** Li accende 🧰 **Auto tools** (interruttore del menu **+** sotto la casella del messaggio, "
           "acceso di serie): prima della risposta 💧 Gemma 4 E4B legge il messaggio e accende quelli che servono, che restano accesi "
@@ -204,13 +207,14 @@ def guida_modelli():
           "oppure sceglierle una volta per tutte in **Chat Controls → Valves → 🎨 Images → 📐 Formato / 📏 Dimensione**. "
           "Le richieste in chat vincono sui menu; senza niente le immagini nuove sono 4:3 (Pixel art 1:1); le modifiche "
           "tengono le proporzioni dell'immagine di partenza.", "",
-          "**Modifiche.** Basta allegare l'immagine e chiedere la modifica: lo strumento usa ⭐ klein 4B (o 🪄 Mage-Flow "
-          "Edit, 🧩 MiniMax-H3-Image se scelti); se nel menu c'è un modello che non sa modificare, chiede quale usare. **Ingrandimento:** «ingrandisci questa immagine» (x4, senza ridisegnarla, "
-          "pochi secondi) oppure «ingrandisci con più dettagli» (🔬 x2 con SeedVR2 3B, che ridisegna pelle, capelli e "
-          "trame: alcuni minuti; le immagini oltre circa 775×775 vengono prima ridotte). **Sfondo:** «togli lo sfondo» "
+          "**Modifiche.** Basta allegare l'immagine e chiedere la modifica: lo strumento usa 🎀 Fibo 2.0 (o 🐇 klein 4B, più rapido, "
+          "🪄 Mage-Flow Edit, 🧩 MiniMax-H3-Image se scelti o nominati); se nel menu c'è un modello che non sa modificare, chiede quale usare. **Ingrandimento:** «ingrandisci questa immagine» (x4, senza ridisegnarla, "
+          "pochi secondi) oppure «ingrandisci con la massima qualità» (🔬 ×2, o ×4 se lo chiedi, con Kandinsky ImageSR 2.0, che ridisegna pelle, "
+          "capelli e trame: alcuni minuti; le immagini oltre circa 775×775 vengono prima ridotte). **Allargare:** «allarga questa immagine» (↔ FLUX.3 klein: inventa la scena oltre "
+          "i bordi e lascia intatto l'originale). **Sfondo:** «togli lo sfondo» "
           "(✂️ BiRefNet, pochi secondi): PNG trasparente con il solo soggetto. **SVG:** «trasforma in SVG» (📐 Unlimited-SVG di "
           "Baidu, circa 20 s): codice vettoriale modificabile, adatto a loghi, icone, diagrammi e grafici, non alle foto. "
-          "Questi tre sono nello strumento 🪄 **Retouch**, da accendere nel menu «+».", "",
+          "Questi sono nello strumento 🪄 **Retouch**, da accendere nel menu «+».", "",
           "Per le immagini esplicite il modello di chat deve essere 🔓 **Qwen3.6 35B-A3B uncensored**: gli altri "
           "rifiutano di chiamare lo strumento.", "",
           "## 🎵 Musica con voce (strumento Music, ACE-Step 1.5)", "",
@@ -270,21 +274,33 @@ STRUMENTI = [
      "menu e senza modello né stile nel messaggio, 💧 Gemma 4 E4B propone le voci adatte e lo strumento chiede quale usare. Mostra in chat "
      "l'avanzamento, un'anteprima durante il disegno e i tempi delle fasi.",
      ["«Fammi un'immagine di una volpe nel bosco all'alba, verticale 9:16» (generate_image)",
+      "«… con 8 passi» (o la voce 👣 Passi nelle Valves): più passi, più tempo; i modelli con una LoRA per pochi passi tengono i loro",
+      "«in stile Pittura a olio, con Fibo», «rifallo con Fibo»: gli stili descritti girano anche su 🎀 Fibo 2.0 (preferenza 🎀 FLUX.3 o Fibo per averlo sempre)",
+      "«… in bozza»: piccola e con metà passi, per provare in fretta (anche nelle modifiche e dal menu 📏 Dimensione)",
       "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax)",
       "«…stile Acquerello» (o descritto: «come Tintin») o il menu 🖌 Stile nelle Valves (stili per famiglia: vedi la guida ai modelli)"]),
-    ("ritocchi_sdcpp", "🪄 Retouch", "Toglie lo sfondo a un'immagine della conversazione, la ingrandisce o la converte in SVG. "
+    ("ritocchi_sdcpp", "🪄 Retouch", "Toglie lo sfondo a un'immagine della conversazione, la ingrandisce, la allarga oltre i bordi, ripara visi e mani o la converte in SVG. "
      "Si accende dal menu «+», subito sopra Image (spento di serie).",
-     ["«Ingrandisci questa immagine» (upscale_image, x4 senza ridisegnarla); «…con più dettagli» (x2 con SeedVR2, quality=fine)",
+     ["«Ingrandisci questa immagine» (upscale_image, x4 senza ridisegnarla); «Ingrandisci con la massima qualità» (quality=fine: Kandinsky ImageSR 2.0, ×2, oppure «… ×4»; immagini fino a circa 768×768)",
+      "«Allarga questa immagine» (expand_image): inventa la scena oltre i bordi e lascia intatto l'originale; di serie a destra e a sinistra, oppure «verso l'alto», «in 16:9», «… e a destra metti un faro»",
       "«Togli lo sfondo a questa immagine» (remove_background, PNG trasparente)",
       "«Trasforma questo logo in SVG» (image_to_svg, con Unlimited-SVG: anteprima e pulsante per scaricare il file)"]),
     ("scritte_sdcpp", "🔤 Lettering", "Immagini con le parole giuste: progetti e disegni con etichette e spiegazioni, titoli, "
      "didascalie, insegne. La accende 🧰 Auto tools, oppure l'interruttore 🔤 Lettering del +. Per i **progetti** la scena la "
      "disegna 🌈 FLUX.3 klein senza parole, 👁 Qwen3-VL 4B trova le parti e lo strumento compone etichette, spiegazioni, frecce e "
-     "nota con caratteri veri; il titolo lo disegna 🌿 MOSS-Image, 💧 Gemma 4 E4B lo rilegge e, se è sbagliato, si rifà una "
-     "volta. Se il messaggio non dice lo stile del progetto, compare una finestra con **12 stili e «✨ Custom»** (uno stile "
-     "nuovo, inventato sul momento o scritto da te in «Other»). Le parole le scrive il modello della chat, nella tua lingua.",
+     "nota con caratteri veri; il titolo lo disegna 🌿 MOSS-Image, 👁 Qwen3-VL 4B lo rilegge e, se è sbagliato, si rifà una "
+     "volta. Se il messaggio non dice lo stile del progetto, compare una finestra con **32 stili e «✨ Custom»** (uno stile "
+     "nuovo, inventato sul momento o scritto da te in «Other»). Le parole le scrive il modello della chat, nella tua lingua. I "
+     "caratteri e titolo si accordano allo stile, anche a quelli del menu Image, e cambiano un poco ogni volta. **Bozza**: "
+     "«in bozza» nel messaggio, o la voce «bozza» del menu 📏 Dimensione, dà una prova piccola e veloce.",
      ["«Fammi un progetto di una macchina che spreme le lenticchie, con spiegazioni divertenti» (chiede lo stile)",
-      "«Un **blueprint** di…», «stile Leonardo», «come un brevetto dell'Ottocento», «steampunk», «a fumetti», «isometrico»",
+      "il **tono** lo decidi tu: senza dire niente il progetto è serio; «… con tono ironico», «… per bambini» per averlo diverso. Il riquadro «Attenzione» esce circa una volta su 10, oppure quando lo chiedi («… con un avviso»)",
+      "«Un **blueprint** di…», «stile Leonardo», «come un brevetto dell'Ottocento», «steampunk», «a fumetti», «isometrico»; anche "
+      "«villaggio fiammingo», «miniatura», «heavy metal», «art déco», «costruttivista», «circo», «lavagna», «pixel art», «plastilina», "
+      "«istruzioni di montaggio», «anni '70», «cubista», «synthwave», «linoleografia», «disegno tecnico», «libro illustrato», "
+      "«cyberpunk», «schizzo a china», «vaso greco», «scultura di ghiaccio»",
+      "«Progetto di una macchina… in stile Bruegel» (o qualunque stile del menu Image); «… con lettere gotiche» per decidere il carattere",
+      "«… in bozza»: prova rapida; poi «ora fallo in versione definitiva» (è un disegno nuovo, non la bozza ingrandita)",
       "«… e inventa uno stile» (senza finestra, ogni volta diverso); «rifallo» tiene lo stile di prima",
       "«… con un titolo semplice»: titolo scritto con il carattere invece che disegnato",
       "«… titolo in basso a destra», «… si chiama La Stiratrice, inventore Mario Rossi» (senza nome lo inventa il modello; "
@@ -325,6 +341,12 @@ STRUMENTI = [
      "(testo principale di HTML e PDF), con risultati corti adatti ai contesti piccoli.",
      ["«Cerca le novità di Open WebUI di questo mese e dammi i link»",
       "«Leggi questa pagina e riassumila: https://…»"]),
+    ("libri", "📚 Books", "Traduce un libro intero in formato EPUB, in sottofondo: dura ore, continua a chat chiusa e, se si "
+     "interrompe (anche spegnendo il PC), riprende da dov'era. 💎 Gemma 4 legge il libro e annota personaggi e termini, 🌍 Hy-MT3 "
+     "traduce. Il libro tradotto conserva impaginazione, immagini e indice. Un libro per volta; intanto le chat aspettano di più. "
+     "Solo EPUB senza protezione (DRM), non PDF né MOBI. Lo accende 🧰 Auto tools, o l'interruttore 📚 Books del +.",
+     ["allegando un EPUB: «Traduci questo libro» (in italiano) o «… in francese»",
+      "«A che punto è il libro?» (quando è finito, la risposta dà il file da scaricare)", "«Ferma la traduzione»"]),
 ]
 
 ALTRO = ["## 💻 Terminal", "",

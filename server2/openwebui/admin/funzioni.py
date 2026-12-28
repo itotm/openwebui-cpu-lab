@@ -302,6 +302,7 @@ installa("traduzione_hy_mt", "Hy-MT3 translation prompt", TRADUZIONE, "Hy-MT3 tr
 auto = open(f"{QUI}/auto_strumenti.py.modello").read()
 auto = auto.replace("@ICONA@", ICONE["🧰"]).replace("@RIGA@", repr(INTERRUTTORI["attiva_scritte"][5]))
 auto = auto.replace("@RIGA_DOC@", repr(INTERRUTTORI["attiva_documenti"][5]))
+auto = auto.replace("@RIGA_LIBRI@", repr(INTERRUTTORI.get("attiva_libri", [""] * 6)[5]))
 auto = auto.replace("@ETICHETTE@\n", ETICHETTE)
 compile(auto, "auto_strumenti", "exec")
 installa("auto_strumenti", "Auto tools", auto, "Switches on the tools a message needs; they stay on for the whole chat")

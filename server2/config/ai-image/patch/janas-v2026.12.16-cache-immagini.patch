@@ -1,0 +1,174 @@
+diff --git a/src/llm/api_image.c b/src/llm/api_image.c
+index 9fb2c5e..13cfc84 100644
+--- a/src/llm/api_image.c
++++ b/src/llm/api_image.c
+@@ -18,11 +18,13 @@
+ #include "chat.h"
+ 
+ #include <dirent.h>
++#include <pthread.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+ 
+ #include "common/image.h"
++#include "common/sha256.h"
+ #include "jns.h"
+ #include "model.h"
+ #include "tokenizer.h"
+@@ -115,6 +117,113 @@ static int vision_of(janas_llm *llm)
+     return 0;
+ }
+ 
++/* The pictures encoded last (server2): a client sends the whole
++   conversation at every message, pictures included, and each was encoded
++   again. Key: SHA-256 of the model's path, the token limit and the file's
++   bytes. JANAS_IMAGE_CACHE_MB bounds it (64; 0: none); the picture unused
++   the longest leaves first. */
++#define PIC_CACHE_N 64
++
++struct pic_kept {
++    uint8_t key[32];
++    float *embd; /* NULL: free */
++    size_t bytes;
++    int nx, ny;
++    uint64_t used;
++};
++
++static struct pic_kept pic_cache[PIC_CACHE_N];
++static size_t pic_cache_bytes;
++static uint64_t pic_cache_clock;
++static pthread_mutex_t pic_cache_mu = PTHREAD_MUTEX_INITIALIZER;
++
++static size_t pic_cache_max(void)
++{
++    const char *env = getenv("JANAS_IMAGE_CACHE_MB");
++    long mb = env && *env ? atol(env) : 64;
++    return mb > 0 ? (size_t)mb << 20 : 0;
++}
++
++static void pic_key(const janas_llm *llm, int max, const void *data, size_t n,
++                    uint8_t key[32])
++{
++    struct janas_sha256 h;
++    janas_sha256_init(&h);
++    if (llm->path)
++        janas_sha256_update(&h, llm->path, strlen(llm->path) + 1);
++    janas_sha256_update(&h, &max, sizeof max);
++    janas_sha256_update(&h, data, n);
++    janas_sha256_final(&h, key);
++}
++
++/* A copy (malloc'd) of the embeddings kept under key, NULL when none. */
++static float *pic_cache_get(const uint8_t key[32], int *nx, int *ny)
++{
++    float *out = NULL;
++    pthread_mutex_lock(&pic_cache_mu);
++    for (int i = 0; i < PIC_CACHE_N; i++) {
++        struct pic_kept *k = &pic_cache[i];
++        if (!k->embd || memcmp(k->key, key, 32))
++            continue;
++        if ((out = malloc(k->bytes))) {
++            memcpy(out, k->embd, k->bytes);
++            *nx = k->nx;
++            *ny = k->ny;
++            k->used = ++pic_cache_clock;
++        }
++        break;
++    }
++    pthread_mutex_unlock(&pic_cache_mu);
++    return out;
++}
++
++static void pic_cache_put(const uint8_t key[32], const float *embd,
++                          size_t bytes, int nx, int ny)
++{
++    size_t max = pic_cache_max();
++    if (!bytes || bytes > max)
++        return;
++    float *copy = malloc(bytes);
++    if (!copy)
++        return;
++    memcpy(copy, embd, bytes);
++    pthread_mutex_lock(&pic_cache_mu);
++    struct pic_kept *slot;
++    for (;;) {
++        struct pic_kept *old = NULL;
++        slot = NULL;
++        for (int i = 0; i < PIC_CACHE_N; i++) {
++            struct pic_kept *k = &pic_cache[i];
++            if (!k->embd)
++                slot = slot ? slot : k;
++            else if (!memcmp(k->key, key, 32) || !old || k->used < old->used)
++                old = k;
++            if (k->embd && !memcmp(k->key, key, 32))
++                break; /* the same picture: replaced */
++        }
++        int same = old && !memcmp(old->key, key, 32);
++        if (slot && !same && pic_cache_bytes + bytes <= max)
++            break;
++        if (!old)
++            break;
++        pic_cache_bytes -= old->bytes;
++        free(old->embd);
++        *old = (struct pic_kept){0};
++    }
++    if (slot) {
++        memcpy(slot->key, key, 32);
++        slot->embd = copy;
++        slot->bytes = bytes;
++        slot->nx = nx;
++        slot->ny = ny;
++        slot->used = ++pic_cache_clock;
++        pic_cache_bytes += bytes;
++        copy = NULL;
++    }
++    pthread_mutex_unlock(&pic_cache_mu);
++    free(copy);
++}
++
+ int32_t janas_llm_chat_image(janas_llm_chat *c, const void *data, int64_t n)
+ {
+     if (!c || !data || n <= 0)
+@@ -125,22 +234,30 @@ int32_t janas_llm_chat_image(janas_llm_chat *c, const void *data, int64_t n)
+                               "models only, for now");
+     if (vision_of(c->llm) != 0)
+         return JANAS_LLM_EMODEL;
+-    struct janas_image im;
+     char why[200];
+-    if (janas_image_decode(data, (size_t)n, &im, why, sizeof why) != 0)
+-        return janas_api_fail(JANAS_LLM_EINVAL, "%s", why);
+     int max = MAX_IMAGE_TOKENS;
+     const char *env = getenv("JANAS_IMAGE_MAX_TOKENS");
+     if (env && atoi(env) > 0)
+         max = atoi(env);
+-    float *embd;
+-    int nx, ny;
+-    int rc = janas_vision_encode(c->llm->vis, &im, max,
+-                                 janas_llm_model_pool(c->llm->m), &embd, &nx,
+-                                 &ny, why, sizeof why);
+-    janas_image_free(&im);
+-    if (rc != 0)
+-        return janas_api_fail(JANAS_LLM_ENOMEM, "%s", why);
++    int nx = 0, ny = 0;
++    uint8_t key[32];
++    pic_key(c->llm, max, data, (size_t)n, key);
++    float *embd = pic_cache_max() ? pic_cache_get(key, &nx, &ny) : NULL;
++    if (!embd) {
++        struct janas_image im;
++        if (janas_image_decode(data, (size_t)n, &im, why, sizeof why) != 0)
++            return janas_api_fail(JANAS_LLM_EINVAL, "%s", why);
++        int rc = janas_vision_encode(c->llm->vis, &im, max,
++                                     janas_llm_model_pool(c->llm->m), &embd,
++                                     &nx, &ny, why, sizeof why);
++        janas_image_free(&im);
++        if (rc != 0)
++            return janas_api_fail(JANAS_LLM_ENOMEM, "%s", why);
++        pic_cache_put(key, embd,
++                      (size_t)nx * (size_t)ny *
++                          janas_vision_dim(c->llm->vis) * sizeof(float),
++                      nx, ny);
++    }
+     struct cpic *t = realloc(c->pics, sizeof(*t) * (c->n_pics + 1));
+     if (!t) {
+         free(embd);

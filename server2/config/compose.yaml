@@ -115,6 +115,28 @@ services:
     mem_limit: 6g
     cpu_shares: 512
 
+  libri:
+    # 📚 Books (openwebui/tools/libri.py): translates in the background the EPUBs put in open-webui/data/libri, one at a time, with
+    # Hy-MT3 and Gemma 4 through the queue of llama-swap. No port. If it stops it goes on from where it was (libri/dati).
+    build: ./libri
+    image: traduci-libri:latest
+    container_name: libri
+    hostname: libri
+    restart: unless-stopped
+    depends_on:
+      - ai
+    environment:
+      TZ: <TIMEZONE>
+      LLAMA_API_KEY: ${LLAMA_API_KEY}
+    volumes:
+      - ./open-webui/data/libri:/libri
+      - ./libri/dati:/dati
+      - ./libri/config.json:/config.json:ro
+    networks:
+      - ai
+    mem_limit: 1g
+    cpu_shares: 512
+
 networks:
   ai:
     ipam:

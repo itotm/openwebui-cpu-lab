@@ -18,14 +18,14 @@ The machine is also a work desktop, so the AI services have hard limits:
 | `ai` container (`mem_limit`) | 50 GiB; half the CPU priority of the other containers (`cpu_shares: 512`), first to be killed if memory runs out (`oom_score_adj: 800`) |
 | models loaded by llama-swap (`ram` pool of the capacity router) | 44 GiB |
 | the rest of the container | ace-server (4–8 GiB while it works), the voice service and the dictation service |
-| Open Terminal / SearXNG containers | 6 GiB / 512 MiB |
+| Open Terminal / book translator / SearXNG containers | 6 GiB / 1 GiB / 512 MiB |
 
 What can be loaded at the same time, within the 44 GiB (sizes as declared to llama-swap):
 
 | Pool | Slots | Entries and declared size |
 | --- | --- | --- |
-| `chat` | 1 | Qwen4 18 GiB, Qwen3.6 21 (documents 128k: 35), Gemma 4 23, uncensored 26, Inkling 2 Mini 26, the Hy-MT3 translator 21 |
-| `immagini` | 1 | 6–27 GiB (Anima 6, FLUX.2 klein 4B 10, SDXL 11–14, Z-Image 13, FLUX.3 klein 15, Qwen-Image 19, FLUX.2 klein 9B 20, MiniMax-H3 22–25, face repair 12, SeedVR2 fine upscale 27) |
+| `chat` | 1 | Qwen4 18 GiB, uncensored 20, Qwen3.6 21 (documents 128k: 35), Gemma 4 22, the Hy-MT3 translator 23, NemoChonk Nano 37 |
+| `immagini` | 1 | 6–27 GiB (Anima 6, FLUX.2 klein 4B 10, SDXL 11–14, Z-Image 13, Krea 2 14, Juggernaut 13, Fibo 2.0 16, FLUX.3 klein 15, Qwen-Image 19, FLUX.2 klein 9B 20, MiniMax-H3 22–25, face repair 12, fine upscale 12) |
 | `suoni` | 1 | 3–10 GiB (ACE-Music V1 Flash 10) |
 | `piccoli` | 1 | task model Gemma 4 E2B 7 GiB, beside the chat model |
 | `aiutanti` | 2 | helpers of the tools: Gemma 4 E4B 10 GiB, Qwen3-VL 4B 7 GiB |
@@ -33,7 +33,7 @@ What can be loaded at the same time, within the 44 GiB (sizes as declared to lla
 
 A chat model and a mid-size image model fit together (for example Gemma 4 + Z-Image = 36 GiB, or Gemma 4 + FLUX.3
 klein = 38 GiB). When a helper does not fit beside them, the helper is the one that is unloaded: it loads again in about 3
-seconds. With a large image model the chat model is unloaded and reloaded
+seconds. With a large image model, or with any image model after NemoChonk Nano, the chat model is unloaded and reloaded
 for the answer. Hy-MT3 shows 31 GiB of resident memory, 18 of which are
 the mapped model file that the kernel can drop. Model weights are read with `mmap`; zswap (zstd, at most
 20 % of RAM) compresses idle programs well but not quantized weights, so models are never meant to live in swap.

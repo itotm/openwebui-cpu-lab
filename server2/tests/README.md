@@ -19,17 +19,21 @@ where it matters the 95 % interval (bootstrap over the questions) is given.
 5. [Gemma 4 options](#gemma-4-options)
 6. [Qwen4: files and options](#qwen4-files-and-options)
 7. [Engine versions](#engine-versions)
-8. [Reasoning selector](#reasoning-selector)
-9. [Long document, tools and long context](#long-document-tools-and-long-context)
-10. [Task model](#task-model)
-11. [Helpers and Auto tools](#helpers-and-auto-tools)
-12. [Translator](#translator)
-13. [Images](#images)
-14. [Lettering](#lettering)
-15. [Image to SVG](#image-to-svg)
-16. [Songs](#songs)
-17. [Open WebUI prompt size and style names](#open-webui-prompt-size-and-style-names)
-18. [Open WebUI timings](#open-webui-timings)
+8. [Janas in a container](#janas-in-a-container)
+9. [Memory of the entries](#memory-of-the-entries)
+10. [Reasoning selector](#reasoning-selector)
+11. [Long document, tools and long context](#long-document-tools-and-long-context)
+12. [Task model](#task-model)
+13. [Helpers and Auto tools](#helpers-and-auto-tools)
+14. [Queue](#queue)
+15. [Translator](#translator)
+16. [Books](#books)
+17. [Images](#images)
+18. [Lettering](#lettering)
+19. [Image to SVG](#image-to-svg)
+20. [Songs](#songs)
+21. [Open WebUI prompt size and style names](#open-webui-prompt-size-and-style-names)
+22. [Open WebUI timings](#open-webui-timings)
 
 ## Memory bandwidth
 
@@ -185,8 +189,8 @@ the whole answer to a question about a photo.
 - Gemma 4 writes at the same speed on both engines without thinking and 30 % faster on Janas while thinking;
   ik_llama.cpp reads the prompt 1.7 times as fast and answers about a photo in half the time. The answers were right on
   both (7 of 7).
-- In real chats, with the machine in use, Janas gives 38–44 tokens/s and ik_llama.cpp 40–43. Janas keeps no image cache:
-  the images of a chat are encoded again at every message.
+- In real chats, with the machine in use, Janas gives 38–44 tokens/s and ik_llama.cpp 40–43. In this test
+  Janas had no picture cache ([now it has](#janas-in-a-container)).
 - Fewer cores cost Janas mostly prompt reading (−40 % with 6), so the entries have no CPU limit.
 - Peak memory: Gemma 4 20.6 GiB on ik_llama.cpp and 18.8 on Janas; Qwen3.6 22.6; Qwen4 36.6, of which a large part is
   the memory-mapped n-gram table (a file of 21.8 GB).
@@ -285,7 +289,26 @@ Speed of the second build divided by the first:
 | stable-diffusion.cpp (leejet) | master-1187 → master-1204 | RealVisXL 0.95, MiniMax-H3 0.99; images slightly different but good; the DGL jobs used by SeedVR2 are still there |
 | stable-diffusion.cpp (Unsloth) | ue027360 → uda39ff6 | Qwen-Image 0.99, Z-Image 1.01, klein 4B 1.01; identical images |
 
-The builds in use ([software.md](../software.md)) are newer than the ones in this table.
+**The builds in use** ([software.md](../software.md)) against the ones before them (ik_llama.cpp 30df28a3fa, the same Janas without
+the local patches). Two answers of about 600 tokens per entry at temperature 0.7 through llama-swap, one prompt of about 6000 tokens,
+idle machine; tokens/s, before → after:
+
+| Entry | Generation | Prompt reading | What changed |
+| --- | --- | --- | --- |
+| 💎 Gemma 4 26B | 37.1 → 38.1–42.6 | 342 → 347 | picture cache, container memory (21.7 before, once other models had been used) |
+| 🐉 Qwen3.6 | 47.1 → 43.5–54.6 | 332 → 328–337 | 4-bit output head; the lower value is the first answer after loading |
+| 🐲 Qwen4 | 31.7 → 29.8–32.1 | 216 → 183–186 | |
+| 🔓 Qwen3.6 uncensored | 35.8 → **53.9–59.3** | 553 → 346 | another model on another engine: abliterated on ik_llama.cpp → heretic on Janas |
+| 📄 Qwen3.6 documents | 30.7 → 30.4 | 591 → **716** | ik_llama.cpp |
+| 💻 Inkling 2 Mini, then replaced | 13.7 → 13.7 | 295 → 304 | ik_llama.cpp |
+| 💻 NemoChonk Nano, the entry for code | 15.2 | 354 | in the place of Inkling 2 Mini |
+| 🌍 Hy-MT3 | 17.5 → **20.0** on 880 tokens | 203 → 199 | bf16 tensors in Q8_0 |
+| 💧 Gemma 4 E4B | 11.8 → **22.1** | 388 → **605** | Q8_0 → QAT UD-Q4_K_XL |
+| Gemma 4 E2B | 23.8 → 23.7 | 1257 → 1248 | |
+| 👁 Qwen3-VL 4B | 14.1 → 14.1 | 209 → 200 | |
+
+Two runs of the same entry differ by up to 10 %. A Janas model is slower in the first answer after loading, while it brings its
+experts into memory.
 
 **KV cache of the Janas entries**, generation speed with the cache in 16 and 8 bits:
 
@@ -295,6 +318,55 @@ The builds in use ([software.md](../software.md)) are newer than the ones in thi
 | 🐉 Qwen3.6 (Q4_K_M, `.jns`) | **40.9** tokens/s | 36.7 |
 
 The ik_llama.cpp and llama.cpp entries keep the KV cache in 8 bits (`q8_0`), which halves its memory.
+
+## Janas in a container
+
+At the start Janas gives the experts the memory that is free. In a container with a limit it computes it from the cgroup:
+`memory.max` − `memory.current` + the file cache, but of the cache it counted only `inactive_file`. The files of the models used
+before stay in the *active* part, so after a few model changes the server believed that little memory was left, and kept most of the
+experts on disk until the container was restarted:
+
+| Gemma 4 26B, container limit 50 GiB | Free memory seen | Expert cache | Generation |
+| --- | --- | --- | --- |
+| just after the start of the container | 48 GiB | 13.1 GiB | 37.1 tokens/s |
+| after using the other models | 14.7 GiB | 3.2 GiB | **21.7 tokens/s** |
+| after using the other models, with the [patch](../config/ai-image/patch/janas-v2026.12.16-memoria-container.patch) | 48.2 GiB | 13.1 GiB | **39.2 tokens/s** |
+
+The patch adds `active_file`, as `MemAvailable` does outside containers (one line in `src/common/sysinfo_linux.c`). On a host without
+containers the original is right. To check it, the log of the entry must say `expert cache 13.1 GiB` (Qwen3.6 20.4, Qwen4 13.0).
+
+**Picture cache**: the second [local patch](../config/ai-image/patch/README.md) keeps the encoded pictures in memory. Three questions in
+a row about the same photo, whole answers at temperature 0:
+
+| Question | Original | With the cache |
+| --- | --- | --- |
+| first (the photo is new) | 11.7 s | 16.0 s |
+| second | 9.3 s | **3.2 s** |
+| third | 9.9 s | **2.1 s** |
+
+The answers are identical. The first question depends on the state of the machine more than on the patch: the photo is encoded once in
+both cases.
+
+## Memory of the entries
+
+Resident memory after reading 12,000 characters (and a photo, where the model reads images) and writing 80 tokens, against the size
+declared to llama-swap, in GiB. The memory-mapped file can be dropped by the kernel; Janas maps nothing.
+
+| Entry | Declared | Own memory | Memory-mapped file |
+| --- | --- | --- | --- |
+| 💎 Gemma 4 26B | 22 | 17.7 | 0 |
+| 🐉 Qwen3.6 | 21 | 21.1 | 0 |
+| 🔓 Qwen3.6 uncensored | 20 | 19.4 | 0 |
+| 🐲 Qwen4 | 18 | 16.3 | 0 |
+| 🌍 Hy-MT3 | 23 | 13.8 | 17.2 |
+| 💻 NemoChonk Nano | 37 | 3.7 | 34.4 |
+| 📄 Qwen3.6 documents | 35 | 4.2 | 21.2 |
+| 💧 Gemma 4 E4B | 6 | 4.0 | 3.9 |
+| 👁 Qwen3-VL 4B | 7 | 2.4 | 4.0 |
+| Gemma 4 E2B | 7 | 0.3 | 4.7 |
+
+Gemma 4 E4B takes 2 GiB more than it declares, on purpose: with 6 GiB it stays in memory beside Gemma 4 26B and FLUX.3 klein (22 + 6 + 15
+of 44), and Gemma 4 26B leaves 4 of its GiB free.
 
 ## Reasoning selector
 
@@ -356,27 +428,96 @@ The two small models the tools call, on llama.cpp:
 
 | Helper | Loading | Warm | Resident memory |
 | --- | --- | --- | --- |
-| Gemma 4 E4B Q8_0 (choice of tools and image entries, notes, reading words back) | 2.7 s | 0.7–1.3 s per choice | 9.1 GiB |
-| Qwen3-VL 4B Q8_0 (parts of a drawing) | 3.6 s | 32–38 s per drawing | 6.3 GiB |
+| Gemma 4 E4B QAT UD-Q4_K_XL (choice of tools and image entries, notes, reading words back) | about 4 s with the first choice | 0.4 s per choice, 22 tokens/s | 7.9 GiB |
+| Qwen3-VL 4B Q8_0 (parts of a drawing, titles read back) | 3.6 s | 32–38 s per drawing | 6.4 GiB |
 
 🧰 Auto tools with Gemma 4 E4B, tools expected against tools chosen: 51 of 54 and 28 of 28 on the two sets of test
-messages, 9 of 10 on new geometry cases, median 0.7 s per choice (measured with instructions slightly shorter than the
-current ones). In a chat the choice takes 0.8–2.9 s, loading included.
+messages, 9 of 10 on new geometry cases (measured with the Q8_0 file and shorter instructions).
+
+**One real chat for each kind of work**, through the API of Open WebUI with only 🧰 Auto tools on, version 0.4.9, Gemma 4 26B:
+
+| Request | Tools switched on | Result | Whole answer | Generation |
+| --- | --- | --- | --- | --- |
+| a question in two lines | none | right | 38 s | |
+| describe this photo | none | right | 21 s | |
+| draw a fox at the bar, draft | Images | picture in 5 s | 27 s | 45.5 tokens/s |
+| a bakery with the sign "Da Gino" | Lettering | sign spelled right, set into the scene | 2:37 | 42.6 |
+| project of a sock-ironing machine, art déco, draft | Lettering | title and 9 of 12 labels with an arrow | 2:09 | 44.9 |
+| remove the background of this photo | Retouch | failed, then fixed: see [queue](#queue) | 31 s | |
+| upscale this photo | Retouch | done | 35 s | 40.5 |
+| bar chart of three values | Documents | HTML, SVG, PNG | 11 s | 50.2 |
+| 3-4-5 triangle with the squares on its sides | Documents | exact SVG and PNG | 1:41 | 48.2 |
+| latest stable Debian, searching the web | Web | right | 21 s | 41.5 |
+| sound of a squeaking door | Music, Sounds | done in 2.5 s | 14 s | 41.9 |
+| 30-second pop song | Music, Sounds | done in 12 s | 49 s | 47.0 |
+| one sentence for the translator | none (no tools) | right | 13 s | 21.3 |
+| a question to the uncensored model | none | right | 21 s | 46.1 |
+
+**The entries and functions of Images and Retouch 1.9.1**, same way, Auto tools 0.4.10:
+
+| Request | Tools switched on | Result | Whole answer |
+| --- | --- | --- | --- |
+| put a red hat on the man of this photo | Images | done on Fibo 2.0 | 1:53 |
+| the same, "with FLUX.2 klein 4B" | Images | done on FLUX.2 klein 4B | 1:05 |
+| extend this photo at the sides | Retouch | done, no visible seams | 2:31 |
+| upscale this photo with the best quality | Retouch | x2 with Kandinsky ImageSR | 2:37 |
+| a scene in oil painting style, with Fibo | Images | painted on Fibo 2.0 | 57 s |
+| a fox reading under a tree, with Krea 2 | Images | picture in 31 s | 44 s |
+| film still of a taxi driver at night, with Juggernaut | Images | picture in 33 s | 1:03 |
+| a lighthouse at sunset, "with 4 steps" | Images | 4 steps, 21 s | 55 s |
+
+**Faults found and fixed** with these chats:
+
+- Auto tools sent "put a red hat on the man of this photo" to Retouch, which cannot do it. Requests to put, remove or change something in a photo now go
+  to Images.
+- `edit_image` did not read the model named in the message, and used Fibo 2.0 all the same.
+- With "con Juggernaut" Gemma 4 put the comic character of that name behind the taxi driver. Sending the prompt back was not enough: it took the name
+  out and kept the figure. With the line Auto tools now adds for the chat model the driver was alone 2 times out of 2.
 
 **Known limit**: Gemma 4 26B sometimes writes the call of the image tool in its answer instead of making it, so no image
 comes. With "fammi un adesivo per…" (make me a sticker for…) it called the tool 1 time out of 4, with "disegna una volpe…"
 (draw a fox…) 4 out of 4. ik_llama.cpp does the same, so it does not depend on the engine. Asking to *draw* the
 sticker is the wording to try first.
 
+## Queue
+
+[coda.py](../services/queue/coda.py) with the real models: while an image is drawn, a request to the task model passes in 3 s, and a chat sent
+after the image waits for its end, in order of arrival.
+
+**A fault found and fixed**: a request body passed on as it arrives lost its `Content-Length`, because the HTTP client sends a stream in
+chunks. The background removal service reads `Content-Length`, saw 0 bytes and answered with an error. With
+the length passed on, the same request takes 4.1 s. Servers that understand chunked bodies (sd-server, sa3-server) are not affected.
+
 ## Translator
 
 | Model | Engine | Tokens/s |
 | --- | --- | --- |
-| 🌍 Hy-MT3 30B-A3B, Q4_K_M (**the entry**) | llama.cpp | **20** |
+| 🌍 Hy-MT3 30B-A3B, Q4_K_M with the bf16 tensors in Q8_0 (**the entry**) | llama.cpp | **22.9** on short sentences, **20.0** on 880 tokens |
+| Hy-MT3 30B-A3B, Q4_K_M as published | llama.cpp | 19.5 on short sentences, 17.5 on 880 tokens |
 | Hy-MT2 7B, UD-Q4_K_XL | llama.cpp | 12–13 |
 
 Hy-MT3 is a mixture of experts with 3 billion active parameters, so it is faster than the 7B although it is four times as
 large. Five trial translations were right at a reading; quality was not graded.
+
+## Books
+
+"The Gift of the Magi" by O. Henry (public domain, 2061 words in 2 chapters), English to Italian, `recommended` quality:
+
+| Step | Model | Time |
+| --- | --- | --- |
+| the book is read: author, characters, terms | Gemma 4 26B | 5:54 |
+| summary of a chapter, who speaks to whom | Gemma 4 26B | 0:28 |
+| translation, 4 blocks | Hy-MT3 | 4:09 |
+| **whole book**, loading included | | **10:29** |
+
+No paragraph was left untranslated, and the EPUB opens with its structure unchanged. The pace in
+[config.json](../config/books/config.json) comes from this test (0.1 hours, plus 0.041 for every 1000 words): a novel of 100,000 words should take a
+little more than 4 hours, not measured.
+
+**A fault found and fixed**: with the reasoning off, as the filter sets it for Books, Gemma 4 did not call the tool in 4 chats out of 4: it
+asked for the file, or said it had started. The text of the book reaches it as context, without a word about an attached file. With the
+name of the file written before the question (`[attached: name.epub]`) it called the tool in 2 chats out of 2 and in 2 direct requests out
+of 2, in half a second.
 
 ## Images
 
@@ -385,26 +526,38 @@ loading, second image warm:
 
 | Entry | First image | Warm |
 | --- | --- | --- |
-| Mage-Flow Turbo | 10 s | 8 s |
-| MiniMax-H3-Image, 2-step | 17 s | 12 s |
-| Anima Turbo 1.2b | 22 s | 20–21 s |
-| One Obsession (Anima) | 22 s | 20–21 s |
-| FLUX.2 klein 4B | 24 s | 22 s |
-| RealVisXL V5 Lightning | 27 s | 23 s |
-| MOSS-Image | 28 s | 24 s |
-| Anima Turbo | 27 s | 25 s |
-| LUSTIFY ENDGAME | 31 s | 28 s |
-| WAI-Illustrious | 31 s | 28 s |
-| MiniMax-H3-Image | 36 s | 32 s |
-| FLUX.2 klein 9B | 43 s | 39 s |
-| RealArchvis XL | 48 s | 44 s |
-| Iris-3B Turbo | 54 s | 48 s |
-| Z-Image Turbo | 53 s | 50 s |
-| Z-Image Turbo NSFW | 57 s | 54 s |
-| Qwen-Image 2.1 Turbo / texfix | 64 s | 60 s |
-| Ideogram 4.6 | – | 61–70 s |
-| ERNIE-Image Turbo | 70 s | 66 s |
-| Ming-Image | 89 s | 84 s |
+| Mage-Flow Turbo | 8 s | 7 s |
+| RealVisXL V5 Lightning (SDXL) | 15 s | 14 s |
+| MiniMax-H3-Image · 2-step pDMD | 19 s | 14 s |
+| FLUX.2 klein 4B | 18 s | 17 s |
+| Anima Turbo 1.2 | 19 s | 18 s |
+| LUSTIFY ENDGAME DMD2 (SDXL) | 20 s | 18 s |
+| Anima Turbo 1.2b | 18 s | 18 s |
+| One obsession Anima v5 | 18 s | 18 s |
+| DreamShaper XL Lightning (SDXL) | 23 s | 21 s |
+| Stable Diffusion 1.5 + LCM | 22 s | 21 s |
+| WAI-Illustrious v17 + DMD2 (SDXL) | 25 s | 22 s |
+| Raehoshi illust XL 1.2 + DMD2 (SDXL) | 24 s | 22 s |
+| SDXL 1.0 base + DMD2 | 24 s | 23 s |
+| One Obsession v2.2 + DMD2 (SDXL) | 24 s | 23 s |
+| Nova Comic XL v2 + DMD2 (SDXL) | 24 s | 23 s |
+| MiniMax-H3-Image | 34 s | 30 s |
+| Krea 2 Turbo + 2-step LoRA | 29 s | 27 s |
+| MOSS-Image SFT + 4-step LoRA | 33 s | 31 s |
+| FLUX.3 Image Klein | 34 s | 32 s |
+| FLUX.2 klein 9B | 36 s | 33 s |
+| RealArchvis XL v3 Lightning (SDXL) | 34 s | 33 s |
+| Juggernaut-Moss Turbo | 33 s | 31 s |
+| Fibo 2.0 Edit Turbo | 37 s | 39 s |
+| Z-Image Turbo | 46 s | 43 s |
+| Iris-3B Turbo | 51 s | 46 s |
+| Z-Image Turbo NSFW v2 | 50 s | 48 s |
+| Ideogram 4.6 dev + TurboTime | 55 s | 50 s |
+| Qwen-Image 2.1 Turbo · texture-fix VAE | 55 s | 53 s |
+| BEYOND REALITY 3.0 (Z-Image Turbo) | 59 s | 54 s |
+| Qwen-Image 2.1 Turbo | 56 s | 55 s |
+| ERNIE-Image Turbo | 62 s | 59 s |
+| Ming-Image 0.2 Design | 78 s | 74 s |
 
 **FLUX.3 klein steps**: with 8 steps instead of 16 the images are nearly identical, in about 30 s instead of 54 (warm).
 
@@ -415,32 +568,78 @@ much better than a short prefix for techniques, materials and historical crafts 
 medievale, Ricamo di Bayeux, 35 mm film), and brought nothing for a painter's touch (Pennellate impressioniste and
 Vermeer stay as LoRA); Futurismo, Metafisica, Linoleografia and Cianotipia came out very well.
 
-**sd.cpp builds compared**: total time per image, warm, machine idle, same entries on the two builds:
+**sd.cpp builds compared**: total time of `sd-cli` for one image, model loading included, machine idle, same entries on the two
+builds of [software.md](../software.md). A build that was more than 1.5 times slower than the best one in the round before, or whose Q4 file is no
+longer on the disk, was not measured again: its value is the one of the previous builds.
 
 | Entry | Unsloth (12 threads) | leejet (24 threads) | Unsloth Q4_0 | leejet Q4_0 |
 | --- | --- | --- | --- | --- |
-| Anima Turbo 1.2 (same architecture as the 1.2b entry) | 21 s | 49 s | | |
-| WAI-Illustrious (SDXL) | 39 s | 29 s | | |
-| RealArchvis XL (SDXL) | 62 s | 40 s | | |
-| MOSS-Image | 37 s | 70 s | 41 s | 39 s |
-| Ming-Image | 88 s | 225 s | 96 s | 104 s |
-| Ideogram 4 | 54 s | 127 s | | |
-| Qwen-Image 2.1 (texfix) | 63 s | 159 s | fails | fails |
+| Anima Turbo 1.2 | 18 s | 57 s |  |  |
+| Anima Turbo 1.2b | 18 s | 48 s |  |  |
+| BEYOND REALITY 3.0 (Z-Image Turbo) | 61 s | 164 s |  |  |
+| DreamShaper XL Lightning (SDXL) | 23 s | 27 s |  |  |
+| ERNIE-Image Turbo | 61 s | 175 s |  |  |
+| FLUX.2 klein 4B | 24 s | 53 s | 18 s | 54 s |
+| FLUX.2 klein 9B | 36 s | 108 s | 41 s | 118 s |
+| FLUX.3 Image Klein | 35 s | 185 s | 79 s | 84 s |
+| Ideogram 4.6 dev + TurboTime | 51 s | 52 s |  |  |
+| Iris-3B Turbo | 54 s | 49 s |  |  |
+| Juggernaut-Moss Turbo | 33 s | 88 s |  |  |
+| Krea 2 Turbo + 2-step LoRA (Q4_0 file) |  |  | 28 s | 84 s |
+| LUSTIFY ENDGAME DMD2 (SDXL) | 19 s | 23 s |  |  |
+| Mage-Flow Turbo | 9 s | 18 s |  |  |
+| Ming-Image 0.2 Design | 77 s | 225 s | 96 s | 104 s |
+| MiniMax-H3-Image · 2-step pDMD | fails | 19 s |  |  |
+| MiniMax-H3-Image | fails | 35 s |  |  |
+| MOSS-Image SFT + 4-step LoRA | 33 s | 70 s | 41 s | 39 s |
+| Nova Comic XL v2 + DMD2 (SDXL) | 24 s | 28 s |  |  |
+| One Obsession v2.2 + DMD2 (SDXL) | 24 s | 28 s |  |  |
+| One obsession Anima v5 | 18 s | 48 s |  |  |
+| Qwen-Image 2.1 Turbo · texture-fix VAE | 56 s | 159 s |  |  |
+| Qwen-Image 2.1 Turbo | 55 s | 160 s | 61 s | 180 s |
+| Raehoshi illust XL 1.2 + DMD2 (SDXL) | 24 s | 29 s |  |  |
+| RealArchvis XL v3 Lightning (SDXL) | 34 s | 39 s |  |  |
+| RealVisXL V5 Lightning (SDXL) | 15 s | 18 s |  |  |
+| Stable Diffusion 1.5 + LCM | 52 s | 75 s |  |  |
+| SDXL 1.0 base + DMD2 | 24 s | 29 s |  |  |
+| WAI-Illustrious v17 + DMD2 (SDXL) | 24 s | 29 s |  |  |
+| Z-Image Turbo | 46 s | 133 s | 60 s | 179 s |
+| Z-Image Turbo NSFW v2 | 51 s | 133 s | 50 s | 148 s |
 
-The leejet build is faster for SDXL models on this machine, the Unsloth build for the others, and Q4_0 brings no gain
-on the Unsloth build.
-
-Ideogram 4.6 runs on the leejet build, the one that supports it. With support added by hand, the Unsloth build takes
-49–59 s instead of 61–70: the steps cost about the same (10.8–11.1 s against 11.3), the VAE less (4.5–5 s against 11–12).
-The gain is not worth a hand-made build.
+With ua1f8282 the Unsloth build is now the faster one for SDXL and SD 1.5 too (15-30 % less time, images practically identical to
+leejet): those entries moved to it. leejet stays for MiniMax-H3 (the Unsloth build fails), Iris-3B (49 s against 54) and Ideogram 4.6, where
+the Unsloth build takes the same time but gives a darker image with more contrast. Q4_0 brings no gain on the Unsloth build.
 
 **Retouch entries**:
 
 | Entry | Result |
 | --- | --- |
 | Background removal (BiRefNet lite, ONNX) | 3.4 s per image, 8 s from the tool including the start of the service; 0.5 GiB |
-| Fine upscale x2 (SeedVR2 3B) | 672×880 → 1344×1760 in 3 min 11 s; peak 26 GiB |
+| Fine upscale x2 (Kandinsky ImageSR 2.0 Flash, the default) | 880×672 → 1760×1344 in 2 min 53 s; peak 9 GiB |
+| Fine upscale x4 (Kandinsky) | 880×672 → 3520×2688 in 8 min 3 s; peak 9.8 GiB |
+| Fine upscale x2 (SeedVR2 3B) | the same portrait in 2 min 32 s; peak 26 GiB |
+| Extend an image (FLUX.3 klein + Outpaint LoRA at 1.5) | 880×672 → 1408×672 in 2 min 17 s, 880×672 → 16:9 with "a tall bookshelf" in 2 min 10 s; peak 12 GiB; no visible seams |
+| Fix faces and hands (YOLOv8 + SDXL) | one portrait in 19 s |
 | Upscale x4 (MoSR/ESRGAN, DGL job) | a few seconds |
+
+On the same portrait Kandinsky keeps the colours and the skin of the original, where SeedVR2 raises contrast and saturation. It takes 14 % longer
+and a third of the memory.
+
+**Fibo 2.0, file formats**, `sd-cli`, 768×768, 4 steps, same seed, loading included:
+
+| File | Unsloth (12 threads) | leejet (24 threads) |
+| --- | --- | --- |
+| INT8 ConvRot | 107 s | 351 s |
+| **Q8_0 GGUF** (used) | **37 s** | – |
+| Q4_K_M GGUF | 40 s | – |
+
+The pictures of the three files are practically identical.
+
+**Edits** of the portrait ("put a red hat on the man"), in real chats: 1 min 28 s with Fibo 2.0 (four steps of 20 s, peak 15.2 GiB), 40 s with FLUX.2 klein 4B. Face, clothes and background stay the same in both.
+
+**A fault found and fixed**: the first background removal after the start of its service waited 90 s. The service answers one
+connection at a time, and llama-swap (seen with v286) keeps the connection of its start check open for 90 s. Now the service closes the connection
+after each answer (`HTTP/1.0`): the first removal takes 5 s.
 
 **Styles at a glance** (LoRA styles): the LoRA add about 15 s to the 49 s of Z-Image. Pixel art on WAI does not give real pixel art,
 Animazione 3D sometimes writes "DisneyIZT" into the image, Fumetto alla Manara looks little like Manara; the other
@@ -454,6 +653,7 @@ styles are recognisable.
 | --- | --- | --- |
 | 9 projects in 7 styles | all drawn, 6–8 of 8 parts found | 2:10–2:51 each |
 | 7 projects, one per style | all drawn, notes and captions in Italian | 171–237 s each |
+| 20 projects, one per style added with 1.8 | all drawn | 142–215 s each, median 171 |
 | a sock-ironing machine | title in the bottom right corner, 7 of 7 parts | project 2:17, whole answer 3:18 at 43.4 tokens/s |
 | a cat with the caption "CIAO" | caption laid under the scene, spelled right | 1:27 |
 

@@ -17,6 +17,9 @@
    A second part adds a drop-down with every voice, grouped by engine, next to "Set Voice" in Settings → Audio.
    A third part is the 📊 status bar in the corner: memory, CPU, containers and loaded models from
    /static/stato/stato.json (services/status/stato_ai.py); a click opens the details.
+   In the valves of the image tools the project style is picked from a grid of thumbnails, and the chosen 🖌 Stile has a card.
+   The bar leaves the chat free (one line in the header when there is no room beside the messages) and tells who waits in
+   the queue (⏸).
    Only the displayed text changes: the model name saved and sent stays the full one. If an update changes the menu,
    the script finds nothing and breaks nothing. */
 (() => {
@@ -342,9 +345,117 @@
     }
   }
 
+  // 3e. valvole: il menu è un <select> del browser (sulle sue voci non si può aprire niente) con aria-label = titolo della valvola
+  if (!document.getElementById('ow-valvole')) {
+    const st = document.createElement('style');
+    st.id = 'ow-valvole';
+    st.textContent = `
+      .ow-scheda { display: flex; gap: .75rem; align-items: flex-start; margin-top: .5rem; font-size: .75rem; line-height: 1.35; }
+      .ow-scheda img { width: 11rem; max-width: 45%; height: auto; border-radius: .4rem; flex: none; }
+      .ow-scheda b { display: block; margin-bottom: .2rem; }
+      .ow-scheda span { white-space: pre-line; opacity: .8; }
+      .ow-scheda em { display: block; margin-top: .35rem; font-style: normal; font-weight: 600; color: #b45309; }
+      .dark .ow-scheda em { color: #fbbf24; }
+      .ow-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; margin-top: .5rem; }
+      .ow-griglia button { display: flex; flex-direction: column; gap: .25rem; padding: .25rem; border-radius: .5rem; border: 2px solid transparent;
+        text-align: left; font-size: .7rem; line-height: 1.2; cursor: pointer; background: rgba(128, 128, 128, .12); }
+      .ow-griglia button[aria-pressed="true"] { border-color: #3b82f6; }
+      .ow-griglia button.ow-testo { justify-content: center; text-align: center; min-height: 3rem; }
+      .ow-griglia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .3rem; }`;
+    document.head.appendChild(st);
+  }
+  const schedaStile = (v) => PROGETTI[v] || (DESCR[chiave(v)] || ESEMPI[chiave(v)] ? { d: DESCR[chiave(v)], ...ESEMPI[chiave(v)] } : null);
+  function nuovoEl(tipo, classe, testo) {
+    const e = document.createElement(tipo);
+    if (classe) e.className = classe;
+    if (testo) e.textContent = testo;
+    return e;
+  }
+  function immagine(src) {
+    const i = nuovoEl('img');
+    i.alt = ''; i.loading = 'lazy'; i.src = src;
+    return i;
+  }
+  // il menu si riconosce dalle voci, non dal titolo (nel pannello laterale non c'è); Open WebUI lo riusa passando da uno
+  // strumento all'altro: se le voci cambiano (firma) griglia e scheda si rifanno
+  const valvole = new Map();   // select -> { firma, scheda, griglia, visto }
+  const noti = new WeakMap();   // select senza stili -> firma, per non ricontrollarli
+  const firma = (sel) => { const o = sel.options; return `${o.length}|${o.length ? `${o[0].value}|${o[Math.min(2, o.length - 1)].value}|${o[o.length - 1].value}` : ''}`; };
+  function togli(sel) {
+    const v = valvole.get(sel);
+    if (v) for (const e of [v.griglia, v.scheda]) if (e) e.remove();
+    valvole.delete(sel);
+  }
+  function costruisci(sel, f) {
+    const voci = [...sel.options].map((o) => o.value);
+    const progetti = voci.filter((x) => PROGETTI[x]).length > 5 && voci.length < 60;
+    if (!progetti && voci.filter(schedaStile).length < Math.max(6, voci.length / 2)) { noti.set(sel, f); return null; }
+    const v = { firma: f, scheda: nuovoEl('div', 'ow-scheda'), griglia: null, visto: null };
+    if (progetti) {
+      v.griglia = nuovoEl('div', 'ow-griglia');
+      for (const x of voci) {
+        const s = schedaStile(x);
+        const b = nuovoEl('button', s && s.m ? '' : 'ow-testo');
+        b.type = 'button';
+        b.dataset.valore = x;
+        if (s && s.m) b.appendChild(immagine(s.m));
+        b.appendChild(nuovoEl('span', '', x.split(' · ')[0]));
+        b.addEventListener('click', () => {
+          sel.value = x;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));   // come una scelta dal menu: la riceve Open WebUI
+          sistemaValvola(sel);
+        });
+        v.griglia.appendChild(b);
+      }
+    }
+    valvole.set(sel, v);
+    return v;
+  }
+  function sistemaValvola(sel) {
+    const f = firma(sel);
+    let v = valvole.get(sel);
+    if (v && v.firma !== f) { togli(sel); v = null; }
+    if (!v) {
+      if (noti.get(sel) === f) return;
+      v = costruisci(sel, f);
+      if (!v) return;
+    }
+    let dopo = sel;
+    for (const e of [v.griglia, v.scheda]) {
+      if (!e) continue;
+      if (dopo.nextSibling !== e) dopo.after(e);
+      dopo = e;
+    }
+    // «🖌 Stile» non conta nei progetti se «📐 Stile dei progetti» ha uno stile scelto: lo si dice nella scheda
+    const p = v.griglia ? null : [...valvole].find(([s, w]) => w.griglia && s.isConnected && PROGETTI[s.value]);
+    const ora = `${sel.value}|${p ? p[0].value : ''}`;
+    if (v.visto === ora) return;
+    v.visto = ora;
+    if (v.griglia) for (const b of v.griglia.children) b.setAttribute('aria-pressed', String(b.dataset.valore === sel.value));
+    v.scheda.textContent = '';
+    const s = schedaStile(sel.value);
+    v.scheda.style.display = s ? '' : 'none';
+    if (!s) return;
+    if (s.m) v.scheda.appendChild(immagine(s.m));
+    const testo = nuovoEl('div');
+    if (s.e) testo.appendChild(nuovoEl('b', '', s.e));
+    if (s.d) testo.appendChild(nuovoEl('span', '', s.d));
+    if (p) testo.appendChild(nuovoEl('em', '', `⚠ Non usato nei progetti: lì vale «${p[0].value}». Per usarlo anche lì, metti «📐 Stile dei progetti» su «automatico».`));
+    v.scheda.appendChild(testo);
+  }
+  function tutteLeValvole() {
+    try {
+      for (const sel of [...valvole.keys()]) if (!sel.isConnected) togli(sel);
+      document.querySelectorAll('select').forEach(sistemaValvola);
+    } catch (e) { console.warn('loader.js (valvole):', e); }
+  }
+  document.addEventListener('change', () => { if (valvole.size) tutteLeValvole(); });   // subito dopo una scelta
+  setInterval(() => { if (valvole.size) tutteLeValvole(); }, 400);   // il valore può cambiare senza che cambi la pagina
+
   let atteso = false;
   function giro() {
     atteso = false;
+    tutteLeValvole();
     try {
       auto();
       fisarmonica();
@@ -442,7 +553,7 @@
   const breve = (nome) => nome.split(' · ')[0].replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
   const mmss = (s) => s == null ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null;
+  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null, larga = 0, stretta = false;
 
   function stile() {
     const s = document.createElement('style');
@@ -457,8 +568,10 @@
 #owx-stato .owx-v+.owx-r{margin-top:2px}
 #owx-stato .owx-avv{font-weight:600}
 #owx-stato:hover{opacity:1}
+@media (min-width:701px){body:has(.absolute.end-3.bottom-3 button) #owx-stato{bottom:48px}}   /* above the «Edit Home» button of the widgets */
 html.dark #owx-stato{background:rgba(38,38,38,.88);color:#ccc;border-color:rgba(255,255,255,.08)}
 #owx-stato.owx-vecchio{opacity:.45}
+#owx-stato.owx-riga{display:block;font-size:11px;padding:2px 9px;max-width:min(420px,40vw);overflow:hidden;text-overflow:ellipsis}
 #owx-stato-p{position:fixed;right:8px;z-index:46;font:12px/1.45 ui-sans-serif,system-ui,sans-serif;
   padding:10px 12px;border-radius:12px;min-width:320px;max-width:min(560px,92vw);max-height:70vh;overflow:auto;
   background:rgba(250,250,250,.97);color:#333;border:1px solid rgba(0,0,0,.1);box-shadow:0 6px 24px rgba(0,0,0,.15)}
@@ -477,6 +590,8 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
   }
 
   // contatori uno sopra l'altro nell'angolo
+  // coda unica: chi aspetta, con i nomi dei modelli quando si conoscono
+  const inCoda = (d) => ((d.coda || {}).aspettano || []).length;
   function htmlBarra(d) {
     const pc = d.pc;
     const riga = (e, v, cl = '') => `<span class="owx-e ${cl}">${e}</span><span class="owx-v ${cl}">${v}</span>`;
@@ -488,8 +603,54 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     for (const m of d.modelli || [])
       r.push(tutta(esc(breve(m.nome)) + (m.richieste ? ' ✍️' : m.stato !== 'ready' ? ' ⏳' : '')));
     if (!(d.modelli || []).length) r.push(tutta('nessun modello', 'owx-e'));
+    if (inCoda(d)) r.push(tutta(`⏸ ${inCoda(d)} in coda`, 'owx-avv'));
     if (!d.collegato) r.push(tutta('llama-swap non risponde', 'owx-avv'));
     return r.join('');
+  }
+
+  // Se accanto alla
+  // colonna della chat non c'è posto, una riga sola nello spazio vuoto dell'intestazione: RAM e modelli al lavoro; il resto nel dettaglio
+  function htmlRiga(d) {
+    const tutti = d.modelli || [], attivi = tutti.filter((m) => m.richieste || m.stato !== 'ready');
+    const cosa = !d.collegato ? 'llama-swap non risponde'
+      : attivi.length ? attivi.map((m) => esc(breve(m.nome)) + (m.richieste ? ' ✍️' : ' ⏳')).join(' · ')
+      : tutti.length === 1 ? '1 modello' : tutti.length ? `${tutti.length} modelli` : 'nessun modello';
+    return `<span class="owx-e">RAM</span> ${g(d.pc.ram_usata)}/${g(d.pc.ram_totale)} GiB · ${cosa}${inCoda(d) ? ` · ⏸ ${inCoda(d)} in coda` : ''}`;
+  }
+
+  function colonna() {   // la colonna della chat, se ci sono messaggi (sul telefono la barra ha già il suo posto)
+    if (innerWidth <= 700) return null;
+    const m = document.querySelectorAll('#messages-container .message-listitem');
+    const c = m.length ? m[m.length - 1].getBoundingClientRect() : null;
+    return c && c.width ? c : null;
+  }
+
+  function posto() {
+    if (!barra || barra.style.display === 'none') return;
+    const c = colonna(), ora = !!c && innerWidth - 8 - larga < c.right - 8;   // 8: il margine della casella
+    if (ora !== stretta) { stretta = ora; disegna(); return; }
+    if (!stretta) { barra.style.top = barra.style.right = barra.style.bottom = ''; return; }
+    const w = barra.offsetWidth, h = barra.offsetHeight;
+    const nav = [...document.querySelectorAll('nav')].map((n) => [n, n.getBoundingClientRect()])
+      .find(([, r]) => r.height > 0 && r.height < 90 && r.top < 60 && r.left <= c.left + 1 && r.right >= c.right - 1);
+    let top = 52, right = 8;
+    if (nav) {
+      const [n, r] = nav, pezzi = [];
+      for (const e of n.querySelectorAll('*')) {
+        let q;
+        if (e.matches('button,a,svg,img,input')) q = e.getBoundingClientRect();
+        else if (!e.children.length && e.textContent.trim()) { const x = document.createRange(); x.selectNodeContents(e); q = x.getBoundingClientRect(); const y = e.getBoundingClientRect(); q = { left: Math.max(q.left, y.left), right: Math.min(q.right, y.right) }; }
+        if (q && q.right > q.left) pezzi.push([q.left, q.right]);
+      }
+      pezzi.push([r.right, r.right + 1]); pezzi.sort((a, b) => a[0] - b[0]);
+      let fine = r.left, trovato = false;
+      for (const [a, b] of pezzi) {
+        if (a - fine >= w + 20) { right = innerWidth - a + 10; trovato = true; }   // resta l'ultimo spazio buono, il più a destra
+        fine = Math.max(fine, b);
+      }
+      top = trovato ? r.top + (r.height - h) / 2 : r.bottom + 2;
+    }
+    barra.style.bottom = 'auto'; barra.style.top = `${Math.round(top)}px`; barra.style.right = `${Math.round(right)}px`;
   }
 
   function testoPannello(d) {
@@ -518,6 +679,10 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     for (const c of d.container || [])
       righe.push(`<tr><td>${esc(c.nome)}</td><td class="n">${c.cpu == null ? '' : c.cpu.toFixed(1) + '%'}</td><td class="n">${mem(c.ram)}</td></tr>`);
     righe.push('</table>');
+    if (d.coda && (d.coda.lavora || inCoda(d))) {
+      const riga = (x, k) => `<tr><td>${k}</td><td>${esc(x.modello)}</td><td class="n">${mmss(x.da_s)}</td></tr>`;
+      righe.push('<h4>Coda</h4><table>', d.coda.lavora ? riga(d.coda.lavora, 'lavora') : '', ...d.coda.aspettano.map((x, i) => riga(x, `${i + 1}ª in attesa`)), '</table>');
+    }
     const eta = Math.max(0, Math.round(Date.now() / 1000 - d.t));
     righe.push(`<div class="grigio" style="margin-top:6px">aggiornato ${eta < 5 ? 'adesso' : `${eta} s fa`} · CPU dei container in % di tutto il PC</div>`);
     return righe.join('');
@@ -540,8 +705,14 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     }
     const vecchio = Date.now() / 1000 - ultimo.t > 30;
     const html = vecchio ? '<span class="owx-r">Stato dell\u2019AI<br>non aggiornato</span>' : htmlBarra(ultimo);
-    if (barra.innerHTML !== html) barra.innerHTML = html;
+    if (barra.dataset.pieno !== html || !larga) {   // la larghezza che avrebbe da intera decide se c'è posto
+      barra.classList.remove('owx-riga'); barra.innerHTML = html; larga = barra.offsetWidth; barra.dataset.pieno = html;
+    }
+    const mostra = stretta && !vecchio ? htmlRiga(ultimo) : html;
+    if (barra.innerHTML !== mostra) barra.innerHTML = mostra;
+    barra.classList.toggle('owx-riga', stretta);
     barra.classList.toggle('owx-vecchio', vecchio);
+    posto();
     if (aperto) {
       if (!pannello) { pannello = document.createElement('div'); pannello.id = 'owx-stato-p'; document.body.appendChild(pannello); }
       pannello.innerHTML = testoPannello(ultimo);
@@ -562,7 +733,7 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     } catch (e) { /* servizio fermo: la barra diventa grigia */ }
     if (document.body) disegna();
   }
-  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); } };
+  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); setInterval(() => { if (document.visibilityState === 'visible') posto(); }, 400); addEventListener('resize', posto); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leggi(); });
 })();

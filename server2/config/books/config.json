@@ -1,0 +1,37 @@
+{
+ "queue": "/libri",
+ "data": "/dati",
+ "endpoint": "http://10.0.0.30:8080/v1/chat/completions",
+ "api_key_env": "LLAMA_API_KEY",
+ "default_language": "Italian",
+ "default_quality": "recommended",
+ "settings": {
+  "novel_on_missing_paragraphs": "continue"
+ },
+ "qualities": {
+  "recommended": {
+   "engine": {
+    "model": "hy-mt3-30b-a3b",
+    "temperature": 0.7
+   },
+   "settings": {
+    "novel_request_format": "hy_mt",
+    "novel_chunk_tokens": 3340,
+    "novel_max_paragraphs_per_chunk": 15,
+    "novel_overlap_paragraphs": 3,
+    "novel_reply_max_tokens": 4096,
+    "novel_context_model": "gemma-4-26b-a4b",
+    "novel_context_effort": "medium",
+    "novel_read_first": true,
+    "novel_find_speakers": true,
+    "novel_context_tokens": 1500,
+    "novel_summary_input_max_chars": 75000
+   },
+   "hours_fixed": 0.1,
+   "hours_per_1000_words": {
+    "reading": 0.005,
+    "translating": 0.036
+   }
+  }
+ }
+}

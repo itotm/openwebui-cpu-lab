@@ -34,6 +34,7 @@ Same entries and options on both machines, speed set (six questions, seed 1234),
 | Qwen4 on Janas | 26.8 | 16 | 1.7 |
 | Ornith 1.5 on ik_llama.cpp, MTP 3 | 37.6 | 19.1 | 2.0 |
 | Ornith 1.5 on Janas | 44.2–45.6 | 23.0 | 1.9 |
+| NemoChonk Nano on ik_llama.cpp | 15.2 | 7.5 | 2.0 |
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
@@ -45,7 +46,8 @@ xychart-beta horizontal
 ```
 
 - Chat: server2 is 1.7–2 times faster, more than the bandwidth ratio (about 1.6): AVX-512 adds its share.
-- Images: server2 generates an image about 3 times faster.
+- Images: server2 generates an image about 3 times faster; Fibo 2.0 about 6, Krea 2 4.4, Juggernaut 5.7 times. Kandinsky x2 is
+  1.9 times faster, an extended image about 4.
 - Long prompts: server2 reads a 97k-token document about 4 times faster ([below](#long-document)).
 
 ## Memory bandwidth
@@ -141,9 +143,10 @@ differs:
 
 | | server2 | server1 |
 | --- | --- | --- |
-| Images, Retouch, Lettering | 1.7.5 | 1.9.1: fonts and titles chosen by tags, 32 project styles, quick drafts, tone of the projects on request, steps, FLUX.3 or Fibo for the styles, outpainting |
-| Image entries | 30 | 31 (Fibo 2.0, Krea 2 and Juggernaut added; no One Obsession Anima and Qwen-Image texfix) |
-| 🧰 Auto tools | 0.4.1: waits up to 30 s, because Gemma 4 E4B may have to load; no faces or video among the choices | 0.4.9: Gemma 4 E4B is stopped last and has 60 s; faces, video and books too; rules decide the plain cases without it |
+| Edits with Fibo 2.0 | 1 min 28 s at 0.59 megapixels | about 8 min |
+| Image entries | 33 | 31 (no One Obsession Anima and Qwen-Image texfix) |
+| 🧰 Auto tools | 0.4.10 without faces and video; it also knows that Retouch extends an image, and sends to Images the requests to put, remove or change something in a photo; with Books it also writes the name of the attached EPUB in the message, because the reasoning is off | 0.4.9: Gemma 4 E4B is stopped last; faces and video too |
+| 📚 Books | one quality, `recommended` | more qualities |
 | Music | 48 genres | 47 genres |
 
 ## Settings that differ
@@ -154,11 +157,13 @@ differs:
 | ik_llama.cpp threads and batch | `-t 6 -tb 12 -b 2048 -ub 2048` for every ik entry | `-t 6 -tb 20`, default batch |
 | llama.cpp threads | 12 | 10 generate, 20 read the prompt |
 | llama-swap router | `capacity` router with a 44 GiB memory budget and per-kind pools: one chat model, one image model and two helpers at a time | `capacity` router with 84 GiB: up to 3 chat and 2 image models in memory together |
-| Jobs at the same time | no queue in front of llama-swap | a [queue](server1/architecture.md#one-heavy-job-at-a-time): one heavy job at a time, helpers always free |
+| Jobs at the same time | the same [queue](server2/architecture.md#one-heavy-job-at-a-time); to make room for a helper it also stops the other idle helper | a [queue](server1/architecture.md#one-heavy-job-at-a-time): one heavy job at a time, helpers always free |
 | Preloaded model | none (chat models and helpers load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | Gemma 4 26B, the helpers Gemma 4 E4B and Qwen3-VL 4B and the task model; no model has a time limit, each stays until its memory is needed |
 | Two Janas models at once | not possible (one chat slot) | possible, with `--no-store` in the common command |
 | Qwen4 file on Janas (Swift GSQ-RCO IQ3_XXS) | the GGUF opened directly | converted to `.jns` |
-| Entry for code | Inkling 2 Mini IQ4_NL, reads images | NemoChonk Nano GSQ-RCO IQ3_XXS, reads images ([test](server1/tests/README.md#programming-nemochonk-nano)) |
+| Entry for code | NemoChonk Nano GSQ-RCO IQ3_XXS, 15.2 tokens/s | the same, 7.5 tokens/s ([test](server1/tests/README.md#programming-nemochonk-nano)) |
+| Fibo 2.0 file | Q8_0 GGUF: 37 s against 107 s for the INT8 ConvRot file, same picture | INT8 ConvRot |
+| Juggernaut text encoder | Qwen3.5-9B Q4_K_M, the file of MOSS-Image | Qwen3.5-9B Q8_0 |
 | Janas KV cache | `--kv 16` for every entry (8 bits was slower here) | `--kv 8`, Gemma 4 26B `--kv 16` |
 | Reasoning selector default (levels Off, Low 1024, Medium 2048, High 4096 on both) | Medium, High for the Qwen3.6 entries | Medium for every entry |
 | sd.cpp threads | Unsloth build 12, leejet build 24 | Unsloth build 20, leejet build 10 |

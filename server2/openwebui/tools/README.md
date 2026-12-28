@@ -10,6 +10,7 @@ Open WebUI tools, as installed.
 | --- | --- |
 | [documenti.py](documenti.py) | Creates documents (PDF, DOCX, ODT, HTML, Markdown, PPTX), spreadsheets (XLSX, ODS, CSV), charts and diagrams (Mermaid, Graphviz, SVG for exact figures) in the strumenti container, with a download panel in the chat. |
 | [immagini_sdcpp.py](immagini_sdcpp.py) | Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool). |
+| [libri.py](libri.py) | Translates a whole EPUB book attached to the chat, in the background (hours); tells how far it is and gives the translated EPUB. |
 | [musica_acestep.py](musica_acestep.py) | Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server in the local ai container) or ACE-Music V1 Flash (audio.cpp), and played in the chat (remixes: Remix tool). |
 | [remix_acestep.py](remix_acestep.py) | Reworks a song of the conversation or an attached audio file with ACE-Step: remix in a new style, add or extract an instrument part, complete an arrangement; played in the chat. |
 | [ritocchi_sdcpp.py](ritocchi_sdcpp.py) | Removes the background of an image, upscales it, repairs faces and hands in photos or turns it into an SVG (models served by llama-swap), with progress and timings in the chat. |

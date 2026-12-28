@@ -17,22 +17,28 @@
    A second part adds a drop-down with every voice, grouped by engine, next to "Set Voice" in Settings → Audio.
    A third part is the 📊 status bar in the corner: memory, CPU, containers and loaded models from
    /static/stato/stato.json (services/status/stato_ai.py); a click opens the details.
+   In the valves of the image tools the project style is picked from a grid of thumbnails, and the chosen 🖌 Stile has a card.
+   The bar leaves the chat free (one line in the header when there is no room beside the messages) and tells who waits in
+   the queue (⏸).
    Only the displayed text changes: the model name saved and sent stays the full one. If an update changes the menu,
    the script finds nothing and breaks nothing. */
 (() => {
   const DESCR = {
-"🌈 FLUX.3 klein": "FLUX.3 Image Klein. Black Forest Labs' open model (5.6B distilled; 8 steps here): prompt adherence, lettering, edits with references, boxes in the prompt; FLUX Kommunity License (non-commercial).\nfino a 16 Mpx",
+"🌈 FLUX.3 klein": "FLUX.3 Image Klein. Black Forest Labs' newest open model (October 2026, 5.6B distilled; 8 steps here): prompt adherence, lettering, edits with references, boxes in the prompt; FLUX Kommunity License (non-commercial).\nfino a 16 Mpx",
 "🔮 Mage-Flow": "Mage-Flow Turbo. Images with good prompt adherence and lettering.\nfino a 4 Mpx",
 "🐇 FLUX.2 klein 4B": "FLUX.2 klein 4B. Images, fast and good for edits too.\nfino a 4 Mpx",
+"🏁 Krea 2": "Krea 2 Turbo. Fast generator, 2 steps with its LoRA, best on illustrations.",
 "🎨 FLUX.2 klein 9B": "FLUX.2 klein 9B. Images, quality on par with Z-Image (non-commercial license).\nfino a 4 Mpx",
+"🎀 Fibo 2.0": "Fibo 2.0 Edit Turbo. Polished images from a text and the default for edits, 4 steps, edits ~1m30.",
 "📷 Z-Image": "Z-Image Turbo. Photorealistic images.\nfino a 4 Mpx",
 "🪻 Iris-3B Turbo": "Iris-3B Turbo. Images always ~1 Mpx (3B, no VAE), 4 steps; Apache 2.0.\nfino a 1 Mpx",
 "🏆 Qwen-Image 2.1": "Qwen-Image 2.1 Turbo. Images, the best open model (lettering, transparent background) (non-commercial).\nfino a 4 Mpx",
 "🥇 Qwen-Image 2.1 texture-fix": "Qwen-Image 2.1 Turbo · texture-fix VAE. Like Qwen-Image 2.1 with the community VAE that removes the grid artifacts (non-commercial).\nfino a 4 Mpx",
-"🧱 SDXL 1.0 base": "SDXL 1.0 base + DMD2. Stability's SDXL 1.0 base with the DMD2 LoRA at 8 steps, fixed area of about 0.6 MP; base of most painting styles; OpenRAIL++.\nfino a 1 Mpx",
-"💭 DreamShaper XL": "DreamShaper XL Lightning (SDXL). Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed area of about 0.6 MP; OpenRAIL++.\nfino a 1 Mpx",
-"🌿 MOSS-Image": "MOSS-Image SFT + 4-step LoRA. Images with correct lettering, layouts and many styles (photo, watercolor, anime, 3D), OpenMOSS 5B with the 4-step LoRA; Apache 2.0.\nfino a 4 Mpx",
 "🦕 SD 1.5": "Stable Diffusion 1.5 + LCM. Stable Diffusion 1.5 with the LCM LoRA at 6 steps at ~0.3 Mpx, then always a second pass 1.5× larger: older quality, base of the SD 1.5 styles.\nfino a 0,3 Mpx",
+"💭 DreamShaper XL": "DreamShaper XL Lightning (SDXL). Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed area of about 0.6 MP; OpenRAIL++.\nfino a 1 Mpx",
+"🧱 SDXL 1.0 base": "SDXL 1.0 base + DMD2. Stability's SDXL 1.0 base with the DMD2 LoRA at 8 steps, fixed area of about 0.6 MP; base of most painting styles; OpenRAIL++.\nfino a 1 Mpx",
+"🦏 Juggernaut": "Juggernaut Moss Turbo. Photos and film stills, MOSS retrained on over 20,000 photos and stills, 6 steps.",
+"🌿 MOSS-Image": "MOSS-Image SFT + 4-step LoRA. Images with correct lettering, layouts and many styles (photo, watercolor, anime, 3D), OpenMOSS 5B with the 4-step LoRA; Apache 2.0.\nfino a 4 Mpx",
 "📰 ERNIE-Image Turbo": "ERNIE-Image Turbo. Images with long text, posters and comics (Baidu, 8B), 8 steps; Apache 2.0.\nfino a 1 Mpx",
 "📸 RealVisXL": "RealVisXL V5 Lightning (SDXL). Photorealistic images, light censorship, 6 steps, always ~0.6 Mpx.\nfino a 1 Mpx",
 "🏢 RealArchvis XL": "RealArchvis XL v3 Lightning (SDXL). Architecture and interiors (archviz), always ~0.6 Mpx; outputs not for sale.\nfino a 1 Mpx",
@@ -469,10 +475,10 @@
 "Volantino rave": "Frattali, faccine, cromature 3D e acidi fluorescenti\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
 "🌸 Anima Turbo": "Anima Turbo 1.2. Anime-style illustrations, the best of the anime models, 8 steps; CircleStone non-commercial license.\nfino a 2,4 Mpx",
 "🌷 Anima 1.2b": "Anima Turbo 1.2b. Anime-style illustrations, flatter than 1.2 and closer to the base model, works better with style LoRAs; 8 steps; non-commercial.\nfino a 2,4 Mpx",
-"🍥 One obsession Anima": "One obsession Anima v5. Community Anima fine-tune, already turbo; non-commercial.\nfino a 2,4 Mpx",
-"📼 One Obsession XL": "One Obsession v2.2 + DMD2 (SDXL). Anime illustrations with a retro touch on SDXL, with the DMD2 LoRA at 8 steps, always ~0.6 Mpx; base of the 1990s anime style.\nfino a 1,5 Mpx",
 "🍡 WAI v17": "WAI-Illustrious v17 + DMD2 (SDXL). The most used anime SDXL checkpoint, with the DMD2 LoRA at 8 steps, always ~0.6 Mpx; may produce NSFW.\nfino a 1 Mpx",
 "🌠 Raehoshi XL": "Raehoshi illust XL 1.2 + DMD2 (SDXL). Illustrious XL 1.1 fine-tune with less oversaturation and noise, booru-style tags, with the DMD2 LoRA at 8 steps, always ~0.6 Mpx; may produce NSFW; SDXL license.\nfino a 1,5 Mpx",
+"🍥 One obsession Anima": "One obsession Anima v5. Community Anima fine-tune, already turbo; non-commercial.\nfino a 2,4 Mpx",
+"📼 One Obsession XL": "One Obsession v2.2 + DMD2 (SDXL). Anime illustrations with a retro touch on SDXL, with the DMD2 LoRA at 8 steps, always ~0.6 Mpx; base of the 1990s anime style.\nfino a 1,5 Mpx",
 "Anime anni 90": "Anime anni '80-'90 dipinto su cel: colori morbidi, occhi grandi, grana\n📼 One Obsession XL · 🧬 LoRA · fino a 1,5 Mpx",
 "Anime dai cieli luminosi": "Nuvole enormi, riflessi, treni e tramonti iperreali\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
 "Anime retrò PC-98": "Anime retrò dei giochi PC-98 giapponesi: pochi colori, retini, visual novel anni '90\n🌷 Anima 1.2b · 🧬 LoRA · fino a 2,4 Mpx",
@@ -538,8 +544,8 @@
 "Rotoscopio": "Figure vere ricalcate, campiture che tremano\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
 "Scuola di Zagabria": "Figure ridotte a segni, fondi materici, ironia\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
 "Voxel": "Scena 3D fatta di cubetti tutti uguali: sagome a gradini, colori pieni, luce morbida, aspetto da modellino\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
-"🔤 Ideogram 4.6": "Ideogram 4.6 dev + TurboTime. Typography, logos and posters (Ideogram 4.6 dev, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license.\nfino a 16 Mpx",
-"🪧 Ming-Image Design": "Ming-Image 0.2 Design. A top open model for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT.\nfino a 4 Mpx",
+"🔤 Ideogram 4.6": "Ideogram 4.6 dev + TurboTime. Typography, logos and posters (Ideogram 4.6 dev, December 2026, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license.\nfino a 16 Mpx",
+"🪧 Ming-Image Design": "Ming-Image 0.2 Design. The top open model of December 2026 for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT.\nfino a 4 Mpx",
 "Adesivo": "Adesivo fustellato in vinile lucido, con contorni spessi e il bordo bianco attorno alla sagoma\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
 "Clip art anni 90": "Omini da ufficio a contorno variabile e macchie di colore\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
 "Copertina jazz anni 50": "Copertina di disco jazz anni 50: foto sgranata virata in un colore, grandi scritte, blocchi di colore\n🌈 FLUX.3 klein · 💬 istruzioni · fino a 16 Mpx",
@@ -573,2276 +579,2388 @@
 "🔓 Z-Image NSFW": "Z-Image Turbo NSFW v2. Uncensored images (community version by lesliemore).\nfino a 4 Mpx",
 "🔞 LUSTIFY": "LUSTIFY ENDGAME DMD2 (SDXL). Uncensored photorealistic images, 8 steps, always ~0.6 Mpx.\nfino a 1 Mpx"
 };
-  const DOPPI = {"🌈 FLUX.3 klein": ["⭐ Consigliati", "🧱 Modelli base", "🔤 Scritte, poster, loghi"], "🔮 Mage-Flow": ["⭐ Consigliati", "🧱 Modelli base", "🔤 Scritte, poster, loghi"], "🐇 FLUX.2 klein 4B": ["⭐ Consigliati", "🧱 Modelli base", "✏️ Modifiche e riferimenti"], "🎨 FLUX.2 klein 9B": ["⭐ Consigliati", "🧱 Modelli base"], "📷 Z-Image": ["⭐ Consigliati", "🧱 Modelli base", "📷 Foto"], "🪻 Iris-3B Turbo": ["⭐ Consigliati", "🧱 Modelli base", "📷 Foto"], "🏆 Qwen-Image 2.1": ["⭐ Consigliati", "🧱 Modelli base", "🔤 Scritte, poster, loghi"], "🌿 MOSS-Image": ["🧱 Modelli base", "🔤 Scritte, poster, loghi"], "📰 ERNIE-Image Turbo": ["🧱 Modelli base", "🗯 Fumetti", "🔤 Scritte, poster, loghi"], "Anaglifo 3D": ["📷 Foto", "🧪 Stili insoliti"], "Diorama in miniatura": ["📷 Foto", "🧵 Materiali e artigianato"], "Doppia esposizione": ["📷 Foto", "🧪 Stili insoliti"], "Fotografia spiritica": ["📷 Foto", "🧪 Stili insoliti"], "Kaiju": ["📷 Foto", "🧪 Stili insoliti"], "Microscopio elettronico": ["📷 Foto", "🧪 Stili insoliti"], "Radiografia": ["📷 Foto", "🧪 Stili insoliti"], "Spazi liminali": ["📷 Foto", "🧪 Stili insoliti"], "Termografia": ["📷 Foto", "🧪 Stili insoliti"], "Wuxia": ["📷 Foto", "🌏 Asia e arte del mondo"], "Acquaforte": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Aerografo anni 80": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Animali ad acquerello inglesi": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Anton Pieck": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Astronavi anni 70": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Beardsley": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Caricatura satirica inglese": ["🎨 Arte e pittura", "🗯 Fumetti"], "Cartolina di Natale antica": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Colonie spaziali NASA": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Copertina di fantascienza italiana": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Disegno a linea continua": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Disegno tecnico": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Ex libris": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Fantascienza retrò": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Fantasy oscuro": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Fiaba gotica": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Fondali stilizzati anni 50": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Gioco di ruolo anni 80": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Grisaille": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Gustave Doré": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Illustrazione editoriale": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Incisione vittoriana": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Libretto americano anni 50": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Libri cecoslovacchi per bambini": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Libri sovietici per bambini": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Libro illustrato": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Litografia ottocentesca": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Mappa antica": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Mappa illustrata": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Mezzatinta": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Pirografia": ["🎨 Arte e pittura", "🧵 Materiali e artigianato"], "Pochoir di moda": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Pratt": ["🎨 Arte e pittura", "🗯 Fumetti"], "Sanguigna": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Serigrafia": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Spazio sovietico": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Stampa risograph": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Ukiyo-e": ["🎨 Arte e pittura", "🌏 Asia e arte del mondo"], "Ukiyo-e FLUX.3": ["🎨 Arte e pittura", "🌏 Asia e arte del mondo"], "Affresco giottesco": ["🏺 Antichità e Medioevo", "🖼 Dal Rinascimento al Romanticismo"], "Araldica": ["🏺 Antichità e Medioevo", "🔤 Scritte, poster, loghi"], "Arazzo medievale": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Bronzetto nuragico": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Ceramica Maya": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Intaglio vichingo": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Linee di Nazca": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo"], "Mattoni smaltati babilonesi": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Monili nordici": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Mosaico bizantino": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Mosaico romano": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Oro degli Sciti": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Ricalco su pietra": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo"], "Ricamo di Bayeux": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Rilievo assiro": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Scuola di Baghdad": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo"], "Smalto di Limoges": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vaso greco a figure nere": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vaso greco a figure rosse": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vetrata gotica": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vetrata gotica FLUX.3": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Arcimboldo": ["🖼 Dal Rinascimento al Romanticismo", "🧪 Stili insoliti"], "Divisionismo": ["🖼 Dal Rinascimento al Romanticismo", "🌻 Arte moderna"], "Macchiaioli": ["🖼 Dal Rinascimento al Romanticismo", "🌻 Arte moderna"], "Tarsia lignea": ["🖼 Dal Rinascimento al Romanticismo", "🧵 Materiali e artigianato"], "Terracotta robbiana": ["🖼 Dal Rinascimento al Romanticismo", "🧵 Materiali e artigianato"], "Trompe-l'œil": ["🖼 Dal Rinascimento al Romanticismo", "🧪 Stili insoliti"], "Art brut": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Art Nouveau": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Art Nouveau FLUX.3": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Arte generativa": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Beksiński": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Carta da parati Arts and Crafts": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Collage surreale da incisioni": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Escher": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Fotomontaggio dada": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Giger": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Graffiti": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Keith Haring": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Manifesto Art Déco": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Manifesto costruttivista di cinema": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Manifesto liberty italiano": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Manifesto sovietico": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Memphis design": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Modernismo brasiliano": ["🌻 Arte moderna", "🌏 Asia e arte del mondo"], "Muralismo messicano": ["🌻 Arte moderna", "🌏 Asia e arte del mondo"], "Pop surrealismo": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Poster psichedelico": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Retrofuturo Art Déco": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Secessione viennese grafica": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Toulouse-Lautrec": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Vetrata Tiffany": ["🌻 Arte moderna", "🧵 Materiali e artigianato"], "Arte popolare messicana": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Azulejos": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Batik": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Bronzi del Benin": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Carretto siciliano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Carta marmorizzata": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Carta ritagliata cinese": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Ceramica di Iznik": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Ceramica Mimbres": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Filo huichol": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Fumetto mitologico indiano": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Geometria islamica": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Giada scolpita": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Gyotaku": ["🌏 Asia e arte del mondo", "🧪 Stili insoliti"], "Intaglio maori": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Kalamkari": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Kantha": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Lacca di Palech": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Lacca vietnamita": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Lianhuanhua": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Locandina Bollywood dipinta": ["🌏 Asia e arte del mondo", "🔤 Scritte, poster, loghi"], "Mandala di sabbia": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Manhua di kung fu": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Maschera africana": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Mola panamense": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Presepe napoletano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Rangoli": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Rosemaling": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Tappeto persiano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Tessitura navajo": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Tessuto wax africano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Vignette di Feng Zikai": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Xiaorenshu": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Plastilina": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Feltro ad ago": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Giocattolo di latta": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Giocattolo in vinile": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Insegna al neon": ["🧵 Materiali e artigianato", "🔤 Scritte, poster, loghi"], "Mattoncini": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Patch ricamata": ["🧵 Materiali e artigianato", "🔤 Scritte, poster, loghi"], "Plastilina FLUX.3": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Pupazzi cechi": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Pupazzi di stoffa": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Animazione di sabbia": ["🧪 Stili insoliti", "🧸 Cartoni e 3D"], "Animazione nella nebbia": ["🧪 Stili insoliti", "🧸 Cartoni e 3D"], "Banconota": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Carta dei tarocchi": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Collage pop giapponese": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Copertina heavy metal": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Copertina prog rock": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Francobollo": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Frutiger Aero": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Locandina di film di serie B": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Pittura su vetro animata": ["🧪 Stili insoliti", "🧸 Cartoni e 3D"], "Tatuaggio old school": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Tipografia grunge": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Volantino rave": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Chibi": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Gekiga": ["🌸 Anime e manga", "🗯 Fumetti"], "Ghibli cupo": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Kawaii": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Manga anni 50": ["🌸 Anime e manga", "🗯 Fumetti"], "Manga cyberpunk": ["🌸 Anime e manga", "🗯 Fumetti"], "Manga dell'orrore": ["🌸 Anime e manga", "🗯 Fumetti"], "Manga in bianco e nero": ["🌸 Anime e manga", "🗯 Fumetti"], "Manhwa": ["🌸 Anime e manga", "🗯 Fumetti"], "Seinen dark fantasy": ["🌸 Anime e manga", "🗯 Fumetti"], "Shōjo manga": ["🌸 Anime e manga", "🗯 Fumetti"], "Shōnen manga": ["🌸 Anime e manga", "🗯 Fumetti"], "Studio Ghibli": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Copertina pulp": ["🗯 Fumetti", "🔤 Scritte, poster, loghi"], "3D anni 90": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Cel shading": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Icona 3D": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Isometrico": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Low poly": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Pixel art in scena 3D": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Primo ray tracing": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Voxel": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Adesivo": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"], "Clip art anni 90": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"], "Grafica vettoriale piatta": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"], "Scatola di videogioco anni 80": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"]};
+  const DOPPI = {"🌈 FLUX.3 klein": ["⭐ Consigliati", "🧱 Modelli base", "🔤 Scritte, poster, loghi"], "🔮 Mage-Flow": ["⭐ Consigliati", "🧱 Modelli base", "🔤 Scritte, poster, loghi"], "🐇 FLUX.2 klein 4B": ["⭐ Consigliati", "🧱 Modelli base", "✏️ Modifiche e riferimenti"], "🏁 Krea 2": ["⭐ Consigliati", "🧱 Modelli base"], "🎨 FLUX.2 klein 9B": ["⭐ Consigliati", "🧱 Modelli base"], "🎀 Fibo 2.0": ["⭐ Consigliati", "🧱 Modelli base", "✏️ Modifiche e riferimenti"], "📷 Z-Image": ["⭐ Consigliati", "🧱 Modelli base", "📷 Foto"], "🪻 Iris-3B Turbo": ["⭐ Consigliati", "🧱 Modelli base", "📷 Foto"], "🏆 Qwen-Image 2.1": ["⭐ Consigliati", "🧱 Modelli base", "🔤 Scritte, poster, loghi"], "🦏 Juggernaut": ["🧱 Modelli base", "📷 Foto"], "🌿 MOSS-Image": ["🧱 Modelli base", "🔤 Scritte, poster, loghi"], "📰 ERNIE-Image Turbo": ["🧱 Modelli base", "🗯 Fumetti", "🔤 Scritte, poster, loghi"], "Anaglifo 3D": ["📷 Foto", "🧪 Stili insoliti"], "Diorama in miniatura": ["📷 Foto", "🧵 Materiali e artigianato"], "Doppia esposizione": ["📷 Foto", "🧪 Stili insoliti"], "Fotografia spiritica": ["📷 Foto", "🧪 Stili insoliti"], "Kaiju": ["📷 Foto", "🧪 Stili insoliti"], "Microscopio elettronico": ["📷 Foto", "🧪 Stili insoliti"], "Radiografia": ["📷 Foto", "🧪 Stili insoliti"], "Spazi liminali": ["📷 Foto", "🧪 Stili insoliti"], "Termografia": ["📷 Foto", "🧪 Stili insoliti"], "Wuxia": ["📷 Foto", "🌏 Asia e arte del mondo"], "Acquaforte": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Aerografo anni 80": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Animali ad acquerello inglesi": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Anton Pieck": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Astronavi anni 70": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Beardsley": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Caricatura satirica inglese": ["🎨 Arte e pittura", "🗯 Fumetti"], "Cartolina di Natale antica": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Colonie spaziali NASA": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Copertina di fantascienza italiana": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Disegno a linea continua": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Disegno tecnico": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Ex libris": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Fantascienza retrò": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Fantasy oscuro": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Fiaba gotica": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Fondali stilizzati anni 50": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Gioco di ruolo anni 80": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Grisaille": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Gustave Doré": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Illustrazione editoriale": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Incisione vittoriana": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Libretto americano anni 50": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Libri cecoslovacchi per bambini": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Libri sovietici per bambini": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Libro illustrato": ["🎨 Arte e pittura", "🧸 Cartoni e 3D"], "Litografia ottocentesca": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Mappa antica": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Mappa illustrata": ["🎨 Arte e pittura", "🔤 Scritte, poster, loghi"], "Mezzatinta": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Pirografia": ["🎨 Arte e pittura", "🧵 Materiali e artigianato"], "Pochoir di moda": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Pratt": ["🎨 Arte e pittura", "🗯 Fumetti"], "Sanguigna": ["🎨 Arte e pittura", "🖼 Dal Rinascimento al Romanticismo"], "Serigrafia": ["🎨 Arte e pittura", "🌻 Arte moderna"], "Spazio sovietico": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Stampa risograph": ["🎨 Arte e pittura", "🧪 Stili insoliti"], "Ukiyo-e": ["🎨 Arte e pittura", "🌏 Asia e arte del mondo"], "Ukiyo-e FLUX.3": ["🎨 Arte e pittura", "🌏 Asia e arte del mondo"], "Affresco giottesco": ["🏺 Antichità e Medioevo", "🖼 Dal Rinascimento al Romanticismo"], "Araldica": ["🏺 Antichità e Medioevo", "🔤 Scritte, poster, loghi"], "Arazzo medievale": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Bronzetto nuragico": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Ceramica Maya": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Intaglio vichingo": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Linee di Nazca": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo"], "Mattoni smaltati babilonesi": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Monili nordici": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Mosaico bizantino": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Mosaico romano": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Oro degli Sciti": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Ricalco su pietra": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo"], "Ricamo di Bayeux": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Rilievo assiro": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Scuola di Baghdad": ["🏺 Antichità e Medioevo", "🌏 Asia e arte del mondo"], "Smalto di Limoges": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vaso greco a figure nere": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vaso greco a figure rosse": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vetrata gotica": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Vetrata gotica FLUX.3": ["🏺 Antichità e Medioevo", "🧵 Materiali e artigianato"], "Arcimboldo": ["🖼 Dal Rinascimento al Romanticismo", "🧪 Stili insoliti"], "Divisionismo": ["🖼 Dal Rinascimento al Romanticismo", "🌻 Arte moderna"], "Macchiaioli": ["🖼 Dal Rinascimento al Romanticismo", "🌻 Arte moderna"], "Tarsia lignea": ["🖼 Dal Rinascimento al Romanticismo", "🧵 Materiali e artigianato"], "Terracotta robbiana": ["🖼 Dal Rinascimento al Romanticismo", "🧵 Materiali e artigianato"], "Trompe-l'œil": ["🖼 Dal Rinascimento al Romanticismo", "🧪 Stili insoliti"], "Art brut": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Art Nouveau": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Art Nouveau FLUX.3": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Arte generativa": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Beksiński": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Carta da parati Arts and Crafts": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Collage surreale da incisioni": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Escher": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Fotomontaggio dada": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Giger": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Graffiti": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Keith Haring": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Manifesto Art Déco": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Manifesto costruttivista di cinema": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Manifesto liberty italiano": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Manifesto sovietico": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Memphis design": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Modernismo brasiliano": ["🌻 Arte moderna", "🌏 Asia e arte del mondo"], "Muralismo messicano": ["🌻 Arte moderna", "🌏 Asia e arte del mondo"], "Pop surrealismo": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Poster psichedelico": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Retrofuturo Art Déco": ["🌻 Arte moderna", "🧪 Stili insoliti"], "Secessione viennese grafica": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Toulouse-Lautrec": ["🌻 Arte moderna", "🔤 Scritte, poster, loghi"], "Vetrata Tiffany": ["🌻 Arte moderna", "🧵 Materiali e artigianato"], "Arte popolare messicana": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Azulejos": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Batik": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Bronzi del Benin": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Carretto siciliano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Carta marmorizzata": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Carta ritagliata cinese": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Ceramica di Iznik": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Ceramica Mimbres": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Filo huichol": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Fumetto mitologico indiano": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Geometria islamica": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Giada scolpita": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Gyotaku": ["🌏 Asia e arte del mondo", "🧪 Stili insoliti"], "Intaglio maori": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Kalamkari": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Kantha": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Lacca di Palech": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Lacca vietnamita": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Lianhuanhua": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Locandina Bollywood dipinta": ["🌏 Asia e arte del mondo", "🔤 Scritte, poster, loghi"], "Mandala di sabbia": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Manhua di kung fu": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Maschera africana": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Mola panamense": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Presepe napoletano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Rangoli": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Rosemaling": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Tappeto persiano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Tessitura navajo": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Tessuto wax africano": ["🌏 Asia e arte del mondo", "🧵 Materiali e artigianato"], "Vignette di Feng Zikai": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Xiaorenshu": ["🌏 Asia e arte del mondo", "🗯 Fumetti"], "Plastilina": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Feltro ad ago": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Giocattolo di latta": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Giocattolo in vinile": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Insegna al neon": ["🧵 Materiali e artigianato", "🔤 Scritte, poster, loghi"], "Mattoncini": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Patch ricamata": ["🧵 Materiali e artigianato", "🔤 Scritte, poster, loghi"], "Plastilina FLUX.3": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Pupazzi cechi": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Pupazzi di stoffa": ["🧵 Materiali e artigianato", "🧸 Cartoni e 3D"], "Animazione di sabbia": ["🧪 Stili insoliti", "🧸 Cartoni e 3D"], "Animazione nella nebbia": ["🧪 Stili insoliti", "🧸 Cartoni e 3D"], "Banconota": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Carta dei tarocchi": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Collage pop giapponese": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Copertina heavy metal": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Copertina prog rock": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Francobollo": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Frutiger Aero": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Locandina di film di serie B": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Pittura su vetro animata": ["🧪 Stili insoliti", "🧸 Cartoni e 3D"], "Tatuaggio old school": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Tipografia grunge": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Volantino rave": ["🧪 Stili insoliti", "🔤 Scritte, poster, loghi"], "Chibi": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Gekiga": ["🌸 Anime e manga", "🗯 Fumetti"], "Ghibli cupo": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Kawaii": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Manga anni 50": ["🌸 Anime e manga", "🗯 Fumetti"], "Manga cyberpunk": ["🌸 Anime e manga", "🗯 Fumetti"], "Manga dell'orrore": ["🌸 Anime e manga", "🗯 Fumetti"], "Manga in bianco e nero": ["🌸 Anime e manga", "🗯 Fumetti"], "Manhwa": ["🌸 Anime e manga", "🗯 Fumetti"], "Seinen dark fantasy": ["🌸 Anime e manga", "🗯 Fumetti"], "Shōjo manga": ["🌸 Anime e manga", "🗯 Fumetti"], "Shōnen manga": ["🌸 Anime e manga", "🗯 Fumetti"], "Studio Ghibli": ["🌸 Anime e manga", "🧸 Cartoni e 3D"], "Copertina pulp": ["🗯 Fumetti", "🔤 Scritte, poster, loghi"], "3D anni 90": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Cel shading": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Icona 3D": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Isometrico": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Low poly": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Pixel art in scena 3D": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Primo ray tracing": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Voxel": ["🧸 Cartoni e 3D", "🕹 Pixel art e icone"], "Adesivo": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"], "Clip art anni 90": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"], "Grafica vettoriale piatta": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"], "Scatola di videogioco anni 80": ["🔤 Scritte, poster, loghi", "🕹 Pixel art e icone"]};
   const ESEMPI = {
 "🌈 FLUX.3 klein": {
-"e": "es.: segue bene la descrizione, anche con scritte",
-"m": "/static/esempi/img-flux3-klein.webp"
+"e": "es.: il FLUX più nuovo: segue bene la descrizione, anche con scritte",
+"m": "/static/esempi/img-flux3-klein.webp?v=1797671619"
 },
 "🔮 Mage-Flow": {
 "e": "es.: segue bene la descrizione, anche con scritte brevi",
-"m": "/static/esempi/img-mage-flow-turbo.webp"
+"m": "/static/esempi/img-mage-flow-turbo.webp?v=1797671619"
 },
 "🐇 FLUX.2 klein 4B": {
 "e": "es.: immagine rapida di tutti i giorni; il modello delle modifiche",
-"m": "/static/esempi/img-flux2-klein-4b.webp"
+"m": "/static/esempi/img-flux2-klein-4b.webp?v=1797671619"
+},
+"🏁 Krea 2": {
+"e": "es.: un acquerello o un disegno in due minuti",
+"m": "/static/esempi/img-krea2.webp?v=1798468330"
 },
 "🎨 FLUX.2 klein 9B": {
 "e": "es.: illustrazione o foto di alta qualità, molto dettagliata",
-"m": "/static/esempi/img-flux2-klein-9b.webp"
+"m": "/static/esempi/img-flux2-klein-9b.webp?v=1797671619"
+},
+"🎀 Fibo 2.0": {
+"e": "es.: immagine ricca e ben composta",
+"m": "/static/esempi/img-fibo2.webp?v=1798468263"
 },
 "📷 Z-Image": {
 "e": "es.: foto realistica di persone e luoghi",
-"m": "/static/esempi/img-z-image-turbo.webp"
+"m": "/static/esempi/img-z-image-turbo.webp?v=1797671619"
 },
 "🪻 Iris-3B Turbo": {
 "e": "es.: immagine generica, sempre 1024×1024",
-"m": "/static/esempi/img-iris-3b-turbo.webp"
+"m": "/static/esempi/img-iris-3b-turbo.webp?v=1797671619"
 },
 "🏆 Qwen-Image 2.1": {
 "e": "es.: scena ricca e dettagliata, anche con scritte leggibili",
-"m": "/static/esempi/img-qwen-image-2-1-turbo.webp"
+"m": "/static/esempi/img-qwen-image-2-1-turbo.webp?v=1797671619"
 },
 "🥇 Qwen-Image 2.1 texture-fix": {
 "e": "es.: come Qwen-Image 2.1, con superfici più pulite",
-"m": "/static/esempi/img-qwen-image-2-1-texfix.webp"
-},
-"🧱 SDXL 1.0 base": {
-"e": "es.: SDXL classico, la base degli stili pittorici",
-"m": "/static/esempi/img-sdxl-base.webp"
-},
-"💭 DreamShaper XL": {
-"e": "es.: SDXL artistico e veloce",
-"m": "/static/esempi/img-dreamshaper-xl.webp"
-},
-"🌿 MOSS-Image": {
-"e": "es.: grafica con scritte giuste, in molti stili",
-"m": "/static/esempi/img-moss-image.webp"
+"m": "/static/esempi/img-qwen-image-2-1-texfix.webp?v=1797792623"
 },
 "🦕 SD 1.5": {
 "e": "es.: il vecchio Stable Diffusion 1.5, con la seconda passata",
-"m": "/static/esempi/img-sd15.webp"
+"m": "/static/esempi/img-sd15.webp?v=1797671619"
+},
+"💭 DreamShaper XL": {
+"e": "es.: SDXL artistico e veloce",
+"m": "/static/esempi/img-dreamshaper-xl.webp?v=1797671619"
+},
+"🧱 SDXL 1.0 base": {
+"e": "es.: SDXL classico, la base degli stili pittorici",
+"m": "/static/esempi/img-sdxl-base.webp?v=1797671619"
+},
+"🦏 Juggernaut": {
+"e": "es.: foto e fotogrammi da film",
+"m": "/static/esempi/img-juggernaut.webp?v=1798468299"
+},
+"🌿 MOSS-Image": {
+"e": "es.: grafica con scritte giuste, in molti stili",
+"m": "/static/esempi/img-moss-image.webp?v=1797671619"
 },
 "📰 ERNIE-Image Turbo": {
 "e": "es.: testi lunghi, poster, tavole a fumetti con i balloon",
-"m": "/static/esempi/img-ernie-image-turbo.webp"
+"m": "/static/esempi/img-ernie-image-turbo.webp?v=1797671619"
 },
 "📸 RealVisXL": {
 "e": "es.: foto realistica veloce, quadrata",
-"m": "/static/esempi/img-realvisxl-v5-lightning.webp"
+"m": "/static/esempi/img-realvisxl-v5-lightning.webp?v=1797671619"
 },
 "🏢 RealArchvis XL": {
 "e": "es.: architettura e interni, come un rendering",
-"m": "/static/esempi/img-realarchvis.webp"
+"m": "/static/esempi/img-realarchvis.webp?v=1797671619"
 },
 "🌅 BEYOND REALITY": {
 "e": "es.: foto ancora più vere, pelle e luce naturali",
-"m": "/static/esempi/img-beyond-reality.webp"
+"m": "/static/esempi/img-beyond-reality.webp?v=1797671619"
 },
 "Anaglifo 3D": {
 "e": "es.: uno scheletro di dinosauro al museo",
-"m": "/static/esempi/anaglifo-3d.webp"
+"m": "/static/esempi/anaglifo-3d.webp?v=1797787547"
 },
 "Astrofotografia": {
 "e": "es.: una nebulosa nel cielo del deserto",
-"m": "/static/esempi/astrofotografia.webp"
+"m": "/static/esempi/astrofotografia.webp?v=1797772611"
 },
 "Autocromia": {
 "e": "es.: un giardino fiorito nel 1910",
-"m": "/static/esempi/autocromia.webp"
+"m": "/static/esempi/autocromia.webp?v=1797671619"
 },
 "Bianco e nero da strada": {
 "e": "es.: un incrocio affollato all'ora di punta",
-"m": "/static/esempi/bianco-e-nero-da-strada.webp"
+"m": "/static/esempi/bianco-e-nero-da-strada.webp?v=1797671619"
 },
 "Cianotipia": {
 "e": "es.: felci e fiori di campo",
-"m": "/static/esempi/cianotipia.webp"
+"m": "/static/esempi/cianotipia.webp?v=1797671619"
 },
 "Cinema simmetrico pastello": {
 "e": "es.: una piccola reception con le valigie",
-"m": "/static/esempi/cinema-simmetrico-pastello.webp"
+"m": "/static/esempi/cinema-simmetrico-pastello.webp?v=1797772611"
 },
 "Dagherrotipo": {
 "e": "es.: il ritratto di un signore dell'Ottocento",
-"m": "/static/esempi/dagherrotipo.webp"
+"m": "/static/esempi/dagherrotipo.webp?v=1797671619"
 },
 "Diorama in miniatura": {
 "e": "es.: un porticciolo con le barche",
-"m": "/static/esempi/diorama-in-miniatura.webp"
+"m": "/static/esempi/diorama-in-miniatura.webp?v=1797671619"
 },
 "Documentario naturalistico": {
 "e": "es.: una leonessa nella savana",
-"m": "/static/esempi/documentario-naturalistico.webp"
+"m": "/static/esempi/documentario-naturalistico.webp?v=1797671619"
 },
 "Doppia esposizione": {
 "e": "es.: un profilo di donna e un bosco",
-"m": "/static/esempi/doppia-esposizione.webp"
+"m": "/static/esempi/doppia-esposizione.webp?v=1797671619"
 },
 "Espressionismo tedesco al cinema": {
 "e": "es.: un sonnambulo fra tetti sghembi",
-"m": "/static/esempi/espressionismo-tedesco-al-cinema.webp"
+"m": "/static/esempi/espressionismo-tedesco-al-cinema.webp?v=1797787547"
 },
 "Ferrotipo al collodio": {
 "e": "es.: un soldato della guerra civile americana",
-"m": "/static/esempi/ferrotipo-al-collodio.webp"
+"m": "/static/esempi/ferrotipo-al-collodio.webp?v=1797671619"
 },
 "Film fantasy anni 80": {
 "e": "es.: guerriero e drago come in un film anni '80",
-"m": "/static/esempi/film-fantasy-anni-80.webp"
+"m": "/static/esempi/film-fantasy-anni-80.webp?v=1797671619"
 },
 "Film noir": {
 "e": "es.: un detective sotto un lampione",
-"m": "/static/esempi/film-noir.webp"
+"m": "/static/esempi/film-noir.webp?v=1797671619"
 },
 "Film Technicolor": {
 "e": "es.: fotogramma di un film a colori degli anni '50",
-"m": "/static/esempi/film-technicolor.webp"
+"m": "/static/esempi/film-technicolor.webp?v=1797671619"
 },
 "Foto aerea": {
 "e": "es.: risaie e una strada tortuosa",
-"m": "/static/esempi/foto-aerea.webp"
+"m": "/static/esempi/foto-aerea.webp?v=1797671619"
 },
 "Foto anni 80": {
 "e": "es.: una gita al mare in famiglia",
-"m": "/static/esempi/foto-anni-80.webp"
+"m": "/static/esempi/foto-anni-80.webp?v=1797671619"
 },
 "Foto colorata a mano": {
 "e": "es.: una strada di botteghe verso il monte",
-"m": "/static/esempi/foto-colorata-a-mano.webp"
+"m": "/static/esempi/foto-colorata-a-mano.webp?v=1797787547"
 },
 "Foto con flash anni 2000": {
 "e": "es.: amici a una festa in casa",
-"m": "/static/esempi/foto-con-flash-anni-2000.webp"
+"m": "/static/esempi/foto-con-flash-anni-2000.webp?v=1797671619"
 },
 "Foto di architettura": {
 "e": "es.: un museo moderno in cemento",
-"m": "/static/esempi/foto-di-architettura.webp"
+"m": "/static/esempi/foto-di-architettura.webp?v=1797671619"
 },
 "Foto di cibo": {
 "e": "es.: un piatto di tagliatelle al ragù",
-"m": "/static/esempi/foto-di-cibo.webp"
+"m": "/static/esempi/foto-di-cibo.webp?v=1797671619"
 },
 "Foto di moda": {
 "e": "es.: una modella con un cappotto rosso",
-"m": "/static/esempi/foto-di-moda.webp"
+"m": "/static/esempi/foto-di-moda.webp?v=1797671619"
 },
 "Foto di prodotto": {
 "e": "es.: un orologio da polso",
-"m": "/static/esempi/foto-di-prodotto.webp"
+"m": "/static/esempi/foto-di-prodotto.webp?v=1797671619"
 },
 "Foto realistica": {
 "e": "es.: foto di tutti i giorni, come col telefono",
-"m": "/static/esempi/foto-realistica.webp"
+"m": "/static/esempi/foto-realistica.webp?v=1797682508"
 },
 "Foto su pellicola 35mm": {
 "e": "es.: paesaggio su pellicola, con la grana",
-"m": "/static/esempi/foto-su-pellicola-35mm.webp"
+"m": "/static/esempi/foto-su-pellicola-35mm.webp?v=1797671619"
 },
 "Foto subacquea": {
 "e": "es.: una tartaruga marina sulla barriera",
-"m": "/static/esempi/foto-subacquea.webp"
+"m": "/static/esempi/foto-subacquea.webp?v=1797671619"
 },
 "Fotografia spiritica": {
 "e": "es.: un uomo seduto e una figura pallida",
-"m": "/static/esempi/fotografia-spiritica.webp"
+"m": "/static/esempi/fotografia-spiritica.webp?v=1797772611"
 },
 "Giallo all'italiana": {
 "e": "es.: un corridoio di un palazzo antico",
-"m": "/static/esempi/giallo-all-italiana.webp"
+"m": "/static/esempi/giallo-all-italiana.webp?v=1797671619"
 },
 "Infrarosso": {
 "e": "es.: un viale alberato in campagna",
-"m": "/static/esempi/infrarosso.webp"
+"m": "/static/esempi/infrarosso.webp?v=1797671619"
 },
 "Kaiju": {
 "e": "es.: un rettile gigante nel porto",
-"m": "/static/esempi/kaiju.webp"
+"m": "/static/esempi/kaiju.webp?v=1797772611"
 },
 "Lomografia": {
 "e": "es.: amici in bicicletta d'estate",
-"m": "/static/esempi/lomografia.webp"
+"m": "/static/esempi/lomografia.webp?v=1797671619"
 },
 "Luce alta e chiara": {
 "e": "es.: una colazione su un tavolo bianco",
-"m": "/static/esempi/luce-alta-e-chiara.webp"
+"m": "/static/esempi/luce-alta-e-chiara.webp?v=1797671619"
 },
 "Luce bassa drammatica": {
 "e": "es.: il volto di un vecchio pescatore",
-"m": "/static/esempi/luce-bassa-drammatica.webp"
+"m": "/static/esempi/luce-bassa-drammatica.webp?v=1797671619"
 },
 "Lunga esposizione": {
 "e": "es.: una cascata nel bosco",
-"m": "/static/esempi/lunga-esposizione.webp"
+"m": "/static/esempi/lunga-esposizione.webp?v=1797671619"
 },
 "Macrofotografia": {
 "e": "es.: una coccinella su una foglia",
-"m": "/static/esempi/macrofotografia.webp"
+"m": "/static/esempi/macrofotografia.webp?v=1797671619"
 },
 "Microscopio elettronico": {
 "e": "es.: la testa di una mosca vista di fronte",
-"m": "/static/esempi/microscopio-elettronico.webp"
+"m": "/static/esempi/microscopio-elettronico.webp?v=1797787547"
 },
 "Neon notturno": {
 "e": "es.: un vicolo di Tokyo sotto la pioggia",
-"m": "/static/esempi/neon-notturno.webp"
+"m": "/static/esempi/neon-notturno.webp?v=1797671619"
 },
 "Neorealismo": {
 "e": "es.: un ragazzo con la bicicletta a Roma",
-"m": "/static/esempi/neorealismo.webp"
+"m": "/static/esempi/neorealismo.webp?v=1797671619"
 },
 "Nuova Visione": {
 "e": "es.: una scala a chiocciola dall'alto",
-"m": "/static/esempi/nuova-visione.webp"
+"m": "/static/esempi/nuova-visione.webp?v=1797772611"
 },
 "Pellicola retrò": {
 "e": "es.: auto d'epoca su una strada di costa",
-"m": "/static/esempi/pellicola-retr.webp"
+"m": "/static/esempi/pellicola-retr.webp?v=1797671619"
 },
 "Pittorialismo": {
 "e": "es.: una donna col parasole allo stagno",
-"m": "/static/esempi/pittorialismo.webp"
+"m": "/static/esempi/pittorialismo.webp?v=1797772611"
 },
 "Pittura di luce": {
 "e": "es.: una ballerina fra spirali luminose",
-"m": "/static/esempi/pittura-di-luce.webp"
+"m": "/static/esempi/pittura-di-luce.webp?v=1797772611"
 },
 "Polaroid": {
 "e": "es.: un gatto sul davanzale",
-"m": "/static/esempi/polaroid.webp"
+"m": "/static/esempi/polaroid.webp?v=1797671619"
 },
 "Radiografia": {
 "e": "es.: un giglio e una conchiglia",
-"m": "/static/esempi/radiografia.webp"
+"m": "/static/esempi/radiografia.webp?v=1797772611"
 },
 "Reportage anni 60": {
 "e": "es.: una manifestazione in piazza",
-"m": "/static/esempi/reportage-anni-60.webp"
+"m": "/static/esempi/reportage-anni-60.webp?v=1797671619"
 },
 "Ritratto in studio": {
 "e": "es.: ritratto fotografico in studio",
-"m": "/static/esempi/ritratto-in-studio.webp"
+"m": "/static/esempi/ritratto-in-studio.webp?v=1797671619"
 },
 "Scena da film": {
 "e": "es.: fotogramma cinematografico",
-"m": "/static/esempi/scena-da-film.webp"
+"m": "/static/esempi/scena-da-film.webp?v=1797671619"
 },
 "Spaghetti western": {
 "e": "es.: un pistolero in una città fantasma",
-"m": "/static/esempi/spaghetti-western.webp"
+"m": "/static/esempi/spaghetti-western.webp?v=1797671619"
 },
 "Spazi liminali": {
 "e": "es.: una piscina coperta deserta",
-"m": "/static/esempi/spazi-liminali.webp"
+"m": "/static/esempi/spazi-liminali.webp?v=1797671619"
 },
 "Termografia": {
 "e": "es.: un gatto in cucina di notte",
-"m": "/static/esempi/termografia.webp"
+"m": "/static/esempi/termografia.webp?v=1797772611"
 },
 "VHS": {
 "e": "es.: un compleanno in salotto",
-"m": "/static/esempi/vhs.webp"
+"m": "/static/esempi/vhs.webp?v=1797772611"
 },
 "Wuxia": {
 "e": "es.: un duello sulle cime dei bambù",
-"m": "/static/esempi/wuxia.webp"
+"m": "/static/esempi/wuxia.webp?v=1797671619"
 },
 "Dipinto fantasy epico": {
 "e": "es.: pittura fantasy epica, alla Greg Rutkowski",
-"m": "/static/esempi/dipinto-fantasy-epico.webp"
+"m": "/static/esempi/dipinto-fantasy-epico.webp?v=1797671619"
 },
 "Acquaforte": {
 "e": "es.: paesaggio inciso a tratteggio",
-"m": "/static/esempi/acquaforte.webp"
+"m": "/static/esempi/acquaforte.webp?v=1797671619"
 },
 "Acquerello": {
 "e": "es.: acquerello leggero",
-"m": "/static/esempi/acquerello.webp"
+"m": "/static/esempi/acquerello.webp?v=1797671619"
 },
 "Acquerello FLUX.3": {
 "e": "es.: acquerello leggero",
-"m": "/static/esempi/acquerello-flux-3.webp"
+"m": "/static/esempi/acquerello-flux-3.webp?v=1797671619"
 },
 "Acrilico": {
 "e": "es.: un paesaggio tropicale",
-"m": "/static/esempi/acrilico.webp"
+"m": "/static/esempi/acrilico.webp?v=1797671619"
 },
 "Aerografo anni 80": {
 "e": "es.: un'auto sportiva al tramonto",
-"m": "/static/esempi/aerografo-anni-80.webp"
+"m": "/static/esempi/aerografo-anni-80.webp?v=1797671619"
 },
 "Animali ad acquerello inglesi": {
 "e": "es.: un riccio in grembiule stende il bucato",
-"m": "/static/esempi/animali-ad-acquerello-inglesi.webp"
+"m": "/static/esempi/animali-ad-acquerello-inglesi.webp?v=1797772611"
 },
 "Animali modernisti": {
 "e": "es.: un gufo e due uccellini su un ramo",
-"m": "/static/esempi/animali-modernisti.webp"
+"m": "/static/esempi/animali-modernisti.webp?v=1797772611"
 },
 "Anton Pieck": {
 "e": "es.: mercato d'inverno in una vecchia città",
-"m": "/static/esempi/anton-pieck.webp"
+"m": "/static/esempi/anton-pieck.webp?v=1797671619"
 },
 "Astronavi anni 70": {
 "e": "es.: un cargo spaziale sopra un pianeta",
-"m": "/static/esempi/astronavi-anni-70.webp"
+"m": "/static/esempi/astronavi-anni-70.webp?v=1797772611"
 },
 "Beardsley": {
 "e": "es.: una dama col mantello di pavone",
-"m": "/static/esempi/beardsley.webp"
+"m": "/static/esempi/beardsley.webp?v=1797772611"
 },
 "Carboncino": {
 "e": "es.: ritratto di un vecchio a carboncino",
-"m": "/static/esempi/carboncino.webp"
+"m": "/static/esempi/carboncino.webp?v=1797671619"
 },
 "Caricatura satirica inglese": {
 "e": "es.: due politici tagliano un budino enorme",
-"m": "/static/esempi/caricatura-satirica-inglese.webp"
+"m": "/static/esempi/caricatura-satirica-inglese.webp?v=1797772611"
 },
 "Cartolina di Natale antica": {
 "e": "es.: un pettirosso e un cottage nella neve",
-"m": "/static/esempi/cartolina-di-natale-antica.webp"
+"m": "/static/esempi/cartolina-di-natale-antica.webp?v=1797772611"
 },
 "Colonie spaziali NASA": {
 "e": "es.: case, orti e un fiume dentro un cilindro",
-"m": "/static/esempi/colonie-spaziali-nasa.webp"
+"m": "/static/esempi/colonie-spaziali-nasa.webp?v=1797787547"
 },
 "Copertina americana anni 40": {
 "e": "es.: un ragazzo mostra una rana alla maestra",
-"m": "/static/esempi/copertina-americana-anni-40.webp"
+"m": "/static/esempi/copertina-americana-anni-40.webp?v=1797772611"
 },
 "Copertina di fantascienza italiana": {
 "e": "es.: un astronauta in una città organica",
-"m": "/static/esempi/copertina-di-fantascienza-italiana.webp"
+"m": "/static/esempi/copertina-di-fantascienza-italiana.webp?v=1797772611"
 },
 "Disegno a linea continua": {
 "e": "es.: un volto di donna con fiori",
-"m": "/static/esempi/disegno-a-linea-continua.webp"
+"m": "/static/esempi/disegno-a-linea-continua.webp?v=1797671619"
 },
 "Disegno a matita": {
 "e": "es.: un vecchio con il cappello",
-"m": "/static/esempi/disegno-a-matita.webp"
+"m": "/static/esempi/disegno-a-matita.webp?v=1797671619"
 },
 "Disegno tecnico": {
 "e": "es.: un motore a vapore in sezione",
-"m": "/static/esempi/disegno-tecnico.webp"
+"m": "/static/esempi/disegno-tecnico.webp?v=1797671619"
 },
 "Domenica del Corriere": {
 "e": "es.: un tram impazzito fra la folla",
-"m": "/static/esempi/domenica-del-corriere.webp"
+"m": "/static/esempi/domenica-del-corriere.webp?v=1797772611"
 },
 "Encausto": {
 "e": "es.: un campo di papaveri",
-"m": "/static/esempi/encausto.webp"
+"m": "/static/esempi/encausto.webp?v=1797671619"
 },
 "Età d'oro americana": {
 "e": "es.: pirati seppelliscono un forziere",
-"m": "/static/esempi/et-d-oro-americana.webp"
+"m": "/static/esempi/et-d-oro-americana.webp?v=1797772611"
 },
 "Ex libris": {
 "e": "es.: un gufo sui libri sotto la luna",
-"m": "/static/esempi/ex-libris.webp"
+"m": "/static/esempi/ex-libris.webp?v=1797772611"
 },
 "Fantascienza retrò": {
 "e": "es.: un razzo che atterra su un pianeta rosso",
-"m": "/static/esempi/fantascienza-retr.webp"
+"m": "/static/esempi/fantascienza-retr.webp?v=1797671619"
 },
 "Fantasy oscuro": {
 "e": "es.: un cavaliere davanti a un trono in rovina",
-"m": "/static/esempi/fantasy-oscuro.webp"
+"m": "/static/esempi/fantasy-oscuro.webp?v=1797671619"
 },
 "Fiaba gotica": {
 "e": "es.: una bambina con una lanterna nel bosco",
-"m": "/static/esempi/fiaba-gotica.webp"
+"m": "/static/esempi/fiaba-gotica.webp?v=1797671619"
 },
 "Fiaba nordica": {
 "e": "es.: un troll gigante in un bosco di abeti",
-"m": "/static/esempi/fiaba-nordica.webp"
+"m": "/static/esempi/fiaba-nordica.webp?v=1797671619"
 },
 "Figurino di moda": {
 "e": "es.: un abito da sera rosso con mantello",
-"m": "/static/esempi/figurino-di-moda.webp"
+"m": "/static/esempi/figurino-di-moda.webp?v=1797671619"
 },
 "Fondali stilizzati anni 50": {
 "e": "es.: un bosco col castello lontano",
-"m": "/static/esempi/fondali-stilizzati-anni-50.webp"
+"m": "/static/esempi/fondali-stilizzati-anni-50.webp?v=1797772611"
 },
 "Frazetta": {
 "e": "es.: barbaro con la spada contro un mostro",
-"m": "/static/esempi/frazetta.webp"
+"m": "/static/esempi/frazetta.webp?v=1797671619"
 },
 "Gessetti su lavagna": {
 "e": "es.: il sistema solare per la scuola",
-"m": "/static/esempi/gessetti-su-lavagna.webp"
+"m": "/static/esempi/gessetti-su-lavagna.webp?v=1797671619"
 },
 "Gioco di ruolo anni 80": {
 "e": "es.: avventurieri con torce contro un mostro",
-"m": "/static/esempi/gioco-di-ruolo-anni-80.webp"
+"m": "/static/esempi/gioco-di-ruolo-anni-80.webp?v=1797772611"
 },
 "Grisaille": {
 "e": "es.: una scena mitologica",
-"m": "/static/esempi/grisaille.webp"
+"m": "/static/esempi/grisaille.webp?v=1797671619"
 },
 "Guazzo": {
 "e": "es.: paesaggio di campagna a guazzo",
-"m": "/static/esempi/guazzo.webp"
+"m": "/static/esempi/guazzo.webp?v=1797671619"
 },
 "Gustave Doré": {
 "e": "es.: un viandante sull'orlo di un canyon",
-"m": "/static/esempi/gustave-dor.webp"
+"m": "/static/esempi/gustave-dor.webp?v=1797772611"
 },
 "Illustrazione editoriale": {
 "e": "es.: un uomo che pesca dentro una lampadina",
-"m": "/static/esempi/illustrazione-editoriale.webp"
+"m": "/static/esempi/illustrazione-editoriale.webp?v=1797671619"
 },
 "Illustrazione fantasy": {
 "e": "es.: concept art fantasy dipinta",
-"m": "/static/esempi/illustrazione-fantasy.webp"
+"m": "/static/esempi/illustrazione-fantasy.webp?v=1797671619"
 },
 "Incisione a bulino": {
 "e": "es.: un ritratto allegorico con cornice",
-"m": "/static/esempi/incisione-a-bulino.webp"
+"m": "/static/esempi/incisione-a-bulino.webp?v=1797671619"
 },
 "Incisione vittoriana": {
 "e": "es.: una locomotiva a vapore",
-"m": "/static/esempi/incisione-vittoriana.webp"
+"m": "/static/esempi/incisione-vittoriana.webp?v=1797671619"
 },
 "Libretto americano anni 50": {
 "e": "es.: un rimorchiatore saluta il sole",
-"m": "/static/esempi/libretto-americano-anni-50.webp"
+"m": "/static/esempi/libretto-americano-anni-50.webp?v=1797772611"
 },
 "Libri cecoslovacchi per bambini": {
 "e": "es.: bambini pattinano sullo stagno del villaggio",
-"m": "/static/esempi/libri-cecoslovacchi-per-bambini.webp"
+"m": "/static/esempi/libri-cecoslovacchi-per-bambini.webp?v=1797787547"
 },
 "Libri sovietici per bambini": {
 "e": "es.: una locomotiva rossa porta il pane",
-"m": "/static/esempi/libri-sovietici-per-bambini.webp"
+"m": "/static/esempi/libri-sovietici-per-bambini.webp?v=1797772611"
 },
 "Libro illustrato": {
 "e": "es.: volpe e coniglio nel bosco",
-"m": "/static/esempi/libro-illustrato.webp"
+"m": "/static/esempi/libro-illustrato.webp?v=1797671619"
 },
 "Linoleografia": {
 "e": "es.: una volpe nel bosco innevato",
-"m": "/static/esempi/linoleografia.webp"
+"m": "/static/esempi/linoleografia.webp?v=1797671619"
 },
 "Litografia ottocentesca": {
 "e": "es.: una veduta di un porto del Mediterraneo",
-"m": "/static/esempi/litografia-ottocentesca.webp"
+"m": "/static/esempi/litografia-ottocentesca.webp?v=1797671619"
 },
 "Mappa antica": {
 "e": "es.: la mappa di un'isola fantastica",
-"m": "/static/esempi/mappa-antica.webp"
+"m": "/static/esempi/mappa-antica.webp?v=1797671619"
 },
 "Mappa illustrata": {
 "e": "es.: un'isola con paesi, monti e mostri marini",
-"m": "/static/esempi/mappa-illustrata.webp"
+"m": "/static/esempi/mappa-illustrata.webp?v=1797772611"
 },
 "Matite colorate": {
 "e": "es.: un pettirosso su un ramo",
-"m": "/static/esempi/matite-colorate.webp"
+"m": "/static/esempi/matite-colorate.webp?v=1797671619"
 },
 "Mezzatinta": {
 "e": "es.: uno studioso a lume di candela",
-"m": "/static/esempi/mezzatinta.webp"
+"m": "/static/esempi/mezzatinta.webp?v=1797671619"
 },
 "Monotipo": {
 "e": "es.: ballerine dietro le quinte",
-"m": "/static/esempi/monotipo.webp"
+"m": "/static/esempi/monotipo.webp?v=1797671619"
 },
 "Paleoarte classica": {
 "e": "es.: due dinosauri dal collo lungo",
-"m": "/static/esempi/paleoarte-classica.webp"
+"m": "/static/esempi/paleoarte-classica.webp?v=1797772611"
 },
 "Pastelli a cera": {
 "e": "es.: una casa con il sole e un cane",
-"m": "/static/esempi/pastelli-a-cera.webp"
+"m": "/static/esempi/pastelli-a-cera.webp?v=1797671619"
 },
 "Pastelli morbidi": {
 "e": "es.: una ballerina dietro le quinte",
-"m": "/static/esempi/pastelli-morbidi.webp"
+"m": "/static/esempi/pastelli-morbidi.webp?v=1797671619"
 },
 "Penna a sfera": {
 "e": "es.: un gatto addormentato",
-"m": "/static/esempi/penna-a-sfera.webp"
+"m": "/static/esempi/penna-a-sfera.webp?v=1797671619"
 },
 "Pirografia": {
 "e": "es.: un lupo fra i rami di pino",
-"m": "/static/esempi/pirografia.webp"
+"m": "/static/esempi/pirografia.webp?v=1797772611"
 },
 "Pittura a olio": {
 "e": "es.: quadro a olio con pennellate visibili",
-"m": "/static/esempi/pittura-a-olio.webp"
+"m": "/static/esempi/pittura-a-olio.webp?v=1797671619"
 },
 "Pittura a spatola": {
 "e": "es.: un porto al tramonto",
-"m": "/static/esempi/pittura-a-spatola.webp"
+"m": "/static/esempi/pittura-a-spatola.webp?v=1797671619"
 },
 "Pittura su vetro": {
 "e": "es.: un santo tra i fiori",
-"m": "/static/esempi/pittura-su-vetro.webp"
+"m": "/static/esempi/pittura-su-vetro.webp?v=1797671619"
 },
 "Pochoir di moda": {
 "e": "es.: una donna elegante in terrazza",
-"m": "/static/esempi/pochoir-di-moda.webp"
+"m": "/static/esempi/pochoir-di-moda.webp?v=1797772611"
 },
 "Pratt": {
 "e": "es.: acquerello alla Hugo Pratt (Corto Maltese)",
-"m": "/static/esempi/pratt.webp"
+"m": "/static/esempi/pratt.webp?v=1797671619"
 },
 "Puntinato a china": {
 "e": "es.: una conchiglia di nautilo e un coleottero",
-"m": "/static/esempi/puntinato-a-china.webp"
+"m": "/static/esempi/puntinato-a-china.webp?v=1797772611"
 },
 "Sanguigna": {
 "e": "es.: studio di una testa di giovane",
-"m": "/static/esempi/sanguigna.webp"
+"m": "/static/esempi/sanguigna.webp?v=1797671619"
 },
 "Schizzo a china": {
 "e": "es.: vicolo di città a penna",
-"m": "/static/esempi/schizzo-a-china.webp"
+"m": "/static/esempi/schizzo-a-china.webp?v=1797671619"
 },
 "Serigrafia": {
 "e": "es.: una diva del cinema ripetuta",
-"m": "/static/esempi/serigrafia.webp"
+"m": "/static/esempi/serigrafia.webp?v=1797671619"
 },
 "Spaccato illustrato": {
 "e": "es.: un sottomarino col suo equipaggio al lavoro",
-"m": "/static/esempi/spaccato-illustrato.webp"
+"m": "/static/esempi/spaccato-illustrato.webp?v=1797787547"
 },
 "Spazio sovietico": {
 "e": "es.: cosmonauti in marcia verso un razzo",
-"m": "/static/esempi/spazio-sovietico.webp"
+"m": "/static/esempi/spazio-sovietico.webp?v=1797772611"
 },
 "Stampa risograph": {
 "e": "es.: poster a due colori con grana",
-"m": "/static/esempi/stampa-risograph.webp"
+"m": "/static/esempi/stampa-risograph.webp?v=1797671619"
 },
 "Taccuino di viaggio": {
 "e": "es.: un vicolo di Lisbona",
-"m": "/static/esempi/taccuino-di-viaggio.webp"
+"m": "/static/esempi/taccuino-di-viaggio.webp?v=1797671619"
 },
 "Tavola anatomica": {
 "e": "es.: l'anatomia di un drago",
-"m": "/static/esempi/tavola-anatomica.webp"
+"m": "/static/esempi/tavola-anatomica.webp?v=1797671619"
 },
 "Tavola botanica": {
 "e": "es.: un carciofo con fiore, foglie e semi",
-"m": "/static/esempi/tavola-botanica.webp"
+"m": "/static/esempi/tavola-botanica.webp?v=1797671619"
 },
 "Tavola ornitologica": {
 "e": "es.: due martin pescatori su un ramo",
-"m": "/static/esempi/tavola-ornitologica.webp"
+"m": "/static/esempi/tavola-ornitologica.webp?v=1797671619"
 },
 "Tavole di Haeckel": {
 "e": "es.: meduse e anemoni intorno a un centro",
-"m": "/static/esempi/tavole-di-haeckel.webp"
+"m": "/static/esempi/tavole-di-haeckel.webp?v=1797772611"
 },
 "Ukiyo-e": {
 "e": "es.: grande onda con il monte Fuji",
-"m": "/static/esempi/ukiyo-e.webp"
+"m": "/static/esempi/ukiyo-e.webp?v=1797671619"
 },
 "Ukiyo-e FLUX.3": {
 "e": "es.: grande onda con il monte Fuji",
-"m": "/static/esempi/ukiyo-e-flux-3.webp"
+"m": "/static/esempi/ukiyo-e-flux-3.webp?v=1797671619"
 },
 "Xilografia": {
 "e": "es.: un drago e un cavaliere",
-"m": "/static/esempi/xilografia.webp"
+"m": "/static/esempi/xilografia.webp?v=1797671619"
 },
 "Affresco etrusco": {
 "e": "es.: danzatori e musici a banchetto",
-"m": "/static/esempi/affresco-etrusco.webp"
+"m": "/static/esempi/affresco-etrusco.webp?v=1797671619"
 },
 "Affresco giottesco": {
 "e": "es.: una processione in città",
-"m": "/static/esempi/affresco-giottesco.webp"
+"m": "/static/esempi/affresco-giottesco.webp?v=1797671619"
 },
 "Affresco minoico": {
 "e": "es.: il salto del toro",
-"m": "/static/esempi/affresco-minoico.webp"
+"m": "/static/esempi/affresco-minoico.webp?v=1797671619"
 },
 "Affresco pompeiano": {
 "e": "es.: affresco romano con figure su fondo rosso",
-"m": "/static/esempi/affresco-pompeiano.webp"
+"m": "/static/esempi/affresco-pompeiano.webp?v=1797671619"
 },
 "Affresco romanico": {
 "e": "es.: il Giudizio con angeli",
-"m": "/static/esempi/affresco-romanico.webp"
+"m": "/static/esempi/affresco-romanico.webp?v=1797671619"
 },
 "Araldica": {
 "e": "es.: un leone rampante con una torre",
-"m": "/static/esempi/araldica.webp"
+"m": "/static/esempi/araldica.webp?v=1797772611"
 },
 "Arazzo medievale": {
 "e": "es.: unicorno in un arazzo",
-"m": "/static/esempi/arazzo-medievale.webp"
+"m": "/static/esempi/arazzo-medievale.webp?v=1797671619"
 },
 "Bestiario medievale": {
 "e": "es.: un unicorno e un pellicano",
-"m": "/static/esempi/bestiario-medievale.webp"
+"m": "/static/esempi/bestiario-medievale.webp?v=1797671619"
 },
 "Bronzetto nuragico": {
 "e": "es.: un guerriero con elmo cornuto, scudo e spada",
-"m": "/static/esempi/bronzetto-nuragico.webp"
+"m": "/static/esempi/bronzetto-nuragico.webp?v=1797772611"
 },
 "Ceramica Maya": {
 "e": "es.: un signore riceve un messaggero a palazzo",
-"m": "/static/esempi/ceramica-maya.webp"
+"m": "/static/esempi/ceramica-maya.webp?v=1797772611"
 },
 "Danza macabra": {
 "e": "es.: scheletri guidano un re e un fornaio",
-"m": "/static/esempi/danza-macabra.webp"
+"m": "/static/esempi/danza-macabra.webp?v=1797772611"
 },
 "Erbario medievale": {
 "e": "es.: una persona raccoglie salvia in un orto",
-"m": "/static/esempi/erbario-medievale.webp"
+"m": "/static/esempi/erbario-medievale.webp?v=1797772611"
 },
 "Fondo oro senese": {
 "e": "es.: Madonna in trono su fondo oro",
-"m": "/static/esempi/fondo-oro-senese.webp"
+"m": "/static/esempi/fondo-oro-senese.webp?v=1797671619"
 },
 "Icona bizantina": {
 "e": "es.: icona con santo su fondo oro",
-"m": "/static/esempi/icona-bizantina.webp"
+"m": "/static/esempi/icona-bizantina.webp?v=1797671619"
 },
 "Intaglio vichingo": {
 "e": "es.: un drago sulla prua di una nave",
-"m": "/static/esempi/intaglio-vichingo.webp"
+"m": "/static/esempi/intaglio-vichingo.webp?v=1797671619"
 },
 "Linee di Nazca": {
 "e": "es.: un colibrì tracciato nella sabbia, dall'alto",
-"m": "/static/esempi/linee-di-nazca.webp"
+"m": "/static/esempi/linee-di-nazca.webp?v=1797772611"
 },
 "Mattoni smaltati babilonesi": {
 "e": "es.: una fila di leoni sotto un fregio di fiori",
-"m": "/static/esempi/mattoni-smaltati-babilonesi.webp"
+"m": "/static/esempi/mattoni-smaltati-babilonesi.webp?v=1797772611"
 },
 "Miniatura medievale": {
 "e": "es.: pagina miniata con bordo dorato",
-"m": "/static/esempi/miniatura-medievale.webp"
+"m": "/static/esempi/miniatura-medievale.webp?v=1797671619"
 },
 "Monili nordici": {
 "e": "es.: una bestia arrotolata che si morde la coda",
-"m": "/static/esempi/monili-nordici.webp"
+"m": "/static/esempi/monili-nordici.webp?v=1797772611"
 },
 "Mosaico bizantino": {
 "e": "es.: un imperatore con la corte",
-"m": "/static/esempi/mosaico-bizantino.webp"
+"m": "/static/esempi/mosaico-bizantino.webp?v=1797671619"
 },
 "Mosaico romano": {
 "e": "es.: delfini e pescatori",
-"m": "/static/esempi/mosaico-romano.webp"
+"m": "/static/esempi/mosaico-romano.webp?v=1797671619"
 },
 "Nodi celtici": {
 "e": "es.: lettera ornata con intrecci celtici",
-"m": "/static/esempi/nodi-celtici.webp"
+"m": "/static/esempi/nodi-celtici.webp?v=1797671619"
 },
 "Oro degli Sciti": {
 "e": "es.: un cervo accovacciato dalle lunghe corna",
-"m": "/static/esempi/oro-degli-sciti.webp"
+"m": "/static/esempi/oro-degli-sciti.webp?v=1797772611"
 },
 "Pittura egizia": {
 "e": "es.: faraone di profilo con geroglifici",
-"m": "/static/esempi/pittura-egizia.webp"
+"m": "/static/esempi/pittura-egizia.webp?v=1797671619"
 },
 "Pittura medievale": {
 "e": "es.: scena di villaggio medievale",
-"m": "/static/esempi/pittura-medievale.webp"
+"m": "/static/esempi/pittura-medievale.webp?v=1797671619"
 },
 "Pittura rupestre": {
 "e": "es.: una caccia al mammut",
-"m": "/static/esempi/pittura-rupestre.webp"
+"m": "/static/esempi/pittura-rupestre.webp?v=1797671619"
 },
 "Ricalco su pietra": {
 "e": "es.: un carro con due cavalli e un parasole",
-"m": "/static/esempi/ricalco-su-pietra.webp"
+"m": "/static/esempi/ricalco-su-pietra.webp?v=1797772611"
 },
 "Ricamo di Bayeux": {
 "e": "es.: cavalieri ricamati su lino",
-"m": "/static/esempi/ricamo-di-bayeux.webp"
+"m": "/static/esempi/ricamo-di-bayeux.webp?v=1797671619"
 },
 "Rilievo assiro": {
 "e": "es.: una caccia al leone del re",
-"m": "/static/esempi/rilievo-assiro.webp"
+"m": "/static/esempi/rilievo-assiro.webp?v=1797671619"
 },
 "Ritratto del Fayyum": {
 "e": "es.: un giovane con la corona d'alloro",
-"m": "/static/esempi/ritratto-del-fayyum.webp"
+"m": "/static/esempi/ritratto-del-fayyum.webp?v=1797671619"
 },
 "Scuola di Baghdad": {
 "e": "es.: mercanti con i cammelli sotto una palma",
-"m": "/static/esempi/scuola-di-baghdad.webp"
+"m": "/static/esempi/scuola-di-baghdad.webp?v=1797772611"
 },
 "Smalto di Limoges": {
 "e": "es.: un angelo col libro fra due alberi",
-"m": "/static/esempi/smalto-di-limoges.webp"
+"m": "/static/esempi/smalto-di-limoges.webp?v=1797772611"
 },
 "Vaso greco a figure nere": {
 "e": "es.: Ercole che lotta col leone",
-"m": "/static/esempi/vaso-greco-a-figure-nere.webp"
+"m": "/static/esempi/vaso-greco-a-figure-nere.webp?v=1797671619"
 },
 "Vaso greco a figure rosse": {
 "e": "es.: un simposio con musici",
-"m": "/static/esempi/vaso-greco-a-figure-rosse.webp"
+"m": "/static/esempi/vaso-greco-a-figure-rosse.webp?v=1797671619"
 },
 "Vetrata gotica": {
 "e": "es.: vetrata con figura e luce colorata",
-"m": "/static/esempi/vetrata-gotica.webp"
+"m": "/static/esempi/vetrata-gotica.webp?v=1797671619"
 },
 "Vetrata gotica FLUX.3": {
 "e": "es.: vetrata con figura e luce colorata",
-"m": "/static/esempi/vetrata-gotica-flux-3.webp"
+"m": "/static/esempi/vetrata-gotica-flux-3.webp?v=1797671619"
 },
 "Affresco a soffitto": {
 "e": "es.: figure alate e cavalli fra le nuvole",
-"m": "/static/esempi/affresco-a-soffitto.webp"
+"m": "/static/esempi/affresco-a-soffitto.webp?v=1797772611"
 },
 "Aivazovsky": {
 "e": "es.: veliero nella tempesta al chiaro di luna",
-"m": "/static/esempi/aivazovsky.webp"
+"m": "/static/esempi/aivazovsky.webp?v=1797671619"
 },
 "Ambulanti russi": {
 "e": "es.: battellieri lungo un fiume fangoso",
-"m": "/static/esempi/ambulanti-russi.webp"
+"m": "/static/esempi/ambulanti-russi.webp?v=1797772611"
 },
 "Antichi maestri": {
 "e": "es.: ritratto da museo con vernice antica",
-"m": "/static/esempi/antichi-maestri.webp"
+"m": "/static/esempi/antichi-maestri.webp?v=1797671619"
 },
 "Arcimboldo": {
 "e": "es.: un busto composto di frutta d'autunno",
-"m": "/static/esempi/arcimboldo.webp"
+"m": "/static/esempi/arcimboldo.webp?v=1797772611"
 },
 "Bodegón spagnolo": {
 "e": "es.: un cavolo, due limoni e una brocca",
-"m": "/static/esempi/bodeg-n-spagnolo.webp"
+"m": "/static/esempi/bodeg-n-spagnolo.webp?v=1797772611"
 },
 "Bosch": {
 "e": "es.: una fontana bizzarra in un lago di ibridi",
-"m": "/static/esempi/bosch.webp"
+"m": "/static/esempi/bosch.webp?v=1797772611"
 },
 "Bruegel": {
 "e": "es.: un mercato d'inverno con lo stagno gelato",
-"m": "/static/esempi/bruegel.webp"
+"m": "/static/esempi/bruegel.webp?v=1797772611"
 },
 "Caravaggio": {
 "e": "es.: uomini a una tavola illuminati da una finestra",
-"m": "/static/esempi/caravaggio.webp"
+"m": "/static/esempi/caravaggio.webp?v=1797671619"
 },
 "Colore veneziano": {
 "e": "es.: una Venere in un paesaggio",
-"m": "/static/esempi/colore-veneziano.webp"
+"m": "/static/esempi/colore-veneziano.webp?v=1797671619"
 },
 "Courbet": {
 "e": "es.: contadini al lavoro in un campo",
-"m": "/static/esempi/courbet.webp"
+"m": "/static/esempi/courbet.webp?v=1797671619"
 },
 "Divisionismo": {
 "e": "es.: un pascolo alpino al sole",
-"m": "/static/esempi/divisionismo.webp"
+"m": "/static/esempi/divisionismo.webp?v=1797671619"
 },
 "El Greco": {
 "e": "es.: un santo guarda il cielo in tempesta",
-"m": "/static/esempi/el-greco.webp"
+"m": "/static/esempi/el-greco.webp?v=1797772611"
 },
 "Goya nero": {
 "e": "es.: pellegrini in cammino di notte",
-"m": "/static/esempi/goya-nero.webp"
+"m": "/static/esempi/goya-nero.webp?v=1797772611"
 },
 "Grottesche": {
 "e": "es.: una sfinge alata fra due candelabri",
-"m": "/static/esempi/grottesche.webp"
+"m": "/static/esempi/grottesche.webp?v=1797772611"
 },
 "John Martin": {
 "e": "es.: città antica sotto un cielo in fiamme",
-"m": "/static/esempi/john-martin.webp"
+"m": "/static/esempi/john-martin.webp?v=1797671619"
 },
 "Macchiaioli": {
 "e": "es.: una strada di campagna in estate",
-"m": "/static/esempi/macchiaioli.webp"
+"m": "/static/esempi/macchiaioli.webp?v=1797671619"
 },
 "Manierismo": {
 "e": "es.: una deposizione dalla croce",
-"m": "/static/esempi/manierismo.webp"
+"m": "/static/esempi/manierismo.webp?v=1797671619"
 },
 "Natura morta olandese": {
 "e": "es.: frutta, calici e un limone sbucciato",
-"m": "/static/esempi/natura-morta-olandese.webp"
+"m": "/static/esempi/natura-morta-olandese.webp?v=1797671619"
 },
 "Neoclassicismo": {
 "e": "es.: tre guerrieri giurano davanti a un colonnato",
-"m": "/static/esempi/neoclassicismo.webp"
+"m": "/static/esempi/neoclassicismo.webp?v=1797772611"
 },
 "Olio classico": {
 "e": "es.: natura morta a olio",
-"m": "/static/esempi/olio-classico.webp"
+"m": "/static/esempi/olio-classico.webp?v=1797671619"
 },
 "Orientalismo": {
 "e": "es.: un cortile con tappeti e maioliche",
-"m": "/static/esempi/orientalismo.webp"
+"m": "/static/esempi/orientalismo.webp?v=1797772611"
 },
 "Paesaggio arcadico": {
 "e": "es.: un porto antico al tramonto",
-"m": "/static/esempi/paesaggio-arcadico.webp"
+"m": "/static/esempi/paesaggio-arcadico.webp?v=1797671619"
 },
 "Piranesi": {
 "e": "es.: una sala sotterranea con scale e corde",
-"m": "/static/esempi/piranesi.webp"
+"m": "/static/esempi/piranesi.webp?v=1797772611"
 },
 "Pittura accademica": {
 "e": "es.: pastorella idealizzata in un prato",
-"m": "/static/esempi/pittura-accademica.webp"
+"m": "/static/esempi/pittura-accademica.webp?v=1797671619"
 },
 "Pittura barocca": {
 "e": "es.: nobile che legge alla luce di una candela",
-"m": "/static/esempi/pittura-barocca.webp"
+"m": "/static/esempi/pittura-barocca.webp?v=1797671619"
 },
 "Pittura di storia": {
 "e": "es.: un'incoronazione in una cattedrale",
-"m": "/static/esempi/pittura-di-storia.webp"
+"m": "/static/esempi/pittura-di-storia.webp?v=1797671619"
 },
 "Pittura fiamminga": {
 "e": "es.: ritratto fiammingo con luce dalla finestra",
-"m": "/static/esempi/pittura-fiamminga.webp"
+"m": "/static/esempi/pittura-fiamminga.webp?v=1797671619"
 },
 "Preraffaelliti": {
 "e": "es.: dama dai capelli rossi in un giardino",
-"m": "/static/esempi/preraffaelliti.webp"
+"m": "/static/esempi/preraffaelliti.webp?v=1797671619"
 },
 "Rembrandt": {
 "e": "es.: un vecchio legge una lettera alla finestra",
-"m": "/static/esempi/rembrandt.webp"
+"m": "/static/esempi/rembrandt.webp?v=1797772611"
 },
 "Rococò": {
 "e": "es.: dama in un salone dorato",
-"m": "/static/esempi/rococ.webp"
+"m": "/static/esempi/rococ.webp?v=1797671619"
 },
 "Romanticismo francese": {
 "e": "es.: cavalieri alla carica nel fumo",
-"m": "/static/esempi/romanticismo-francese.webp"
+"m": "/static/esempi/romanticismo-francese.webp?v=1797772611"
 },
 "Romanticismo nordico": {
 "e": "es.: un viandante su una cima nella nebbia",
-"m": "/static/esempi/romanticismo-nordico.webp"
+"m": "/static/esempi/romanticismo-nordico.webp?v=1797671619"
 },
 "Scapigliatura": {
 "e": "es.: due giovani sussurrano nella penombra",
-"m": "/static/esempi/scapigliatura.webp"
+"m": "/static/esempi/scapigliatura.webp?v=1797772611"
 },
 "Scuola dell'Hudson River": {
 "e": "es.: una valle con cascata al tramonto",
-"m": "/static/esempi/scuola-dell-hudson-river.webp"
+"m": "/static/esempi/scuola-dell-hudson-river.webp?v=1797671619"
 },
 "Scuola di Posillipo": {
 "e": "es.: barche nel golfo col vulcano che fuma",
-"m": "/static/esempi/scuola-di-posillipo.webp"
+"m": "/static/esempi/scuola-di-posillipo.webp?v=1797772611"
 },
 "Shishkin": {
 "e": "es.: bosco di pini nella luce del mattino",
-"m": "/static/esempi/shishkin.webp"
+"m": "/static/esempi/shishkin.webp?v=1797671619"
 },
 "Tarsia lignea": {
 "e": "es.: uno studiolo con libri e strumenti",
-"m": "/static/esempi/tarsia-lignea.webp"
+"m": "/static/esempi/tarsia-lignea.webp?v=1797671619"
 },
 "Tempera fiorentina": {
 "e": "es.: una dama di profilo",
-"m": "/static/esempi/tempera-fiorentina.webp"
+"m": "/static/esempi/tempera-fiorentina.webp?v=1797671619"
 },
 "Tenebrismo": {
 "e": "es.: figura illuminata su fondo nero",
-"m": "/static/esempi/tenebrismo.webp"
+"m": "/static/esempi/tenebrismo.webp?v=1797671619"
 },
 "Terracotta robbiana": {
 "e": "es.: una madre con il bambino",
-"m": "/static/esempi/terracotta-robbiana.webp"
+"m": "/static/esempi/terracotta-robbiana.webp?v=1797671619"
 },
 "Trompe-l'œil": {
 "e": "es.: vecchie lettere e una chiave su un'asse",
-"m": "/static/esempi/trompe-l-il.webp"
+"m": "/static/esempi/trompe-l-il.webp?v=1797772611"
 },
 "Turner": {
 "e": "es.: un vascello nella tempesta",
-"m": "/static/esempi/turner.webp"
+"m": "/static/esempi/turner.webp?v=1797671619"
 },
 "Vedutismo veneziano": {
 "e": "es.: il Canal Grande con le gondole",
-"m": "/static/esempi/vedutismo-veneziano.webp"
+"m": "/static/esempi/vedutismo-veneziano.webp?v=1797671619"
 },
 "Vermeer": {
 "e": "es.: donna che versa il latte vicino alla finestra",
-"m": "/static/esempi/vermeer.webp"
+"m": "/static/esempi/vermeer.webp?v=1797671619"
 },
 "Waterhouse": {
 "e": "es.: dama in barca su un fiume",
-"m": "/static/esempi/waterhouse.webp"
+"m": "/static/esempi/waterhouse.webp?v=1797671619"
 },
 "William Blake": {
 "e": "es.: un gigante barbuto si sporge dal sole",
-"m": "/static/esempi/william-blake.webp"
+"m": "/static/esempi/william-blake.webp?v=1797772611"
 },
 "Art brut": {
 "e": "es.: una città immaginaria piena di scritte",
-"m": "/static/esempi/art-brut.webp"
+"m": "/static/esempi/art-brut.webp?v=1797671619"
 },
 "Art Nouveau": {
 "e": "es.: donna con cornice floreale alla Mucha",
-"m": "/static/esempi/art-nouveau.webp"
+"m": "/static/esempi/art-nouveau.webp?v=1797671619"
 },
 "Art Nouveau FLUX.3": {
 "e": "es.: donna con cornice floreale alla Mucha",
-"m": "/static/esempi/art-nouveau-flux-3.webp"
+"m": "/static/esempi/art-nouveau-flux-3.webp?v=1797671619"
 },
 "Arte generativa": {
 "e": "es.: creste di monti fatte di linee",
-"m": "/static/esempi/arte-generativa.webp"
+"m": "/static/esempi/arte-generativa.webp?v=1797772611"
 },
 "Arte naïf": {
 "e": "es.: una festa di paese",
-"m": "/static/esempi/arte-na-f.webp"
+"m": "/static/esempi/arte-na-f.webp?v=1797671619"
 },
 "Arte ottica": {
 "e": "es.: sfera che sembra uscire da una griglia",
-"m": "/static/esempi/arte-ottica.webp"
+"m": "/static/esempi/arte-ottica.webp?v=1797671619"
 },
 "Astrattismo lirico": {
 "e": "es.: un giardino in primavera",
-"m": "/static/esempi/astrattismo-lirico.webp"
+"m": "/static/esempi/astrattismo-lirico.webp?v=1797671619"
 },
 "Bauhaus e De Stijl": {
 "e": "es.: casa a forme geometriche e colori primari",
-"m": "/static/esempi/bauhaus-e-de-stijl.webp"
+"m": "/static/esempi/bauhaus-e-de-stijl.webp?v=1797671619"
 },
 "Beksiński": {
 "e": "es.: cattedrale in rovina nella nebbia",
-"m": "/static/esempi/beksi-ski.webp"
+"m": "/static/esempi/beksi-ski.webp?v=1797671619"
 },
 "Botero": {
 "e": "es.: una famiglia col cane a un picnic",
-"m": "/static/esempi/botero.webp"
+"m": "/static/esempi/botero.webp?v=1797772611"
 },
 "Carta da parati Arts and Crafts": {
 "e": "es.: un motivo di uccelli e melograni",
-"m": "/static/esempi/carta-da-parati-arts-and-crafts.webp"
+"m": "/static/esempi/carta-da-parati-arts-and-crafts.webp?v=1797671619"
 },
 "Chagall": {
 "e": "es.: una coppia vola su un villaggio",
-"m": "/static/esempi/chagall.webp"
+"m": "/static/esempi/chagall.webp?v=1797772611"
 },
 "Collage surreale da incisioni": {
 "e": "es.: un signore con la testa d'uccello in salotto",
-"m": "/static/esempi/collage-surreale-da-incisioni.webp"
+"m": "/static/esempi/collage-surreale-da-incisioni.webp?v=1797772611"
 },
 "Cubismo": {
 "e": "es.: natura morta con chitarra scomposta",
-"m": "/static/esempi/cubismo.webp"
+"m": "/static/esempi/cubismo.webp?v=1797671619"
 },
 "Escher": {
 "e": "es.: lucertole fra solidi impossibili",
-"m": "/static/esempi/escher.webp"
+"m": "/static/esempi/escher.webp?v=1797772611"
 },
 "Espressionismo astratto": {
 "e": "es.: un ritratto fatto di gesti",
-"m": "/static/esempi/espressionismo-astratto.webp"
+"m": "/static/esempi/espressionismo-astratto.webp?v=1797671619"
 },
 "Espressionismo tedesco": {
 "e": "es.: strada di città con figure spigolose",
-"m": "/static/esempi/espressionismo-tedesco.webp"
+"m": "/static/esempi/espressionismo-tedesco.webp?v=1797671619"
 },
 "Fauvismo": {
 "e": "es.: porto con barche in colori accesi",
-"m": "/static/esempi/fauvismo.webp"
+"m": "/static/esempi/fauvismo.webp?v=1797671619"
 },
 "Fotomontaggio dada": {
 "e": "es.: un politico fatto di ingranaggi",
-"m": "/static/esempi/fotomontaggio-dada.webp"
+"m": "/static/esempi/fotomontaggio-dada.webp?v=1797671619"
 },
 "Futurismo": {
 "e": "es.: un tram in corsa nella città",
-"m": "/static/esempi/futurismo.webp"
+"m": "/static/esempi/futurismo.webp?v=1797671619"
 },
 "Gauguin": {
 "e": "es.: una donna con un cesto di manghi",
-"m": "/static/esempi/gauguin.webp"
+"m": "/static/esempi/gauguin.webp?v=1797772611"
 },
 "Giger": {
 "e": "es.: corridoio biomeccanico",
-"m": "/static/esempi/giger.webp"
+"m": "/static/esempi/giger.webp?v=1797671619"
 },
 "Graffiti": {
 "e": "es.: un drago su un muro di periferia",
-"m": "/static/esempi/graffiti.webp"
+"m": "/static/esempi/graffiti.webp?v=1797671619"
 },
 "Impressionismo": {
 "e": "es.: donna con l'ombrellino in un campo di papaveri",
-"m": "/static/esempi/impressionismo.webp"
+"m": "/static/esempi/impressionismo.webp?v=1797671619"
 },
 "Informale materico": {
 "e": "es.: un paesaggio dopo la guerra",
-"m": "/static/esempi/informale-materico.webp"
+"m": "/static/esempi/informale-materico.webp?v=1797671619"
 },
 "Iperrealismo": {
 "e": "es.: una moto cromata davanti a una vetrina",
-"m": "/static/esempi/iperrealismo.webp"
+"m": "/static/esempi/iperrealismo.webp?v=1797671619"
 },
 "Kandinsky": {
 "e": "es.: montagne e cavalieri che si sciolgono in forme",
-"m": "/static/esempi/kandinsky.webp"
+"m": "/static/esempi/kandinsky.webp?v=1797772611"
 },
 "Keith Haring": {
 "e": "es.: omini che ballano intorno a un cuore",
-"m": "/static/esempi/keith-haring.webp"
+"m": "/static/esempi/keith-haring.webp?v=1797772611"
 },
 "Klimt": {
 "e": "es.: coppia abbracciata in un manto d'oro",
-"m": "/static/esempi/klimt.webp"
+"m": "/static/esempi/klimt.webp?v=1797671619"
 },
 "Magritte": {
 "e": "es.: uomo con la bombetta e una mela davanti al viso",
-"m": "/static/esempi/magritte.webp"
+"m": "/static/esempi/magritte.webp?v=1797671619"
 },
 "Manifesto Art Déco": {
 "e": "es.: manifesto di un transatlantico",
-"m": "/static/esempi/manifesto-art-d-co.webp"
+"m": "/static/esempi/manifesto-art-d-co.webp?v=1797671619"
 },
 "Manifesto costruttivista di cinema": {
 "e": "es.: un cineoperatore sopra un grattacielo",
-"m": "/static/esempi/manifesto-costruttivista-di-cinema.webp"
+"m": "/static/esempi/manifesto-costruttivista-di-cinema.webp?v=1797772611"
 },
 "Manifesto liberty italiano": {
 "e": "es.: pubblicità di un liquore",
-"m": "/static/esempi/manifesto-liberty-italiano.webp"
+"m": "/static/esempi/manifesto-liberty-italiano.webp?v=1797671619"
 },
 "Manifesto sovietico": {
 "e": "es.: operaio eroico su fondo rosso",
-"m": "/static/esempi/manifesto-sovietico.webp"
+"m": "/static/esempi/manifesto-sovietico.webp?v=1797671619"
 },
 "Memphis design": {
 "e": "es.: un soggiorno con mobili colorati",
-"m": "/static/esempi/memphis-design.webp"
+"m": "/static/esempi/memphis-design.webp?v=1797671619"
 },
 "Metafisica": {
 "e": "es.: una piazza deserta al tramonto",
-"m": "/static/esempi/metafisica.webp"
+"m": "/static/esempi/metafisica.webp?v=1797671619"
 },
 "Minimalismo": {
 "e": "es.: una barca sola sul lago",
-"m": "/static/esempi/minimalismo.webp"
+"m": "/static/esempi/minimalismo.webp?v=1797671619"
 },
 "Miró": {
 "e": "es.: una donna, un uccello e una stella",
-"m": "/static/esempi/mir.webp"
+"m": "/static/esempi/mir.webp?v=1797772611"
 },
 "Modernismo brasiliano": {
 "e": "es.: figure tonde fra cactus e un sole giallo",
-"m": "/static/esempi/modernismo-brasiliano.webp"
+"m": "/static/esempi/modernismo-brasiliano.webp?v=1797772611"
 },
 "Modigliani": {
 "e": "es.: una ragazza dal collo lungo in blu",
-"m": "/static/esempi/modigliani.webp"
+"m": "/static/esempi/modigliani.webp?v=1797772611"
 },
 "Morandi": {
 "e": "es.: bottiglie, una ciotola e una scatola",
-"m": "/static/esempi/morandi.webp"
+"m": "/static/esempi/morandi.webp?v=1797772611"
 },
 "Munch": {
 "e": "es.: figura su un ponte sotto un cielo rosso",
-"m": "/static/esempi/munch.webp"
+"m": "/static/esempi/munch.webp?v=1797671619"
 },
 "Muralismo messicano": {
 "e": "es.: murale con contadini e fiori di calla",
-"m": "/static/esempi/muralismo-messicano.webp"
+"m": "/static/esempi/muralismo-messicano.webp?v=1797671619"
 },
 "Nabis": {
 "e": "es.: una stanza con una lampada accesa",
-"m": "/static/esempi/nabis.webp"
+"m": "/static/esempi/nabis.webp?v=1797671619"
 },
 "Novecento italiano": {
 "e": "es.: un ciclista davanti a fabbriche deserte",
-"m": "/static/esempi/novecento-italiano.webp"
+"m": "/static/esempi/novecento-italiano.webp?v=1797772611"
 },
 "Nuova oggettività": {
 "e": "es.: un ritratto in un caffè berlinese",
-"m": "/static/esempi/nuova-oggettivit.webp"
+"m": "/static/esempi/nuova-oggettivit.webp?v=1797671619"
 },
 "Odilon Redon": {
 "e": "es.: fiori di campo e un profilo che sogna",
-"m": "/static/esempi/odilon-redon.webp"
+"m": "/static/esempi/odilon-redon.webp?v=1797772611"
 },
 "Olio impressionista": {
 "e": "es.: barche sulla Senna all'alba",
-"m": "/static/esempi/olio-impressionista.webp"
+"m": "/static/esempi/olio-impressionista.webp?v=1797671619"
 },
 "Paul Klee": {
 "e": "es.: una cittadina di notte con la luna piena",
-"m": "/static/esempi/paul-klee.webp"
+"m": "/static/esempi/paul-klee.webp?v=1797772611"
 },
 "Pennellate impressioniste": {
 "e": "es.: giardino fiorito a pennellate",
-"m": "/static/esempi/pennellate-impressioniste.webp"
+"m": "/static/esempi/pennellate-impressioniste.webp?v=1797671619"
 },
 "Picasso": {
 "e": "es.: ritratto di donna con volto scomposto",
-"m": "/static/esempi/picasso.webp"
+"m": "/static/esempi/picasso.webp?v=1797671619"
 },
 "Pittura a campi di colore": {
 "e": "es.: un tramonto sul mare",
-"m": "/static/esempi/pittura-a-campi-di-colore.webp"
+"m": "/static/esempi/pittura-a-campi-di-colore.webp?v=1797671619"
 },
 "Pollock": {
 "e": "es.: tela piena di colature di colore",
-"m": "/static/esempi/pollock.webp"
+"m": "/static/esempi/pollock.webp?v=1797671619"
 },
 "Pop Art": {
 "e": "es.: ritratto pop con retino a punti",
-"m": "/static/esempi/pop-art.webp"
+"m": "/static/esempi/pop-art.webp?v=1797671619"
 },
 "Pop Art FLUX.3": {
 "e": "es.: ritratto pop con retino a punti",
-"m": "/static/esempi/pop-art-flux-3.webp"
+"m": "/static/esempi/pop-art-flux-3.webp?v=1797671619"
 },
 "Pop surrealismo": {
 "e": "es.: una bambola in un bosco di dolci",
-"m": "/static/esempi/pop-surrealismo.webp"
+"m": "/static/esempi/pop-surrealismo.webp?v=1797671619"
 },
 "Poster psichedelico": {
 "e": "es.: un concerto rock al parco",
-"m": "/static/esempi/poster-psichedelico.webp"
+"m": "/static/esempi/poster-psichedelico.webp?v=1797671619"
 },
 "Postimpressionismo": {
 "e": "es.: una natura morta con mele",
-"m": "/static/esempi/postimpressionismo.webp"
+"m": "/static/esempi/postimpressionismo.webp?v=1797671619"
 },
 "Precisionismo": {
 "e": "es.: silos e una torre dell'acqua",
-"m": "/static/esempi/precisionismo.webp"
+"m": "/static/esempi/precisionismo.webp?v=1797772611"
 },
 "Puntinismo": {
 "e": "es.: una domenica al parco sul fiume",
-"m": "/static/esempi/puntinismo.webp"
+"m": "/static/esempi/puntinismo.webp?v=1797671619"
 },
 "Realismo americano": {
 "e": "es.: una tavola calda di notte",
-"m": "/static/esempi/realismo-americano.webp"
+"m": "/static/esempi/realismo-americano.webp?v=1797671619"
 },
 "Realismo magico": {
 "e": "es.: una casa con il mare in salotto",
-"m": "/static/esempi/realismo-magico.webp"
+"m": "/static/esempi/realismo-magico.webp?v=1797671619"
 },
 "Regionalismo americano": {
 "e": "es.: campi ondulati con piccoli covoni",
-"m": "/static/esempi/regionalismo-americano.webp"
+"m": "/static/esempi/regionalismo-americano.webp?v=1797772611"
 },
 "Retrofuturo Art Déco": {
 "e": "es.: città futuristica anni Trenta con dirigibili",
-"m": "/static/esempi/retrofuturo-art-d-co.webp"
+"m": "/static/esempi/retrofuturo-art-d-co.webp?v=1797671619"
 },
 "Ritagli di Matisse": {
 "e": "es.: un nuotatore fra alghe e coralli",
-"m": "/static/esempi/ritagli-di-matisse.webp"
+"m": "/static/esempi/ritagli-di-matisse.webp?v=1797772611"
 },
 "Schiele": {
 "e": "es.: ritratto con linee nervose",
-"m": "/static/esempi/schiele.webp"
+"m": "/static/esempi/schiele.webp?v=1797671619"
 },
 "Secessione viennese grafica": {
 "e": "es.: una figura con la corona d'alloro",
-"m": "/static/esempi/secessione-viennese-grafica.webp"
+"m": "/static/esempi/secessione-viennese-grafica.webp?v=1797772611"
 },
 "Simbolismo": {
 "e": "es.: una figura in un bosco al crepuscolo",
-"m": "/static/esempi/simbolismo.webp"
+"m": "/static/esempi/simbolismo.webp?v=1797671619"
 },
 "Spazialismo": {
 "e": "es.: una costellazione sopra la città",
-"m": "/static/esempi/spazialismo.webp"
+"m": "/static/esempi/spazialismo.webp?v=1797671619"
 },
 "Street art a stencil": {
 "e": "es.: una bambina con un palloncino",
-"m": "/static/esempi/street-art-a-stencil.webp"
+"m": "/static/esempi/street-art-a-stencil.webp?v=1797671619"
 },
 "Suprematismo": {
 "e": "es.: composizione di quadrati e cerchi",
-"m": "/static/esempi/suprematismo.webp"
+"m": "/static/esempi/suprematismo.webp?v=1797671619"
 },
 "Surrealismo simbolico": {
 "e": "es.: orologi che si sciolgono nel deserto",
-"m": "/static/esempi/surrealismo-simbolico.webp"
+"m": "/static/esempi/surrealismo-simbolico.webp?v=1797671619"
 },
 "Tamara de Lempicka": {
 "e": "es.: donna al volante di un'auto d'epoca",
-"m": "/static/esempi/tamara-de-lempicka.webp"
+"m": "/static/esempi/tamara-de-lempicka.webp?v=1797671619"
 },
 "Toulouse-Lautrec": {
 "e": "es.: una ballerina vista dal pubblico",
-"m": "/static/esempi/toulouse-lautrec.webp"
+"m": "/static/esempi/toulouse-lautrec.webp?v=1797772611"
 },
 "Van Gogh": {
 "e": "es.: campo di grano con cipressi e cielo a spirale",
-"m": "/static/esempi/van-gogh.webp"
+"m": "/static/esempi/van-gogh.webp?v=1797671619"
 },
 "Vetrata Tiffany": {
 "e": "es.: uno stagno con iris e libellule",
-"m": "/static/esempi/vetrata-tiffany.webp"
+"m": "/static/esempi/vetrata-tiffany.webp?v=1797772611"
 },
 "Vorticismo e dazzle": {
 "e": "es.: una nave da guerra in porto",
-"m": "/static/esempi/vorticismo-e-dazzle.webp"
+"m": "/static/esempi/vorticismo-e-dazzle.webp?v=1797772611"
 },
 "Affresco di Dunhuang": {
 "e": "es.: apsaras che volano tra nastri",
-"m": "/static/esempi/affresco-di-dunhuang.webp"
+"m": "/static/esempi/affresco-di-dunhuang.webp?v=1797671619"
 },
 "Al-Qatt Al-Asiri": {
 "e": "es.: l'ingresso di una casa con una panca",
-"m": "/static/esempi/al-qatt-al-asiri.webp"
+"m": "/static/esempi/al-qatt-al-asiri.webp?v=1797772611"
 },
 "Arte gond": {
 "e": "es.: un cervo con le corna ad albero",
-"m": "/static/esempi/arte-gond.webp"
+"m": "/static/esempi/arte-gond.webp?v=1797772611"
 },
 "Arte Haida": {
 "e": "es.: un corvo sopra un'orca",
-"m": "/static/esempi/arte-haida.webp"
+"m": "/static/esempi/arte-haida.webp?v=1797772611"
 },
 "Arte popolare messicana": {
 "e": "es.: un giaguaro fantastico",
-"m": "/static/esempi/arte-popolare-messicana.webp"
+"m": "/static/esempi/arte-popolare-messicana.webp?v=1797671619"
 },
 "Azulejos": {
 "e": "es.: un veliero in porto",
-"m": "/static/esempi/azulejos.webp"
+"m": "/static/esempi/azulejos.webp?v=1797671619"
 },
 "Batik": {
 "e": "es.: due pavoni tra i fiori",
-"m": "/static/esempi/batik.webp"
+"m": "/static/esempi/batik.webp?v=1797671619"
 },
 "Bronzi del Benin": {
 "e": "es.: un re con due servitori",
-"m": "/static/esempi/bronzi-del-benin.webp"
+"m": "/static/esempi/bronzi-del-benin.webp?v=1797772611"
 },
 "Calaveras": {
 "e": "es.: scheletri eleganti che ballano con la chitarra",
-"m": "/static/esempi/calaveras.webp"
+"m": "/static/esempi/calaveras.webp?v=1797787547"
 },
 "Calligrafia araba": {
 "e": "es.: un uccello in piedi fatto di lettere",
-"m": "/static/esempi/calligrafia-araba.webp"
+"m": "/static/esempi/calligrafia-araba.webp?v=1797791457"
 },
 "Carretto siciliano": {
 "e": "es.: un cavaliere contro il drago",
-"m": "/static/esempi/carretto-siciliano.webp"
+"m": "/static/esempi/carretto-siciliano.webp?v=1797772611"
 },
 "Carta marmorizzata": {
 "e": "es.: un grande tulipano su uno stelo curvo",
-"m": "/static/esempi/carta-marmorizzata.webp"
+"m": "/static/esempi/carta-marmorizzata.webp?v=1797791457"
 },
 "Carta ritagliata cinese": {
 "e": "es.: un gallo fra le peonie in un tondo",
-"m": "/static/esempi/carta-ritagliata-cinese.webp"
+"m": "/static/esempi/carta-ritagliata-cinese.webp?v=1797772611"
 },
 "Ceramica di Iznik": {
 "e": "es.: una nave a vela fra tulipani e onde",
-"m": "/static/esempi/ceramica-di-iznik.webp"
+"m": "/static/esempi/ceramica-di-iznik.webp?v=1797772611"
 },
 "Ceramica Mimbres": {
 "e": "es.: un coniglio in un cerchio di zigzag",
-"m": "/static/esempi/ceramica-mimbres.webp"
+"m": "/static/esempi/ceramica-mimbres.webp?v=1797772611"
 },
 "Codice azteco": {
 "e": "es.: guerriero giaguaro in un codice",
-"m": "/static/esempi/codice-azteco.webp"
+"m": "/static/esempi/codice-azteco.webp?v=1797671619"
 },
 "Colorwater cinese": {
 "e": "es.: fiori di loto in acquerello cinese",
-"m": "/static/esempi/colorwater-cinese.webp"
+"m": "/static/esempi/colorwater-cinese.webp?v=1797671619"
 },
 "Dei delle porte": {
 "e": "es.: guardiano cinese colorato",
-"m": "/static/esempi/dei-delle-porte.webp"
+"m": "/static/esempi/dei-delle-porte.webp?v=1797671619"
 },
 "Emaki giapponese": {
 "e": "es.: la vita in un palazzo di corte",
-"m": "/static/esempi/emaki-giapponese.webp"
+"m": "/static/esempi/emaki-giapponese.webp?v=1797671619"
 },
 "Filo huichol": {
 "e": "es.: un cervo col sole fra le corna",
-"m": "/static/esempi/filo-huichol.webp"
+"m": "/static/esempi/filo-huichol.webp?v=1797772611"
 },
 "Fumetto mitologico indiano": {
 "e": "es.: un principe spezza un arco enorme",
-"m": "/static/esempi/fumetto-mitologico-indiano.webp"
+"m": "/static/esempi/fumetto-mitologico-indiano.webp?v=1797772611"
 },
 "Geometria islamica": {
 "e": "es.: la parete di un cortile con una fontanella",
-"m": "/static/esempi/geometria-islamica.webp"
+"m": "/static/esempi/geometria-islamica.webp?v=1797787547"
 },
 "Giada scolpita": {
 "e": "es.: un drago intorno a una nuvola",
-"m": "/static/esempi/giada-scolpita.webp"
+"m": "/static/esempi/giada-scolpita.webp?v=1797772611"
 },
 "Gongbi": {
 "e": "es.: fagiani e peonie dipinti minuziosamente",
-"m": "/static/esempi/gongbi.webp"
+"m": "/static/esempi/gongbi.webp?v=1797671619"
 },
 "Guofeng": {
 "e": "es.: dama in abito tradizionale cinese",
-"m": "/static/esempi/guofeng.webp"
+"m": "/static/esempi/guofeng.webp?v=1797671619"
 },
 "Gyotaku": {
 "e": "es.: una grande orata con le scaglie",
-"m": "/static/esempi/gyotaku.webp"
+"m": "/static/esempi/gyotaku.webp?v=1797772611"
 },
 "Inchiostro cinese": {
 "e": "es.: montagne nella nebbia a inchiostro",
-"m": "/static/esempi/inchiostro-cinese.webp"
+"m": "/static/esempi/inchiostro-cinese.webp?v=1797671619"
 },
 "Inchiostro MoXin": {
 "e": "es.: letterato sotto un pino vicino a una cascata",
-"m": "/static/esempi/inchiostro-moxin.webp"
+"m": "/static/esempi/inchiostro-moxin.webp?v=1797671619"
 },
 "Intaglio maori": {
 "e": "es.: la prua di una canoa da guerra",
-"m": "/static/esempi/intaglio-maori.webp"
+"m": "/static/esempi/intaglio-maori.webp?v=1797772611"
 },
 "Kalamkari": {
 "e": "es.: un albero della vita con pavoni",
-"m": "/static/esempi/kalamkari.webp"
+"m": "/static/esempi/kalamkari.webp?v=1797772611"
 },
 "Kantha": {
 "e": "es.: elefanti intorno a un loto",
-"m": "/static/esempi/kantha.webp"
+"m": "/static/esempi/kantha.webp?v=1797772611"
 },
 "Lacca di Palech": {
 "e": "es.: un uccello di fuoco nel bosco",
-"m": "/static/esempi/lacca-di-palech.webp"
+"m": "/static/esempi/lacca-di-palech.webp?v=1797671619"
 },
 "Lacca vietnamita": {
 "e": "es.: carpe sotto le foglie di loto",
-"m": "/static/esempi/lacca-vietnamita.webp"
+"m": "/static/esempi/lacca-vietnamita.webp?v=1797772611"
 },
 "Lianhuanhua": {
 "e": "es.: vignetta cinese d'epoca a inchiostro",
-"m": "/static/esempi/lianhuanhua.webp"
+"m": "/static/esempi/lianhuanhua.webp?v=1797671619"
 },
 "Locandina Bollywood dipinta": {
 "e": "es.: due innamorati al tramonto con un treno",
-"m": "/static/esempi/locandina-bollywood-dipinta.webp"
+"m": "/static/esempi/locandina-bollywood-dipinta.webp?v=1797772611"
 },
 "Lubok russo": {
 "e": "es.: un orso che balla alla fiera",
-"m": "/static/esempi/lubok-russo.webp"
+"m": "/static/esempi/lubok-russo.webp?v=1797671619"
 },
 "Madhubani": {
 "e": "es.: pesci e pavoni a motivi",
-"m": "/static/esempi/madhubani.webp"
+"m": "/static/esempi/madhubani.webp?v=1797671619"
 },
 "Mandala di sabbia": {
 "e": "es.: un palazzo con quattro porte e cerchi",
-"m": "/static/esempi/mandala-di-sabbia.webp"
+"m": "/static/esempi/mandala-di-sabbia.webp?v=1797772611"
 },
 "Manhua di kung fu": {
 "e": "es.: due lottatori sul tetto di un tempio",
-"m": "/static/esempi/manhua-di-kung-fu.webp"
+"m": "/static/esempi/manhua-di-kung-fu.webp?v=1797772611"
 },
 "Maschera africana": {
 "e": "es.: un volto di antilope con lunghe corna",
-"m": "/static/esempi/maschera-africana.webp"
+"m": "/static/esempi/maschera-africana.webp?v=1797772611"
 },
 "Minhwa coreano": {
 "e": "es.: una tigre buffa sotto un pino",
-"m": "/static/esempi/minhwa-coreano.webp"
+"m": "/static/esempi/minhwa-coreano.webp?v=1797671619"
 },
 "Miniatura moghul": {
 "e": "es.: principe in un giardino con fontane",
-"m": "/static/esempi/miniatura-moghul.webp"
+"m": "/static/esempi/miniatura-moghul.webp?v=1797671619"
 },
 "Miniatura ottomana": {
 "e": "es.: un corteo davanti a una moschea",
-"m": "/static/esempi/miniatura-ottomana.webp"
+"m": "/static/esempi/miniatura-ottomana.webp?v=1797671619"
 },
 "Miniatura Pahari": {
 "e": "es.: due amanti sotto un albero in fiore",
-"m": "/static/esempi/miniatura-pahari.webp"
+"m": "/static/esempi/miniatura-pahari.webp?v=1797772611"
 },
 "Miniatura persiana": {
 "e": "es.: un poeta in un giardino fiorito",
-"m": "/static/esempi/miniatura-persiana.webp"
+"m": "/static/esempi/miniatura-persiana.webp?v=1797671619"
 },
 "Miniatura Rajput": {
 "e": "es.: un principe su un elefante",
-"m": "/static/esempi/miniatura-rajput.webp"
+"m": "/static/esempi/miniatura-rajput.webp?v=1797772611"
 },
 "Mola panamense": {
 "e": "es.: un pappagallo tra le foglie",
-"m": "/static/esempi/mola-panamense.webp"
+"m": "/static/esempi/mola-panamense.webp?v=1797671619"
 },
 "Mongol zurag": {
 "e": "es.: nomadi con cavalli e yurte nella steppa",
-"m": "/static/esempi/mongol-zurag.webp"
+"m": "/static/esempi/mongol-zurag.webp?v=1797772611"
 },
 "Murale thailandese": {
 "e": "es.: una processione di elefanti",
-"m": "/static/esempi/murale-thailandese.webp"
+"m": "/static/esempi/murale-thailandese.webp?v=1797671619"
 },
 "Oleografia indiana": {
 "e": "es.: una dea suona la vina lungo il fiume",
-"m": "/static/esempi/oleografia-indiana.webp"
+"m": "/static/esempi/oleografia-indiana.webp?v=1797772611"
 },
 "Paesaggio cinese": {
 "e": "es.: monti e cascate in un rotolo verticale",
-"m": "/static/esempi/paesaggio-cinese.webp"
+"m": "/static/esempi/paesaggio-cinese.webp?v=1797671619"
 },
 "Pattachitra": {
 "e": "es.: Krishna con il flauto tra le mucche",
-"m": "/static/esempi/pattachitra.webp"
+"m": "/static/esempi/pattachitra.webp?v=1797671619"
 },
 "Pittura aborigena": {
 "e": "es.: tartaruga e cerchi a puntini",
-"m": "/static/esempi/pittura-aborigena.webp"
+"m": "/static/esempi/pittura-aborigena.webp?v=1797671619"
 },
 "Pittura di figure cinese": {
 "e": "es.: guerriero cinese con lancia",
-"m": "/static/esempi/pittura-di-figure-cinese.webp"
+"m": "/static/esempi/pittura-di-figure-cinese.webp?v=1797671619"
 },
 "Pittura etiope": {
 "e": "es.: un re a cavallo con il suo seguito",
-"m": "/static/esempi/pittura-etiope.webp"
+"m": "/static/esempi/pittura-etiope.webp?v=1797671619"
 },
 "Pittura haitiana": {
 "e": "es.: un mercato nella giungla",
-"m": "/static/esempi/pittura-haitiana.webp"
+"m": "/static/esempi/pittura-haitiana.webp?v=1797671619"
 },
 "Pittura Kalighat": {
 "e": "es.: un gatto con un gambero in bocca",
-"m": "/static/esempi/pittura-kalighat.webp"
+"m": "/static/esempi/pittura-kalighat.webp?v=1797772611"
 },
 "Pittura Warli": {
 "e": "es.: una danza in cerchio nel villaggio",
-"m": "/static/esempi/pittura-warli.webp"
+"m": "/static/esempi/pittura-warli.webp?v=1797671619"
 },
 "Presepe napoletano": {
 "e": "es.: un fornaio e un pescivendolo nel vicolo",
-"m": "/static/esempi/presepe-napoletano.webp"
+"m": "/static/esempi/presepe-napoletano.webp?v=1797772611"
 },
 "Rangoli": {
 "e": "es.: un pavone in un disegno di fiori",
-"m": "/static/esempi/rangoli.webp"
+"m": "/static/esempi/rangoli.webp?v=1797772611"
 },
 "Rosemaling": {
 "e": "es.: un uccello fra i tralci fioriti",
-"m": "/static/esempi/rosemaling.webp"
+"m": "/static/esempi/rosemaling.webp?v=1797772611"
 },
 "Shin-hanga": {
 "e": "es.: ponte giapponese sotto la pioggia",
-"m": "/static/esempi/shin-hanga.webp"
+"m": "/static/esempi/shin-hanga.webp?v=1797671619"
 },
 "Stampa inuit": {
 "e": "es.: una civetta artica",
-"m": "/static/esempi/stampa-inuit.webp"
+"m": "/static/esempi/stampa-inuit.webp?v=1797671619"
 },
 "Stampa Đông Hồ": {
 "e": "es.: una scrofa con i maialini",
-"m": "/static/esempi/stampa-ng-h.webp"
+"m": "/static/esempi/stampa-ng-h.webp?v=1797772611"
 },
 "Sumi-e": {
 "e": "es.: ramo di bambù a inchiostro",
-"m": "/static/esempi/sumi-e.webp"
+"m": "/static/esempi/sumi-e.webp?v=1797671619"
 },
 "Tappeto persiano": {
 "e": "es.: un giardino con cipressi e uccelli",
-"m": "/static/esempi/tappeto-persiano.webp"
+"m": "/static/esempi/tappeto-persiano.webp?v=1797772611"
 },
 "Tessitura navajo": {
 "e": "es.: un uccello del tuono sui monti",
-"m": "/static/esempi/tessitura-navajo.webp"
+"m": "/static/esempi/tessitura-navajo.webp?v=1797772611"
 },
 "Tessuto wax africano": {
 "e": "es.: un ritratto tra motivi a cerchi",
-"m": "/static/esempi/tessuto-wax-africano.webp"
+"m": "/static/esempi/tessuto-wax-africano.webp?v=1797671619"
 },
 "Thangka tibetano": {
 "e": "es.: una figura meditante tra le nuvole",
-"m": "/static/esempi/thangka-tibetano.webp"
+"m": "/static/esempi/thangka-tibetano.webp?v=1797671619"
 },
 "Tingatinga": {
 "e": "es.: un leopardo e due uccelli sotto un'acacia",
-"m": "/static/esempi/tingatinga.webp"
+"m": "/static/esempi/tingatinga.webp?v=1797787547"
 },
 "Vignette di Feng Zikai": {
 "e": "es.: due bambini guardano la luna",
-"m": "/static/esempi/vignette-di-feng-zikai.webp"
+"m": "/static/esempi/vignette-di-feng-zikai.webp?v=1797772611"
 },
 "Xiaorenshu": {
 "e": "es.: vignetta cinese in bianco e nero",
-"m": "/static/esempi/xiaorenshu.webp"
+"m": "/static/esempi/xiaorenshu.webp?v=1797671619"
 },
 "Yōkai": {
 "e": "es.: un ombrello fantasma e vecchi oggetti animati",
-"m": "/static/esempi/y-kai.webp"
+"m": "/static/esempi/y-kai.webp?v=1797772611"
 },
 "Plastilina": {
 "e": "es.: volpe di plastilina in un bosco",
-"m": "/static/esempi/plastilina.webp"
+"m": "/static/esempi/plastilina.webp?v=1797671619"
 },
 "Bronzo": {
 "e": "es.: un cavallo impennato",
-"m": "/static/esempi/bronzo.webp"
+"m": "/static/esempi/bronzo.webp?v=1797671619"
 },
 "Cammeo": {
 "e": "es.: il profilo di una donna coi fiori",
-"m": "/static/esempi/cammeo.webp"
+"m": "/static/esempi/cammeo.webp?v=1797772611"
 },
 "Carta ritagliata a strati": {
 "e": "es.: una valle di montagna al tramonto",
-"m": "/static/esempi/carta-ritagliata-a-strati.webp"
+"m": "/static/esempi/carta-ritagliata-a-strati.webp?v=1797671619"
 },
 "Cartapesta di carnevale": {
 "e": "es.: un re gigante che ride su un carro",
-"m": "/static/esempi/cartapesta-di-carnevale.webp"
+"m": "/static/esempi/cartapesta-di-carnevale.webp?v=1797772611"
 },
 "Cartone riciclato": {
 "e": "es.: un castello col ponte levatoio",
-"m": "/static/esempi/cartone-riciclato.webp"
+"m": "/static/esempi/cartone-riciclato.webp?v=1797772611"
 },
 "Casa delle bambole": {
 "e": "es.: una cucina minuscola con un gatto",
-"m": "/static/esempi/casa-delle-bambole.webp"
+"m": "/static/esempi/casa-delle-bambole.webp?v=1797772611"
 },
 "Castello di sabbia": {
 "e": "es.: un castello con ponti e torri",
-"m": "/static/esempi/castello-di-sabbia.webp"
+"m": "/static/esempi/castello-di-sabbia.webp?v=1797772611"
 },
 "Cibo scolpito": {
 "e": "es.: un villaggio con colline e un fiume",
-"m": "/static/esempi/cibo-scolpito.webp"
+"m": "/static/esempi/cibo-scolpito.webp?v=1797772611"
 },
 "Feltro ad ago": {
 "e": "es.: una volpe che dorme raggomitolata",
-"m": "/static/esempi/feltro-ad-ago.webp"
+"m": "/static/esempi/feltro-ad-ago.webp?v=1797671619"
 },
 "Filigrana": {
 "e": "es.: una farfalla su un fiore",
-"m": "/static/esempi/filigrana.webp"
+"m": "/static/esempi/filigrana.webp?v=1797772611"
 },
 "Filo teso": {
 "e": "es.: una barca a vela su onde geometriche",
-"m": "/static/esempi/filo-teso.webp"
+"m": "/static/esempi/filo-teso.webp?v=1797772611"
 },
 "Fiori pressati": {
 "e": "es.: un colibrì davanti a un fiore",
-"m": "/static/esempi/fiori-pressati.webp"
+"m": "/static/esempi/fiori-pressati.webp?v=1797772611"
 },
 "Giocattolo di latta": {
 "e": "es.: un robot di latta con la chiave sulla schiena",
-"m": "/static/esempi/giocattolo-di-latta.webp"
+"m": "/static/esempi/giocattolo-di-latta.webp?v=1797787547"
 },
 "Giocattolo in vinile": {
 "e": "es.: un orsetto astronauta da collezione",
-"m": "/static/esempi/giocattolo-in-vinile.webp"
+"m": "/static/esempi/giocattolo-in-vinile.webp?v=1797671619"
 },
 "Insegna al neon": {
 "e": "es.: un gatto con una tazza di caffè",
-"m": "/static/esempi/insegna-al-neon.webp"
+"m": "/static/esempi/insegna-al-neon.webp?v=1797671619"
 },
 "Lavoro a maglia": {
 "e": "es.: una casetta nella neve",
-"m": "/static/esempi/lavoro-a-maglia.webp"
+"m": "/static/esempi/lavoro-a-maglia.webp?v=1797671619"
 },
 "Legno intagliato": {
 "e": "es.: un gufo su un ramo",
-"m": "/static/esempi/legno-intagliato.webp"
+"m": "/static/esempi/legno-intagliato.webp?v=1797671619"
 },
 "Maiolica": {
 "e": "es.: un piatto con un mito antico",
-"m": "/static/esempi/maiolica.webp"
+"m": "/static/esempi/maiolica.webp?v=1797671619"
 },
 "Mattoncini": {
 "e": "es.: una nave pirata nella baia",
-"m": "/static/esempi/mattoncini.webp"
+"m": "/static/esempi/mattoncini.webp?v=1797671619"
 },
 "Meccano": {
 "e": "es.: una gru solleva un'automobilina",
-"m": "/static/esempi/meccano.webp"
+"m": "/static/esempi/meccano.webp?v=1797772611"
 },
 "Merletto": {
 "e": "es.: un cigno sul lago fra le felci",
-"m": "/static/esempi/merletto.webp"
+"m": "/static/esempi/merletto.webp?v=1797772611"
 },
 "Origami": {
 "e": "es.: una gru e un drago di carta",
-"m": "/static/esempi/origami.webp"
+"m": "/static/esempi/origami.webp?v=1797671619"
 },
 "Palloncini": {
 "e": "es.: una giraffa con un uccellino in testa",
-"m": "/static/esempi/palloncini.webp"
+"m": "/static/esempi/palloncini.webp?v=1797772611"
 },
 "Pasta di zucchero": {
 "e": "es.: volpi e funghi su una torta",
-"m": "/static/esempi/pasta-di-zucchero.webp"
+"m": "/static/esempi/pasta-di-zucchero.webp?v=1797772611"
 },
 "Patch ricamata": {
 "e": "es.: un monte con falò e luna",
-"m": "/static/esempi/patch-ricamata.webp"
+"m": "/static/esempi/patch-ricamata.webp?v=1797772611"
 },
 "Patchwork": {
 "e": "es.: una fattoria con il granaio rosso",
-"m": "/static/esempi/patchwork.webp"
+"m": "/static/esempi/patchwork.webp?v=1797671619"
 },
 "Pietre dure": {
 "e": "es.: un ramo con frutti e uccellini",
-"m": "/static/esempi/pietre-dure.webp"
+"m": "/static/esempi/pietre-dure.webp?v=1797671619"
 },
 "Plastilina FLUX.3": {
 "e": "es.: volpe di plastilina in un bosco",
-"m": "/static/esempi/plastilina-flux-3.webp"
+"m": "/static/esempi/plastilina-flux-3.webp?v=1797671619"
 },
 "Pop-up": {
 "e": "es.: un castello col drago fra le torri",
-"m": "/static/esempi/pop-up.webp"
+"m": "/static/esempi/pop-up.webp?v=1797772611"
 },
 "Porcellana bianca e blu": {
 "e": "es.: un paesaggio con pagoda e ponte",
-"m": "/static/esempi/porcellana-bianca-e-blu.webp"
+"m": "/static/esempi/porcellana-bianca-e-blu.webp?v=1797671619"
 },
 "Punto croce": {
 "e": "es.: un cesto di fragole",
-"m": "/static/esempi/punto-croce.webp"
+"m": "/static/esempi/punto-croce.webp?v=1797671619"
 },
 "Pupazzi cechi": {
 "e": "es.: un pastore di legno suona il flauto",
-"m": "/static/esempi/pupazzi-cechi.webp"
+"m": "/static/esempi/pupazzi-cechi.webp?v=1797772611"
 },
 "Pupazzi di stoffa": {
 "e": "es.: due pupazzi leggono il giornale",
-"m": "/static/esempi/pupazzi-di-stoffa.webp"
+"m": "/static/esempi/pupazzi-di-stoffa.webp?v=1797772611"
 },
 "Quilling": {
 "e": "es.: un pavone con la coda aperta",
-"m": "/static/esempi/quilling.webp"
+"m": "/static/esempi/quilling.webp?v=1797671619"
 },
 "Scrimshaw": {
 "e": "es.: una baleniera insegue un capodoglio",
-"m": "/static/esempi/scrimshaw.webp"
+"m": "/static/esempi/scrimshaw.webp?v=1797772611"
 },
 "Scultura di filo metallico": {
 "e": "es.: un funambolo con l'ombrello",
-"m": "/static/esempi/scultura-di-filo-metallico.webp"
+"m": "/static/esempi/scultura-di-filo-metallico.webp?v=1797772611"
 },
 "Scultura di ghiaccio": {
 "e": "es.: un cigno con le ali aperte",
-"m": "/static/esempi/scultura-di-ghiaccio.webp"
+"m": "/static/esempi/scultura-di-ghiaccio.webp?v=1797671619"
 },
 "Silhouette di carta": {
 "e": "es.: una coppia che balla sotto un albero",
-"m": "/static/esempi/silhouette-di-carta.webp"
+"m": "/static/esempi/silhouette-di-carta.webp?v=1797671619"
 },
 "Statua di marmo": {
 "e": "es.: un astronauta come statua classica",
-"m": "/static/esempi/statua-di-marmo.webp"
+"m": "/static/esempi/statua-di-marmo.webp?v=1797671619"
 },
 "Topiaria": {
 "e": "es.: elefanti di siepe sul prato",
-"m": "/static/esempi/topiaria.webp"
+"m": "/static/esempi/topiaria.webp?v=1797772611"
 },
 "Uovo imperiale": {
 "e": "es.: una carrozza d'oro in un uovo",
-"m": "/static/esempi/uovo-imperiale.webp"
+"m": "/static/esempi/uovo-imperiale.webp?v=1797772611"
 },
 "Vetro di Murano": {
 "e": "es.: un pesce rosso tra le alghe",
-"m": "/static/esempi/vetro-di-murano.webp"
+"m": "/static/esempi/vetro-di-murano.webp?v=1797671619"
 },
 "Afrofuturismo": {
 "e": "es.: una regina guerriera in una città futura",
-"m": "/static/esempi/afrofuturismo.webp"
+"m": "/static/esempi/afrofuturismo.webp?v=1797671619"
 },
 "Animazione di sabbia": {
 "e": "es.: un albero si trasforma in uccelli",
-"m": "/static/esempi/animazione-di-sabbia.webp"
+"m": "/static/esempi/animazione-di-sabbia.webp?v=1797772611"
 },
 "Animazione nella nebbia": {
 "e": "es.: un piccolo gufo in un prato di notte",
-"m": "/static/esempi/animazione-nella-nebbia.webp"
+"m": "/static/esempi/animazione-nella-nebbia.webp?v=1797787547"
 },
 "Arte frattale": {
 "e": "es.: una costa di spirali senza fine",
-"m": "/static/esempi/arte-frattale.webp"
+"m": "/static/esempi/arte-frattale.webp?v=1797772611"
 },
 "Banconota": {
 "e": "es.: il ritratto di un astronomo",
-"m": "/static/esempi/banconota.webp"
+"m": "/static/esempi/banconota.webp?v=1797772611"
 },
 "Carta dei tarocchi": {
 "e": "es.: carta dei tarocchi della Luna",
-"m": "/static/esempi/carta-dei-tarocchi.webp"
+"m": "/static/esempi/carta-dei-tarocchi.webp?v=1797671619"
 },
 "Collage pop giapponese": {
 "e": "es.: una geisha sull'onda con un treno",
-"m": "/static/esempi/collage-pop-giapponese.webp"
+"m": "/static/esempi/collage-pop-giapponese.webp?v=1797772611"
 },
 "Copertina heavy metal": {
 "e": "es.: un re scheletro sul trono",
-"m": "/static/esempi/copertina-heavy-metal.webp"
+"m": "/static/esempi/copertina-heavy-metal.webp?v=1797772611"
 },
 "Copertina prog rock": {
 "e": "es.: un lago alieno con cascate e due lune",
-"m": "/static/esempi/copertina-prog-rock.webp"
+"m": "/static/esempi/copertina-prog-rock.webp?v=1797772611"
 },
 "Cyberpunk": {
 "e": "es.: una hacker in un mercato notturno",
-"m": "/static/esempi/cyberpunk.webp"
+"m": "/static/esempi/cyberpunk.webp?v=1797671619"
 },
 "Dieselpunk": {
 "e": "es.: uno zeppelin corazzato sopra una città",
-"m": "/static/esempi/dieselpunk.webp"
+"m": "/static/esempi/dieselpunk.webp?v=1797671619"
 },
 "Francobollo": {
 "e": "es.: un veliero passa davanti al faro",
-"m": "/static/esempi/francobollo.webp"
+"m": "/static/esempi/francobollo.webp?v=1797772611"
 },
 "Frutiger Aero": {
 "e": "es.: acqua e sfere di vetro su colline verdi",
-"m": "/static/esempi/frutiger-aero.webp"
+"m": "/static/esempi/frutiger-aero.webp?v=1797772611"
 },
 "Horror gotico": {
 "e": "es.: un vampiro sulla scala di un castello",
-"m": "/static/esempi/horror-gotico.webp"
+"m": "/static/esempi/horror-gotico.webp?v=1797671619"
 },
 "Locandina di film di serie B": {
 "e": "es.: un mostro e un ragno attaccano la città",
-"m": "/static/esempi/locandina-di-film-di-serie-b.webp"
+"m": "/static/esempi/locandina-di-film-di-serie-b.webp?v=1797772611"
 },
 "Opulenza oscura": {
 "e": "es.: regina su un trono di velluto",
-"m": "/static/esempi/opulenza-oscura.webp"
+"m": "/static/esempi/opulenza-oscura.webp?v=1797671619"
 },
 "Orrore cosmico": {
 "e": "es.: una barca davanti a un'entità gigantesca",
-"m": "/static/esempi/orrore-cosmico.webp"
+"m": "/static/esempi/orrore-cosmico.webp?v=1797671619"
 },
 "Pittura su vetro animata": {
 "e": "es.: un vecchio pescatore fra le onde",
-"m": "/static/esempi/pittura-su-vetro-animata.webp"
+"m": "/static/esempi/pittura-su-vetro-animata.webp?v=1797772611"
 },
 "Post-apocalittico": {
 "e": "es.: una città sommersa dalla sabbia",
-"m": "/static/esempi/post-apocalittico.webp"
+"m": "/static/esempi/post-apocalittico.webp?v=1797671619"
 },
 "Solarpunk": {
 "e": "es.: una città sul mare con giardini pensili",
-"m": "/static/esempi/solarpunk.webp"
+"m": "/static/esempi/solarpunk.webp?v=1797671619"
 },
 "Steampunk": {
 "e": "es.: un'aeronave che attracca a una torre",
-"m": "/static/esempi/steampunk.webp"
+"m": "/static/esempi/steampunk.webp?v=1797671619"
 },
 "Synthwave": {
 "e": "es.: un'auto sportiva verso il tramonto",
-"m": "/static/esempi/synthwave.webp"
+"m": "/static/esempi/synthwave.webp?v=1797671619"
 },
 "Tatuaggio old school": {
 "e": "es.: un'aquila con un pugnale",
-"m": "/static/esempi/tatuaggio-old-school.webp"
+"m": "/static/esempi/tatuaggio-old-school.webp?v=1797671619"
 },
 "Tipografia grunge": {
 "e": "es.: un volto dietro strati di parole",
-"m": "/static/esempi/tipografia-grunge.webp"
+"m": "/static/esempi/tipografia-grunge.webp?v=1797772611"
 },
 "Vaporwave": {
 "e": "es.: un delfino che salta su una griglia rosa",
-"m": "/static/esempi/vaporwave.webp"
+"m": "/static/esempi/vaporwave.webp?v=1797671619"
 },
 "Volantino rave": {
 "e": "es.: un sole che ride fra delfini e pianeti",
-"m": "/static/esempi/volantino-rave.webp"
+"m": "/static/esempi/volantino-rave.webp?v=1797772611"
 },
 "🌸 Anima Turbo": {
 "e": "es.: illustrazione anime a colori, il miglior modello anime",
-"m": "/static/esempi/img-anima-turbo.webp"
+"m": "/static/esempi/img-anima-turbo.webp?v=1797671619"
 },
 "🌷 Anima 1.2b": {
 "e": "es.: illustrazione anime a colori, tratto pulito",
-"m": "/static/esempi/img-anima-turbo-12b.webp"
-},
-"🍥 One obsession Anima": {
-"e": "es.: anime a colori più rifinito e lucido",
-"m": "/static/esempi/img-one-obsession-anima.webp"
-},
-"📼 One Obsession XL": {
-"e": "es.: anime con un tocco retrò",
-"m": "/static/esempi/img-one-obsession.webp"
+"m": "/static/esempi/img-anima-turbo-12b.webp?v=1797671619"
 },
 "🍡 WAI v17": {
 "e": "es.: anime nello stile più diffuso fra gli appassionati",
-"m": "/static/esempi/img-wai-illustrious.webp"
+"m": "/static/esempi/img-wai-illustrious.webp?v=1797671619"
 },
 "🌠 Raehoshi XL": {
 "e": "es.: anime Illustrious dai colori più morbidi, molti personaggi noti",
-"m": "/static/esempi/img-raehoshi.webp"
+"m": "/static/esempi/img-raehoshi.webp?v=1797671619"
+},
+"🍥 One obsession Anima": {
+"e": "es.: anime a colori più rifinito e lucido",
+"m": "/static/esempi/img-one-obsession-anima.webp?v=1797792623"
+},
+"📼 One Obsession XL": {
+"e": "es.: anime con un tocco retrò",
+"m": "/static/esempi/img-one-obsession.webp?v=1797671619"
 },
 "Anime anni 90": {
 "e": "es.: eroina anni '90 in città di notte",
-"m": "/static/esempi/anime-anni-90.webp"
+"m": "/static/esempi/anime-anni-90.webp?v=1797671619"
 },
 "Anime dai cieli luminosi": {
 "e": "es.: un treno sull'acqua sotto un cielo enorme",
-"m": "/static/esempi/anime-dai-cieli-luminosi.webp"
+"m": "/static/esempi/anime-dai-cieli-luminosi.webp?v=1797772611"
 },
 "Anime retrò PC-98": {
 "e": "es.: ragazza al tramonto da visual novel",
-"m": "/static/esempi/anime-retr-pc-98.webp"
+"m": "/static/esempi/anime-retr-pc-98.webp?v=1797671619"
 },
 "Chibi": {
 "e": "es.: un cavaliere piccolissimo su un pony",
-"m": "/static/esempi/chibi.webp"
+"m": "/static/esempi/chibi.webp?v=1797671619"
 },
 "Gekiga": {
 "e": "es.: un samurai ferito sotto la pioggia",
-"m": "/static/esempi/gekiga.webp"
+"m": "/static/esempi/gekiga.webp?v=1797671619"
 },
 "Ghibli cupo": {
 "e": "es.: bambina con lanterna nel bosco scuro",
-"m": "/static/esempi/ghibli-cupo.webp"
+"m": "/static/esempi/ghibli-cupo.webp?v=1797671619"
 },
 "Illustrazione anime": {
 "e": "es.: ragazza tra i ciliegi",
-"m": "/static/esempi/illustrazione-anime.webp"
+"m": "/static/esempi/illustrazione-anime.webp?v=1797671619"
 },
 "Kawaii": {
 "e": "es.: una colazione con tazze sorridenti",
-"m": "/static/esempi/kawaii.webp"
+"m": "/static/esempi/kawaii.webp?v=1797671619"
 },
 "Manga anni 50": {
 "e": "es.: un piccolo robot vola sulla città",
-"m": "/static/esempi/manga-anni-50.webp"
+"m": "/static/esempi/manga-anni-50.webp?v=1797772611"
 },
 "Manga cyberpunk": {
 "e": "es.: una megalopoli in rovina e un motociclista",
-"m": "/static/esempi/manga-cyberpunk.webp"
+"m": "/static/esempi/manga-cyberpunk.webp?v=1797772611"
 },
 "Manga dell'orrore": {
 "e": "es.: una ragazza terrorizzata e muri che si muovono",
-"m": "/static/esempi/manga-dell-orrore.webp"
+"m": "/static/esempi/manga-dell-orrore.webp?v=1797772611"
 },
 "Manga in bianco e nero": {
 "e": "es.: tavola manga in bianco e nero con retini",
-"m": "/static/esempi/manga-in-bianco-e-nero.webp"
+"m": "/static/esempi/manga-in-bianco-e-nero.webp?v=1797671619"
 },
 "Manhwa": {
 "e": "es.: ragazzo e ragazza in una scena da webtoon",
-"m": "/static/esempi/manhwa.webp"
+"m": "/static/esempi/manhwa.webp?v=1797671619"
 },
 "OVA anni 80": {
 "e": "es.: una donna in armatura sul tetto",
-"m": "/static/esempi/ova-anni-80.webp"
+"m": "/static/esempi/ova-anni-80.webp?v=1797772611"
 },
 "Pastello": {
 "e": "es.: ragazza tra i fiori a colori pastello",
-"m": "/static/esempi/pastello.webp"
+"m": "/static/esempi/pastello.webp?v=1797671619"
 },
 "Seinen dark fantasy": {
 "e": "es.: uno spadaccino davanti alla cattedrale",
-"m": "/static/esempi/seinen-dark-fantasy.webp"
+"m": "/static/esempi/seinen-dark-fantasy.webp?v=1797772611"
 },
 "Shōjo manga": {
 "e": "es.: una violinista tra petali di rosa",
-"m": "/static/esempi/sh-jo-manga.webp"
+"m": "/static/esempi/sh-jo-manga.webp?v=1797671619"
 },
 "Shōnen manga": {
 "e": "es.: un ragazzo dai capelli a punta alla carica",
-"m": "/static/esempi/sh-nen-manga.webp"
+"m": "/static/esempi/sh-nen-manga.webp?v=1797772611"
 },
 "Studio Ghibli": {
 "e": "es.: ragazza su una collina con nuvole enormi",
-"m": "/static/esempi/studio-ghibli.webp"
+"m": "/static/esempi/studio-ghibli.webp?v=1797671619"
 },
 "Super robot anni 70": {
 "e": "es.: un robot gigante esce dal mare",
-"m": "/static/esempi/super-robot-anni-70.webp"
+"m": "/static/esempi/super-robot-anni-70.webp?v=1797772611"
 },
 "Fumetto americano vintage": {
 "e": "es.: fumetto americano anni '50-'60",
-"m": "/static/esempi/fumetto-americano-vintage.webp"
+"m": "/static/esempi/fumetto-americano-vintage.webp?v=1797671619"
 },
 "💥 Nova Comic XL": {
 "e": "es.: illustrazione da fumetto americano a colori",
-"m": "/static/esempi/img-nova-comic.webp"
+"m": "/static/esempi/img-nova-comic.webp?v=1797671619"
 },
 "Copertina pulp": {
 "e": "es.: un aviatore attaccato da una piovra gigante",
-"m": "/static/esempi/copertina-pulp.webp"
+"m": "/static/esempi/copertina-pulp.webp?v=1797671619"
 },
 "Fumetto argentino espressionista": {
 "e": "es.: un uomo in impermeabile entra in una casa",
-"m": "/static/esempi/fumetto-argentino-espressionista.webp"
+"m": "/static/esempi/fumetto-argentino-espressionista.webp?v=1797787547"
 },
 "Fumetto belga alla Tintin": {
 "e": "es.: fumetto a linea chiara, come Tintin",
-"m": "/static/esempi/fumetto-belga-alla-tintin.webp"
+"m": "/static/esempi/fumetto-belga-alla-tintin.webp?v=1797671619"
 },
 "Fumetto bonelliano": {
 "e": "es.: un detective in un vicolo nebbioso",
-"m": "/static/esempi/fumetto-bonelliano.webp"
+"m": "/static/esempi/fumetto-bonelliano.webp?v=1797671619"
 },
 "Fumetto di supereroi": {
 "e": "es.: un'eroina in volo tra i grattacieli",
-"m": "/static/esempi/fumetto-di-supereroi.webp"
+"m": "/static/esempi/fumetto-di-supereroi.webp?v=1797671619"
 },
 "Fumetto francese": {
 "e": "es.: fumetto franco-belga, alla Giubbe Blu",
-"m": "/static/esempi/fumetto-francese.webp"
+"m": "/static/esempi/fumetto-francese.webp?v=1797671619"
 },
 "Fumetto nero italiano": {
 "e": "es.: un ladro mascherato sui tetti",
-"m": "/static/esempi/fumetto-nero-italiano.webp"
+"m": "/static/esempi/fumetto-nero-italiano.webp?v=1797772611"
 },
 "Fumetto umoristico italiano": {
 "e": "es.: una sagra di paese con un maiale in fuga",
-"m": "/static/esempi/fumetto-umoristico-italiano.webp"
+"m": "/static/esempi/fumetto-umoristico-italiano.webp?v=1797671619"
 },
 "Fumetto underground": {
 "e": "es.: un hippie su un furgone pieno di gatti",
-"m": "/static/esempi/fumetto-underground.webp"
+"m": "/static/esempi/fumetto-underground.webp?v=1797671619"
 },
 "Graphic memoir": {
 "e": "es.: una bambina e la nonna in cucina",
-"m": "/static/esempi/graphic-memoir.webp"
+"m": "/static/esempi/graphic-memoir.webp?v=1797772611"
 },
 "Horror a fumetti anni 50": {
 "e": "es.: uno scheletro che esce dalla bara",
-"m": "/static/esempi/horror-a-fumetti-anni-50.webp"
+"m": "/static/esempi/horror-a-fumetti-anni-50.webp?v=1797671619"
 },
 "Linea chiara valenciana": {
 "e": "es.: una coppia in decappottabile sul mare",
-"m": "/static/esempi/linea-chiara-valenciana.webp"
+"m": "/static/esempi/linea-chiara-valenciana.webp?v=1797772611"
 },
 "Manara": {
 "e": "es.: fumetto alla Milo Manara",
-"m": "/static/esempi/manara.webp"
+"m": "/static/esempi/manara.webp?v=1797671619"
 },
 "Metal Hurlant": {
 "e": "es.: astronauta in un deserto alieno",
-"m": "/static/esempi/metal-hurlant.webp"
+"m": "/static/esempi/metal-hurlant.webp?v=1797671619"
 },
 "Moebius": {
 "e": "es.: cavaliere su un uccello nel deserto",
-"m": "/static/esempi/moebius.webp"
+"m": "/static/esempi/moebius.webp?v=1797671619"
 },
 "Moebius fantascienza": {
 "e": "es.: città aliena con torri sottili",
-"m": "/static/esempi/moebius-fantascienza.webp"
+"m": "/static/esempi/moebius-fantascienza.webp?v=1797671619"
 },
 "Omini stilizzati": {
 "e": "es.: un omino spiega una macchina enorme",
-"m": "/static/esempi/omini-stilizzati.webp"
+"m": "/static/esempi/omini-stilizzati.webp?v=1797772611"
 },
 "Stile Atom": {
 "e": "es.: uno scooter davanti all'Expo",
-"m": "/static/esempi/stile-atom.webp"
+"m": "/static/esempi/stile-atom.webp?v=1797772611"
 },
 "Striscia da quotidiano": {
 "e": "es.: un gatto pigro e il suo padrone",
-"m": "/static/esempi/striscia-da-quotidiano.webp"
+"m": "/static/esempi/striscia-da-quotidiano.webp?v=1797671619"
 },
 "Supereroi anni 90": {
 "e": "es.: un vigilante col mantello salta da una torre",
-"m": "/static/esempi/supereroi-anni-90.webp"
+"m": "/static/esempi/supereroi-anni-90.webp?v=1797772611"
 },
 "Umorismo grafico argentino": {
 "e": "es.: un ometto davanti a una fila enorme",
-"m": "/static/esempi/umorismo-grafico-argentino.webp"
+"m": "/static/esempi/umorismo-grafico-argentino.webp?v=1797772611"
 },
 "Western franco-belga": {
 "e": "es.: un esploratore barbuto nel canyon",
-"m": "/static/esempi/western-franco-belga.webp"
+"m": "/static/esempi/western-franco-belga.webp?v=1797772611"
 },
 "Animazione 3D": {
 "e": "es.: personaggi da film d'animazione 3D (Pixar)",
-"m": "/static/esempi/animazione-3d.webp"
+"m": "/static/esempi/animazione-3d.webp?v=1797671619"
 },
 "3D anni 90": {
 "e": "es.: un corridoio di astronave con un robot",
-"m": "/static/esempi/3d-anni-90.webp"
+"m": "/static/esempi/3d-anni-90.webp?v=1797671619"
 },
 "Animazione 3D pittorica": {
 "e": "es.: una giovane inventrice in officina",
-"m": "/static/esempi/animazione-3d-pittorica.webp"
+"m": "/static/esempi/animazione-3d-pittorica.webp?v=1797772611"
 },
 "Animazione a ritagli": {
 "e": "es.: una volpe che ruba la luna",
-"m": "/static/esempi/animazione-a-ritagli.webp"
+"m": "/static/esempi/animazione-a-ritagli.webp?v=1797671619"
 },
 "Animazione anni 50": {
 "e": "es.: un gatto ladro sui tetti di notte",
-"m": "/static/esempi/animazione-anni-50.webp"
+"m": "/static/esempi/animazione-anni-50.webp?v=1797671619"
 },
 "Animazione sovietica": {
 "e": "es.: un orso e una lepre prendono il tè",
-"m": "/static/esempi/animazione-sovietica.webp"
+"m": "/static/esempi/animazione-sovietica.webp?v=1797772611"
 },
 "Cartone animato classico": {
 "e": "es.: cartone animato Disney 2D",
-"m": "/static/esempi/cartone-animato-classico.webp"
+"m": "/static/esempi/cartone-animato-classico.webp?v=1797671619"
 },
 "Cartone anni 30": {
 "e": "es.: un pianoforte che balla con una teiera",
-"m": "/static/esempi/cartone-anni-30.webp"
+"m": "/static/esempi/cartone-anni-30.webp?v=1797671619"
 },
 "Cartone anni 90": {
 "e": "es.: due bambini e un cane nervoso in salotto",
-"m": "/static/esempi/cartone-anni-90.webp"
+"m": "/static/esempi/cartone-anni-90.webp?v=1797772611"
 },
 "Cartone moderno tondo": {
 "e": "es.: un bambino e una nuvola che parla",
-"m": "/static/esempi/cartone-moderno-tondo.webp"
+"m": "/static/esempi/cartone-moderno-tondo.webp?v=1797772611"
 },
 "Cartone TV anni 60": {
 "e": "es.: un gatto ladro e un bulldog che dorme",
-"m": "/static/esempi/cartone-tv-anni-60.webp"
+"m": "/static/esempi/cartone-tv-anni-60.webp?v=1797772611"
 },
 "Cel shading": {
 "e": "es.: un giovane pirata sul ponte della nave",
-"m": "/static/esempi/cel-shading.webp"
+"m": "/static/esempi/cel-shading.webp?v=1797671619"
 },
 "Icona 3D": {
 "e": "es.: un razzo come icona di un'app",
-"m": "/static/esempi/icona-3d.webp"
+"m": "/static/esempi/icona-3d.webp?v=1797671619"
 },
 "Isometrico": {
 "e": "es.: un appartamento visto dall'alto",
-"m": "/static/esempi/isometrico.webp"
+"m": "/static/esempi/isometrico.webp?v=1797671619"
 },
 "Low poly": {
 "e": "es.: una volpe in un bosco autunnale",
-"m": "/static/esempi/low-poly.webp"
+"m": "/static/esempi/low-poly.webp?v=1797671619"
 },
 "Pixel art in scena 3D": {
 "e": "es.: la piazza di un villaggio al tramonto",
-"m": "/static/esempi/pixel-art-in-scena-3d.webp"
+"m": "/static/esempi/pixel-art-in-scena-3d.webp?v=1797772611"
 },
 "Primo ray tracing": {
 "e": "es.: tre sfere e un cono di vetro sul mare",
-"m": "/static/esempi/primo-ray-tracing.webp"
+"m": "/static/esempi/primo-ray-tracing.webp?v=1797772611"
 },
 "Render in argilla": {
 "e": "es.: una villa moderna sulla scogliera",
-"m": "/static/esempi/render-in-argilla.webp"
+"m": "/static/esempi/render-in-argilla.webp?v=1797671619"
 },
 "Rotoscopio": {
 "e": "es.: un uomo corre sul molo la sera",
-"m": "/static/esempi/rotoscopio.webp"
+"m": "/static/esempi/rotoscopio.webp?v=1797772611"
 },
 "Scuola di Zagabria": {
 "e": "es.: un impiegato inseguito da un telefono",
-"m": "/static/esempi/scuola-di-zagabria.webp"
+"m": "/static/esempi/scuola-di-zagabria.webp?v=1797772611"
 },
 "Voxel": {
 "e": "es.: un'isola volante con un castello",
-"m": "/static/esempi/voxel.webp"
+"m": "/static/esempi/voxel.webp?v=1797671619"
 },
 "🔤 Ideogram 4.6": {
 "e": "es.: tipografia e loghi",
-"m": "/static/esempi/img-ideogram-4-6.webp"
+"m": "/static/esempi/img-ideogram-4-6.webp?v=1797671619"
 },
 "🪧 Ming-Image Design": {
 "e": "es.: poster, volantini, impaginazione grafica",
-"m": "/static/esempi/img-ming-image.webp"
+"m": "/static/esempi/img-ming-image.webp?v=1797671619"
 },
 "Adesivo": {
 "e": "es.: un panda che mangia ramen",
-"m": "/static/esempi/adesivo.webp"
+"m": "/static/esempi/adesivo.webp?v=1797671619"
 },
 "Clip art anni 90": {
 "e": "es.: un impiegato fra telefono e orologio",
-"m": "/static/esempi/clip-art-anni-90.webp"
+"m": "/static/esempi/clip-art-anni-90.webp?v=1797772611"
 },
 "Copertina jazz anni 50": {
 "e": "es.: un trombettista nel fumo",
-"m": "/static/esempi/copertina-jazz-anni-50.webp"
+"m": "/static/esempi/copertina-jazz-anni-50.webp?v=1797671619"
 },
 "Etichetta di fiammiferi": {
 "e": "es.: un gatto nero sotto una stella",
-"m": "/static/esempi/etichetta-di-fiammiferi.webp"
+"m": "/static/esempi/etichetta-di-fiammiferi.webp?v=1797772611"
 },
 "Etichetta vintage": {
 "e": "es.: l'etichetta di una marmellata",
-"m": "/static/esempi/etichetta-vintage.webp"
+"m": "/static/esempi/etichetta-vintage.webp?v=1797671619"
 },
 "Fanzine punk": {
 "e": "es.: una band che suona in cantina",
-"m": "/static/esempi/fanzine-punk.webp"
+"m": "/static/esempi/fanzine-punk.webp?v=1797671619"
 },
 "Grafica anni 60 alla Push Pin": {
 "e": "es.: un uomo col cappello pieno di uccelli",
-"m": "/static/esempi/grafica-anni-60-alla-push-pin.webp"
+"m": "/static/esempi/grafica-anni-60-alla-push-pin.webp?v=1797772611"
 },
 "Grafica giapponese moderna": {
 "e": "es.: un corridore attraversa un sole rosso",
-"m": "/static/esempi/grafica-giapponese-moderna.webp"
+"m": "/static/esempi/grafica-giapponese-moderna.webp?v=1797772611"
 },
 "Grafica vettoriale piatta": {
 "e": "es.: una persona che lavora al computer",
-"m": "/static/esempi/grafica-vettoriale-piatta.webp"
+"m": "/static/esempi/grafica-vettoriale-piatta.webp?v=1797671619"
 },
 "Insegna dipinta a mano": {
 "e": "es.: l'insegna di una barberia",
-"m": "/static/esempi/insegna-dipinta-a-mano.webp"
+"m": "/static/esempi/insegna-dipinta-a-mano.webp?v=1797671619"
 },
 "Locandina dipinta": {
 "e": "es.: un film d'avventura nella giungla",
-"m": "/static/esempi/locandina-dipinta.webp"
+"m": "/static/esempi/locandina-dipinta.webp?v=1797671619"
 },
 "Logo piatto": {
 "e": "es.: logo di una caffetteria",
-"m": "/static/esempi/logo-piatto.webp"
+"m": "/static/esempi/logo-piatto.webp?v=1797671619"
 },
 "Manifesto cinematografico ceco": {
 "e": "es.: un occhio gigante su una scala minuscola",
-"m": "/static/esempi/manifesto-cinematografico-ceco.webp"
+"m": "/static/esempi/manifesto-cinematografico-ceco.webp?v=1797772611"
 },
 "Manifesto cubano": {
 "e": "es.: un pugno che cresce dalla canna da zucchero",
-"m": "/static/esempi/manifesto-cubano.webp"
+"m": "/static/esempi/manifesto-cubano.webp?v=1797772611"
 },
 "Manifesto da circo": {
 "e": "es.: una tigre salta nel cerchio di fuoco",
-"m": "/static/esempi/manifesto-da-circo.webp"
+"m": "/static/esempi/manifesto-da-circo.webp?v=1797772611"
 },
 "Manifesto in caratteri di legno": {
 "e": "es.: un guantone fra righe di lettere grandi",
-"m": "/static/esempi/manifesto-in-caratteri-di-legno.webp"
+"m": "/static/esempi/manifesto-in-caratteri-di-legno.webp?v=1797772611"
 },
 "Mappa della metropolitana": {
 "e": "es.: una rete di trasporti con un fiume",
-"m": "/static/esempi/mappa-della-metropolitana.webp"
+"m": "/static/esempi/mappa-della-metropolitana.webp?v=1797772611"
 },
 "Poster di viaggio retrò": {
 "e": "es.: la costiera amalfitana",
-"m": "/static/esempi/poster-di-viaggio-retr.webp"
+"m": "/static/esempi/poster-di-viaggio-retr.webp?v=1797671619"
 },
 "Poster svizzero": {
 "e": "es.: manifesto di un concerto",
-"m": "/static/esempi/poster-svizzero.webp"
+"m": "/static/esempi/poster-svizzero.webp?v=1797671619"
 },
 "Pubblicità italiana anni 60": {
 "e": "es.: un elefante con lo pneumatico sulla proboscide",
-"m": "/static/esempi/pubblicit-italiana-anni-60.webp"
+"m": "/static/esempi/pubblicit-italiana-anni-60.webp?v=1797772611"
 },
 "Scatola di videogioco anni 80": {
 "e": "es.: eroi e astronavi contro una fortezza aliena",
-"m": "/static/esempi/scatola-di-videogioco-anni-80.webp"
+"m": "/static/esempi/scatola-di-videogioco-anni-80.webp?v=1797772611"
 },
 "Pixel art": {
 "e": "es.: grafica da videogioco retrò",
-"m": "/static/esempi/pixel-art.webp"
+"m": "/static/esempi/pixel-art.webp?v=1797671619"
 },
 "Avventura grafica anni 90": {
 "e": "es.: una taverna di pirati sul molo",
-"m": "/static/esempi/avventura-grafica-anni-90.webp"
+"m": "/static/esempi/avventura-grafica-anni-90.webp?v=1797772611"
 },
 "Grafica 8 bit": {
 "e": "es.: un cavaliere che salta tra piattaforme",
-"m": "/static/esempi/grafica-8-bit.webp"
+"m": "/static/esempi/grafica-8-bit.webp?v=1797671619"
 },
 "Grafica vettoriale arcade": {
 "e": "es.: un'astronave fra gli asteroidi",
-"m": "/static/esempi/grafica-vettoriale-arcade.webp"
+"m": "/static/esempi/grafica-vettoriale-arcade.webp?v=1797772611"
 },
 "Icona pixel art": {
 "e": "es.: icona di una pozione",
-"m": "/static/esempi/icona-pixel-art.webp"
+"m": "/static/esempi/icona-pixel-art.webp?v=1797671619"
 },
 "Pixel art da videogioco": {
 "e": "es.: cavaliere sprite davanti a un castello",
-"m": "/static/esempi/pixel-art-da-videogioco.webp"
+"m": "/static/esempi/pixel-art-da-videogioco.webp?v=1797671619"
 },
 "Pixel art da videogioco FLUX.3": {
 "e": "es.: cavaliere sprite davanti a un castello",
-"m": "/static/esempi/pixel-art-da-videogioco-flux-3.webp"
+"m": "/static/esempi/pixel-art-da-videogioco-flux-3.webp?v=1797671619"
 },
 "🧩 MiniMax-H3 2-step": {
 "e": "es.: immagine con immagini di riferimento, rapida",
-"m": "/static/esempi/img-minimax-h3-2passi.webp"
+"m": "/static/esempi/img-minimax-h3-2passi.webp?v=1797671619"
 },
 "🧷 MiniMax-H3-Image": {
 "e": "es.: immagini e modifiche con fino a 16 riferimenti",
-"m": "/static/esempi/img-minimax-h3-image.webp"
+"m": "/static/esempi/img-minimax-h3-image.webp?v=1797671619"
 },
 "🔓 Z-Image NSFW": {
 "e": "es.: immagini senza censura che seguono la descrizione",
-"m": "/static/esempi/img-z-image-turbo-nsfw.webp"
+"m": "/static/esempi/img-z-image-turbo-nsfw.webp?v=1797677918"
 },
 "🔞 LUSTIFY": {
 "e": "es.: foto senza censura, rapide",
-"m": "/static/esempi/img-lustify-endgame.webp"
+"m": "/static/esempi/img-lustify-endgame.webp?v=1797677918"
 }
 };
   const PROGETTI = {
 "Blueprint": {
 "d": "Classic cyanotype blueprint: crisp white and pale blue technical line drawing only, no other colors, no shading, even line weight, deep Prussian blue paper with a faint fine grid and slight fold marks, orthographic engineering view.",
 "e": "linee bianche su carta blu",
-"m": "/static/esempi/progetto-blueprint.webp"
+"m": "/static/esempi/progetto-blueprint.webp?v=1797931001"
 },
 "Tavola tecnica a colori": {
 "d": "Colored technical presentation plate: precise thin dark ink outlines, flat clean watercolor tints in warm yellow, teal, brick red and steel grey, subtle shading, three-quarter view, smooth cream drawing paper with a very faint pencil construction grid, professional industrial illustration.",
 "e": "china e acquerello su carta crema",
-"m": "/static/esempi/progetto-tavola.webp"
+"m": "/static/esempi/progetto-tavola.webp?v=1797932249"
 },
 "Taccuino dell'inventore": {
 "d": "Page from a Renaissance inventor's notebook: sepia iron-gall ink pen drawing with fine cross-hatching, light brown and ochre washes, touches of faded red chalk, aged yellowed parchment with stains and worn edges, small construction sketches of gears fading in the background.",
 "e": "seppia su pergamena, alla Leonardo",
-"m": "/static/esempi/progetto-inventore.webp"
+"m": "/static/esempi/progetto-inventore.webp?v=1797884104"
 },
 "Brevetto dell'Ottocento": {
 "d": "Hand-colored nineteenth-century patent engraving: dense parallel engraved lines and stippling in black ink, delicate hand-applied tints of ochre, sage green and dusty rose, slightly yellowed heavy paper, formal frontal view, antique encyclopedia plate.",
 "e": "incisione antica colorata a mano",
-"m": "/static/esempi/progetto-brevetto.webp"
+"m": "/static/esempi/progetto-brevetto.webp?v=1797885183"
 },
 "Steampunk": {
 "d": "Steampunk engineering plate: polished brass and copper machinery, riveted iron, steam pipes and valves, rich painterly shading in amber, copper and dark teal, small puffs of steam, warm parchment paper background with soft vignette, ornate Victorian craftsmanship.",
 "e": "ottone, rame e vapore",
-"m": "/static/esempi/progetto-steampunk.webp"
+"m": "/static/esempi/progetto-steampunk.webp?v=1797886309"
 },
 "Macchina strampalata a fumetti": {
 "d": "Hilarious cartoon contraption in the spirit of chain-reaction machines: lively wobbly ink outlines, bright cheerful watercolor colors, exaggerated bulging shapes, bolts and springs popping out, little puffs and drops, plain off-white paper background, humorous newspaper cartoon illustration.",
 "e": "cartoon buffo a colori vivaci",
-"m": "/static/esempi/progetto-fumetto.webp"
+"m": "/static/esempi/progetto-fumetto.webp?v=1797887408"
 },
 "Spaccato da enciclopedia": {
 "d": "Vintage 1970s children's encyclopedia cutaway illustration: gouache painting with crisp edges, the outer casing cut open to reveal the colorful inner mechanism, saturated orange, blue and yellow, clean white background, didactic and detailed.",
 "e": "enciclopedia per ragazzi anni '70",
-"m": "/static/esempi/progetto-spaccato.webp"
+"m": "/static/esempi/progetto-spaccato.webp?v=1797932050"
 },
 "Elettrodomestico anni '50": {
 "d": "Mid-century 1950s home appliance advertisement illustration: glossy enamel in mint green, cream and cherry red, chrome trim, rounded streamlined shapes, soft airbrush highlights, pale pastel background with simple atomic-age shapes, optimistic mood.",
 "e": "pubblicità smaltata menta e ciliegia",
-"m": "/static/esempi/progetto-cinquanta.webp"
+"m": "/static/esempi/progetto-cinquanta.webp?v=1797931476"
 },
 "Isometrico moderno": {
 "d": "Modern isometric vector infographic illustration: clean geometric shapes, flat colors with two-tone shading, precise 30-degree isometric view, teal, coral, mustard and navy palette, crisp edges, very light grey plain background, contemporary editorial design.",
 "e": "infografica vettoriale pulita",
-"m": "/static/esempi/progetto-isometrico.webp"
+"m": "/static/esempi/progetto-isometrico.webp?v=1797890711"
 },
 "Schizzo da designer": {
 "d": "Industrial designer's concept sketch: confident loose ballpoint construction lines, alcohol marker rendering with visible strokes in grey, orange and yellow, strong highlights, dynamic three-quarter perspective, bright white sketch paper.",
 "e": "penna e pennarelli, schizzo veloce",
-"m": "/static/esempi/progetto-designer.webp"
+"m": "/static/esempi/progetto-designer.webp?v=1797931648"
 },
 "Ologramma del futuro": {
 "d": "Futuristic holographic schematic: glowing translucent cyan and orange wireframe surfaces with luminous edges, semi-transparent volumes, fine light particles, very dark navy background with a barely visible hexagonal grid, high-tech laboratory display.",
 "e": "linee luminose su fondo scuro",
-"m": "/static/esempi/progetto-futuro.webp"
+"m": "/static/esempi/progetto-futuro.webp?v=1797931853"
 },
 "Tavola da museo naturale": {
 "d": "Antique natural history museum plate: the machine drawn like a rare botanical specimen, fine lithograph lines, delicate hand-painted watercolor in greens, golden yellow and brown, sprigs of lentil plant and pineapple leaves intertwined with the mechanism, ivory paper.",
 "e": "litografia con foglie e fiori",
-"m": "/static/esempi/progetto-botanica.webp"
+"m": "/static/esempi/progetto-botanica.webp?v=1797931238"
+},
+"Villaggio fiammingo": {
+"d": "Flemish Renaissance painting on an old oak panel, 1560s: the subject stands in the square of a village with thatched brick houses, bare trees and a pale winter sky, many small busy peasants in plain wool clothes work and gape around it, flat patches of brick red, ochre, moss green and off-white, thin oil paint with warm ground showing through, small everyday episodes, the painted scene fades on all four sides into bare pale parchment-colored snow and sky, fine craquelure.",
+"e": "olio su tavola, folla di paesani",
+"m": "/static/esempi/progetto-fiamminga.webp?v=1798468557"
+},
+"Codice miniato": {
+"d": "Page of a medieval illuminated manuscript, about 1400: flat figures with fine dark ink outlines, tempera in lapis blue, vermilion red and leaf green, burnished gold leaf details, naive perspective, thin ivy tendrils with small gold leaves near the subject, cream vellum with slight wrinkles.",
+"e": "oro, blu e rosso su pergamena",
+"m": "/static/esempi/progetto-miniatura.webp?v=1798407462"
+},
+"Heavy metal": {
+"d": "Heavy metal fantasy painting of the 1980s in airbrush and acrylic: the subject as a menacing relic of black iron and scratched chrome with spikes, chains and rivets, blue lightning and molten orange fire behind it, skulls and smoking ruins low in the distance, detailed metal reflections, low heroic viewpoint, theatrical contrast, plain near-black background toward the edges.",
+"e": "cromo, catene, fulmini e fiamme",
+"m": "/static/esempi/progetto-metal.webp?v=1798407654"
+},
+"Manifesto Art Déco": {
+"d": "Art Deco travel poster illustration, about 1928: bold simplified geometry, stepped shapes and sunburst rays, smooth airbrushed gradients, black, gold, deep teal and cream palette, long elegant shadows, monumental low viewpoint, plain cream background.",
+"e": "geometrie nere, oro e petrolio",
+"m": "/static/esempi/progetto-deco.webp?v=1798410902"
+},
+"Manifesto costruttivista": {
+"d": "Constructivist poster illustration, 1920s: strong diagonals, circles and wedges, flat red, black and warm grey on off-white paper, subject simplified into bold geometric blocks with halftone shading, the same off-white paper continues evenly on all four sides with no coloured panel or frame behind the subject, rough letterpress texture, dynamic industrial energy.",
+"e": "diagonali rosse e nere, anni '20",
+"m": "/static/esempi/progetto-costruttivista.webp?v=1798468720"
+},
+"Manifesto da circo": {
+"d": "Nineteenth-century circus and wild west show poster: colored wood-engraving look, bold black outlines, cherry red, mustard yellow and faded blue inks slightly out of register, theatrical pose of the subject, small stars and pennants, aged off-white poster paper.",
+"e": "caratteri di legno, rosso e senape",
+"m": "/static/esempi/progetto-circo.webp?v=1798408206"
+},
+"Lavagna di scuola": {
+"d": "Chalk drawing on a dark green school blackboard: white chalk outlines with a few strokes of yellow, pink and light blue chalk, soft smudges, visible dusty strokes, simple shading with the side of the chalk, clear hand-drawn teacher's sketch.",
+"e": "gessetti colorati su verde scuro",
+"m": "/static/esempi/progetto-lavagna.webp?v=1798408399"
+},
+"Videogioco a 8 bit": {
+"d": "Classic 16-bit video game pixel art: crisp square pixels, limited palette of bright cyan, magenta, orange and violet with dark outlines, dithered shading, side view like a game level, small floating platforms and coins near the subject, plain very dark blue background.",
+"e": "pixel colorati su blu notte",
+"m": "/static/esempi/progetto-pixel.webp?v=1798408568"
+},
+"Modellino di plastilina": {
+"d": "Stop-motion clay model photographed on a plain pastel tabletop: soft rounded handmade shapes with visible fingerprints, bright matte modelling clay in red, yellow, turquoise and lime, tiny clay bolts, soft studio light and gentle shadows, seamless pale cream background.",
+"e": "pongo colorato con le impronte",
+"m": "/static/esempi/progetto-plastilina.webp?v=1798408793"
+},
+"Foglio di montaggio": {
+"d": "Wordless furniture assembly manual illustration: uniform thin black outlines, no color except small light grey areas, clean isometric exploded view with dashed guide lines, simple smiling round-headed figure showing how it works, screws and dowels drawn large, pure white paper.",
+"e": "omino e viti, bianco e nero",
+"m": "/static/esempi/progetto-istruzioni.webp?v=1798408953"
+},
+"Psichedelico anni '70": {
+"d": "Psychedelic poster illustration of the early 1970s: swelling liquid shapes, concentric rainbow bands in orange, hot pink, purple, mustard and turquoise, thick smooth outlines, flowers and rays bursting from the subject, flat silkscreen color, plain warm cream background.",
+"e": "bande arcobaleno e fiori",
+"m": "/static/esempi/progetto-settanta.webp?v=1798409120"
+},
+"Dipinto cubista": {
+"d": "Analytic Cubist oil painting, Paris about 1911: the subject broken into faceted overlapping planes and geometric shards, several viewpoints at once but every part still recognizable, muted browns, ochre, olive and warm grey with a few cream facets, small grid-like brushstrokes, plain pale ochre canvas background.",
+"e": "piani spezzati, ocra e grigio",
+"m": "/static/esempi/progetto-cubista.webp?v=1798409287"
+},
+"Synthwave anni '80": {
+"d": "Synthwave retro 1980s digital artwork: the subject in polished chrome with magenta and cyan rim lights, glowing neon wireframe grid on the floor, a striped orange and hot pink sun low behind it, airbrushed gradients, soft bloom, plain very dark midnight purple background with a few stars.",
+"e": "cromo, griglia al neon e tramonto a strisce",
+"m": "/static/esempi/progetto-synthwave.webp?v=1798411081"
+},
+"Linoleografia": {
+"d": "Linocut relief print in black ink with one flat brick red second color on cream rice paper: bold carved shapes, chunky gouge marks and parallel cutting lines that follow the forms, large areas of solid black, simplified shapes, uneven ink coverage, plain cream paper background.",
+"e": "nero e mattone, segni di sgorbia",
+"m": "/static/esempi/progetto-linoleum.webp?v=1798409612"
+},
+"Disegno tecnico a china": {
+"d": "Mid-twentieth-century mechanical engineering drawing in monochrome black ink on off-white vellum: precise lines of varied weights, one large three-quarter view of the subject with a cutaway part showing the inside, hatching on cut surfaces, thin centre lines, drafting office precision, plain off-white background.",
+"e": "china nera di precisione, sezioni e tratteggi",
+"m": "/static/esempi/progetto-tecnico.webp?v=1798411281"
+},
+"Libro illustrato per bambini": {
+"d": "Children's storybook illustration in ink and watercolor: gentle rounded shapes, soft warm greens, yellow and orange, friendly expressive details, small curious animals peeking from behind the subject, light textured paper, plain pale cream background.",
+"e": "acquerello caldo e animaletti curiosi",
+"m": "/static/esempi/progetto-fiaba.webp?v=1798411500"
+},
+"Cyberpunk al neon": {
+"d": "Cyberpunk digital painting: the subject as gritty worn high-tech equipment with tangled cables, vents and small glowing screens without writing, electric magenta, cyan and acid green neon light, wet reflections on the floor, thin steam, plain blue-black dark background.",
+"e": "cavi, vapore e neon magenta e ciano",
+"m": "/static/esempi/progetto-cyberpunk.webp?v=1798410162"
+},
+"Schizzo a china": {
+"d": "Loose urban-sketcher drawing in black ink: quick confident pen lines of varied thickness, some lines drawn twice, light cross-hatching in the shadows, a thin transparent grey wash, small ink splashes, plain warm white paper background.",
+"e": "penna veloce, tratteggi e un velo di grigio",
+"m": "/static/esempi/progetto-china.webp?v=1798410316"
+},
+"Vaso greco": {
+"d": "Archaic Greek black-figure vase painting unrolled as a flat frieze: glossy black silhouettes on orange terracotta clay with fine incised details, touches of purple-red and white, stiff stylized figures in profile working around the subject, meander border above and below, small chips and wear, plain light terracotta background.",
+"e": "figure nere su terracotta, greche",
+"m": "/static/esempi/progetto-greco.webp?v=1798410507"
+},
+"Scultura di ghiaccio": {
+"d": "Carved ice sculpture photographed at night: the subject made entirely of clear crystal ice with crisp chisel facets, trapped air bubbles and white frost veins, lit from below by cold blue and cyan light with a few violet accents, bright glints, frosted base on packed snow, plain very dark blue background.",
+"e": "cristallo trasparente, luce blu nella notte",
+"m": "/static/esempi/progetto-ghiaccio.webp?v=1798410703"
 }
 };   // stili della finestra «✍️ Project style» del Lettering (scena, uso, miniatura)
-  const SEGNI = {"🐇": "stile su 🐇 FLUX.2 klein 4B", "🎨": "stile su 🎨 FLUX.2 klein 9B", "🌈": "stile su 🌈 FLUX.3 klein", "🔮": "stile su 🔮 Mage-Flow", "📸": "stile su 📸 RealVisXL", "📷": "stile su 📷 Z-Image", "🌅": "stile su 🌅 BEYOND REALITY", "🧷": "stile su 🧷 MiniMax-H3-Image", "🧩": "stile su 🧩 MiniMax-H3 2-step", "🏆": "stile su 🏆 Qwen-Image 2.1", "🌸": "stile su 🌸 Anima Turbo", "🌷": "stile su 🌷 Anima 1.2b", "🍡": "stile su 🍡 WAI v17", "🌠": "stile su 🌠 Raehoshi XL", "📼": "stile su 📼 One Obsession XL", "🪻": "stile su 🪻 Iris-3B Turbo", "📰": "stile su 📰 ERNIE-Image Turbo", "🔞": "stile su 🔞 LUSTIFY", "🔓": "stile su 🔓 Z-Image NSFW", "🌿": "stile su 🌿 MOSS-Image", "🪧": "stile su 🪧 Ming-Image Design", "🔤": "stile su 🔤 Ideogram 4.6", "🧱": "stile su 🧱 SDXL 1.0 base", "💭": "stile su 💭 DreamShaper XL", "🦕": "stile su 🦕 SD 1.5", "💥": "stile su 💥 Nova Comic XL", "🏢": "stile su 🏢 RealArchvis XL", "🍥": "stile su 🍥 One obsession Anima", "🥇": "stile su 🥇 Qwen-Image 2.1 texture-fix", "👤": "stile su 👤 Zenith", "🪄": "stile su 🪄 Mage-Flow Edit", "🧬": "LoRA: stile addestrato su immagini", "💬": "solo istruzioni nel prompt, nessuna LoRA"};   // simbolo -> tooltip (modello dello stile, 🧬 LoRA, 💬 solo istruzioni)
+  const SEGNI = {"🐇": "stile su 🐇 FLUX.2 klein 4B", "🎨": "stile su 🎨 FLUX.2 klein 9B", "🌈": "stile su 🌈 FLUX.3 klein", "🔮": "stile su 🔮 Mage-Flow", "📸": "stile su 📸 RealVisXL", "📷": "stile su 📷 Z-Image", "🌅": "stile su 🌅 BEYOND REALITY", "🧷": "stile su 🧷 MiniMax-H3-Image", "🧩": "stile su 🧩 MiniMax-H3 2-step", "🏆": "stile su 🏆 Qwen-Image 2.1", "🌸": "stile su 🌸 Anima Turbo", "🌷": "stile su 🌷 Anima 1.2b", "🍡": "stile su 🍡 WAI v17", "🌠": "stile su 🌠 Raehoshi XL", "📼": "stile su 📼 One Obsession XL", "🪻": "stile su 🪻 Iris-3B Turbo", "📰": "stile su 📰 ERNIE-Image Turbo", "🔞": "stile su 🔞 LUSTIFY", "🔓": "stile su 🔓 Z-Image NSFW", "🌿": "stile su 🌿 MOSS-Image", "🪧": "stile su 🪧 Ming-Image Design", "🔤": "stile su 🔤 Ideogram 4.6", "🧱": "stile su 🧱 SDXL 1.0 base", "💭": "stile su 💭 DreamShaper XL", "🦕": "stile su 🦕 SD 1.5", "💥": "stile su 💥 Nova Comic XL", "🏢": "stile su 🏢 RealArchvis XL", "🦏": "stile su 🦏 Juggernaut", "🏁": "stile su 🏁 Krea 2", "🎀": "stile su 🎀 Fibo 2.0", "🍥": "stile su 🍥 One obsession Anima", "🥇": "stile su 🥇 Qwen-Image 2.1 texture-fix", "👤": "stile su 👤 Zenith", "🪄": "stile su 🪄 Mage-Flow Edit", "🧬": "LoRA: stile addestrato su immagini", "💬": "solo istruzioni nel prompt, nessuna LoRA"};   // simbolo -> tooltip (modello dello stile, 🧬 LoRA, 💬 solo istruzioni)
   const CODA_SEGNI = /\s·\s([\p{Extended_Pictographic}\u200d\ufe0f]+)$/u;
   const TEMPO = /\s·\s((?:\d+m(?:\d{2})?|\d+s)\??)$/;
   const SEL = 'button[role="menuitemradio"]';
@@ -3160,9 +3278,117 @@
     }
   }
 
+  // 3e. valvole: il menu è un <select> del browser (sulle sue voci non si può aprire niente) con aria-label = titolo della valvola
+  if (!document.getElementById('ow-valvole')) {
+    const st = document.createElement('style');
+    st.id = 'ow-valvole';
+    st.textContent = `
+      .ow-scheda { display: flex; gap: .75rem; align-items: flex-start; margin-top: .5rem; font-size: .75rem; line-height: 1.35; }
+      .ow-scheda img { width: 11rem; max-width: 45%; height: auto; border-radius: .4rem; flex: none; }
+      .ow-scheda b { display: block; margin-bottom: .2rem; }
+      .ow-scheda span { white-space: pre-line; opacity: .8; }
+      .ow-scheda em { display: block; margin-top: .35rem; font-style: normal; font-weight: 600; color: #b45309; }
+      .dark .ow-scheda em { color: #fbbf24; }
+      .ow-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; margin-top: .5rem; }
+      .ow-griglia button { display: flex; flex-direction: column; gap: .25rem; padding: .25rem; border-radius: .5rem; border: 2px solid transparent;
+        text-align: left; font-size: .7rem; line-height: 1.2; cursor: pointer; background: rgba(128, 128, 128, .12); }
+      .ow-griglia button[aria-pressed="true"] { border-color: #3b82f6; }
+      .ow-griglia button.ow-testo { justify-content: center; text-align: center; min-height: 3rem; }
+      .ow-griglia img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .3rem; }`;
+    document.head.appendChild(st);
+  }
+  const schedaStile = (v) => PROGETTI[v] || (DESCR[chiave(v)] || ESEMPI[chiave(v)] ? { d: DESCR[chiave(v)], ...ESEMPI[chiave(v)] } : null);
+  function nuovoEl(tipo, classe, testo) {
+    const e = document.createElement(tipo);
+    if (classe) e.className = classe;
+    if (testo) e.textContent = testo;
+    return e;
+  }
+  function immagine(src) {
+    const i = nuovoEl('img');
+    i.alt = ''; i.loading = 'lazy'; i.src = src;
+    return i;
+  }
+  // il menu si riconosce dalle voci, non dal titolo (nel pannello laterale non c'è); Open WebUI lo riusa passando da uno
+  // strumento all'altro: se le voci cambiano (firma) griglia e scheda si rifanno
+  const valvole = new Map();   // select -> { firma, scheda, griglia, visto }
+  const noti = new WeakMap();   // select senza stili -> firma, per non ricontrollarli
+  const firma = (sel) => { const o = sel.options; return `${o.length}|${o.length ? `${o[0].value}|${o[Math.min(2, o.length - 1)].value}|${o[o.length - 1].value}` : ''}`; };
+  function togli(sel) {
+    const v = valvole.get(sel);
+    if (v) for (const e of [v.griglia, v.scheda]) if (e) e.remove();
+    valvole.delete(sel);
+  }
+  function costruisci(sel, f) {
+    const voci = [...sel.options].map((o) => o.value);
+    const progetti = voci.filter((x) => PROGETTI[x]).length > 5 && voci.length < 60;
+    if (!progetti && voci.filter(schedaStile).length < Math.max(6, voci.length / 2)) { noti.set(sel, f); return null; }
+    const v = { firma: f, scheda: nuovoEl('div', 'ow-scheda'), griglia: null, visto: null };
+    if (progetti) {
+      v.griglia = nuovoEl('div', 'ow-griglia');
+      for (const x of voci) {
+        const s = schedaStile(x);
+        const b = nuovoEl('button', s && s.m ? '' : 'ow-testo');
+        b.type = 'button';
+        b.dataset.valore = x;
+        if (s && s.m) b.appendChild(immagine(s.m));
+        b.appendChild(nuovoEl('span', '', x.split(' · ')[0]));
+        b.addEventListener('click', () => {
+          sel.value = x;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));   // come una scelta dal menu: la riceve Open WebUI
+          sistemaValvola(sel);
+        });
+        v.griglia.appendChild(b);
+      }
+    }
+    valvole.set(sel, v);
+    return v;
+  }
+  function sistemaValvola(sel) {
+    const f = firma(sel);
+    let v = valvole.get(sel);
+    if (v && v.firma !== f) { togli(sel); v = null; }
+    if (!v) {
+      if (noti.get(sel) === f) return;
+      v = costruisci(sel, f);
+      if (!v) return;
+    }
+    let dopo = sel;
+    for (const e of [v.griglia, v.scheda]) {
+      if (!e) continue;
+      if (dopo.nextSibling !== e) dopo.after(e);
+      dopo = e;
+    }
+    // «🖌 Stile» non conta nei progetti se «📐 Stile dei progetti» ha uno stile scelto: lo si dice nella scheda
+    const p = v.griglia ? null : [...valvole].find(([s, w]) => w.griglia && s.isConnected && PROGETTI[s.value]);
+    const ora = `${sel.value}|${p ? p[0].value : ''}`;
+    if (v.visto === ora) return;
+    v.visto = ora;
+    if (v.griglia) for (const b of v.griglia.children) b.setAttribute('aria-pressed', String(b.dataset.valore === sel.value));
+    v.scheda.textContent = '';
+    const s = schedaStile(sel.value);
+    v.scheda.style.display = s ? '' : 'none';
+    if (!s) return;
+    if (s.m) v.scheda.appendChild(immagine(s.m));
+    const testo = nuovoEl('div');
+    if (s.e) testo.appendChild(nuovoEl('b', '', s.e));
+    if (s.d) testo.appendChild(nuovoEl('span', '', s.d));
+    if (p) testo.appendChild(nuovoEl('em', '', `⚠ Non usato nei progetti: lì vale «${p[0].value}». Per usarlo anche lì, metti «📐 Stile dei progetti» su «automatico».`));
+    v.scheda.appendChild(testo);
+  }
+  function tutteLeValvole() {
+    try {
+      for (const sel of [...valvole.keys()]) if (!sel.isConnected) togli(sel);
+      document.querySelectorAll('select').forEach(sistemaValvola);
+    } catch (e) { console.warn('loader.js (valvole):', e); }
+  }
+  document.addEventListener('change', () => { if (valvole.size) tutteLeValvole(); });   // subito dopo una scelta
+  setInterval(() => { if (valvole.size) tutteLeValvole(); }, 400);   // il valore può cambiare senza che cambi la pagina
+
   let atteso = false;
   function giro() {
     atteso = false;
+    tutteLeValvole();
     try {
       auto();
       fisarmonica();
@@ -3260,7 +3486,7 @@
   const breve = (nome) => nome.split(' · ')[0].replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
   const mmss = (s) => s == null ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null;
+  let barra = null, pannello = null, aperto = false, ultimo = null, timer = null, larga = 0, stretta = false;
 
   function stile() {
     const s = document.createElement('style');
@@ -3275,8 +3501,10 @@
 #owx-stato .owx-v+.owx-r{margin-top:2px}
 #owx-stato .owx-avv{font-weight:600}
 #owx-stato:hover{opacity:1}
+@media (min-width:701px){body:has(.absolute.end-3.bottom-3 button) #owx-stato{bottom:48px}}   /* above the «Edit Home» button of the widgets */
 html.dark #owx-stato{background:rgba(38,38,38,.88);color:#ccc;border-color:rgba(255,255,255,.08)}
 #owx-stato.owx-vecchio{opacity:.45}
+#owx-stato.owx-riga{display:block;font-size:11px;padding:2px 9px;max-width:min(420px,40vw);overflow:hidden;text-overflow:ellipsis}
 #owx-stato-p{position:fixed;right:8px;z-index:46;font:12px/1.45 ui-sans-serif,system-ui,sans-serif;
   padding:10px 12px;border-radius:12px;min-width:320px;max-width:min(560px,92vw);max-height:70vh;overflow:auto;
   background:rgba(250,250,250,.97);color:#333;border:1px solid rgba(0,0,0,.1);box-shadow:0 6px 24px rgba(0,0,0,.15)}
@@ -3295,6 +3523,8 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
   }
 
   // contatori uno sopra l'altro nell'angolo
+  // coda unica: chi aspetta, con i nomi dei modelli quando si conoscono
+  const inCoda = (d) => ((d.coda || {}).aspettano || []).length;
   function htmlBarra(d) {
     const pc = d.pc;
     const riga = (e, v, cl = '') => `<span class="owx-e ${cl}">${e}</span><span class="owx-v ${cl}">${v}</span>`;
@@ -3306,8 +3536,54 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     for (const m of d.modelli || [])
       r.push(tutta(esc(breve(m.nome)) + (m.richieste ? ' ✍️' : m.stato !== 'ready' ? ' ⏳' : '')));
     if (!(d.modelli || []).length) r.push(tutta('nessun modello', 'owx-e'));
+    if (inCoda(d)) r.push(tutta(`⏸ ${inCoda(d)} in coda`, 'owx-avv'));
     if (!d.collegato) r.push(tutta('llama-swap non risponde', 'owx-avv'));
     return r.join('');
+  }
+
+  // Se accanto alla
+  // colonna della chat non c'è posto, una riga sola nello spazio vuoto dell'intestazione: RAM e modelli al lavoro; il resto nel dettaglio
+  function htmlRiga(d) {
+    const tutti = d.modelli || [], attivi = tutti.filter((m) => m.richieste || m.stato !== 'ready');
+    const cosa = !d.collegato ? 'llama-swap non risponde'
+      : attivi.length ? attivi.map((m) => esc(breve(m.nome)) + (m.richieste ? ' ✍️' : ' ⏳')).join(' · ')
+      : tutti.length === 1 ? '1 modello' : tutti.length ? `${tutti.length} modelli` : 'nessun modello';
+    return `<span class="owx-e">RAM</span> ${g(d.pc.ram_usata)}/${g(d.pc.ram_totale)} GiB · ${cosa}${inCoda(d) ? ` · ⏸ ${inCoda(d)} in coda` : ''}`;
+  }
+
+  function colonna() {   // la colonna della chat, se ci sono messaggi (sul telefono la barra ha già il suo posto)
+    if (innerWidth <= 700) return null;
+    const m = document.querySelectorAll('#messages-container .message-listitem');
+    const c = m.length ? m[m.length - 1].getBoundingClientRect() : null;
+    return c && c.width ? c : null;
+  }
+
+  function posto() {
+    if (!barra || barra.style.display === 'none') return;
+    const c = colonna(), ora = !!c && innerWidth - 8 - larga < c.right - 8;   // 8: il margine della casella
+    if (ora !== stretta) { stretta = ora; disegna(); return; }
+    if (!stretta) { barra.style.top = barra.style.right = barra.style.bottom = ''; return; }
+    const w = barra.offsetWidth, h = barra.offsetHeight;
+    const nav = [...document.querySelectorAll('nav')].map((n) => [n, n.getBoundingClientRect()])
+      .find(([, r]) => r.height > 0 && r.height < 90 && r.top < 60 && r.left <= c.left + 1 && r.right >= c.right - 1);
+    let top = 52, right = 8;
+    if (nav) {
+      const [n, r] = nav, pezzi = [];
+      for (const e of n.querySelectorAll('*')) {
+        let q;
+        if (e.matches('button,a,svg,img,input')) q = e.getBoundingClientRect();
+        else if (!e.children.length && e.textContent.trim()) { const x = document.createRange(); x.selectNodeContents(e); q = x.getBoundingClientRect(); const y = e.getBoundingClientRect(); q = { left: Math.max(q.left, y.left), right: Math.min(q.right, y.right) }; }
+        if (q && q.right > q.left) pezzi.push([q.left, q.right]);
+      }
+      pezzi.push([r.right, r.right + 1]); pezzi.sort((a, b) => a[0] - b[0]);
+      let fine = r.left, trovato = false;
+      for (const [a, b] of pezzi) {
+        if (a - fine >= w + 20) { right = innerWidth - a + 10; trovato = true; }   // resta l'ultimo spazio buono, il più a destra
+        fine = Math.max(fine, b);
+      }
+      top = trovato ? r.top + (r.height - h) / 2 : r.bottom + 2;
+    }
+    barra.style.bottom = 'auto'; barra.style.top = `${Math.round(top)}px`; barra.style.right = `${Math.round(right)}px`;
   }
 
   function testoPannello(d) {
@@ -3336,6 +3612,10 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     for (const c of d.container || [])
       righe.push(`<tr><td>${esc(c.nome)}</td><td class="n">${c.cpu == null ? '' : c.cpu.toFixed(1) + '%'}</td><td class="n">${mem(c.ram)}</td></tr>`);
     righe.push('</table>');
+    if (d.coda && (d.coda.lavora || inCoda(d))) {
+      const riga = (x, k) => `<tr><td>${k}</td><td>${esc(x.modello)}</td><td class="n">${mmss(x.da_s)}</td></tr>`;
+      righe.push('<h4>Coda</h4><table>', d.coda.lavora ? riga(d.coda.lavora, 'lavora') : '', ...d.coda.aspettano.map((x, i) => riga(x, `${i + 1}ª in attesa`)), '</table>');
+    }
     const eta = Math.max(0, Math.round(Date.now() / 1000 - d.t));
     righe.push(`<div class="grigio" style="margin-top:6px">aggiornato ${eta < 5 ? 'adesso' : `${eta} s fa`} · CPU dei container in % di tutto il PC</div>`);
     return righe.join('');
@@ -3358,8 +3638,14 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     }
     const vecchio = Date.now() / 1000 - ultimo.t > 30;
     const html = vecchio ? '<span class="owx-r">Stato dell\u2019AI<br>non aggiornato</span>' : htmlBarra(ultimo);
-    if (barra.innerHTML !== html) barra.innerHTML = html;
+    if (barra.dataset.pieno !== html || !larga) {   // la larghezza che avrebbe da intera decide se c'è posto
+      barra.classList.remove('owx-riga'); barra.innerHTML = html; larga = barra.offsetWidth; barra.dataset.pieno = html;
+    }
+    const mostra = stretta && !vecchio ? htmlRiga(ultimo) : html;
+    if (barra.innerHTML !== mostra) barra.innerHTML = mostra;
+    barra.classList.toggle('owx-riga', stretta);
     barra.classList.toggle('owx-vecchio', vecchio);
+    posto();
     if (aperto) {
       if (!pannello) { pannello = document.createElement('div'); pannello.id = 'owx-stato-p'; document.body.appendChild(pannello); }
       pannello.innerHTML = testoPannello(ultimo);
@@ -3380,7 +3666,7 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     } catch (e) { /* servizio fermo: la barra diventa grigia */ }
     if (document.body) disegna();
   }
-  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); } };
+  const avvia = () => { if (!timer) { leggi(); timer = setInterval(leggi, 5000); setInterval(() => { if (document.visibilityState === 'visible') posto(); }, 400); addEventListener('resize', posto); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia); else avvia();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leggi(); });
 })();

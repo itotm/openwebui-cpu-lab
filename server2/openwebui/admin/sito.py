@@ -6,7 +6,7 @@ import os
 OWUI = os.path.dirname(os.path.abspath(__file__))   # questa cartella: file degli strumenti e delle funzioni
 import sys
 sys.path.insert(0, OWUI)
-from voci_en import valvole_immagini, valvola_stili_musica   # valvole di Images (stili, LoRA, dimensioni) e Music (LoRA)
+from voci_en import valvole_immagini, valvola_stili_musica, passi_fissi   # valvole di Images (stili, LoRA, dimensioni) e Music (LoRA)
 ENV_FILE = "/home/user/.local/share/ai/.env"     # .env con TERMINAL_API_KEY (modo 600)
 ENV = {k.strip(): v.strip().strip('"') for k, v in
        (r.split("=", 1) for r in open(ENV_FILE) if "=" in r and not r.lstrip().startswith("#"))}
@@ -29,8 +29,11 @@ def _lora_presenti():
 
 
 def _valvole_immagini():
-    """Valvole del catalogo; le modifiche lavorano all'area di ~768x768 come le immagini nuove (megapixel_modifica 0,59)."""
-    return {**valvole_immagini(_lora_presenti()), "megapixel_modifica": 0.59}
+    """Valvole del catalogo; le modifiche lavorano all'area di ~768x768 come le immagini nuove (megapixel_modifica 0,59);
+    i titoli del Lettering li rilegge Qwen3-VL 4B (modello_verifica); i modelli con una LoRA per pochi passi
+    tengono i loro (passi_fissi)."""
+    return {**valvole_immagini(_lora_presenti()), "megapixel_modifica": 0.59, "modello_verifica": "qwen3-vl-4b",
+            "passi_fissi": passi_fissi()}
 
 
 def _adapter_presenti():
@@ -53,6 +56,7 @@ STRUMENTI = [
     ("documenti", "documenti.py", {"terminal_url": TERMINALE_URL, "terminal_key": TERMINALE_CHIAVE,
                                    "cartella": CARTELLA_LAVORI, "dove": DOVE, "home_host": HOME_HOST}),
     ("web", "web.py", {"searxng_url": SEARXNG_URL}),
+    ("libri", "libri.py", {"queue": "/app/backend/data/libri"}),
 ]
 
 # Interruttori di funzioni.py: id funzione -> (emoji, nome nel menu, descrizione, strumenti, machine, riga per il
@@ -83,4 +87,8 @@ INTERRUTTORI = {
                          "triangles, with labels), one call per figure. Never write mermaid, svg or chart code in the chat answer: "
                          "the user sees only the code."),
     "attiva_web": ("🌐", "Web", "Search the web and read web pages (private SearXNG)", ["web"], None, None),
+    "attiva_libri": ("📚", "Books", "Translate a whole EPUB book in the background and get the translated EPUB", ["libri"], None,
+                     "Books is on: when the user wants an attached EPUB translated, call translate_book once. Never open, read or "
+                     "translate the book in the chat. For how far it is, or to get the finished book, call book_status every time: "
+                     "earlier answers are out of date. Answer in the user's language, in two or three sentences."),
 }

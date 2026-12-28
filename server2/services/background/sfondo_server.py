@@ -43,7 +43,9 @@ def main():
     uscita = sessione.get_outputs()[-1].name   # BiRefNet: l'ultima uscita è la maschera alla risoluzione piena
 
     class Gestore(BaseHTTPRequestHandler):
-        protocol_version = "HTTP/1.1"
+        # one connection per request: the server has one thread, and llama-swap keeps the connection of its start check open for
+        # 90 s, which made the first image wait
+        protocol_version = "HTTP/1.0"
 
         def _rispondi(self, codice, corpo: bytes, tipo="application/json", extra=None):
             self.send_response(codice)
