@@ -1211,6 +1211,9 @@ The configuration uses LTX-2.5 with 20 threads. Clips of 2 seconds (352×352, 49
 LTX-2.5 at 8 steps holds figures steadier than 2.3, a running dog above all, with quieter sound (about 16 dB). At 2 steps faces,
 hands and paws are deformed: only for a draft.
 
+From the Video tool as installed, 1 second at 576×320: 4 min 37 s at 8 steps (model already loaded), 2 min 25 s at 2 steps.
+Both clips show a cooking pot instead of the moka pot in the prompt.
+
 **20 threads instead of 10**, one clip of about 1 second each: LTX-2.3 284 → 249 s (−12 %, same frames), MiniMax-H3 Flash
 235 → 201 s (−14 %).
 
