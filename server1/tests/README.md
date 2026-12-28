@@ -28,7 +28,8 @@ How these numbers compare with the first measurements: [progress.md](../progress
 
 30 questions in Italian (technical, reasoning, writing, languages, facts), one answer per model, temperature 0.7 as in
 the configuration. Speed and time per answer are medians over the same 30 answers; the time includes thinking, which
-was not capped. Inkling 2 Mini is not in this test, and "Qwen3.6 abliterated" is the uncensored version used before
+was not capped. NemoChonk Nano, the entry for code, has [a test of its own](#programming-nemochonk-nano); Inkling 2 Mini, which it
+replaced, stays in the tables of this page for comparison. "Qwen3.6 abliterated" is the uncensored version used before
 [the heretic one](#uncensored-qwen36-abliterated-and-heretic). Speeds were measured with the memory at 3200 MT/s: at the 3333 MT/s
 of [hardware.md](../hardware.md) chat generation is 2–4 % faster ([memory bandwidth](#memory-bandwidth)). The Qwen4
 file of the configuration was graded in a separate test: see [Qwen4 on Janas](#qwen4-on-janas).
@@ -95,7 +96,7 @@ Speed axis: 10 to 30 tokens/s; grade axis: 5.5 to 8.5.
 **Conversation** (5 turns, planning a school trip, blind grade): Gemma 4 7.5, Qwen4 (UD-Q4_K_XL file) 6, Qwen3.6
 on Janas 5.
 
-**Images in the chat**: Gemma 4, Inkling 2 Mini and the other ik_llama.cpp entries with a projector read images; Qwen4
+**Images in the chat**: Gemma 4, NemoChonk Nano and the other ik_llama.cpp entries with a projector read images; Qwen4
 does not (Janas loads no projector for it). One picture and one question, thinking on: Gemma 4 45 s (290 prompt tokens),
 Inkling 2 Mini 61 s (433 prompt tokens), both correct.
 
@@ -572,6 +573,52 @@ blind by three judges, 8 programming tasks run three times:
 On general questions the difference is within chance (−0.19, 95 % interval from −0.53 to +0.15); on code the uncensored one does a
 little worse. It is 10–15 % faster.
 
+### Programming: NemoChonk Nano
+
+8 tasks in Python and SQL with 87 automatic checks that the model does not see, requests in Italian, temperature 0.7. NemoChonk
+Nano 95B-A7B (GSQ-RCO IQ3_XXS) takes the place of Inkling 2 Mini as the entry for code:
+
+| Model | Checks passed | Tasks fully passed | Runs | Tokens/s | Memory (GiB) |
+| --- | --- | --- | --- | --- | --- |
+| **NemoChonk Nano 95B-A7B** (the configuration) | **87 and 86 / 87** | **8 / 8** in the first run | 2 | 7.5 | 35 |
+| Qwen3.6 35B-A3B (Janas) | 77 / 87 | 5.3 / 8 | 3, mean | **28.9** | 22 |
+| Qwen4 35B-A3B (Swift GSQ) | 72 / 87 | – | 1 | 21.1 | 38 |
+| Agent-Venus | 67 / 87 | 4 / 8 | 1 | 18.6 | 29 |
+| Inkling 2 Mini | 64 / 87 | 6 / 8 | 1 | 8.8 | 20 |
+| Nemotron Cascade 3 30B-A3B | 49 / 87 | 2 / 8 | 1 | 16.7 | – |
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Programming checks passed, out of 87"
+    x-axis ["NemoChonk Nano, 2 runs", "Qwen3.6, 3 runs", "Qwen4 Swift", "Agent-Venus", "Inkling 2 Mini", "Cascade 3"]
+    y-axis "checks" 0 --> 87
+    bar [86.5, 77, 72, 67, 64, 49]
+```
+
+- One run can mislead: the same model has gone from 54 to 81 checks between two runs. Only NemoChonk and Qwen3.6 have more than one.
+- The only check NemoChonk missed in two runs is an empty CSV file, for which it does not return an empty list.
+- With the requests in English Cascade 3 passes 57 checks and 5 tasks, Inkling 2 Mini 65 checks and 5 tasks. In Italian Cascade
+  translates the names of the functions it is asked to write.
+- Agent-Venus calls tools as well as Qwen4 (12 out of 12); it was tried for that and not kept.
+- Pictures: a screenshot of an error, a table to copy as JSON, a shop sign. NemoChonk and Inkling are right on all three;
+  NemoChonk takes 182, 81 and 36 s and up to 37.9 GiB, Inkling 202, 148 and 18 s and 21.1 GiB.
+
+### Speed with the model fully in memory
+
+`/health` answers before Janas has read all the experts, and an answer written meanwhile is slower. Measured after waiting for
+the loading to end (300 s for the two Janas models):
+
+| Model | Explanation | Story | Document | Memory (GiB) |
+| --- | --- | --- | --- | --- |
+| Qwen4 35B-A3B (Swift GSQ) | 19.7 | 16.8 | 19.3 | 38 |
+| Agent-Venus | 17.5 | 15.1 | 16.3 | 29 |
+| Inkling 2 Mini | 8.8 | 8.8 | 7.6 | 20 |
+| NemoChonk Nano | 7.8 | 7.8 | 7.6 | 35 |
+
+Qwen4 had shown 13–16 tokens/s in a night of tests and seemed to have slowed down: it was being measured while it loaded. With
+the long questions of [the speed table](#speed-memory-and-loading) it gives 19.4 and 27.7 tokens/s, as before.
+
 ### Swift Inkling 2 Mini, tried and not used
 
 Swift Inkling 2 Mini (GSQ-RCO IQ3_S, 11.4 GB) thinks less than Inkling 2 Mini and is a third smaller. Both on ik_llama.cpp with
@@ -579,10 +626,10 @@ the same cap on the thinking (1,536 tokens); answers in Italian graded blind by 
 
 | Model | Generation (tokens/s) | Checks passed | Tasks fully passed | 8 programming tasks (s) | Grade, 10 questions | 10 questions (s) |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Inkling 2 Mini** (the configuration) | 7.5 | **64 / 87** | **6 / 8** | 2483 | **7.33** | 1835 |
+| **Inkling 2 Mini** (then in the configuration) | 7.5 | **64 / 87** | **6 / 8** | 2483 | **7.33** | 1835 |
 | Swift Inkling 2 Mini | **9.1–9.4** | 61 / 87 | 4 / 8 | **1600** | 6.40 | **768** |
 
-The entry is there for code, where the original completes more tasks.
+The entry was there for code, where the original completes more tasks.
 
 ### Picture cache in Janas
 
@@ -940,6 +987,63 @@ Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses Q8_0 at 8 steps:
 - LoRAs made for FLUX.3 Klein work (charcoal sketch, dark Ghibli, 80s fantasy movie, retro film, sketchator, opulent
   darkness, storybook; the pastel one comes out washed out); FLUX.2 LoRAs do not load.
 
+### Fibo 2.0, Krea 2 and Juggernaut
+
+Three new entries, 880×672, seed 42, one image per subject, on the Unsloth build with 20 threads. With one image per case the
+judgements are indications.
+
+| Model | Steps | Seconds | Memory (GiB) | File (GB) |
+| --- | --- | --- | --- | --- |
+| **Krea 2 Turbo** Q4_0 with the 2-step LoRA (the configuration) | 2 | **118** | 13 | 7.5 |
+| Krea 2 Turbo | 4 | 207 | 12 | 7.5 |
+| Krea 2 Turbo | 8 | 408 | 12 | 7.5 |
+| MOSS-Image | 4 | 152 | 16 | 5.7 |
+| **Juggernaut-Moss Turbo** Q8_0 (the configuration) | 6 | 176 | 15 | 5.7 |
+| **FLUX.3 klein** Q8_0 (the default) | 8 | 196 | 11 | 6.2 |
+| Fibo 2.0 Edit Turbo | 2 | 116 | 14 | 8.4 |
+| **Fibo 2.0 Edit Turbo** (the configuration) | 4 | 230 | 14 | 8.4 |
+| Fibo 2.0 Edit Turbo | 8 | 453 | 14 | 8.4 |
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "Seconds per image at 880x672"
+    x-axis ["Krea 2, 2 steps", "MOSS-Image", "Juggernaut", "FLUX.3 klein", "Fibo 2.0, 4 steps"]
+    y-axis "seconds" 0 --> 250
+    bar [118, 152, 176, 196, 230]
+```
+
+| Subject | FLUX.3 klein | Fibo 2.0 | Krea 2, 2 steps |
+| --- | --- | --- | --- |
+| Bakery at night, three customers and a red bicycle | two customers, dark bicycle | all there, the richest | all there, but dark and coarse |
+| Old fisherman, photo | best hands and net | most complete scene | good hands, plain background |
+| Poster with two lines of text | exact words | exact words, a scribble in the margin | exact words, flatter colours |
+| Watercolour | careful, blue background | the fox does not look at the book | the cleanest and most faithful |
+
+- **Fibo**: 2 steps are dark and dotted, 8 add little to 4. It is the default for edits, and the 467 described styles run on it on
+  request.
+- **Krea 2** is the fast generator, good at watercolours and weak at night scenes.
+- **Juggernaut**, a MOSS-Image trained again on photos and film stills, is in the menu for photos. For drawn titles MOSS-Image
+  stays: 113 s against 130, livelier and easier to read; both spell all four titles right.
+
+**Edits** at 768×768, four requests (a dog into a cat, the words of a sign, the view from a window, the colour of marble):
+
+| Model | Right | Seconds | Memory (GiB) |
+| --- | --- | --- | --- |
+| **Fibo 2.0**, 4 steps (the default) | 4 / 4 | 496 | 15 |
+| Fibo 2.0, 2 steps | – | 255 | – |
+| Fibo 2.0, 8 steps | – | 967 | – |
+| FLUX.2 klein 4B | 4 / 4 | **162** | 8 |
+
+Fibo takes three times as long and was preferred for the result.
+
+### Outpainting and Kandinsky ImageSR
+
+- **Extending an image**: FLUX.3 klein with the Outpaint LoRA at strength 1.5, from 640×640 to 1024×640: 3 images out of 3
+  without visible seams, about 9 minutes each, 12 GiB. The Retouch tool puts the original back on top, untouched.
+- **Kandinsky ImageSR 2.0 Flash** replaces SeedVR2 as the "fine" upscaler. From 768×768: ×2 in 328 s (mean of 3), ×4 in 1259 s
+  (one portrait), sharp and faithful to the face; ×4 adds little detail to ×2. The two were not compared on the same images.
+
 ### Edits, references, upscaling, background
 
 | Task | Model or method | Seconds | Result |
@@ -956,7 +1060,8 @@ Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses Q8_0 at 8 steps:
 | image with 2 references | MiniMax-H3-Image | 1426 | works |
 | image with 4 references | MiniMax-H3-Image | 3142 | works |
 
-Through the Retouch tool, with the model to load: fine upscaling (SeedVR2) 592×448 → 1184×896 in 3 min 18 s, background
+Through the Retouch tool, with the model to load: fine upscaling 880×672 → 1760×1344 in 5 min 37 s (Kandinsky; ×4 in
+19 min 47 s), 592×448 → 1184×896 with SeedVR2 in 3 min 18 s, background
 removal 1 min 40 s (mask 7 s), face and hand repair 2 min 44 s.
 
 ### Lettering
@@ -1095,7 +1200,21 @@ bicubic, the filter of the model's authors.
 
 ## Video
 
-1 second of draft video (448×256, LTX 352×352), with audio, model loaded:
+The configuration uses LTX-2.5 with 20 threads. Clips of 2 seconds (352×352, 49 frames), seed 42, mean of two subjects:
+
+| Model | Steps | Seconds | Memory (GiB) |
+| --- | --- | --- | --- |
+| LTX-2.3 distilled | 8 | 360 | 28 |
+| **LTX-2.5 distilled** (the configuration) | 8 | 354 | 33 |
+| LTX-2.5 distilled with the 2-step LoRA ("fewer steps") | 2 | **156** | 34 |
+
+LTX-2.5 at 8 steps holds figures steadier than 2.3, a running dog above all, with quieter sound (about 16 dB). At 2 steps faces,
+hands and paws are deformed: only for a draft.
+
+**20 threads instead of 10**, one clip of about 1 second each: LTX-2.3 284 → 249 s (−12 %, same frames), MiniMax-H3 Flash
+235 → 201 s (−14 %).
+
+The four earlier entries with 10 threads, 1 second of draft video (448×256, LTX 352×352), with audio, model loaded:
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
