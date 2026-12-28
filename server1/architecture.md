@@ -46,7 +46,7 @@ reach the host).
 
 ## llama-swap
 
-[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 58 entries (chat, vision, embeddings, translation,
+[config/llama-swap/config.yaml](config/llama-swap/config.yaml): 61 entries (chat, vision, embeddings, translation,
 small helpers, images, upscaling, video, faces, sounds, utilities). Every model is an entry with its own command line; llama-swap
 starts the right server on demand and keeps it until its room is needed: there is no time limit (`globalTTL: 0`).
 
@@ -56,9 +56,9 @@ Every entry declares how much memory it takes and its kind; an entry starts besi
 
 | Pool | Limit | Entries |
 | --- | --- | --- |
-| `ram` | 84 GiB | all: each one declares its GiB (1–35), measured where possible, otherwise estimated from the files |
+| `ram` | 84 GiB | all: each one declares its GiB (1–39), measured where possible, otherwise estimated from the files |
 | `chat` | 3 | chat and vision models, and the translator Hy-MT3 30B |
-| `immagini` | 2 | image models, fine upscaler (SeedVR2), face and hand repair, PhotoMaker |
+| `immagini` | 2 | image models, fine upscaler (Kandinsky ImageSR, SeedVR2), face and hand repair, PhotoMaker |
 | `aiutanti` | 2 | helpers of the tools: Gemma 4 E4B (picks tools and image entries) and Qwen3-VL 4B (finds the parts of a drawing to label, reads words back) |
 | `piccoli` | 2 | Gemma 4 E2B (task model) |
 | `suoni`, `video` | 1 each | sound entries; video entries |
@@ -95,10 +95,11 @@ the AI services have about 100 and the servers outside llama-swap need the rest 
   through the `.vision.jns` beside it ([how it is made](models.md#converted-quantized-or-modified-locally)); the others
   are text only: they can call the image tools but do not read pictures. Qwen4 is the Swift fine-tune in the GSQ-RCO
   IQ3_XXS quantization, with the Q8_0 n-gram table inside the `.jns`; Janas loads `langfix_v4.pt` (`--langfix`), which
-  keeps Chinese and Cyrillic characters out of the Italian answers. Inkling 2 Mini reads images on ik_llama.cpp with the
+  keeps Chinese and Cyrillic characters out of the Italian answers. NemoChonk Nano, the entry for code
+  ([why](tests/README.md#programming-nemochonk-nano)), reads images on ik_llama.cpp with the
   projector (`--mmproj`) in its own entry; llama.cpp runs the two helpers, Hy-MT3, EmbeddingGemma 2 and, in a patched
   build, Unlimited-SVG.
-- Chat entries run at temperature 0.7. Inkling 2 Mini (1536 tokens) and Qwen3-VL (4096) have a fixed thinking cap on
+- Chat entries run at temperature 0.7. NemoChonk Nano (2048 tokens) and Qwen3-VL (4096) have a fixed thinking cap on
   the command line (`--reasoning-budget`); Janas has 2048 as its default and follows the cap sent with each request;
   the Qwen3.6 documents entry on ik_llama.cpp gets the cap only from the reasoning selector of Open WebUI
   (see below).
@@ -144,8 +145,8 @@ through at a time, in order of arrival. Addresses and API key stay the same for 
 | `mtp` | speculative decoding with the model's MTP head (`--spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks`) |
 | `lc` | llama.cpp `llama-server`, `-t 10 -tb 20 --jinja`, without `LLAMA_API_KEY` in its environment |
 | `janas` | `janas-server` |
-| `sd`, `sdh` | leejet `sd-server`, 10 threads, `nice -n 19`, model folder `immagini` / `video`; `sdh` is for the MiniMax-H3 video entries |
-| `sdu`, `sdv` | Unsloth `sd-server`, `nice -n 19`: images with 20 threads, LTX video with 10 |
+| `sd`, `sdh` | leejet `sd-server`, `nice -n 19`: `sd` with 10 threads and model folder `immagini`, `sdh` with 20 and `video`, for the MiniMax-H3 video entries |
+| `sdu`, `sdv` | Unsloth `sd-server`, `nice -n 19`: images and LTX video, 20 threads |
 | `sa3`, `acpp` | sa3.cpp and audio.cpp servers, 10 threads, `nice -n 19` |
 | `llm`, `img`, `tae`, `upscaler`, `vid`, `mus` | model folders under `/srv/modelli` |
 | `h3comuni` | the VAE, audio VAE and text encoder shared by the MiniMax-H3 video entries |
@@ -230,14 +231,20 @@ Three small services are started by llama-swap like any other entry: the face se
   brings up a choice among them. When nothing is named, Gemma 4 E4B reads the catalogue (about 550 lines, kept in its
   prompt cache) and either finds the one entry plainly asked for or proposes 6–8 in a multiple choice; for a generic
   request FLUX.3 klein, the default, is the first. The default size is the area of 768×768 (880×672 at 4:3); edits use
-  FLUX.2 klein 4B at 0.59 megapixels. Names are compared without case, accents or punctuation; generic words alone
+  Fibo 2.0 at 0.59 megapixels (FLUX.2 klein 4B, three times faster, when it is picked or named). Names are compared without case, accents or punctuation; generic words alone
   ("photo", "painting") choose no style, and neither do negated styles ("non in stile fumetto") or names that can be the
   subject ("un ritratto di Raffaello").
+- **FLUX.3 or Fibo for the styles**: the 467 styles that are only a description also run on Fibo 2.0. "In oil painting style,
+  with Fibo" uses it once; "do it again with Fibo" keeps the style of the previous image; the user valve `modello_stili`
+  (🎀 FLUX.3 o Fibo, FLUX.3 by default) makes it the rule. The entry of the menu wins over the message, and the message over
+  the valve. The 8 styles with a FLUX.3 LoRA stay on FLUX.3.
+- **Steps**: the user valve `passi` (👣) or "with 8 steps" in the message change the steps of an image or an edit. Models that
+  use a LoRA made for few steps (Ideogram, MOSS-Image, Krea 2, the SDXL ones…) keep their own.
 - **Image prompts in English**: image models understand English best. A prompt in another language is rejected with an
   error that asks the chat model to write it again in English; quoted words do not count.
 - **Lettering**: for a project the chat model writes the title, a note and 2–20 lines "part in English | name |
   explanation"; how many is drawn at random for each message and passed in a note at the end of it; a call in the wrong form
-  is sent back once. FLUX.3 klein draws the scene without words in one of 12 project styles; when the message names none, a
+  is sent back once. FLUX.3 klein draws the scene without words in one of 32 project styles; when the message names none, a
   window asks which one, or lets Gemma 4 E4B invent a new one. Qwen3-VL 4B finds each part with a box; MOSS-Image draws the
   title, which Qwen3-VL 4B reads back and has drawn once more if it is wrong; the tool then places title, names,
   explanations, arrows and notes where the drawing leaves empty paper. A part that is not in the drawing keeps its label

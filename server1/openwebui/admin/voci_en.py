@@ -10,7 +10,7 @@ CHAT = {
     "janas-qwen3.6-35b-a3b": ("🐉 Qwen3.6 35B-A3B", "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~27 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", "No refusals (heretic version): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~32 tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", "For long documents, up to about 100 pages (128k context): reading takes minutes (about 7 min for 30k tokens), then ~11 tokens/s (~18 with short texts). Thinks, reads images.", True, None),
-    "inkling-2-mini": ("💻 Inkling 2 Mini 26B-A5B", "Thinking Machines, for code. Reads images. ~8 tokens/s, 32k context.", True, None),
+    "nemochonk-nano": ("💻 NemoChonk Nano 95B-A7B", "For code, the most accurate one here. Thinks before answering, reads images. ~7.5 tokens/s, 32k context.", True, None),
     "qwen3-vl-30b-a3b-thinking": ("👁️ Qwen3-VL 30B-A3B Thinking", "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~18 tokens/s, 32k context.", True, None),
     "hy-mt3-30b": ("🌍 Hy-MT3 30B translator", "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~14 tokens/s, 8k context.", False, None),
 }
@@ -21,7 +21,7 @@ TAG = {
     "janas-qwen3.6-35b-a3b": ["fast", "code", "analysis", "translation", "long texts", "reasoning"],
     "qwen3.6-35b-a3b-abliterated": ["uncensored", "fast", "reasoning"],
     "qwen3.6-35b-a3b-documenti": ["documents", "128k", "reasoning", "slow"],
-    "inkling-2-mini": ["code", "slow"],
+    "nemochonk-nano": ["code", "reasoning", "slow"],
     "qwen3-vl-30b-a3b-thinking": ["text in photos", "handwriting", "charts", "reasoning"],
     "hy-mt3-30b": ["translation", "102 languages"],
 }
@@ -69,7 +69,7 @@ ALTRE = {
     "vid-h3-flash": ("Video · MiniMax-H3 HyperFlow Flash", "Video with audio, 14B distilled to 6 steps; from text, a start image or start+end images. MiniMax H3 license (excludes the EU). ~6 min per 1 s of draft video (448×256)", None),
     "vid-h3-flash-ref": ("Video · MiniMax-H3 HyperFlow Flash Ref", "Video with audio that keeps the people and objects of the reference images (<Picture 1>...). ~8 min per 1 s of draft video (448×256)", None),
     "vid-h3-pruned": ("Video · MiniMax-H3 pruned", "Base MiniMax-H3 (20B, pruned), 8 steps: slower than Flash, for comparison. ~10 min per 1 s of draft video (448×256)", None),
-    "vid-ltx23-distilled": ("Video · LTX-2.3 distilled", "Video with audio, 22B distilled to 8 steps; from text, a start image or start+end images. LTX-2 Community License. ~4 min 40 s per 1 s of draft video (352×352)", None),
+    "vid-ltx25-distilled": ("Video · LTX-2.5 distilled", "Video with audio, 22B distilled: 8 steps, or 2 with its LoRA; from text, a start image or start+end images. ~6 min per 2 s of draft video (352×352)", None),
     "img-photomaker": ("PhotoMaker (face service)", "Face service: starts its own sd-server and builds the PhotoMaker v1/v2 DGL programs on RealVisXL Lightning", None),
 }
 

@@ -30,6 +30,12 @@ PARAMETRI = {
     "megapixel_ingrandimento": ("📐", "Megapixel massimi da ingrandire"),
     "stili": ("🖌", "Stili per nome e famiglia"),
     "stile": ("🖌", "Stile"),
+    "passi_fissi": ("👣", "Modelli con i passi fissi"),
+    "motore_fine": ("🔍", "Motore dell'ingrandimento fine"),
+    "file_kandinsky": ("🔍", "File di Kandinsky ImageSR"),
+    "modello_allarga": ("↔", "Modello per allargare"),
+    "lora_allarga": ("↔", "LoRA per allargare"),
+    "megapixel_allarga": ("↔", "Area di lavoro per allargare"),
     "tipi": ("🗂", "Modello per tipo di immagine (scelta automatica)"),
     "generi": ("🧭", "Scelta dell'utente per gli stili generici"),
     "nomi": ("🏷", "Nomi in più dei modelli"),
@@ -73,6 +79,7 @@ PARAMETRI = {
     "lm_costo": ("🧮", "Stima: costo del modello linguistico"),
     "lm_model_bozza": ("📝", "Modello linguistico della bozza"),
     "lm_costo_bozza": ("🧮", "Stima: costo del modello della bozza"),
+    "modello_stili": ("🎀", "FLUX.3 o Fibo"),
     "passi_finale": ("👣", "Passi di finale e massima"),
     "variante_predefinita": ("🎼", "Variante predefinita"),
     "guidance_scale": ("🧭", "Guidance scale"),
@@ -122,7 +129,7 @@ CAMPO = re.compile(r"^(\s{8})(\w+)(: [^=\n]+ = Field\()", re.M)
 
 
 RITOCCHI = ("ritocchi_sdcpp.py", "🪄 Retouch (sd.cpp)",
-            "Removes the background of an image, upscales it, repairs faces and hands in photos or turns it into an SVG (models served by llama-swap), "
+            "Removes the background of an image, upscales it, extends it beyond its borders, repairs faces and hands in photos or turns it into an SVG (models served by llama-swap), "
             "with progress and timings in the chat.")
 
 

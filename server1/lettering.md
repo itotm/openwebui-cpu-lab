@@ -1,7 +1,7 @@
 # Lettering: images with exact words
 
 Image models misspell words, above all the small ones. The 🔤 Lettering tool
-([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py), version 1.8.1) splits the work: one model draws the scene without
+([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py), version 1.9.1) splits the work: one model draws the scene without
 words, another finds the parts, a third draws the title, and the program typesets all the other words with real fonts. It
 makes labelled projects (machines, inventions, diagrams), titles, captions and signs.
 
@@ -24,6 +24,8 @@ does it by hand.
 | "… with the title at the bottom right" (top, left…) | the title there, with a scene composed to leave it room |
 | "The project of a machine that irons socks" | the large title is a name invented for the machine; a name given by the user is kept |
 | "… invented by prof. Ada Bianchi" | the inventor in the subtitle and drawn inside the scene; never invented when the message names nobody |
+| "… in an ironic tone", "for children", "no jokes" | names, explanations and notes in that tone; without a request they are plain and factual |
+| "… with a warning" | the note in a box; otherwise it appears once in ten, and "without the box" prevents it |
 | "Add labels to this image" | labels on the latest image of the chat |
 | "A bakery with the sign *Da Gino*" | a scene with one piece of text |
 | "Write *Happy birthday* at the top", after an image | the words laid over the latest image of the chat, which stays as it is |

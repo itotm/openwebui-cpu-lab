@@ -62,12 +62,16 @@ IMMAGINI.update({
     "img-qwen-image-2.1-texfix": _img("img-qwen-image-2.1-texfix", "🏆", "Qwen-Image 2.1 texture-fix", "1m", "cleaner textures", "Qwen-Image 2.1 Turbo · texture-fix VAE", "Like Qwen-Image 2.1 with the community VAE that removes the grid artifacts (non-commercial); ~{t} at 768 px"),
     "img-zenith": _img("img-zenith", "📷", "Zenith", "55s", "people, portraits", "Zenith (Z-Image Turbo fine-tune)", "Photorealistic people and portraits, the most liked Z-Image Turbo fine-tune; Apache 2.0; ~{t} at 768 px"),
     "img-flux3-klein": _img("img-flux3-klein", "🎨", "FLUX.3 klein", "1m30", "FLUX, text, edits", "FLUX.3 Image Klein", "Black Forest Labs' open model (5.6B distilled; 8 steps here): prompt adherence, lettering, edits with references, boxes in the prompt; FLUX Kommunity License (non-commercial); ~{t} at 768 px"),
+    # Krea 2 at 2 steps with its LoRA is the fast generator (good at watercolours, weak at night scenes); Fibo 2.0 is the default for edits
+    "img-krea2": _img("img-krea2", "🏁", "Krea 2", "2m", "fast, illustrations", "Krea 2 Turbo", "Fast generator, 2 steps with its LoRA, best on illustrations: ~{t} at 768 px"),
+    "img-fibo2": _img("img-fibo2", "🎀", "Fibo 2.0", "3m50", "rich, polished images, edits", "Fibo 2.0 Edit Turbo", "Polished images from a text and the default for edits, 4 steps: ~{t} at 768 px, edits ~8m"),
     "img-sdxl-base": _img("img-sdxl-base", "🧱", "SDXL 1.0 base", "30s", "classic, painting styles", "SDXL 1.0 base + DMD2", "Stability's SDXL 1.0 base with the DMD2 LoRA at 8 steps, fixed area of about 0.6 MP; base of most painting styles; OpenRAIL++; ~{t}"),
     "img-dreamshaper-xl": _img("img-dreamshaper-xl", "🧱", "DreamShaper XL", "30s", "artistic, quick", "DreamShaper XL Lightning (SDXL)", "Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed area of about 0.6 MP; OpenRAIL++; ~{t}"),
     "img-sd15": _img("img-sd15", "🧱", "SD 1.5", "35s", "old classic, 2 passes", "Stable Diffusion 1.5 + LCM", "Stable Diffusion 1.5 with the LCM LoRA at 6 steps at 512 px, then always a second pass 1.5× larger: older quality, base of the SD 1.5 styles; ~{t}"),
     "img-one-obsession": _img("img-one-obsession", "🌸", "One Obsession XL", "1m10", "anime, retro", "One Obsession v2.2 + DMD2 (SDXL)", "Anime illustrations with a retro touch on SDXL, with the DMD2 LoRA at 8 steps, always 768x768; base of the 1990s anime style; ~{t}"),
     "img-nova-comic": _img("img-nova-comic", "🗯", "Nova Comic XL", "1m35", "western comics", "Nova Comic XL v2 + DMD2 (SDXL)", "Western comic-book colour illustrations on SDXL, with the DMD2 LoRA at 8 steps, always 768x768; ~{t}"),
     "img-beyond-reality": _img("img-beyond-reality", "📷", "BEYOND REALITY", "5m30", "very real photos", "BEYOND REALITY 3.0 (Z-Image Turbo)", "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~{t} at 768 px"),
+    "img-juggernaut": _img("img-juggernaut", "🦏", "Juggernaut", "2m55", "photos, cinema", "Juggernaut Moss Turbo", "Photos and film stills, MOSS retrained on over 20,000 photos and stills, 6 steps: ~{t} at 768 px"),
     "img-realarchvis": _img("img-realarchvis", "🏛", "RealArchvis XL", "20s", "architecture, interiors", "RealArchvis XL v3 Lightning (SDXL)", "Architecture and interiors (archviz), always 768x768; outputs not for sale; ~{t}"),
 })
 
@@ -185,6 +189,7 @@ FAMIGLIE_STILI = {
 
 # LoRA fisse delle voci nuove (chiave = parte dell'alias della voce).
 LORA_VOCI = {
+    "img-krea2": "krea2_turbo_2passi_comfyui.safetensors:1.0",
     "img-moss-image": "moss_sft_4step_v2.safetensors:1.0",
     "img-ideogram-4.6": "ideogram_4_turbotime_v1.safetensors:1.0",
     "img-minimax-h3-2passi": "minimax_h3_pdmd_2nfe_comfyui.safetensors:1.0",
@@ -222,7 +227,7 @@ SIMBOLI = {
     "img-anima-turbo": "🌸", "img-anima-turbo-12b": "🌷", "img-wai-illustrious": "🍡", "img-raehoshi": "🌠",
     "img-one-obsession": "📼", "img-iris-3b-turbo": "🪻", "img-ernie-image-turbo": "📰", "img-lustify-endgame": "🔞",
     "img-z-image-turbo-nsfw": "🔓", "img-moss-image": "🌿", "img-ming-image": "🪧", "img-ideogram-4.6": "🔤",
-    "img-sdxl-base": "🧱", "img-dreamshaper-xl": "💭", "img-sd15": "🦕", "img-nova-comic": "💥", "img-realarchvis": "🏢",
+    "img-sdxl-base": "🧱", "img-dreamshaper-xl": "💭", "img-sd15": "🦕", "img-nova-comic": "💥", "img-realarchvis": "🏢", "img-juggernaut": "🦏", "img-krea2": "🏁", "img-fibo2": "🎀",
     "img-one-obsession-anima": "🍥", "img-qwen-image-2.1-texfix": "🥇", "img-zenith": "👤", "img-mage-flow-edit": "🪄",
 }
 SEGNO_LORA, SEGNO_PROMPT = "🧬", "💬"
@@ -255,14 +260,14 @@ def _di(gruppo, primo=None):
 
 
 GRUPPI = [
-    ("immagini-generali", "⭐ Consigliati", ["img-flux3-klein!", "img-flux2-klein-9b", "img-qwen-image-2.1-turbo", "img-qwen-image-2.1-texfix",
+    ("immagini-generali", "⭐ Consigliati", ["img-flux3-klein!", "img-krea2", "img-fibo2", "img-flux2-klein-9b", "img-qwen-image-2.1-turbo", "img-qwen-image-2.1-texfix",
         "img-flux2-klein-4b", "img-mage-flow-turbo", "img-z-image-turbo", "img-iris-3b-turbo"]),
     ("immagini-base", "🧱 Modelli base", ["img-sd15", "img-mage-flow-turbo", "img-sdxl-base", "img-dreamshaper-xl",
-        "img-flux2-klein-4b", "img-flux2-klein-9b", "img-flux3-klein!", "img-iris-3b-turbo", "img-moss-image",
+        "img-flux2-klein-4b", "img-flux2-klein-9b", "img-flux3-klein!", "img-krea2", "img-fibo2", "img-iris-3b-turbo", "img-juggernaut", "img-moss-image",
         "img-ernie-image-turbo", "img-z-image-turbo", "img-qwen-image-2.1-turbo"]),
 ] + [
         # altri gruppi; i 10 stili grafici che erano solo lì passano a «🔤 Scritte, poster, loghi»
-    ("immagini-foto", "📷 Foto", ["img-z-image-turbo!", "img-beyond-reality", "img-zenith", "img-realvisxl-v5-lightning",
+    ("immagini-foto", "📷 Foto", ["img-z-image-turbo!", "img-juggernaut", "img-beyond-reality", "img-zenith", "img-realvisxl-v5-lightning",
         "img-realarchvis", "Ritratto in studio", "Foto realistica", "Foto su pellicola 35mm",
         "Scena da film", "Film Technicolor", "img-iris-3b-turbo"] + _di("immagini-foto")),
     ("immagini-arte", "🎨 Arte e pittura", ["Dipinto fantasy epico!", "Acquerello", "Pittura a olio", "Illustrazione fantasy",
@@ -283,7 +288,7 @@ GRUPPI = [
     ("immagini-scritte", "🔤 Scritte, poster, loghi", ["img-moss-image!", "img-mage-flow-turbo", "img-ideogram-4.6",
         "img-ming-image", "img-ernie-image-turbo", "img-flux3-klein", "img-qwen-image-2.1-turbo"] + list(dict.fromkeys(SOLO_FLUX3_GRAFICA + _di("immagini-scritte")))),
     ("immagini-pixel", "🕹 Pixel art e icone", ["Pixel art!"] + _di("immagini-pixel")),
-    ("immagini-modifiche", "✏️ Modifiche e riferimenti", ["img-flux2-klein-4b!", "img-minimax-h3-2passi", "img-minimax-h3-image"]),
+    ("immagini-modifiche", "✏️ Modifiche e riferimenti", ["img-fibo2!", "img-flux2-klein-4b", "img-minimax-h3-2passi", "img-minimax-h3-image"]),
     ("immagini-esplicite", "🔓 Sbloccati", ["img-z-image-turbo-nsfw!", "img-lustify-endgame"]),
 ]
 # Scelta automatica per tipo: quando nel menu non è scelto niente e il
@@ -305,6 +310,10 @@ _POSTER = 'a vintage travel poster with the big title "VISIT GENOVA" and a light
 ESEMPI = {
     "img-qwen-image-2.1-turbo": ("es.: scena ricca e dettagliata, anche con scritte leggibili",
         'a cozy Italian cafe at dusk with a hand-painted sign reading "CAFFE ROMA", people at outdoor tables, warm light'),
+    "img-krea2": ("es.: un acquerello o un disegno in due minuti",
+        'a cozy Italian cafe at dusk with a hand-painted sign reading "CAFFE ROMA", people at outdoor tables, warm light'),
+    "img-fibo2": ("es.: immagine ricca e ben composta",
+        'a cozy Italian cafe at dusk with a hand-painted sign reading "CAFFE ROMA", people at outdoor tables, warm light'),
     "img-qwen-image-2.1-texfix": ("es.: come Qwen-Image 2.1, con superfici più pulite",
         'a cozy Italian cafe at dusk with a hand-painted sign reading "CAFFE ROMA", people at outdoor tables, warm light'),
     "img-flux2-klein-4b": ("es.: immagine rapida di tutti i giorni; il modello delle modifiche",
@@ -321,6 +330,8 @@ ESEMPI = {
         "portrait of an elderly fisherman with a white beard, wool cap, harbor background"),
     "img-realvisxl-v5-lightning": ("es.: foto realistica veloce, quadrata",
         "photo of a golden retriever running on a beach, splashing water"),
+    "img-juggernaut": ("es.: foto e fotogrammi da film",
+        "cinematic film still of a woman in her thirties driving alone at night, her face lit by the green glow of the dashboard and passing orange streetlights, seen from the passenger seat"),
     "img-realarchvis": ("es.: architettura e interni, come un rendering",
         "modern minimalist living room with large windows over the sea, wooden floor, golden hour"),
     "img-moss-image": ("es.: grafica con scritte giuste, in molti stili", _POSTER),
@@ -401,7 +412,7 @@ SCELTE_GENERI = {
     "cartone": ["Animazione 3D", "Cartone animato classico", "Plastilina", "Studio Ghibli"],
     "pittura": ["Pittura a olio", "Acquerello", "Dipinto fantasy epico", "Illustrazione fantasy", "Antichi maestri",
                 "Impressionismo", "Olio classico"],
-    "foto": ["img-z-image-turbo", "Foto realistica", "Foto su pellicola 35mm", "Scena da film"],
+    "foto": ["img-z-image-turbo", "img-juggernaut", "Foto realistica", "Foto su pellicola 35mm", "Scena da film"],
     "ritratto": ["Ritratto in studio", "img-z-image-turbo", "Foto realistica"],
 }
 # Parole che fanno chiedere solo con «stile» davanti («stile foto»): da sole sono la richiesta più comune («fammi una foto
@@ -522,7 +533,7 @@ def _stile(corto):
 
 
 USO_IT = {
-    "img-flux2-klein-4b": "veloce, modifiche",
+    "img-flux2-klein-4b": "veloce, modifiche", "img-krea2": "veloce, illustrazioni", "img-fibo2": "immagini curate, modifiche",
     "img-mage-flow-turbo": "scritte, rapido", "img-realvisxl-v5-lightning": "foto, rapido",
     "img-minimax-h3-image": "immagini di riferimento",
     "img-z-image-turbo": "le foto migliori",
@@ -533,7 +544,7 @@ USO_IT = {
     "img-z-image-turbo-nsfw": "foto senza censura",
     "img-mage-flow-edit": "modifiche", "img-anima-turbo-12b": "anime, colori piatti", "img-wai-illustrious": "anime, il più diffuso",
     "img-raehoshi": "anime, colori puliti", "img-one-obsession": "anime, retrò", "img-nova-comic": "fumetto occidentale",
-    "img-beyond-reality": "foto ancora più vere", "img-one-obsession-anima": "anime, ritocco della comunità",
+    "img-beyond-reality": "foto ancora più vere", "img-juggernaut": "foto, cinema", "img-one-obsession-anima": "anime, ritocco della comunità",
     "img-moss-image": "scritte, poster, stili", "img-ming-image": "poster, sfondo trasparente", "img-ideogram-4.6": "poster, titoli",
     "img-minimax-h3-2passi": "riferimenti, rapido", "img-qwen-image-2.1-texfix": "trame più pulite",
     "img-zenith": "persone, ritratti", "img-flux3-klein": "stili artistici, scritte",
@@ -639,7 +650,7 @@ def valvole_immagini(presenti=None):
         lora.append(f"{IMMAGINI[voce][2].split(' · ')[0].split(' ', 1)[1]}={file}")
     for voce, parole in PROMPT_VOCI.items():
         prompt.append(f"{IMMAGINI[voce][2].split(' · ')[0].split(' ', 1)[1]}={parole}")
-    stili = [f"{c}={menu_alias(c)}|{file}|{parole}|{FAMIGLIE_STILI.get(b, '')}|{SINONIMI_STILI.get(c, '')}"
+    stili = [f"{c}={menu_alias(c)}|{file}|{parole}|{FAMIGLIE_STILI.get(b, '')}{', Fibo 2.0' if b == 'img-flux3-klein' and not file else ''}|{SINONIMI_STILI.get(c, '')}"
              for b, i, c, t, u, file, parole, _ in _stili_presenti(presenti)]
     tipi = []
     for tipo, x in TIPI.items():

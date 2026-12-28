@@ -1,7 +1,7 @@
 """
 title: 🎬 Video (sd.cpp)
 description: Short videos (with audio when the model supports it) from text, from a start (and end) image or with reference people and objects, made with stable-diffusion.cpp sd-server via llama-swap; progress, preview and timings in the chat.
-version: 0.3.4
+version: 0.4.1
 """
 
 
@@ -90,8 +90,13 @@ _MODELLI = {
         "audio": True, "inizio": True, "fine": True, "riferimenti": False, "passi": 8, "negativo": None,
     },
     "ltx": {
-        "voce": "vid-ltx23-distilled", "nome": "LTX-2.3 distilled", "fps": 24, "griglia": (8, 1), "multiplo": 32,
+        "voce": "vid-ltx25-distilled", "nome": "LTX-2.5 distilled", "fps": 24, "griglia": (8, 1), "multiplo": 32,
         "audio": True, "inizio": True, "fine": True, "riferimenti": False, "passi": 8, "negativo": None,
+        "ricette": {   # scelta dei passi -> (sample_params, LoRA)
+            "": ({"sample_steps": 8, "custom_sigmas": [1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0]}, []),
+            "meno": ({"sample_steps": 2, "sample_method": "euler_a", "custom_sigmas": [1.0, 0.909375, 0.0]},
+                     [{"path": "ltx25_fase1_2passi_comfyui.safetensors", "multiplier": 1.0}]),
+        },
     },
 }  # fmt: skip
 
@@ -103,7 +108,7 @@ _OPZIONI_MODELLO = [
     "h3-flash · MiniMax-H3 Flash 14B, 6 passi, con audio, testo o immagine iniziale/finale · ~6 min per 1 s in bozza",
     "h3-ref · MiniMax-H3 Flash Ref, con audio, mantiene persone e oggetti delle immagini di riferimento · ~8 min per 1 s",
     "h3 · MiniMax-H3 pruned 20B, 8 passi, con audio, il più lento della famiglia · ~10 min per 1 s",
-    "ltx · LTX-2.3 distilled 22B, 8 passi, con audio, testo o immagine iniziale/finale · ~4:40 per 1 s (352×352)",
+    "ltx · LTX-2.5 distilled 22B, 8 passi (2 con «meno»), con audio, testo o immagine iniziale/finale · ~6 min per 2 s (352×352), 2 min 40 con «meno»",
 ]
 _OPZIONI_DURATA = [_PREDEFINITO, "1 · secondo, per provare", "⭐ 2 · secondi", "3 · secondi", "5 · secondi, lungo su CPU", "8 · secondi, molto lungo su CPU"]
 _OPZIONI_QUALITA = [
@@ -583,7 +588,7 @@ class Tools:
         )
         voci: str = Field(title="🗂️ Voci di llama-swap", 
             default="",
-            description="ID diversi delle voci di llama-swap, se cambiano: 'chiave=voce' separati da virgole (es. 'ltx=vid-ltx23-distilled-q6'). Vuoto = quelle del catalogo del tool.",
+            description="ID diversi delle voci di llama-swap, se cambiano: 'chiave=voce' separati da virgole (es. 'ltx=vid-ltx25-distilled'). Vuoto = quelle del catalogo del tool.",
         )
         durata_predefinita: float = Field(title="🕒 Durata predefinita", default=2.0, description="Secondi di video quando né la chat né l'utente li indicano.")
         durata_massima: float = Field(title="🕒 Durata massima", default=8.0, description="Le richieste più lunghe vengono accorciate (secondi).")
@@ -757,6 +762,11 @@ class Tools:
                 corpo["negative_prompt"] = info["negativo"]
             if passi:
                 corpo["sample_params"] = {"sample_steps": passi}
+            if info.get("ricette"):
+                parametri, lora = info["ricette"].get(scelta_passi) or info["ricette"][""]
+                corpo["sample_params"] = dict(parametri)
+                if lora:
+                    corpo["lora"] = lora
             if immagine_inizio is not None:
                 corpo["init_image"] = base64.b64encode(await asyncio.to_thread(_png_ritagliato, immagine_inizio, larghezza, altezza)).decode("ascii")
             if immagine_fine is not None:

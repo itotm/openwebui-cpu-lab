@@ -23,7 +23,7 @@ import icone_valvole as ic  # noqa: E402
 
 presenti = set(open(sys.argv[1], encoding="utf-8").read().split())
 testo = open(os.path.join(QUI, "originali", "openwebui-tool-immagini_sdcpp.py"), encoding="utf-8").read()
-assert re.search(r"^version: 1\.8\.1$", testo, re.M), "attesa la 1.8.1"
+assert re.search(r"^version: 1\.9\.1$", testo, re.M), "attesa la 1.9.1"
 icona, titolo = ic.STRUMENTI["immagini_sdcpp.py"]
 assert re.search(r"^title: " + re.escape(titolo) + "$", testo, re.M)
 testo = re.sub(r"^title: .*$", f"title: {icona} {titolo}", testo, count=1, flags=re.M)
@@ -60,14 +60,14 @@ rit = re.sub(r"^title: .*$", f"title: {titolo_r}", rit, count=1, flags=re.M)
 rit = re.sub(r"^description: .*$", f"description: {descr_r}", rit, count=1, flags=re.M)
 rit = senza_progetti(rit)
 compile(rit, file_r, "exec")
-img = ic.nascondi(testo, ("upscale_image", "remove_background", "image_to_svg", "fix_faces", "image_with_text"))
+img = ic.nascondi(testo, ("expand_image", "upscale_image", "remove_background", "image_to_svg", "fix_faces", "image_with_text"))
 img = senza_progetti(img)
 compile(img, "immagini_sdcpp.py", "exec")
 open(os.path.join(OWUI, "immagini_sdcpp.py"), "w", encoding="utf-8").write(img)
 open(os.path.join(OWUI, file_r), "w", encoding="utf-8").write(rit)
 # 🔤 Lettering, solo image_with_text
 file_s, titolo_s, descr_s = ic.SCRITTE
-scr = ic.nascondi(testo, ("generate_image", "edit_image", "upscale_image", "remove_background", "image_to_svg", "fix_faces"))
+scr = ic.nascondi(testo, ("generate_image", "edit_image", "expand_image", "upscale_image", "remove_background", "image_to_svg", "fix_faces"))
 scr = re.sub(r"^title: .*$", f"title: {titolo_s}", scr, count=1, flags=re.M)
 scr = re.sub(r"^description: .*$", f"description: {descr_s}", scr, count=1, flags=re.M)
 compile(scr, file_s, "exec")
@@ -77,9 +77,11 @@ valvole = c.valvole_immagini(presenti)
 valvole["ritocco_vae_foto"] = ""
 valvole["megapixel_modifica"] = 0.59   # modifiche a ~768x768 di area come le immagini nuove
 valvole["modello_verifica"] = "qwen3-vl-4b"   # rilegge i titoli meglio di Gemma E4B (42 su 48 contro 32)
+# models with a LoRA made for few steps keep their own steps: name and symbol (the symbol covers their styles too)
+valvole["passi_fissi"] = ", ".join(x for k in c.LORA_VOCI if k in c.IMMAGINI for x in (c.IMMAGINI[k][2].split(" · ")[0].split(" ", 1)[1], "· " + c.SIMBOLI[k]))
 json.dump(valvole, open(os.path.join(QUI, "valvole-immagini.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 stili = [x for x in valvole["stili"].split("; ") if x]
-print(f"immagini_sdcpp.py, {file_r} e {file_s} 1.8.1: {n - len(senza)} valvole con icona" + (f", SENZA icona: {senza}" if senza else "")
+print(f"immagini_sdcpp.py, {file_r} e {file_s} 1.9.1: {n - len(senza)} valvole con icona" + (f", SENZA icona: {senza}" if senza else "")
       + f"; stili {len(stili)} (catalogo {len(c.STILI)}), menu «🖌 Stile» {len(c.opzioni_stile(presenti))} voci")
 saltati = [x[2] for x in c.STILI if x not in c._stili_presenti(presenti)]
 if saltati:

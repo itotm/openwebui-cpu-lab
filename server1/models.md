@@ -44,9 +44,9 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf` | 4.22 | HF `unsloth/gemma-4-E4B-it-qat-GGUF` | df0fd4ee0707… | `gemma-4-e4b` |
 | `gemma-4-e4b/mmproj-F16.gguf` | 0.99 | HF `unsloth/gemma-4-E4B-it-GGUF` |  | `gemma-4-e4b` |
 | `hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf` | 18.79 | local: converted from tencent/Hy-MT3-30B-A3B-GGUF |  | `hy-mt3-30b` |
-| `inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf` | 17.63 | HF `unsloth/Inkling-2-Mini-GGUF` | e64276656f07… | `inkling-2-mini` |
-| `inkling-2-mini/mmproj-F16.gguf` | 0.64 | HF `unsloth/Inkling-2-Mini-GGUF` | 3bff75ffeb2d… | `inkling-2-mini` |
 | `janas/qwen3.6-35b-a3b-q4km.jns` | 22.29 | HF `prabanta-dev/Qwen3.6-35B-A3B-JNS` |  | `janas-qwen3.6-35b-a3b` |
+| `nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf` | 37.01 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | 2cf406d8e2e4… | `nemochonk-nano` |
+| `nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` | 1.83 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | fb2f2b7bd583… | `nemochonk-nano` |
 | `qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf` | 17.72 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | c2e4ae9c8589… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf` | 1.08 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | 7c5d39a9dc46… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3-vl-4b/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` |  | `qwen3-vl-4b` |
@@ -70,14 +70,19 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `detectors/hand_yolov8n.safetensors` | 0.01 | local: converted from Bingsu/adetailer hand_yolov8n.pt |  | `img-ritocco` |
 | `ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf` | 3.65 | HF `unsloth/Ministral-3-3B-Instruct-2512-GGUF` |  | `img-ernie-image-turbo` |
 | `ernie-image-turbo/ernie-image-turbo-Q4_0.gguf` | 4.76 | local: converted or derived | b348c3727bc9… | `img-ernie-image-turbo` |
+| `fibo2/fibo2_edit_turbo_int8_convrot.safetensors` | 8.41 | HF `Comfy-Org/Fibo-2.0` | 1f6fa7c49919… | `img-fibo2` |
 | `flux2-klein-4b/Qwen3-4B-Q8_0.gguf` | 4.28 | hf-owner:unsloth | eed555233267… | `img-flux2-klein-4b` |
 | `flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf` | 2.46 | HF `unsloth/FLUX.2-klein-4B-GGUF` |  | `img-flux2-klein-4b` |
-| `flux2-klein-4b/flux2-vae.safetensors` | 0.34 | hf-owner:Comfy-Org | 868fe7b343cc… | `img-ernie-image-turbo`, `img-flux2-klein-4b`, `img-flux2-klein-9b`, `img-flux3-klein`, `img-ideogram-4.6`, `img-moss-image` |
+| `flux2-klein-4b/flux2-vae.safetensors` | 0.34 | hf-owner:Comfy-Org | 868fe7b343cc… | `img-ernie-image-turbo`, `img-fibo2`, `img-flux2-klein-4b`, `img-flux2-klein-9b`, `img-flux3-klein`, `img-ideogram-4.6`, `img-juggernaut`, `img-moss-image` |
 | `flux2-klein-9b/Qwen3-8B-Q8_0.gguf` | 8.71 | HF `unsloth/Qwen3-8B-GGUF` | 0cfbf745760f… | `img-flux2-klein-9b` |
 | `flux2-klein-9b/flux-2-klein-9b-Q4_0.gguf` | 5.62 | local: converted or derived | a7e77afa9687… | `img-flux2-klein-9b` |
 | `flux3-klein/flux3-image-klein-Q8_0.gguf` | 6.15 | HF `leejet/flux-3-image-klein-GGUF` | 8b71ffd749bc… | `img-flux3-klein` |
 | `ideogram-4.6/ideogram_4.6-Q4_K_M.gguf` | 5.81 | HF `leejet/Ideogram-4.6-dev-GGUF` | 9eab2ae11245… | `img-ideogram-4.6` |
 | `iris/iris-3b-turbo-Q8_0.gguf` | 3.94 | ? |  | `img-iris-3b-turbo` |
+| `juggernaut-moss/juggernaut_moss_turbo_v1-Q8_0.gguf` | 5.71 | HF `Kandoo/Juggernaut-Moss-Turbo-Beta` | 7e01c141762c… | `img-juggernaut` |
+| `kandinsky-imagesr-flash/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors` | 2.08 | HF `kandinskylab/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot` | 8f40eb1821cf… | `img-seedvr2` |
+| `krea2/krea2_turbo-Q4_0.gguf` | 7.49 | HF `vantagewithai/Krea-2-Turbo-GGUF` | f72f8aabe099… | `img-krea2` |
+| `krea2/wan_2.1_vae.safetensors` | 0.25 | HF `Comfy-Org/Wan_2.1_ComfyUI_repackaged` | 2fc39d31359a… | `img-krea2` |
 | `lora/anima_hiroshige.safetensors` | 0.14 | Civitai modelVersion 2969752 | 75e103e03ae2… | `img-anima-turbo-12b` |
 | `lora/anima_pc98.safetensors` | 0.09 | HF `Melon-Bread/anima-pc98-gal-style-v0.2` | 5d37e2a32652… | `img-anima-turbo-12b` |
 | `lora/anima_urasawa_manga.safetensors` | 0.14 | Civitai modelVersion 3445857 | b9b696306262… | `img-anima-turbo-12b` |
@@ -90,6 +95,7 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `lora/f3_sketchator.safetensors` | 0.16 | Civitai modelVersion 3497278 | 92c207f60e16… | `img-flux3-klein` |
 | `lora/f3base_pastel.safetensors` | 0.32 | Civitai modelVersion 3409162 | f564cd4d3ff6… | `img-flux3-klein` |
 | `lora/f3base_retro_film.safetensors` | 0.16 | Civitai modelVersion 3517358 | 0299cb75975c… | `img-flux3-klein` |
+| `lora/flux3_klein_outpaint.safetensors` | 0.16 | HF `ausboss/FLUX-3-Image-Klein-Outpaint-LoRA` | 25385da7f6bf… | `img-flux3-klein` |
 | `lora/ideogram_4_turbotime_v1.safetensors` | 0.85 | HF `ostris/ideogram_4_turbotime_lora` | e44a95e54b41… | `img-ideogram-4.6` |
 | `lora/il_ep_tarot.safetensors` | 0.23 | Civitai modelVersion 1360079 | 5f835adc0e6d… | `img-wai-illustrious` |
 | `lora/klein4b_anatomy_fixer.safetensors` | 0.01 | Civitai modelVersion 2617474 | e035a00e6679… | `img-flux2-klein-4b` |
@@ -108,6 +114,7 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `lora/klein9b_painterly_fantasy.safetensors` | 0.17 | Civitai modelVersion 2922113 | f723989d6af3… | `img-flux2-klein-9b` |
 | `lora/klein9b_tintin_comic.safetensors` | 0.08 | Civitai modelVersion 2826724 | af3e9113a4b6… | `img-flux2-klein-9b` |
 | `lora/klein9bbase_ep_pop_art.safetensors` | 0.17 | Civitai modelVersion 2973981 | fab97c113185… | `img-flux2-klein-9b` |
+| `lora/krea2_turbo_2passi_comfyui.safetensors` | 0.44 | HF `lvladikov/Krea2-Turbo-Distill-2step-LoRA` | 96751c921337… | `img-krea2` |
 | `lora/lcm_lora_sd15.safetensors` | 0.13 | HF `latent-consistency/lcm-lora-sdv1-5` | 8f90d840e075… | `img-sd15` |
 | `lora/lenovo_ultrareal_zit.safetensors` | 0.09 | HF `Danrisi/Lenovo_UltraReal_Z_Image` | b77465f098a6… | `img-z-image-turbo` |
 | `lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | 1.96 | HF `akhaliq/minimax-h3-image-pdmd-2step` | 5feaeef13df3… | `img-minimax-h3-2passi` |
@@ -139,11 +146,11 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `lora/zit_ep_schiele.safetensors` | 0.09 | Civitai modelVersion 2540951 | 7ae460e9c7f4… | `img-z-image-turbo` |
 | `lora/zit_retro_vintage_comics.safetensors` | 0.17 | Civitai modelVersion 2550274 |  | `img-z-image-turbo` |
 | `lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors` | 6.94 | Civitai modelVersion 1099200 | d65072108837… | `img-lustify-endgame` |
-| `mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf` | 4.28 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 054721f478bc… | `img-flux3-klein`, `img-iris-3b-turbo`, `img-mage-flow-edit`, `img-mage-flow-turbo` |
+| `mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf` | 4.28 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 054721f478bc… | `img-fibo2`, `img-flux3-klein`, `img-iris-3b-turbo`, `img-krea2`, `img-mage-flow-edit`, `img-mage-flow-turbo` |
 | `mage-flow-turbo/mage_flow_edit_turbo-Q8_0.gguf` | 4.38 | ? |  | `img-mage-flow-edit` |
 | `mage-flow-turbo/mage_flow_turbo-Q8_0.gguf` | 4.38 | ? |  | `img-mage-flow-turbo` |
 | `mage-flow-turbo/mage_flow_vae_bf16.safetensors` | 0.35 | Civitai modelVersion 3172044 | 34e076dc1e8a… | `img-mage-flow-edit`, `img-mage-flow-turbo` |
-| `mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 256f3a43bd42… | `img-mage-flow-edit` |
+| `mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` | 256f3a43bd42… | `img-fibo2`, `img-mage-flow-edit` |
 | `ming-image/Ming-Image-0.2-Design-Q8_0.gguf` | 7.22 | HF `realrebelai/Ming-Image-Design-0.2_GGUFs` | 5c892e08dacd… | `img-ming-image` |
 | `ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf` | 9.69 | HF `Abiray/Ming-Image-0.2-Design-GGUF` | 021e02f2b967… | `img-ming-image` |
 | `ming-image/ming_image_vae_bf16.safetensors` | 0.25 | HF `Comfy-Org/Ming-Image` | 7f5bed402dc8… | `img-ming-image` |
@@ -151,8 +158,8 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf` | 13.61 | HF `unsloth/MiniMax-H3-Image-GGUF` |  | `img-minimax-h3-2passi`, `img-minimax-h3-image` |
 | `minimax-h3-image/minimax_h3_image_vae_fp16.safetensors` | 1.17 | HF `Comfy-Org/MiniMax-H3-Image` |  | `img-minimax-h3-2passi`, `img-minimax-h3-image` |
 | `moss-image/MOSS-Image-SFT-Q8_0.gguf` | 5.71 | HF `leejet/MOSS-Image-SFT-GGUF` | 740040af6492… | `img-moss-image` |
-| `moss-image/Qwen3.5-9B-Q8_0.gguf` | 9.53 | HF `unsloth/Qwen3.5-9B-GGUF` | 809626574d0c… | `img-moss-image` |
-| `moss-image/tokenizer.json` | 0.02 | HF `OpenMOSS-Team/MOSS-Image-Base` | 06b9509352d2… | `img-moss-image` |
+| `moss-image/Qwen3.5-9B-Q8_0.gguf` | 9.53 | HF `unsloth/Qwen3.5-9B-GGUF` | 809626574d0c… | `img-juggernaut`, `img-moss-image` |
+| `moss-image/tokenizer.json` | 0.02 | HF `OpenMOSS-Team/MOSS-Image-Base` | 06b9509352d2… | `img-juggernaut`, `img-moss-image` |
 | `photomaker/photomaker-v1.safetensors` | 0.93 | HF `bssrdf/PhotoMaker` |  | `img-photomaker` |
 | `photomaker/photomaker-v2.safetensors` | 1.80 | HF `bssrdf/PhotoMakerV2` |  | `img-photomaker` |
 | `qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf` | 8.71 | HF `Qwen/Qwen3-VL-8B-Instruct-GGUF` | 0d264b394118… | `img-ideogram-4.6`, `img-qwen-image-2.1-turbo` |
@@ -177,7 +184,7 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors` | 12.31 | HF `Nurburgring/BEYOND_REALITY_Z_IMAGE` | 9474b16ff3af… | `img-beyond-reality` |
 | `z-image-turbo-nsfw/z_image_nsfw_v2-Q4_0.gguf` | 3.47 | local: converted or derived |  | `img-z-image-turbo-nsfw` |
 | `z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf` | 4.28 | hf-owner:unsloth | 391c1e410fd9… | `img-beyond-reality`, `img-z-image-turbo`, `img-z-image-turbo-nsfw` |
-| `z-image-turbo/ae.safetensors` | 0.34 | hf-owner:Comfy-Org | afc8e28272cd… | `img-beyond-reality`, `img-z-image-turbo`, `img-z-image-turbo-nsfw` |
+| `z-image-turbo/ae.safetensors` | 0.34 | hf-owner:Comfy-Org | afc8e28272cd… | `img-beyond-reality`, `img-seedvr2`, `img-z-image-turbo`, `img-z-image-turbo-nsfw` |
 | `z-image-turbo/z_image_turbo-Q4_0.gguf` | 3.68 | local: converted or derived | 2bc57986874c… | `img-z-image-turbo` |
 
 ## Video
@@ -190,11 +197,11 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `h3/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf` | 9.22 | HF `VideoRebirthAI/hyperflow-h3-flash` |  | `vid-h3-flash-ref` |
 | `h3/minimax_h3_video_vae_fp16.safetensors` | 5.21 | HF `unsloth/MiniMax-H3-GGUF` |  | `vid-h3-flash`, `vid-h3-flash-ref`, `vid-h3-pruned` |
 | `h3/p-h3-image_text_encoder_bf16.safetensors` | 9.14 | HF `PrunaAI/P-Image-OSS-Comfy` |  | `img-minimax-h3-2passi`, `img-minimax-h3-image`, `vid-h3-flash`, `vid-h3-flash-ref`, `vid-h3-pruned` |
-| `ltx23/gemma-3-12b-it-qat-UD-Q4_K_XL.gguf` | 7.43 | HF `unsloth/gemma-3-12b-it-qat-GGUF` |  | `vid-ltx23-distilled` |
-| `ltx23/ltx-2.3-22b-distilled-1.1-Q4_K_M.gguf` | 14.19 | ? |  | `vid-ltx23-distilled` |
-| `ltx23/ltx-2.3-22b-distilled_audio_vae.safetensors` | 0.36 | ? |  | `vid-ltx23-distilled` |
-| `ltx23/ltx-2.3-22b-distilled_embeddings_connectors.safetensors` | 2.31 | ? |  | `vid-ltx23-distilled` |
-| `ltx23/ltx-2.3-22b-distilled_video_vae.safetensors` | 1.45 | ? |  | `vid-ltx23-distilled` |
+| `ltx25/gemma4-12b-with-proj-ltx-2.5-Q8_0.gguf` | 15.04 | HF `samttran/ltx-2.5-gguf-distilled` | 0acd76d05ecf… | `vid-ltx25-distilled` |
+| `ltx25/lora/ltx25_fase1_2passi_comfyui.safetensors` | 1.23 | HF `lvladikov/LTX-2.5-Stage1-Distill-2step-LoRA` | 5f7a98fb237e… | `vid-ltx25-distilled` |
+| `ltx25/ltx-2.5-22b-distilled-UD-Q4_K_XL.gguf` | 14.00 | HF `unsloth/LTX-2.5-GGUF` | 55442750eb00… | `vid-ltx25-distilled` |
+| `ltx25/ltx-2.5-audio-vae-bf16.safetensors` | 0.36 | HF `unsloth/LTX-2.5-GGUF` | c52733d37f6a… | `vid-ltx25-distilled` |
+| `ltx25/ltx-2.5-video-vae-conv-bf16.safetensors` | 1.45 | HF `unsloth/LTX-2.5-GGUF` | 685b06ee3d9b… | `vid-ltx25-distilled` |
 
 ## Music and sound
 

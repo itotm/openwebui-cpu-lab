@@ -141,8 +141,8 @@ differs:
 
 | | server2 | server1 |
 | --- | --- | --- |
-| Images, Retouch, Lettering | 1.7.5 | 1.8.1: fonts and titles chosen by tags, 32 project styles, quick drafts |
-| Image entries | 30 | 28 (no One Obsession Anima and Qwen-Image texfix) |
+| Images, Retouch, Lettering | 1.7.5 | 1.9.1: fonts and titles chosen by tags, 32 project styles, quick drafts, tone of the projects on request, steps, FLUX.3 or Fibo for the styles, outpainting |
+| Image entries | 30 | 31 (Fibo 2.0, Krea 2 and Juggernaut added; no One Obsession Anima and Qwen-Image texfix) |
 | 🧰 Auto tools | 0.4.1: waits up to 30 s, because Gemma 4 E4B may have to load; no faces or video among the choices | 0.4.9: Gemma 4 E4B is stopped last and has 60 s; faces, video and books too; rules decide the plain cases without it |
 | Music | 48 genres | 47 genres |
 
@@ -158,7 +158,7 @@ differs:
 | Preloaded model | none (chat models and helpers load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | Gemma 4 26B, the helpers Gemma 4 E4B and Qwen3-VL 4B and the task model; no model has a time limit, each stays until its memory is needed |
 | Two Janas models at once | not possible (one chat slot) | possible, with `--no-store` in the common command |
 | Qwen4 file on Janas (Swift GSQ-RCO IQ3_XXS) | the GGUF opened directly | converted to `.jns` |
-| Inkling 2 Mini file | IQ4_NL, reads images | UD-Q4_K_XL, reads images |
+| Entry for code | Inkling 2 Mini IQ4_NL, reads images | NemoChonk Nano GSQ-RCO IQ3_XXS, reads images ([test](server1/tests/README.md#programming-nemochonk-nano)) |
 | Janas KV cache | `--kv 16` for every entry (8 bits was slower here) | `--kv 8`, Gemma 4 26B `--kv 16` |
 | Reasoning selector default (levels Off, Low 1024, Medium 2048, High 4096 on both) | Medium, High for the Qwen3.6 entries | Medium for every entry |
 | sd.cpp threads | Unsloth build 12, leejet build 24 | Unsloth build 20, leejet build 10 |

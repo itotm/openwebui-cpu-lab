@@ -42,11 +42,11 @@ macros:
   sdh: >
     nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/video -t 10
+    --model-dir /srv/modelli/video -t 20
   sdv: >
     env LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64 nice -n 19 /home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/video -t 10
+    --model-dir /srv/modelli/video -t 20
   vid: /srv/modelli/video
   h3comuni: >
     --vae /srv/modelli/video/h3/minimax_h3_video_vae_fp16.safetensors
@@ -152,17 +152,17 @@ models:
       ${ik} ${c128} -ctk q8_0 -ctv q8_0 --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
       --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
 
-  inkling-2-mini:
+  nemochonk-nano:
     capacities:
-      ram: 26
+      ram: 39
       chat: 1
     evict_cost: 10
     disableKeepAlives: true
-    name: "💻 Inkling 2 Mini 26B-A5B"
-    description: "Thinking Machines, for code. Reads images. ~8 tokens/s, 32k context."
+    name: "💻 NemoChonk Nano 95B-A7B"
+    description: "For code, the most accurate one here. Thinks before answering, reads images. ~7.5 tokens/s, 32k context."
     cmd: >
-      ${ik} ${c32} -ctk q8_0 -ctv q8_0 --temp 0.7 --reasoning-budget 1536 -m ${llm}/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf
-      --mmproj ${llm}/inkling-2-mini/mmproj-F16.gguf
+      ${ik} ${c32} -ctk q8_0 -ctv q8_0 --temp 0.7 --reasoning-budget 2048 -m ${llm}/nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf
+      --mmproj ${llm}/nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
   gemma-4-e2b:
     capacities:
       ram: 5
@@ -824,6 +824,76 @@ models:
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
       --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
       --cfg-scale 1.0 --steps 8 --sampling-method euler -W 512 -H 512 --lora-model-dir ${img}/lora
+  img-krea2:
+    capacities:
+      ram: 14
+      immagini: 1
+    evict_cost: 11
+    disableKeepAlives: true
+    name: "Krea 2 Turbo"
+    aliases:
+      - "🏁 Krea 2 · fast, illustrations · 2m"
+      - "🏁 Krea 2 - veloce, illustrazioni · 2m"
+      - "🏁 Krea 2 - fast, illustrations · 2m"
+      - "🏁 Krea 2 ✅ - veloce, illustrazioni · 2m"
+    description: "Fast generator, 2 steps with its LoRA, best on illustrations: ~2m at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/krea2/krea2_turbo-Q4_0.gguf
+      --vae ${img}/krea2/wan_2.1_vae.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --cfg-scale 1.0 --steps 2 --sigmas 1.0,0.7595,0.0 --sampling-method euler -W 512 -H 512 --lora-model-dir ${img}/lora
+  img-juggernaut:
+    capacities:
+      ram: 16
+      immagini: 1
+    evict_cost: 11
+    disableKeepAlives: true
+    name: "Juggernaut Moss Turbo"
+    aliases:
+      - "🦏 Juggernaut · photos, cinema · 2m55"
+      - "🦏 Juggernaut - foto, cinema · 2m55"
+      - "🦏 Juggernaut - photos, cinema · 2m55"
+      - "🦏 Juggernaut ✅ - foto, cinema · 2m55"
+    description: "Photos and film stills, MOSS retrained on over 20,000 photos and stills, 6 steps: ~2m55 at 768 px"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/juggernaut-moss/juggernaut_moss_turbo_v1-Q8_0.gguf --llm ${img}/moss-image/Qwen3.5-9B-Q8_0.gguf
+      --tokenizer ${img}/moss-image/tokenizer.json --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --sampling-method euler_a --cfg-scale 1.0 --steps 6 -W 768 -H 768 --lora-model-dir ${img}/lora
+  img-fibo2:
+    capacities:
+      ram: 16
+      immagini: 1
+    evict_cost: 11
+    disableKeepAlives: true
+    name: "Fibo 2.0 Edit Turbo"
+    aliases:
+      - "🎀 Fibo 2.0 · rich, polished images, edits · 3m50"
+      - "🎀 Fibo 2.0 - immagini curate, modifiche · 3m50"
+      - "🎀 Fibo 2.0 ✅ - immagini curate, modifiche · 3m50"
+      - "🎀 Fibo 2.0 - rich, polished images, edits · 3m50"
+      - "🎀 Fibo 2.0 ✅ - rich, polished images, edits · 3m50"
+    description: "Polished images from a text and the default for edits, 4 steps: ~3m50 at 768 px, edits ~8m"
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/fibo2/fibo2_edit_turbo_int8_convrot.safetensors
+      --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
+      --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
+      --llm_vision ${img}/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf
+      --cfg-scale 1.0 --steps 4 --sampling-method euler -W 512 -H 512 --lora-model-dir ${img}/lora
   img-mage-flow-turbo:
     capacities:
       ram: 10
@@ -1498,22 +1568,22 @@ models:
       ${sdh} --diffusion-model ${vid}/h3/minimax_h3_fl2va_pruned-Q4_K.gguf ${h3comuni}
       --sampling-method euler --cfg-scale 1.0 --steps 8
       -W 576 -H 320 --fps 24
-  vid-ltx23-distilled:
+  vid-ltx25-distilled:
     capacities:
-      ram: 30
+      ram: 35
       video: 1
     evict_cost: 2
     disableKeepAlives: true
-    name: "Video · LTX-2.3 distilled"
-    description: "Video with audio, 22B distilled to 8 steps; from text, a start image or start+end images. LTX-2 Community License. ~4 min 40 s per 1 s of draft video (352×352)"
+    name: "Video · LTX-2.5 distilled"
+    description: "Video with audio, 22B distilled: 8 steps, or 2 with its LoRA (the Video tool sends steps and sigmas); from text, a start image or start+end images."
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
-      ${sdv} --diffusion-model ${vid}/ltx23/ltx-2.3-22b-distilled-1.1-Q4_K_M.gguf
-      --llm ${vid}/ltx23/gemma-3-12b-it-qat-UD-Q4_K_XL.gguf
-      --embeddings-connectors ${vid}/ltx23/ltx-2.3-22b-distilled_embeddings_connectors.safetensors
-      --vae ${vid}/ltx23/ltx-2.3-22b-distilled_video_vae.safetensors
-      --audio-vae ${vid}/ltx23/ltx-2.3-22b-distilled_audio_vae.safetensors
+      ${sdv} --diffusion-model ${vid}/ltx25/ltx-2.5-22b-distilled-UD-Q4_K_XL.gguf
+      --llm ${vid}/ltx25/gemma4-12b-with-proj-ltx-2.5-Q8_0.gguf
+      --vae ${vid}/ltx25/ltx-2.5-video-vae-conv-bf16.safetensors
+      --audio-vae ${vid}/ltx25/ltx-2.5-audio-vae-bf16.safetensors
+      --lora-model-dir ${vid}/ltx25/lora
       --sampling-method euler --cfg-scale 1.0 --steps 8
       -W 576 -H 320 --fps 24
 
