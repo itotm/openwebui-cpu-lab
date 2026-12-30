@@ -25,7 +25,7 @@
   "TEMPI": "tempi.json",
   "TEMPI_CHAT": "tempi_chat.json",
   "CONFIG_CATALOGO": "config.yaml",
-  "CONFIG_LLAMA": "/home/user/owui/config-attuale.yaml",
+  "CONFIG_LLAMA": "/home/user/owui/catalogo/config.yaml",
   "LORA_CATALOGO": "lora.txt",
   "ESEMPI": "/srv/open-webui/esempi",
   "ESEMPI_JSON": "esempi.json",

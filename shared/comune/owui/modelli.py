@@ -98,7 +98,7 @@ for vid, (nome, descr, base_id, vede, extra) in VARIANTI.items():
     meta = dict(info.get("meta") or {})
     cap = dict(meta.get("capabilities") or cap_base)
     cap.update({"vision": vede, "builtin_tools": False, "file_context": True, "web_search": False, "image_generation": True,
-                "usage": True})   # 
+                "usage": True})
     tag = ["fast"] + (["vision"] if vede else [])
     meta.update({"description": descr, "capabilities": cap, "toolIds": STRUMENTI, "tags": [{"name": x} for x in tag],
                  "defaultFeatureIds": [], "defaultFilterIds": FILTRI, "builtinTools": dict(INTEGRATI)})

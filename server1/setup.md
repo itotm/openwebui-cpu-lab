@@ -189,7 +189,7 @@ create the admin account.
 
    ```sh
    mkdir -p ~/owui && cp -r ../shared/uscita/server1/owui/. ~/owui/ && cp -r openwebui/admin/. ~/owui/
-   cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml && cp config/llama-swap/config.yaml ~/owui/catalogo/config.yaml
+   cp config/llama-swap/config.yaml ~/owui/catalogo/config.yaml
    ls /srv/modelli/immagini/lora > ~/owui/catalogo/lora.txt      # styles without their LoRA file are left out
    ```
 
