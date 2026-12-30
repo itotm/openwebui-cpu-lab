@@ -209,7 +209,8 @@ Three small services are started by llama-swap like any other entry: the face se
   marking those at work; a click opens the details (memory and CPU of each model, GiB reserved in the router, containers, temperature). An
   orange dot means that jobs wait, a red one that llama-swap does not answer. When there is no room beside the chat it moves to the header.
 - **Preferences win.** A preference (valve) chosen in Images, Lettering, Music, Remix, Sounds or Video is always used, before what the message
-  asks. An orange ⚙️ next to the “+” shows which tools have one that is not the default.
+  asks. An orange ⚙️ next to the “+” shows which tools have one that is not the default. Auto tools tells the chat model which
+  parameters are already set, so it leaves them empty ([how](../shared/README.md#rules-of-the-tools)).
 - **Image catalogue.** Models, styles, groups, names, synonyms, LoRA files and prompt words are in
   [catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) and the files beside it; the scripts of that
   [folder](openwebui/admin/catalogo/README.md) write from it the image connections, the hover texts, the valves of the

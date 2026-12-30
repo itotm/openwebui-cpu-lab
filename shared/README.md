@@ -47,6 +47,11 @@ flowchart LR
 - **A preference wins.** What is chosen in the preferences of a tool (Images, Lettering, Music, Remix, Sounds, Video) is always used; then
   comes what the message asks for. For an image or lettering style, with neither of the two, a window offers the entries that fit. The chat model can
   propose the entries of the window, it never picks the style itself.
+- **The chat model knows the preferences.** Auto tools (0.5.0) reads those of the tools it switches on and writes one line per parameter:
+  already set, so leave it empty even if the message asks for something else; or free, so pass it only if the message asks for it. For Images
+  and Lettering the lines go at the end of the last message, in the automatic note these tools remove before reading it; for the others in the
+  system prompt. In the system prompt Gemma 4 26B still passed the style named in the message, at the end of the message it did not.
+- **A tool repairs what it can** instead of sending the call back to the chat model: on a CPU a second call costs minutes.
 - An orange ⚙️ next to the “+” of the chat box shows which tools have a preference that is not the default.
 - Lettering writes in a neutral tone unless the message asks for another.
 - The chat model is asked for a precise description of the scene or of the music, of what is seen or heard, not of the style.

@@ -145,7 +145,7 @@ differs:
 | --- | --- | --- |
 | Edits with Fibo 2.0 | 1 min 28 s at 0.59 megapixels | about 8 min |
 | Image entries | 33 | 31 (no One Obsession Anima and Qwen-Image texfix) |
-| 🧰 Auto tools | 0.4.10 without faces and video; it also knows that Retouch extends an image, and sends to Images the requests to put, remove or change something in a photo; with Books it also writes the name of the attached EPUB in the message, because the reasoning is off | 0.4.9: Gemma 4 E4B is stopped last; faces and video too |
+| 🧰 Auto tools | 0.4.10 without faces and video; it also knows that Retouch extends an image, and sends to Images the requests to put, remove or change something in a photo; with Books it also writes the name of the attached EPUB in the message, because the reasoning is off | 0.5.0: Gemma 4 E4B is stopped last; faces and video too; tells the chat model which preferences are already set |
 | 📚 Books | one quality, `recommended` | more qualities |
 | Music | 48 genres | 47 genres |
 

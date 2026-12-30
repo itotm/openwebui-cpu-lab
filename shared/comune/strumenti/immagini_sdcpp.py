@@ -1,7 +1,7 @@
 """
 title: Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool).
-version: 1.9.3
+version: 1.9.4
 """
 
 # Tool per Open WebUI (chiamata degli strumenti "Native")
@@ -1945,6 +1945,25 @@ def _argomenti_interi(labels: dict, altri: dict) -> tuple:
     return "".join(testo).replace('<|"|>', ""), {k: fuori.get(k) or x for k, x in altri.items()}
 
 
+def _righe_miste(grezzo: str) -> list:
+    """una riga sola con etichette complete e brevi mescolate, «a | b | spiegazione | c | d | | e | |»: quelle senza nome si lasciano
+    fuori. [] se se ne leggono meno di due."""
+    pezzi, righe, i = [x.strip() for x in grezzo.split("|")], [], 0
+    while i < len(pezzi):
+        parte, nome, terzo = pezzi[i], *(pezzi[i + 1:i + 3] + ["", ""])[:2]
+        if not parte:
+            i += 1
+        elif not nome:   # senza nome
+            i += 2
+        elif terzo and len(terzo.split()) <= 3 and len(nome.split()) <= 5 and not re.search(r"[.!?]$", terzo):   # breve, e il terzo è già la parte dopo
+            righe.append(f"{parte} | {nome} |")
+            i += 2
+        else:
+            righe.append(f"{parte} | {nome} | {terzo}")
+            i += 3
+    return righe if len(righe) > 1 else []
+
+
 def _righe_didascalie(testo) -> list:
     """[(parte in inglese, etichetta, spiegazione)] dal parametro labels: una per riga «parte | etichetta | spiegazione»; vanno bene
     anche «parte = etichetta | spiegazione» e una lista JSON di stringhe o di {"part", "label", "explanation"}."""
@@ -1970,6 +1989,8 @@ def _righe_didascalie(testo) -> list:
         except (ValueError, TypeError):
             pass
     righe = [r for r in re.split(r"\n+", t.replace("\\n", "\n")) if r.strip()]
+    if len(righe) == 1 and len(re.findall(r"[.!?|]\s*,\s+\w", righe[0])) > 1:   # «a | b | spiegazione., c | d |, e | f |»
+        righe = re.split(r"(?<=[.!?|])\s*,\s+(?=\w)", righe[0])
     if len(righe) == 1:   # tutto su una riga: «a | b | c | a | b | c» o voci separate da punto e virgola
         grezzo = righe[0].strip()
         for pezzi in (grezzo.split("|"), grezzo.rstrip("|").split("|"), grezzo.strip("|").split("|"),
@@ -1979,7 +2000,8 @@ def _righe_didascalie(testo) -> list:
                 righe = ["|".join(pezzi[k:k + 3]) for k in range(0, len(pezzi), 3)]
                 break
         else:
-            pezzi = []
+            if "=" not in t:
+                righe = _righe_miste(grezzo) or righe
         if len(righe) == 1 and t.count("=") > 1:
             righe = re.split(r";\s*(?=[^;=]+=)", t)
     for r in righe:
@@ -2038,6 +2060,9 @@ def _titolo_generico(titolo: str, testo_utente: str) -> bool:
     if _nome_dato(t, testo):
         return False
     parole = [w for w in re.findall(r"[^\W\d_]+", t) if w.lower() not in _PAROLE_VUOTE and len(w) > 2]
+    sotto = str(titolo or "").partition("|")[2].lower()
+    if parole and sotto.strip() and all(re.search(r"\b" + re.escape(w.lower()) + r"\b", sotto) for w in parole):
+        return True   # «Bianchi | prof. Bianchi»: è l'inventore, non la macchina
     for w in parole:
         if not re.search(r"(?i)\b" + re.escape(w), testo):
             return False   # parola nuova: un nome inventato
@@ -2099,12 +2124,13 @@ def _difetti_didascalie(voci, prompt: str = "") -> str:
     if doppie:
         return ("these lines repeat an object already labelled by another line: " + ", ".join(voci[i][0] for i in doppie)
                 + "; name its part more precisely if it is another object (adoring cats, not cat), otherwise replace it with a different visible object, described in prompt")
-    if str(prompt or "").strip():   # parti mai descritte: FLUX disegna una macchina qualunque e ci scrive i nomi
+    parole = re.findall(r"[a-zà-ù]+", parti.lower())
+    if str(prompt or "").strip() and sum(w[-1] in "aioàèìòù" for w in parole) >= len(parole) / 2:   # parti dall'aria italiana, e nessuna nella scena
+        # le parti inglesi che mancano nella scena vanno bene: _prompt_progetto le elenca tutte
         scena = " " + re.sub(r"[^a-z]+", " ", prompt.lower())
         capi = [re.sub(r"(?:es|s)$", "", (re.findall(r"[a-z]+", re.split(r" (?:with|of|for|on|full) ", v[0].lower())[0]) or ["?"])[-1]) for v in voci]
-        manca = [v[0] for v, c in zip(voci, capi) if " " + c not in scena]
-        if len(manca) > len(voci) / 2:
-            return "prompt does not describe these labelled parts: " + ", ".join(manca)
+        if not any(" " + x in scena for x in capi):
+            return "the first field (part) is not in English"
     return ""
 
 
@@ -5339,7 +5365,10 @@ class Tools:
         v = self.valves
         stato, mostra_file = self._emettitori(__event_emitter__)
         inizio = time.monotonic()
-        voci = _righe_didascalie(labels)
+        voci = [(" ".join(str(x[0]).replace("_", " ").split()), *x[1:]) for x in _righe_didascalie(labels)]   # «scent_sprayer»
+        doppie = _doppioni(voci)   # le etichette ripetute si tolgono qui, senza richiamare il modello di chat
+        if doppie and len(voci) - len(doppie) >= 2:
+            voci = [x for i, x in enumerate(voci) if i not in doppie]
         titolo = _titoli_interi(titolo, self._ultimo_messaggio(__messages__))
         # tutti i difetti in un rimando solo: a uno a uno, al terzo giro il modello di chat ha
         # scritto la chiamata come testo in chat e il disegno non è partito, dopo 10 minuti
@@ -5351,9 +5380,10 @@ class Tools:
         progetto = bool(_CHIEDE_PROGETTO.search(testo_utente))
         straniero = bool(str(prompt or "").strip() and _non_inglese(prompt))
         difetti = _difetti_didascalie(voci, "" if straniero else prompt)
-        senza_nome = progetto and _titolo_generico(titolo, testo_utente)
+        detto = _nome_inventore(messaggi_utente)
+        senza_nome = progetto and _titolo_generico(titolo if "|" in str(titolo or "") or not detto else f"{titolo} | {detto}", testo_utente)
         rimandata = bool(__message_id__) and str(__message_id__) in _RIMANDATE
-        if (straniero or difetti or senza_nome) and not rimandata:
+        if (straniero or difetti) and not rimandata:   # il nome che manca lo inventa l'aiutante, più sotto
             if __message_id__:
                 _RIMANDATE[:] = _RIMANDATE[-50:] + [str(__message_id__)]
             errori, come, cosa = [], [], []
@@ -5376,13 +5406,10 @@ class Tools:
                 "error": "; ".join(errori) + ": nothing was made.",
                 "instructions": "Call image_with_text again now with a real tool call, without asking or telling the user, with the other arguments unchanged. " + " ".join(come),
             }, ensure_ascii=False)
-        doppie = _doppioni(voci)   # il modello le ha ripetute anche la seconda volta
-        if doppie and len(voci) - len(doppie) >= 2:
-            voci = [x for i, x in enumerate(voci) if i not in doppie]
         # nei progetti il titolo è il nome della macchina (inventato se l'utente non lo dà), il sottotitolo l'inventore detto
         inventore = ""
         if progetto:
-            if senza_nome:   # ancora senza nome dopo il rimando: lo inventa l'aiutante, in pochi secondi
+            if senza_nome:   # lo inventa l'aiutante, in pochi secondi
                 titolo = await self._nome_macchina(titolo, voci, testo_utente, __request__, self._utente(__user__), __metadata__, stato, tono)
             nome, _, sotto = (x.strip() for x in str(titolo or "").partition("|"))
             if sotto and (not _sottotitolo_detto(sotto, testo_utente) or _SENZA_INVENTORE.search(_senza_stile_inventore(messaggi_utente[-1]))):
@@ -5487,6 +5514,7 @@ class Tools:
                 "complete: do not call again unless the user asks. Reply with ONE short sentence: do not repeat or add explanations, no "
                 "lists, no links or markdown images.",
                 "images": immagini,
+                **({"title": str(titolo).partition("|")[0].strip()} if str(titolo or "").strip() else {}),
                 "style": nome,
                 "size": f"{larghezza}x{altezza}",
                 **({"draft": _NOTA_BOZZA} if _BOZZA.get() else {}), **_nota_valvole(),

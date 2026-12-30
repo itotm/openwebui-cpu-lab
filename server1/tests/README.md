@@ -1163,6 +1163,26 @@ Drafts in real chats, written by Gemma 4 26B with Auto tools (Lettering 1.8, on 
 | supersonic toaster, version 1.8.0 | no drawing: two refusals one after the other, then the chat model wrote the call as text |
 | supersonic toaster, version 1.8.1 | one refusal, then the drawing: 4 of 4 parts found, title right (timing not comparable, other jobs were in the queue) |
 
+**What a call sent back costs** (Lettering 1.9.3, Gemma 4 26B, three projects in real chats). All three first calls were refused
+because the scene did not mention more than half of the parts; the drawing prompt lists the parts anyway, so version 1.9.4
+accepts them.
+
+| Project | Lost to the second call | Whole answer |
+| --- | --- | --- |
+| first | 100 s | 1235 s |
+| second | 259 s | 1286 s |
+| third | 84 s | 862 s |
+
+With 1.9.4 and Auto tools 0.5.0:
+
+- the same three calls, given again to the check, are accepted;
+- valves set to a style, 3:2 and large, message asking for watercolour and portrait: one call, style and size left empty, the
+  style of the valve used (in a real chat, stopped before the image was finished);
+- no valves, same request: the chat model passes watercolour and portrait;
+- no valves and no style: Images opens the window.
+
+No whole project has been timed with 1.9.4 yet.
+
 ### Ideogram 4.6
 
 Ideogram 4.6 dev needs stable-diffusion.cpp master-1218 or later; the Unsloth build does not know the model. Text encoder

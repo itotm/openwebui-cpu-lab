@@ -1,7 +1,7 @@
 # Lettering: images with exact words
 
 Image models misspell words, above all the small ones. The 🔤 Lettering tool
-([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.1) splits the work: one model draws the scene without
+([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.4) splits the work: one model draws the scene without
 words, another finds the parts, a third draws the title, and the program typesets all the other words with real fonts. It
 makes labelled projects (machines, inventions, diagrams), titles, captions and signs.
 
@@ -161,31 +161,36 @@ Repaired by the tool:
 - **Shortened titles of people** ("prof. dott. ing. arch."): restored as the user wrote them.
 - **Labels all on one line**: split again into groups of three fields.
 - **Subtitle**: it is the inventor, and stays only if the user wrote those words.
+- **Short and complete labels mixed on one line**, separated by commas, or with `_` in the part: read all the same.
+- **Two labels for the same part** ("spinning cat" and "rotating cat") or with the same name: one is kept, the one with an
+  explanation.
+- **No name for the machine**: with an empty title, "Project of…", just the object the user wrote, or only the inventor,
+  Gemma 4 E4B invents it in a few seconds.
+- **Parts that the scene does not mention**: accepted, because the drawing prompt lists every part anyway.
 
 Sent back, once:
 
 - **Scene not in English.**
-- **Labels in the wrong form** (below). The second time the tool goes on with what it has; of two labels for the same part
-  ("spinning cat" and "rotating cat") it keeps one.
-- **No name for the machine**: an empty title, "Project of…" or just the object the user wrote. If the name is still missing
-  the second time, Gemma 4 E4B invents it in a few seconds.
+- **Labels in the wrong form** (below). The second time the tool goes on with what it has.
+
+Up to version 1.9.3 a missing name, a repeated label and parts missing from the scene went back too. A second call costs one to
+four minutes ([test](tests/README.md#lettering)), so now only what the tool cannot repair goes back.
 
 Labels are in the wrong form when:
 
 1. fewer than 2 lines are usable;
 2. the parts are not in English;
 3. fewer than 40 % of the lines have an explanation (short labels, `part | name |`, are fine up to there);
-4. more than half of the names are longer than 7 words;
-5. two lines label the same part or have the same name;
-6. the scene does not mention more than half of the parts.
+4. more than half of the names are longer than 7 words.
 
 ### 2. Style and model
 
 The style comes from the first of these that is present:
 
-1. the last message of the user ("invent a style", "surprise me" = a new one);
-2. the style passed by the chat model, if the user wrote it in an earlier message;
-3. the user valve `progetto`, or on automatic the general valve `stile`;
+1. the user valve `progetto`, or on automatic the general valve `stile`; if the message names another style, the status line
+   says that the valve counts;
+2. the last message of the user ("invent a style", "surprise me" = a new one);
+3. the style passed by the chat model, if the user wrote it in an earlier message;
 4. the style used before in the same chat, if the message asks for a change ("again", "bigger", "correct", "add");
 5. the window.
 
@@ -238,8 +243,13 @@ flowchart LR
 ### 4. Scene and notes
 
 **How many labels.** Chat models always write eight if left alone. A note at the end of the user message gives a number drawn
-at random, from 2 to 20 (median 6.8); beyond 4–5 some are short, a name without explanation. The note comes from the 🔤
-switch or from Auto tools; it goes at the end of the message, so the prompt cache is kept.
+at random, from 2 to 20 (median 6.8); beyond 4–5 some are short, a name without explanation. A number written by the user is
+kept (up to 20), "many descriptions" gives 10 to 14, "detailed" at least 8. The note comes from the 🔤 switch or from Auto
+tools; it goes at the end of the message, so the prompt cache is kept. The labels are those of the call: Qwen3-VL looks only
+for them in the drawing and adds none.
+
+**What the valves have already decided.** Auto tools writes it in the same note, one parameter at a time, so the chat model
+leaves those fields empty ([shared](../shared/README.md#rules-of-the-tools)).
 
 **Composition.** One of 8 compositions, never the same twice in a row, says where the subject stands and where the paper
 stays empty; a place for the title given in the chat picks one that leaves room there. Once in five, or when the message

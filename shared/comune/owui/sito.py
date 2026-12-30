@@ -61,10 +61,10 @@ INTERRUTTORI = {
                        ["scritte_sd_cpp"], None,
                        # solo per progetti e disegni con le parti o quando si chiedono parole; niente parole se l'utente non ne vuole
                        "Lettering is on: call image_with_text for projects, blueprints and labelled drawings, and when the user asks for "
-                       "words in the image. For titles and signs use the user's own words. For projects and labelled drawings "
-                       "write them yourself in the user's language, in a neutral tone unless the user asks for another: the title in text, and one label with its "
-                       "explanation per part in labels. All explanations go in the image: in the chat answer with one short "
-                       "sentence. If the user asked for no words, add none. Never put words in generate_image's prompt."),
+                       "words in the image. Call it at once, writing nothing before it. For titles and signs use the user's own words. For projects and labelled drawings "
+                       "write them yourself in the user's language, in a neutral tone unless the user asks for another: the machine's name in text, and one label with its "
+                       "explanation per part in labels. The descriptions the user asks for are these labels: never write them in the chat. After the image "
+                       "answer with one short sentence and nothing else. If the user asked for no words, add none."),
     # Faces, Video, Music e Sounds non hanno un interruttore: si accendono da + → Tools; funzioni.py cancella gli attiva_* che non sono qui
     # Documents e Web sono interruttori del menu +, spenti di serie, come Retouch; restano anche in + → Tools
     "attiva_documenti": ("📄", "Documents", "Create PDF, Word, spreadsheets, slides, charts and diagrams to download",

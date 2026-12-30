@@ -47,7 +47,7 @@ def icone(emoji):
 
 ICONE = icone([v[0] for v in INTERRUTTORI.values()] + ["🧰"])
 
-# quante etichette nei progetti, a caso a ogni messaggio
+# quante etichette nei progetti: il numero detto dall'utente, di più se ne chiede tante, se no a caso a ogni messaggio
 ETICHETTE = r'''
 SEGNO_ETICHETTE = "[Automatic note for Lettering"
 
@@ -55,6 +55,7 @@ SEGNO_ETICHETTE = "[Automatic note for Lettering"
 def _nota_etichette(body, metadata):
     import math
     import random
+    import re
 
     metadata = metadata if isinstance(metadata, dict) else {}
     if metadata.get("task"):
@@ -67,13 +68,22 @@ def _nota_etichette(body, metadata):
     if SEGNO_ETICHETTE in testo:
         return
     caso = random.Random(str(metadata.get("message_id") or "") or None)
-    n = min(20, max(2, round(caso.lognormvariate(math.log(6.8), 0.42))))
-    spiegate = min(n, caso.randint(max(2, (n + 1) // 2), 10))
+    cose = r"(?:etichett|descrizion|spiegazion|didascali|label|description|explanation|caption)"
+    detto = re.search(r"(?i)\b(\d{1,2})\s+(?:[^\W\d_]+\s+)?" + cose, testo)
+    tante = re.search(r"(?i)\b(?:tant[aeio]|tantissim[aeio]|molt[aeio]|moltissim[aeio]|un sacco di|pien[oa] di|many|lots of|plenty of)\s+(?:[^\W\d_]+\s+)?" + cose, testo)
+    n = min(20, max(2, int(detto.group(1)) if detto else round(caso.lognormvariate(math.log(6.8), 0.42))))
+    if not detto and tante:
+        n = caso.randint(10, 14)
+    elif not detto and re.search(r"(?i)\b(?:dettagliat|detailed)", testo):
+        n = max(n, 8)
+    spiegate = min(n, 10) if detto or tante else min(n, caso.randint(max(2, (n + 1) // 2), 10))
     brevi = n - spiegate
     nota = (f"\n\n{SEGNO_ETICHETTE}, not written by the user: only if you call image_with_text for a labelled project or drawing, "
             f"write {n} labels this time, "
-            + (f"{spiegate} as 'english part | name | explanation' and {brevi} short ones as 'english part | name |' (no explanation)."
+            + (f"{spiegate} as 'english part | name | explanation' and {brevi} short, without explanation, like 'handle | Manico |': "
+               "the name in the user's language is always there."
                if brevi else "each one 'english part | name | explanation'.")
+            + " One label per line."
             + " Choose parts to match that number.]")
     if isinstance(c, str):
         ultimo["content"] = c + nota
