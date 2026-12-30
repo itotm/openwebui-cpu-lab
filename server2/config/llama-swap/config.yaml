@@ -1,4 +1,4 @@
-# llama-swap configuration (server2), generated from the entry tables; mounted as /etc/llama-swap
+# llama-swap configuration (server2), written by genera-config.py on the machine; mounted as /etc/llama-swap
 healthCheckTimeout: 600
 globalTTL: 900
 startPort: 10001
@@ -8,7 +8,7 @@ apiKeys:
 
 macros:
   ik: >
-    /home/user/src/ik_llama.cpp-20261227/build/bin/llama-server
+    /home/user/src/ik_llama.cpp/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT}
     -t 6 -tb 12 -b 2048 -ub 2048 --jinja -ctk q8_0 -ctv q8_0
   lc: >
@@ -57,7 +57,7 @@ routing:
 models:
   gemma-4-26b-a4b:
     name: "💎 Gemma 4 26B-A4B"
-    description: "The default: general purpose, writing, analysis, everyday questions. Reads images (photos, screenshots, scanned pages). Janas engine; thinks before answering (Reasoning selector). ~35-60 tokens/s, 32k context."
+    description: "The default: general purpose, writing, analysis, everyday questions. Reads images (photos, screenshots, scanned documents). Janas engine; thinks before answering (Reasoning selector). ~35-60 tokens/s, 32k context."
     capacities:
       ram: 22
       chat: 1
@@ -65,6 +65,7 @@ models:
     disableKeepAlives: true
     env:
       - "JANAS_EXPERT_IO=buffered"
+      - "JANAS_EXPERTS=7"
     checkEndpoint: /health
     cmd: >
       ${janas} --name gemma-4-26b-a4b --ctx 32768 --kv 16 --think on --reasoning-budget 2048 --keep-memory 3
@@ -73,7 +74,7 @@ models:
       ${llm}/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
   nemochonk-nano:
     name: "💻 NemoChonk Nano 95B-A7B"
-    description: "For code, the most accurate one here. Thinks before answering (at most ~2000 tokens), reads images; slow. ~15 tokens/s, 32k context."
+    description: "For code, the most accurate one here. Thinks before answering, reads images; slow. ~15 tokens/s, 32k context."
     capacities:
       ram: 37
       chat: 1
@@ -294,7 +295,7 @@ models:
   img-flux3-klein:
     name: "FLUX.3 Image Klein"
     aliases:
-      - "🎨 FLUX.3 klein · FLUX, text, edits · 30s"
+      - "🎨 FLUX.3 klein · newest FLUX, text, edits · 30s"
       - "🖌 Pittura a olio · pennellate dense · 30s"
       - "🖌 Dipinto fantasy epico · pittura fantasy · 30s"
       - "🗯 Fumetto francese · bande dessinée · 30s"
@@ -770,10 +771,54 @@ models:
       - "🔬 Microscopio elettronico · ingrandimento estremo, rilievi · 30s"
       - "🪶 Calligrafia araba · lettere che formano una figura · 30s"
       - "🌀 Carta marmorizzata · colori che galleggiano in vene · 30s"
+      - "🔺 Bauhaus · cerchi, triangoli e diagonali · 30s"
+      - "💐 Mucha · arabeschi, aureola e oro antico · 30s"
+      - "🌈 Orfismo · dischi di colore, Delaunay · 30s"
+      - "🌫 Tonalismo · nebbia e pochi toni, Whistler · 30s"
+      - "🪭 Rinpa · foglia d'oro, paraventi giapponesi · 30s"
+      - "🌸 Nihonga · pigmenti minerali giapponesi · 30s"
+      - "✈ Aeropittura · futurismo dall'alto · 30s"
+      - "🔻 Cubofuturismo · coni e cilindri russi · 30s"
+      - "💥 Raggismo · fasci di raggi, Larionov · 30s"
+      - "🎺 Rinascimento di Harlem · sagome e cerchi di luce · 30s"
+      - "🍁 Gruppo dei Sette · paesaggi canadesi · 30s"
+      - "🧚 Pittura di fate · fiaba vittoriana minuziosa · 30s"
+      - "🐍 CoBrA · istinto infantile e colore · 30s"
+      - "👑 Basquiat · neoespressionismo di strada · 30s"
+      - "🌴 Henri Rousseau · giungle incantate · 30s"
+      - "🚪 Hammershøi · interni grigi e silenzio · 30s"
+      - "🐚 Hilma af Klint · spirali e simboli · 30s"
+      - "🌀 Hundertwasser · spirali e linee storte · 30s"
+      - "🌺 Frida Kahlo · simboli e ritratto frontale · 30s"
+      - "😇 Scuola di Cuzco · barocco andino dorato · 30s"
+      - "🏎 Grosvenor School · linoleografie di velocità anni 30 · 30s"
+      - "🤖 Depero · pubblicità futurista · 30s"
+      - "🌼 Superflat · pop giapponese, Murakami · 30s"
+      - "🌧 Noir ad alto contrasto · bianco e nero alla Sin City · 30s"
+      - "👹 Mignola · neri pieni e forme spigolose · 30s"
+      - "🪶 Toppi · tratteggi e tavole spezzate · 30s"
+      - "👠 Crepax · eleganza anni 60, Valentina · 30s"
+      - "🎭 Ombre cinesi · silhouette animate, Lotte Reiniger · 30s"
+      - "🐉 Irezumi · tatuaggio giapponese · 30s"
+      - "🚌 Fileteado · decorazione di Buenos Aires · 30s"
+      - "🏺 Kintsugi · crepe riparate in oro · 30s"
+      - "🦚 Smalto cloisonné · celle di filo dorato · 30s"
+      - "🧵 Sashiko · punti bianchi su indaco · 30s"
+      - "🪡 Ikat · seta dai contorni sfumati · 30s"
+      - "🏵 Suzani · ricamo uzbeko a medaglioni · 30s"
+      - "🥄 Khokhloma · rosso, nero e oro russi · 30s"
+      - "🐓 Wycinanki · ritagli di carta polacchi · 30s"
+      - "🐑 Toile de Jouy · scene pastorali in un solo colore · 30s"
+      - "🧸 Peluche · tutto di pelliccia morbida · 30s"
+      - "📺 Glitch · errori digitali · 30s"
+      - "⌨ ASCII art · immagine fatta di caratteri · 30s"
+      - "🖥 Dithering a 1 bit · bianco e nero da vecchio computer · 30s"
+      - "💿 Metallo liquido · cromo fluido Y2K · 30s"
+      - "🛰 Fantascienza rurale · macchine enormi in campagna, Stålenhag · 30s"
       - "🌈 FLUX.3 klein - stili artistici, scritte · 30s"
       - "🌈 FLUX.3 klein ✅ - stili artistici, scritte · 30s"
-      - "🌈 FLUX.3 klein - FLUX, text, edits · 30s"
-      - "🌈 FLUX.3 klein ✅ - FLUX, text, edits · 30s"
+      - "🌈 FLUX.3 klein - newest FLUX, text, edits · 30s"
+      - "🌈 FLUX.3 klein ✅ - newest FLUX, text, edits · 30s"
       - "Pittura a olio · 🌈💬 · 30s"
       - "Dipinto fantasy epico · 🌈💬 · 30s"
       - "Dipinto fantasy epico ✅ · 🌈💬 · 30s"
@@ -1252,6 +1297,50 @@ models:
       - "Microscopio elettronico · 🌈💬 · 30s"
       - "Calligrafia araba · 🌈💬 · 30s"
       - "Carta marmorizzata · 🌈💬 · 30s"
+      - "Bauhaus · 🌈💬 · 30s"
+      - "Mucha · 🌈💬 · 30s"
+      - "Orfismo · 🌈💬 · 30s"
+      - "Tonalismo · 🌈💬 · 30s"
+      - "Rinpa · 🌈💬 · 30s"
+      - "Nihonga · 🌈💬 · 30s"
+      - "Aeropittura · 🌈💬 · 30s"
+      - "Cubofuturismo · 🌈💬 · 30s"
+      - "Raggismo · 🌈💬 · 30s"
+      - "Rinascimento di Harlem · 🌈💬 · 30s"
+      - "Gruppo dei Sette · 🌈💬 · 30s"
+      - "Pittura di fate · 🌈💬 · 30s"
+      - "CoBrA · 🌈💬 · 30s"
+      - "Basquiat · 🌈💬 · 30s"
+      - "Henri Rousseau · 🌈💬 · 30s"
+      - "Hammershøi · 🌈💬 · 30s"
+      - "Hilma af Klint · 🌈💬 · 30s"
+      - "Hundertwasser · 🌈💬 · 30s"
+      - "Frida Kahlo · 🌈💬 · 30s"
+      - "Scuola di Cuzco · 🌈💬 · 30s"
+      - "Grosvenor School · 🌈💬 · 30s"
+      - "Depero · 🌈💬 · 30s"
+      - "Superflat · 🌈💬 · 30s"
+      - "Noir ad alto contrasto · 🌈💬 · 30s"
+      - "Mignola · 🌈💬 · 30s"
+      - "Toppi · 🌈💬 · 30s"
+      - "Crepax · 🌈💬 · 30s"
+      - "Ombre cinesi · 🌈💬 · 30s"
+      - "Irezumi · 🌈💬 · 30s"
+      - "Fileteado · 🌈💬 · 30s"
+      - "Kintsugi · 🌈💬 · 30s"
+      - "Smalto cloisonné · 🌈💬 · 30s"
+      - "Sashiko · 🌈💬 · 30s"
+      - "Ikat · 🌈💬 · 30s"
+      - "Suzani · 🌈💬 · 30s"
+      - "Khokhloma · 🌈💬 · 30s"
+      - "Wycinanki · 🌈💬 · 30s"
+      - "Toile de Jouy · 🌈💬 · 30s"
+      - "Peluche · 🌈💬 · 30s"
+      - "Glitch · 🌈💬 · 30s"
+      - "ASCII art · 🌈💬 · 30s"
+      - "Dithering a 1 bit · 🌈💬 · 30s"
+      - "Metallo liquido · 🌈💬 · 30s"
+      - "Fantascienza rurale · 🌈💬 · 30s"
       - "🎨 FLUX.3 klein - stili artistici, scritte · 30s"
       - "🎨 FLUX.3 klein ✅ - stili artistici, scritte · 30s"
       - "🖌 Pittura a olio · 30s"
@@ -2204,6 +2293,94 @@ models:
       - "🖌 Calligrafia araba ✅ · 30s"
       - "🖌 Carta marmorizzata · 30s"
       - "🖌 Carta marmorizzata ✅ · 30s"
+      - "🖌 Bauhaus · 30s"
+      - "🖌 Bauhaus ✅ · 30s"
+      - "🖌 Mucha · 30s"
+      - "🖌 Mucha ✅ · 30s"
+      - "🖌 Orfismo · 30s"
+      - "🖌 Orfismo ✅ · 30s"
+      - "🖌 Tonalismo · 30s"
+      - "🖌 Tonalismo ✅ · 30s"
+      - "🖌 Rinpa · 30s"
+      - "🖌 Rinpa ✅ · 30s"
+      - "🖌 Nihonga · 30s"
+      - "🖌 Nihonga ✅ · 30s"
+      - "🖌 Aeropittura · 30s"
+      - "🖌 Aeropittura ✅ · 30s"
+      - "🖌 Cubofuturismo · 30s"
+      - "🖌 Cubofuturismo ✅ · 30s"
+      - "🖌 Raggismo · 30s"
+      - "🖌 Raggismo ✅ · 30s"
+      - "🖌 Rinascimento di Harlem · 30s"
+      - "🖌 Rinascimento di Harlem ✅ · 30s"
+      - "🖌 Gruppo dei Sette · 30s"
+      - "🖌 Gruppo dei Sette ✅ · 30s"
+      - "🖌 Pittura di fate · 30s"
+      - "🖌 Pittura di fate ✅ · 30s"
+      - "🖌 CoBrA · 30s"
+      - "🖌 CoBrA ✅ · 30s"
+      - "🖌 Basquiat · 30s"
+      - "🖌 Basquiat ✅ · 30s"
+      - "🖌 Henri Rousseau · 30s"
+      - "🖌 Henri Rousseau ✅ · 30s"
+      - "🖌 Hammershøi · 30s"
+      - "🖌 Hammershøi ✅ · 30s"
+      - "🖌 Hilma af Klint · 30s"
+      - "🖌 Hilma af Klint ✅ · 30s"
+      - "🖌 Hundertwasser · 30s"
+      - "🖌 Hundertwasser ✅ · 30s"
+      - "🖌 Frida Kahlo · 30s"
+      - "🖌 Frida Kahlo ✅ · 30s"
+      - "🖌 Scuola di Cuzco · 30s"
+      - "🖌 Scuola di Cuzco ✅ · 30s"
+      - "🖌 Grosvenor School · 30s"
+      - "🖌 Grosvenor School ✅ · 30s"
+      - "🖌 Depero · 30s"
+      - "🖌 Depero ✅ · 30s"
+      - "🖌 Superflat · 30s"
+      - "🖌 Superflat ✅ · 30s"
+      - "🖌 Noir ad alto contrasto · 30s"
+      - "🖌 Noir ad alto contrasto ✅ · 30s"
+      - "🖌 Mignola · 30s"
+      - "🖌 Mignola ✅ · 30s"
+      - "🖌 Toppi · 30s"
+      - "🖌 Toppi ✅ · 30s"
+      - "🖌 Crepax · 30s"
+      - "🖌 Crepax ✅ · 30s"
+      - "🖌 Ombre cinesi · 30s"
+      - "🖌 Ombre cinesi ✅ · 30s"
+      - "🖌 Irezumi · 30s"
+      - "🖌 Irezumi ✅ · 30s"
+      - "🖌 Fileteado · 30s"
+      - "🖌 Fileteado ✅ · 30s"
+      - "🖌 Kintsugi · 30s"
+      - "🖌 Kintsugi ✅ · 30s"
+      - "🖌 Smalto cloisonné · 30s"
+      - "🖌 Smalto cloisonné ✅ · 30s"
+      - "🖌 Sashiko · 30s"
+      - "🖌 Sashiko ✅ · 30s"
+      - "🖌 Ikat · 30s"
+      - "🖌 Ikat ✅ · 30s"
+      - "🖌 Suzani · 30s"
+      - "🖌 Suzani ✅ · 30s"
+      - "🖌 Khokhloma · 30s"
+      - "🖌 Khokhloma ✅ · 30s"
+      - "🖌 Wycinanki · 30s"
+      - "🖌 Wycinanki ✅ · 30s"
+      - "🖌 Toile de Jouy · 30s"
+      - "🖌 Toile de Jouy ✅ · 30s"
+      - "🖌 Peluche · 30s"
+      - "🖌 Peluche ✅ · 30s"
+      - "🖌 Glitch · 30s"
+      - "🖌 Glitch ✅ · 30s"
+      - "🖌 ASCII art · 30s"
+      - "🖌 ASCII art ✅ · 30s"
+      - "🖌 Dithering a 1 bit · 30s"
+      - "🖌 Dithering a 1 bit ✅ · 30s"
+      - "🖌 Metallo liquido · 30s"
+      - "🖌 Metallo liquido ✅ · 30s"
+      - "🖌 Fantascienza rurale · 30s"
+      - "🖌 Fantascienza rurale ✅ · 30s"
       - "🗯 Fumetto alla Manara · Milo Manara · 30s"
       - "Fumetto alla Manara · 🌈💬 · 30s"
       - "🖌 Fumetto alla Manara · 30s"
@@ -2254,7 +2431,183 @@ models:
       - "🖌 Luce alla Turner · 30s"
       - "Luce alla Turner ✅ · 🌈💬 · 30s"
       - "🖌 Luce alla Turner ✅ · 30s"
-    description: "Black Forest Labs' open model (5.6B distilled; 8 steps here): prompt adherence, lettering, edits with references, boxes in the prompt; FLUX Kommunity License (non-commercial); ~30s at 768 px"
+      - "🔺 Bauhaus · cerchi, triangoli e diagonali · 3m30?"
+      - "💐 Mucha · arabeschi, aureola e oro antico · 3m30?"
+      - "🌈 Orfismo · dischi di colore, Delaunay · 3m30?"
+      - "🌫 Tonalismo · nebbia e pochi toni, Whistler · 3m30?"
+      - "🪭 Rinpa · foglia d'oro, paraventi giapponesi · 3m30?"
+      - "🌸 Nihonga · pigmenti minerali giapponesi · 3m30?"
+      - "✈ Aeropittura · futurismo dall'alto · 3m30?"
+      - "🔻 Cubofuturismo · coni e cilindri russi · 3m30?"
+      - "💥 Raggismo · fasci di raggi, Larionov · 3m30?"
+      - "🎺 Rinascimento di Harlem · sagome e cerchi di luce · 3m30?"
+      - "🍁 Gruppo dei Sette · paesaggi canadesi · 3m30?"
+      - "🧚 Pittura di fate · fiaba vittoriana minuziosa · 3m30?"
+      - "🐍 CoBrA · istinto infantile e colore · 3m30?"
+      - "👑 Basquiat · neoespressionismo di strada · 3m30?"
+      - "🌴 Henri Rousseau · giungle incantate · 3m30?"
+      - "🚪 Hammershøi · interni grigi e silenzio · 3m30?"
+      - "🐚 Hilma af Klint · spirali e simboli · 3m30?"
+      - "🌀 Hundertwasser · spirali e linee storte · 3m30?"
+      - "🌺 Frida Kahlo · simboli e ritratto frontale · 3m30?"
+      - "😇 Scuola di Cuzco · barocco andino dorato · 3m30?"
+      - "🏎 Grosvenor School · linoleografie di velocità anni 30 · 3m30?"
+      - "🤖 Depero · pubblicità futurista · 3m30?"
+      - "🌼 Superflat · pop giapponese, Murakami · 3m30?"
+      - "🌧 Noir ad alto contrasto · bianco e nero alla Sin City · 3m30?"
+      - "👹 Mignola · neri pieni e forme spigolose · 3m30?"
+      - "🪶 Toppi · tratteggi e tavole spezzate · 3m30?"
+      - "👠 Crepax · eleganza anni 60, Valentina · 3m30?"
+      - "🎭 Ombre cinesi · silhouette animate, Lotte Reiniger · 3m30?"
+      - "🐉 Irezumi · tatuaggio giapponese · 3m30?"
+      - "🚌 Fileteado · decorazione di Buenos Aires · 3m30?"
+      - "🏺 Kintsugi · crepe riparate in oro · 3m30?"
+      - "🦚 Smalto cloisonné · celle di filo dorato · 3m30?"
+      - "🧵 Sashiko · punti bianchi su indaco · 3m30?"
+      - "🪡 Ikat · seta dai contorni sfumati · 3m30?"
+      - "🏵 Suzani · ricamo uzbeko a medaglioni · 3m30?"
+      - "🥄 Khokhloma · rosso, nero e oro russi · 3m30?"
+      - "🐓 Wycinanki · ritagli di carta polacchi · 3m30?"
+      - "🐑 Toile de Jouy · scene pastorali in un solo colore · 3m30?"
+      - "🧸 Peluche · tutto di pelliccia morbida · 3m30?"
+      - "📺 Glitch · errori digitali · 3m30?"
+      - "⌨ ASCII art · immagine fatta di caratteri · 3m30?"
+      - "🖥 Dithering a 1 bit · bianco e nero da vecchio computer · 3m30?"
+      - "💿 Metallo liquido · cromo fluido Y2K · 3m30?"
+      - "🛰 Fantascienza rurale · macchine enormi in campagna, Stålenhag · 3m30?"
+      - "Bauhaus · 🌈💬 · 3m30?"
+      - "Mucha · 🌈💬 · 3m30?"
+      - "Orfismo · 🌈💬 · 3m30?"
+      - "Tonalismo · 🌈💬 · 3m30?"
+      - "Rinpa · 🌈💬 · 3m30?"
+      - "Nihonga · 🌈💬 · 3m30?"
+      - "Aeropittura · 🌈💬 · 3m30?"
+      - "Cubofuturismo · 🌈💬 · 3m30?"
+      - "Raggismo · 🌈💬 · 3m30?"
+      - "Rinascimento di Harlem · 🌈💬 · 3m30?"
+      - "Gruppo dei Sette · 🌈💬 · 3m30?"
+      - "Pittura di fate · 🌈💬 · 3m30?"
+      - "CoBrA · 🌈💬 · 3m30?"
+      - "Basquiat · 🌈💬 · 3m30?"
+      - "Henri Rousseau · 🌈💬 · 3m30?"
+      - "Hammershøi · 🌈💬 · 3m30?"
+      - "Hilma af Klint · 🌈💬 · 3m30?"
+      - "Hundertwasser · 🌈💬 · 3m30?"
+      - "Frida Kahlo · 🌈💬 · 3m30?"
+      - "Scuola di Cuzco · 🌈💬 · 3m30?"
+      - "Grosvenor School · 🌈💬 · 3m30?"
+      - "Depero · 🌈💬 · 3m30?"
+      - "Superflat · 🌈💬 · 3m30?"
+      - "Noir ad alto contrasto · 🌈💬 · 3m30?"
+      - "Mignola · 🌈💬 · 3m30?"
+      - "Toppi · 🌈💬 · 3m30?"
+      - "Crepax · 🌈💬 · 3m30?"
+      - "Ombre cinesi · 🌈💬 · 3m30?"
+      - "Irezumi · 🌈💬 · 3m30?"
+      - "Fileteado · 🌈💬 · 3m30?"
+      - "Kintsugi · 🌈💬 · 3m30?"
+      - "Smalto cloisonné · 🌈💬 · 3m30?"
+      - "Sashiko · 🌈💬 · 3m30?"
+      - "Ikat · 🌈💬 · 3m30?"
+      - "Suzani · 🌈💬 · 3m30?"
+      - "Khokhloma · 🌈💬 · 3m30?"
+      - "Wycinanki · 🌈💬 · 3m30?"
+      - "Toile de Jouy · 🌈💬 · 3m30?"
+      - "Peluche · 🌈💬 · 3m30?"
+      - "Glitch · 🌈💬 · 3m30?"
+      - "ASCII art · 🌈💬 · 3m30?"
+      - "Dithering a 1 bit · 🌈💬 · 3m30?"
+      - "Metallo liquido · 🌈💬 · 3m30?"
+      - "Fantascienza rurale · 🌈💬 · 3m30?"
+      - "🖌 Bauhaus · 3m30?"
+      - "🖌 Bauhaus ✅ · 3m30?"
+      - "🖌 Mucha · 3m30?"
+      - "🖌 Mucha ✅ · 3m30?"
+      - "🖌 Orfismo · 3m30?"
+      - "🖌 Orfismo ✅ · 3m30?"
+      - "🖌 Tonalismo · 3m30?"
+      - "🖌 Tonalismo ✅ · 3m30?"
+      - "🖌 Rinpa · 3m30?"
+      - "🖌 Rinpa ✅ · 3m30?"
+      - "🖌 Nihonga · 3m30?"
+      - "🖌 Nihonga ✅ · 3m30?"
+      - "🖌 Aeropittura · 3m30?"
+      - "🖌 Aeropittura ✅ · 3m30?"
+      - "🖌 Cubofuturismo · 3m30?"
+      - "🖌 Cubofuturismo ✅ · 3m30?"
+      - "🖌 Raggismo · 3m30?"
+      - "🖌 Raggismo ✅ · 3m30?"
+      - "🖌 Rinascimento di Harlem · 3m30?"
+      - "🖌 Rinascimento di Harlem ✅ · 3m30?"
+      - "🖌 Gruppo dei Sette · 3m30?"
+      - "🖌 Gruppo dei Sette ✅ · 3m30?"
+      - "🖌 Pittura di fate · 3m30?"
+      - "🖌 Pittura di fate ✅ · 3m30?"
+      - "🖌 CoBrA · 3m30?"
+      - "🖌 CoBrA ✅ · 3m30?"
+      - "🖌 Basquiat · 3m30?"
+      - "🖌 Basquiat ✅ · 3m30?"
+      - "🖌 Henri Rousseau · 3m30?"
+      - "🖌 Henri Rousseau ✅ · 3m30?"
+      - "🖌 Hammershøi · 3m30?"
+      - "🖌 Hammershøi ✅ · 3m30?"
+      - "🖌 Hilma af Klint · 3m30?"
+      - "🖌 Hilma af Klint ✅ · 3m30?"
+      - "🖌 Hundertwasser · 3m30?"
+      - "🖌 Hundertwasser ✅ · 3m30?"
+      - "🖌 Frida Kahlo · 3m30?"
+      - "🖌 Frida Kahlo ✅ · 3m30?"
+      - "🖌 Scuola di Cuzco · 3m30?"
+      - "🖌 Scuola di Cuzco ✅ · 3m30?"
+      - "🖌 Grosvenor School · 3m30?"
+      - "🖌 Grosvenor School ✅ · 3m30?"
+      - "🖌 Depero · 3m30?"
+      - "🖌 Depero ✅ · 3m30?"
+      - "🖌 Superflat · 3m30?"
+      - "🖌 Superflat ✅ · 3m30?"
+      - "🖌 Noir ad alto contrasto · 3m30?"
+      - "🖌 Noir ad alto contrasto ✅ · 3m30?"
+      - "🖌 Mignola · 3m30?"
+      - "🖌 Mignola ✅ · 3m30?"
+      - "🖌 Toppi · 3m30?"
+      - "🖌 Toppi ✅ · 3m30?"
+      - "🖌 Crepax · 3m30?"
+      - "🖌 Crepax ✅ · 3m30?"
+      - "🖌 Ombre cinesi · 3m30?"
+      - "🖌 Ombre cinesi ✅ · 3m30?"
+      - "🖌 Irezumi · 3m30?"
+      - "🖌 Irezumi ✅ · 3m30?"
+      - "🖌 Fileteado · 3m30?"
+      - "🖌 Fileteado ✅ · 3m30?"
+      - "🖌 Kintsugi · 3m30?"
+      - "🖌 Kintsugi ✅ · 3m30?"
+      - "🖌 Smalto cloisonné · 3m30?"
+      - "🖌 Smalto cloisonné ✅ · 3m30?"
+      - "🖌 Sashiko · 3m30?"
+      - "🖌 Sashiko ✅ · 3m30?"
+      - "🖌 Ikat · 3m30?"
+      - "🖌 Ikat ✅ · 3m30?"
+      - "🖌 Suzani · 3m30?"
+      - "🖌 Suzani ✅ · 3m30?"
+      - "🖌 Khokhloma · 3m30?"
+      - "🖌 Khokhloma ✅ · 3m30?"
+      - "🖌 Wycinanki · 3m30?"
+      - "🖌 Wycinanki ✅ · 3m30?"
+      - "🖌 Toile de Jouy · 3m30?"
+      - "🖌 Toile de Jouy ✅ · 3m30?"
+      - "🖌 Peluche · 3m30?"
+      - "🖌 Peluche ✅ · 3m30?"
+      - "🖌 Glitch · 3m30?"
+      - "🖌 Glitch ✅ · 3m30?"
+      - "🖌 ASCII art · 3m30?"
+      - "🖌 ASCII art ✅ · 3m30?"
+      - "🖌 Dithering a 1 bit · 3m30?"
+      - "🖌 Dithering a 1 bit ✅ · 3m30?"
+      - "🖌 Metallo liquido · 3m30?"
+      - "🖌 Metallo liquido ✅ · 3m30?"
+      - "🖌 Fantascienza rurale · 3m30?"
+      - "🖌 Fantascienza rurale ✅ · 3m30?"
+    description: "Black Forest Labs' newest open model (October 2026, 5.6B distilled; 8 steps here): prompt adherence, lettering, edits with references, boxes in the prompt; FLUX Kommunity License (non-commercial); ~30s at 768 px"
     capacities:
       ram: 15
       immagini: 1
@@ -2622,7 +2975,7 @@ models:
       - "🪧 Ming-Image Design - poster, sfondo trasparente · 1m15"
       - "🪧 Ming-Image Design - posters, graphic design · 1m15"
       - "🪧 Ming-Image Design ✅ - poster, sfondo trasparente · 1m15"
-    description: "A top open model for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT; ~1m15 at 768 px"
+    description: "The top open model of December 2026 for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT; ~1m15 at 768 px"
     capacities:
       ram: 20
       immagini: 1
@@ -2642,11 +2995,11 @@ models:
   img-ideogram-4.6:
     name: "Ideogram 4.6 dev + TurboTime"
     aliases:
-      - "🔤 Ideogram 4.6 · typography, logos · 50s"
+      - "🔤 Ideogram 4.6 · typography, logos, newest · 50s"
       - "🔤 Ideogram 4.6 - poster, titoli · 50s"
-      - "🔤 Ideogram 4.6 - typography, logos · 50s"
+      - "🔤 Ideogram 4.6 - typography, logos, newest · 50s"
       - "🔤 Ideogram 4.6 ✅ - poster, titoli · 50s"
-    description: "Typography, logos and posters (Ideogram 4.6 dev, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~50s at 768 px"
+    description: "Typography, logos and posters (Ideogram 4.6 dev, December 2026, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~50s at 768 px"
     capacities:
       ram: 19
       immagini: 1
@@ -2707,7 +3060,31 @@ models:
       --vae ${img}/qwen-image-2.1-turbo/texture_fix_vae_for_qwen_image_2.1_bf16.safetensors
       --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
       --sigmas qwen-image-2.1-turbo --sampling-method euler --cfg-scale 1.0 --steps 8 -W 512 -H 512
-  gemma-4-e2b-compiti:
+  img-zenith:
+    name: "Zenith (Z-Image Turbo fine-tune)"
+    aliases:
+      - "📷 Zenith · people, portraits · 55s?"
+      - "👤 Zenith - persone, ritratti · 55s?"
+      - "👤 Zenith - people, portraits · 55s?"
+      - "📷 Zenith - persone, ritratti · 55s?"
+      - "📷 Zenith ✅ - persone, ritratti · 55s?"
+    description: "Photorealistic people and portraits, the most liked Z-Image Turbo fine-tune; Apache 2.0; ~55s? at 768 px"
+    capacities:
+      ram: 13
+      immagini: 1
+    evict_cost: 5
+    disableKeepAlives: true
+    unlisted: true
+    useModelName: sd-cpp-local
+    checkEndpoint: /v1/models
+    env:
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+    cmd: >
+      ${sdu} --diffusion-model ${img}/zenith/zenith-q8_0.gguf
+      --vae ${img}/z-image-turbo/ae.safetensors
+      --llm ${img}/z-image-turbo/Qwen3-4B-Instruct-2507-Q8_0.gguf
+      --cfg-scale 1.0 --steps 8 -W 512 -H 512
+  gemma-4-e2b:
     name: "💧 Gemma 4 E2B · tasks"
     description: "Writes chat titles, tags, follow-ups and search queries for Open WebUI, in Italian, without thinking (not a chat model)"
     capacities:
@@ -2718,9 +3095,9 @@ models:
     cmd: >
       ${lc} ${c16} --chat-template-kwargs '{"enable_thinking":false}' --temp 0.2
       -m ${llm}/gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf
-  hy-mt3-30b-a3b:
+  hy-mt3-30b:
     name: "🌍 Hy-MT3 30B translator"
-    description: "Translations only (Tencent, 102 languages): paste a text, it answers with the translation into Italian, or into English if the text is Italian; to choose, start with the language, e.g. 'in French:'. Each message is translated on its own. ~20 tokens/s."
+    description: "Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~20 tokens/s, 24k context."
     capacities:
       ram: 23
       chat: 1
@@ -2786,11 +3163,10 @@ models:
     disableKeepAlives: true
     unlisted: true
     checkEndpoint: /v1/models
-    # the DGL program of the tool loads the weights: ${img}/kandinsky-imagesr-flash with ${img}/z-image-turbo/ae (or ${img}/seedvr2)
     cmd: ${sd}
   qwen4-35b-a3b:
     name: "🐲 Qwen4 35B-A3B"
-    description: "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering (Reasoning selector). Text only. ~32 tokens/s, 32k context."
+    description: "Qwen4 (December 2026) in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering (Reasoning selector). Text only. ~32 tokens/s, 32k context."
     capacities:
       ram: 18
       chat: 1
@@ -2798,6 +3174,8 @@ models:
     disableKeepAlives: true
     env:
       - "JANAS_EXPERT_IO=buffered"
+      - "JANAS_HEAD1=1024"
+      - "JANAS_HEAD1_DRAFT=128"
     checkEndpoint: /health
     cmd: >
       ${janas} --name qwen4-35b-a3b --ctx 32768 --kv 16 --reasoning-budget 2048 --sampling '{"temperature":0.7}'
@@ -2814,6 +3192,21 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q8_0.gguf
+  audio-tracce:
+    name: "🎚 Demucs · separate tracks"
+    description: "Vocals and instruments of a song (htdemucs, htdemucs_6s, htdemucs_ft); called by separa_tracce of the Remix tool"
+    capacities:
+      ram: 3
+    evict_cost: 1
+    disableKeepAlives: true
+    unlisted: true
+    checkEndpoint: /health
+    env:
+      - "TORCH_HOME=/srv/modelli/musica/demucs/torch"
+      - "HF_HUB_OFFLINE=1"
+    cmd: >
+      nice -n 19 /home/user/venv-stems/bin/python /home/user/servizi/servizio_utilita.py
+      --modo tracce --port ${PORT} --threads 12
   audio-ace-music:
     name: "🎤 ACE-Music V1 Flash · songs"
     description: "Songs with vocals from a style and lyrics (ACE-Music V1 Flash, audio.cpp) (Music tool, variant ace-music)"
@@ -2866,9 +3259,9 @@ models:
       ${janas} --name qwen3.6-35b-a3b-abliterated --ctx 32768 --kv 16 --reasoning-budget 2048 --sampling '{"temperature":0.7,"min_p":0.05}'
       --langfix ${llm}/qwen36-langfix/langfix_qwen36.pt
       ${llm}/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns
-  qwen3.6-35b-a3b-janas:
+  janas-qwen3.6-35b-a3b:
     name: "🐉 Qwen3.6 35B-A3B"
-    description: "The most thorough: code, analysis, tools, long texts. Janas engine with a fix for words in the wrong language; thinks before answering (Reasoning selector, starts at High). Text only: for images use 💎 Gemma 4. ~47 tokens/s, 32k context."
+    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering (Reasoning selector). Text only: for images use 💎 Gemma 4. ~47 tokens/s, 32k context."
     capacities:
       ram: 21
       chat: 1
@@ -2877,16 +3270,18 @@ models:
     env:
       - "JANAS_EXPERT_IO=buffered"
       - "JANAS_HEAD_BITS=4"
+      - "JANAS_HEAD1=1024"
+      - "JANAS_HEAD1_DRAFT=128"
     checkEndpoint: /health
     cmd: >
-      ${janas} --name qwen3.6-35b-a3b-janas --ctx 32768 --kv 16 --reasoning-budget 2048 --sampling '{"temperature":0.7,"min_p":0.05}'
+      ${janas} --name janas-qwen3.6-35b-a3b --ctx 32768 --kv 16 --reasoning-budget 2048 --sampling '{"temperature":0.7,"min_p":0.05}'
       --langfix ${llm}/qwen36-langfix/langfix_qwen36.pt
       ${llm}/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns
   qwen3.6-35b-a3b-documenti:
-    name: "📄 Qwen3.6 35B-A3B documents 128k"
+    name: "📄 Qwen3.6 35B-A3B · documents 128k"
     aliases:
       - "📄 Qwen3.6 35B-A3B · documents 128k"
-    description: "For long documents, up to about 100 pages: reading them takes minutes, then ~30 tokens/s. Reads images."
+    description: "For long documents, up to about 100 pages (128k context): reading them takes minutes, then ~30 tokens/s. Thinks, reads images."
     capacities:
       ram: 35
       chat: 1
@@ -2895,7 +3290,6 @@ models:
     cmd: >
       ${ik} ${c128} --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
       --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
-
   img-flux2-klein-4b:
     name: "FLUX.2 klein 4B"
     aliases:
@@ -3244,7 +3638,6 @@ models:
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
       --lora-model-dir ${img}/lora
       --lora-apply-mode at_runtime
-
   img-minimax-h3-image:
     name: "MiniMax-H3-Image"
     aliases:
@@ -3362,7 +3755,6 @@ models:
       --llm ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
       --sampling-method euler --sigmas 1.0,0.938,0.833,0.625,0.0 --cfg-scale 1.0 --steps 4
       -W 1024 -H 1024
-
   img-upscale:
     name: "🔍 Upscale x4 (MoSR/ESRGAN)"
     description: "Enlarges an image without redrawing it; called by upscale_image of the Retouch tool"
@@ -3376,7 +3768,6 @@ models:
       nice -n 19 /home/user/src/stable-diffusion.cpp/build/bin/sd-server
       --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 24
       --hires-upscalers-dir ${upscaler}
-
   audio-sa3-music:
     name: "🎹 Stable Audio 3 small · music"
     description: "Instrumental tracks and loops without vocals, up to 120 s (Sounds tool)"
@@ -3403,7 +3794,6 @@ models:
     env:
       - "SA3_MAX_DURATION=120"
     cmd: ${sa3} --model small-sfx --encoding q4_k_m --ae-encoding q4_k_m
-
   audio-sa3-medium:
     name: "🎹 Stable Audio 3 medium · music"
     description: "Instrumental music (1.5B, better than small, slower), up to 120 s (Sounds tool)"
@@ -3428,14 +3818,3 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family moss_soundeffect --model-id moss --model ${mus}/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf
-  audio-midasheng:
-    name: "🎬 MiDashengLM-Gen · audio scenes"
-    description: "Audio scenes that mix speech, music, effects and ambience, 16 kHz mono (Xiaomi, Apache 2.0) (Sounds tool)"
-    capacities:
-      ram: 6
-      suoni: 1
-    evict_cost: 1
-    disableKeepAlives: true
-    unlisted: true
-    checkEndpoint: /health
-    cmd: ${acpp} --task gen --family midashenglm_gen --model-id midasheng --model ${mus}/midashenglm-gen/midashenglm-gen-q8_0.gguf

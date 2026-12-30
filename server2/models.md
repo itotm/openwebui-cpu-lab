@@ -51,19 +51,19 @@ bin/converti-q8.sh                                                           # t
 | `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf` | 14.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | a7c5bc715f5f… | `gemma-4-26b-a4b` |
 | `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | 1.15 | local: made with hf2jns_vision of Janas | ba9ee2638a25… | `gemma-4-26b-a4b` |
 | `gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf` | 0.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | 7272d97595f0… | `gemma-4-26b-a4b` |
-| `gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf` | 5.05 | HF `unsloth/gemma-4-E2B-it-GGUF` | 605d3c2647d7… | `gemma-4-e2b-compiti` |
+| `gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf` | 5.05 | HF `unsloth/gemma-4-E2B-it-GGUF` | 605d3c2647d7… | `gemma-4-e2b` |
 | `gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf` | 4.22 | HF `unsloth/gemma-4-E4B-it-qat-GGUF` | df0fd4ee0707… | `gemma-4-e4b` |
 | `gemma-4-e4b-qat/mmproj-F16.gguf` | 0.99 | HF `unsloth/gemma-4-E4B-it-GGUF` | ddf46c21d707… | `gemma-4-e4b` |
 | `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `(source of a local conversion)` |
-| `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf` | 18.79 | local: converted from tencent/Hy-MT3-30B-A3B-GGUF | d949d32638ec… | `hy-mt3-30b-a3b` |
+| `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf` | 18.79 | local: converted from tencent/Hy-MT3-30B-A3B-GGUF | d949d32638ec… | `hy-mt3-30b` |
 | `nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` | 1.83 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | fb2f2b7bd583… | `nemochonk-nano` |
 | `nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf` | 37.01 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | 2cf406d8e2e4… | `nemochonk-nano` |
-| `qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` |  | local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M) |  | `qwen3.6-35b-a3b-janas` |
+| `qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` |  | local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M) |  | `janas-qwen3.6-35b-a3b` |
 | `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns` | 20.37 | local: converted from the GGUF below | 1eb493f282d2… | `qwen3.6-35b-a3b-abliterated` |
 | `qwen3.6-heretic/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved.i1-Q4_K_S.gguf` | 20.37 | HF `mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF` | a01facbb6b30… | `(source of a local conversion)` |
-| `qwen36-langfix/langfix_qwen36.pt` |  | local: derived from yi-sudo/qwen4-langfix |  | `qwen3.6-35b-a3b-abliterated`, `qwen3.6-35b-a3b-janas` |
+| `qwen36-langfix/langfix_qwen36.pt` |  | local: derived from yi-sudo/qwen4-langfix |  | `qwen3.6-35b-a3b-abliterated`, `janas-qwen3.6-35b-a3b` |
 | `qwen4-langfix/langfix_v4.pt` |  | GitHub yi-sudo/qwen4-langfix (v4) |  | `qwen4-35b-a3b` |
 | `swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 15.54 | HF `ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF` | f16bc2bd2fec… | `qwen4-35b-a3b` |
 | `swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf` | 21.76 | HF `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` | 537fac733dd3… | `qwen4-35b-a3b` |
@@ -234,7 +234,6 @@ bin/converti-q8.sh                                                           # t
 | `adapters/eurobeat-xl.safetensors` | 1.28 | Civitai modelVersion 3034855 | e373f059bac5… | `(ace-server)` |
 | `adapters/reggae-2b-base.safetensors` | 0.17 | local: converted from civitai:modelVersion 3024671 (DoRA) | e73181c9c377… | `(ace-server)` |
 | `magenta-rt3/magenta-rt3-base-q8_0.gguf` | 3.59 | HF `audio-cpp/Magenta-RealTime-3-GGUF` | a2446c79d8da… | `audio-magenta-rt3` |
-| `midashenglm-gen/midashenglm-gen-q8_0.gguf` | 3.38 | HF `audio-cpp/audio.cpp-gguf` | 1b0ec63a3e1c… | `audio-midasheng` |
 | `moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf` | 4.00 | HF `audio-cpp/audio.cpp-gguf` | 99feab80176e… | `audio-moss-sfx` |
 | `sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-medium-GGUF` | 8482cc42559f… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-medium-dit-1.5B-v1.0-Q4_K_M.gguf` | 1.01 | HF `thepatch/stable-audio-3-medium-GGUF` | eb91cce41996… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |

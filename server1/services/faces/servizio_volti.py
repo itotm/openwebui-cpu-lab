@@ -272,7 +272,7 @@ async def crea_lavoro(request):
             import numpy as np
 
             np.save(os.path.join(cartella, "id_embeds.npy"), np.stack([np.asarray(e, dtype=np.float32) for e in dati_volto]), allow_pickle=False)
-    except ValueError as e:
+    except (ValueError, OSError) as e:   # OSError: a file that is not an image
         shutil.rmtree(cartella, ignore_errors=True)
         return errore(400, str(e))
 

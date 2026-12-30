@@ -119,7 +119,7 @@ ik_llama.cpp:
 
 Janas v2026.12.01 → v2026.12.07: on server1 the newer version is 5 % slower on Qwen3.6; on server2 it is on average 2.3 %
 faster (Qwen3.6 −1 %, Gemma 4 +4 %, Ornith +3 %). On server1 v2026.12.09 is within 3 % of v2026.12.01, as much as one run
-varies. Both use v2026.12.16.
+varies. server1 now uses v2026.12.28 with a [1-bit output head](server1/tests/README.md#output-head-at-1-bit-janas), server2 v2026.12.16.
 
 ## Chat quality
 
@@ -136,8 +136,8 @@ together. The order and the differences within one machine can be compared:
 
 ## Open WebUI
 
-The interface, the image catalogue and the tools are the same on both, except for the versions below (the guide to Lettering
-is in [server1/lettering.md](server1/lettering.md)): 522 styles, 17 groups in the image menu, a symbol per model,
+The interface, the image catalogue and the tools come from [one copy of the code](shared/README.md); server2 is being aligned to it, so for now some versions differ (the guide to Lettering
+is in [server1/lettering.md](server1/lettering.md)): 522 styles on server2 and 524 on server1, 17 groups in the image menu, a symbol per model,
 FLUX.3 klein as the default, Gemma 4 E4B that proposes image entries and switches the tools on, the status bar. What
 differs:
 

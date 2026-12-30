@@ -164,8 +164,8 @@ through at a time, in order of arrival. Addresses and API key stay the same for 
 
 Three small services are started by llama-swap like any other entry: the face service
 ([services/faces/](services/faces/README.md), entry `img-photomaker`), background removal
-([sfondo_server.py](services/utilities/sfondo_server.py), BiRefNet lite, entry `img-sfondo`) and track separation
-([servizio_utilita.py](services/utilities/servizio_utilita.py), entry `audio-tracce`).
+([sfondo_server.py](../shared/comune/servizi/sfondo_server.py), BiRefNet lite, entry `img-sfondo`) and track separation
+([servizio_utilita.py](../shared/comune/servizi/servizio_utilita.py), entry `audio-tracce`).
 
 ## Model files
 
@@ -179,16 +179,16 @@ Three small services are started by llama-swap like any other entry: the face se
   [open-terminal/Dockerfile](config/open-webui/open-terminal/Dockerfile)) and SearXNG
   ([settings.yml](config/open-webui/searxng/settings.yml)). Secrets come from the stack `.env`: `LLAMA_API_KEY`,
   `TERMINAL_API_KEY`.
-- [custom.css](config/open-webui/custom.css) and [loader.js](config/open-webui/loader.js) are mounted into the container:
+- [custom.css](../shared/comune/catalogo/custom.css) and [loader.js](../shared/comune/catalogo/loader_modello.js) are mounted into the container:
   an image-model menu with groups that open and close, a hover box with description, example and thumbnail for each entry
   and style (also on the options the Images tool proposes) and a tooltip on every symbol; the block of a new chat a little
-  above the centre, status lines shown whole, a status bar in the corner, and, in the light theme only, darker and
+  above the centre, status lines shown whole, a status icon in the corner, and, in the light theme only, darker and
   larger small text, tables with a grid and black-on-white tooltips. Open WebUI serves a copy of both files made when it
   starts: restart the container after a change, or copy them into it as
   [pubblica.sh](openwebui/admin/catalogo/pubblica.sh) does.
-- **Configured through the API.** The scripts in [openwebui/admin/](openwebui/admin/README.md) install tools and functions
+- **Configured through the API.** The scripts in [shared/](../shared/README.md) install tools and functions
   and write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
-  the values of the installation. The order is in [setup.md](setup.md).
+  the list of the tools and [server1.json](../shared/macchine/server1.json) the values of the machine. The order is in [setup.md](setup.md).
 - **Chats start with no tools; 🧰 Auto tools switches them on.** Every tool costs tokens of description in every message,
   so none is tied to a model and the built-in ones are off. The Auto tools filter, on by default on the chat models (not
   on the translator), gives the last message, the one before and the kind of the attachments to Gemma 4 E4B, which answers
@@ -205,12 +205,13 @@ Three small services are started by llama-swap like any other entry: the face se
 - **By hand**: 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web have a switch in the *+* menu, the other tools are under
   *+ → Tools*. The *Image* button switches on Images and opens the menu of the image models; it is off by default. The
   system prompt tells the model to name the switch instead of faking a song, a document, an upscale or a search.
-- **Status bar**: a small box in the corner shows the memory of the machine and of the AI services, the CPU and the loaded
-  models, marking those at work and those being loaded; a click opens the details (memory and CPU of each model, GiB
-  reserved in the router, containers, temperature). When there is no room beside the messages, it becomes one line in the
-  empty part of the header, so it never covers the chat. On a phone it shows only memory and models.
+- **Status icon**: an ⓘ in the corner. Its tooltip shows the memory of the machine and of the AI services, the CPU and the loaded models,
+  marking those at work; a click opens the details (memory and CPU of each model, GiB reserved in the router, containers, temperature). An
+  orange dot means that jobs wait, a red one that llama-swap does not answer. When there is no room beside the chat it moves to the header.
+- **Preferences win.** A preference (valve) chosen in Images, Lettering, Music, Remix, Sounds or Video is always used, before what the message
+  asks. An orange ⚙️ next to the “+” shows which tools have one that is not the default.
 - **Image catalogue.** Models, styles, groups, names, synonyms, LoRA files and prompt words are in
-  [catalogo_immagini.py](openwebui/admin/catalogo/catalogo_immagini.py) and the files beside it; the scripts of that
+  [catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) and the files beside it; the scripts of that
   [folder](openwebui/admin/catalogo/README.md) write from it the image connections, the hover texts, the valves of the
   tools and the thumbnails, and it gives the aliases of the llama-swap entries. The menu has 17 groups (one connection
   each, all to the same llama-swap): ⭐ Consigliati, 🧱 Modelli base, 📷 Foto, 🎨 Arte e pittura, 🏺 Antichità e Medioevo, 🖼
@@ -222,7 +223,7 @@ Three small services are started by llama-swap like any other entry: the face se
   model; styles are "Van Gogh · 🧱🧬 · *time*": the symbol of the model they run on, then 🧬 for a LoRA or 💬 for prompt only.
   Styles of artists carry only the artist's name. The times come from
   [tempi.json](openwebui/admin/catalogo/tempi.json) and are indicative.
-- **522 styles**: 475 run on FLUX.3 klein (467 as a long English description of the style, 8 with a LoRA), the others on a
+- **524 styles** installed (the shared catalogue has 42 more, without thumbnails yet): 477 run on FLUX.3 klein (469 as a long English description of the style, 8 with a LoRA), the others on a
   LoRA for SDXL 1.0 base (14), FLUX.2 klein 9B (8) and 4B (7), Z-Image (5), Stable Diffusion 1.5 (5), Anima 1.2b (3),
   MOSS-Image (2), RealVisXL, WAI-Illustrious and One Obsession (1 each). 15 of them have a FLUX.3 description too, but
   their LoRA is better.
@@ -234,10 +235,9 @@ Three small services are started by llama-swap like any other entry: the face se
   Fibo 2.0 at 0.59 megapixels (FLUX.2 klein 4B, three times faster, when it is picked or named). Names are compared without case, accents or punctuation; generic words alone
   ("photo", "painting") choose no style, and neither do negated styles ("non in stile fumetto") or names that can be the
   subject ("un ritratto di Raffaello").
-- **FLUX.3 or Fibo for the styles**: the 467 styles that are only a description also run on Fibo 2.0. "In oil painting style,
+- **FLUX.3 or Fibo for the styles**: the 469 styles that are only a description also run on Fibo 2.0. "In oil painting style,
   with Fibo" uses it once; "do it again with Fibo" keeps the style of the previous image; the user valve `modello_stili`
-  (🎀 FLUX.3 o Fibo, FLUX.3 by default) makes it the rule. The entry of the menu wins over the message, and the message over
-  the valve. The 8 styles with a FLUX.3 LoRA stay on FLUX.3.
+  (🎀 FLUX.3 o Fibo, FLUX.3 by default) makes it the rule. The entry of the menu wins over everything, then the valve, then the message. The 8 styles with a FLUX.3 LoRA stay on FLUX.3.
 - **Steps**: the user valve `passi` (👣) or "with 8 steps" in the message change the steps of an image or an edit. Models that
   use a LoRA made for few steps (Ideogram, MOSS-Image, Krea 2, the SDXL ones…) keep their own.
 - **Image prompts in English**: image models understand English best. A prompt in another language is rejected with an
@@ -255,13 +255,13 @@ Three small services are started by llama-swap like any other entry: the face se
 - **Exact figures**: a theorem or a shape with measures cannot be left to an image model. With Documents on, a line of the
   system prompt tells the chat model to draw charts, diagrams and figures with the tool; `create_diagram` also takes a whole SVG
   written by the model, which the converter checks (valid XML, no scripts, no external links, size) and turns into a PNG.
-- **Music and Remix share one source**: [remix.py](openwebui/admin/remix.py) writes 🎵 Music (new songs) and 🎛️ Remix
+- **Music and Remix share one source**: [costruisci.py](../shared/costruisci.py) writes 🎵 Music (new songs) and 🎛️ Remix
   (remix, cover, a part redone, extension, track separation) from the full Music source, so with Music on the model reads
   fewer instructions; Remix finds the source song in the chat and works with Music off. The 🎸 Stile menu of Music holds 47
   genres and nothing else: Country is a description without an adapter; Blues and Reggae are DoRA adapters rewritten as
   LoKr by [converti_dora.py](scripts/converti_dora.py), because ace-server does not read DoRA.
 - **Images, Retouch and Lettering share one source**:
-  [strumenti_immagini.py](openwebui/admin/catalogo/strumenti_immagini.py) writes the three tools and makes private, in
+  [strumenti_immagini.py](../shared/comune/strumenti/strumenti_immagini.py) writes the three tools and makes private, in
   each, the methods of the other two. Open WebUI shows the model only public methods, so a chat carries only the
   descriptions it needs, and the code stays one. All three have the same valves, taken from the catalogue.
 - **Image to SVG**: Unlimited-SVG draws on a square canvas, so the tool crops the drawing to the proportions of the image.
@@ -292,4 +292,4 @@ Three small services are started by llama-swap like any other entry: the face se
 - **Text-to-speech**: OpenAI engine at `http://ai-host:8086/v1`, model `voci`, default voice `kokoro-if_sara`. In
   *Settings → Audio* `loader.js` puts a drop-down menu with every voice, grouped by engine, next to the "Set Voice" box.
 - **Speech-to-text** (dictation): OpenAI engine at `http://ai-host:8088/v1`, request format `multipart`, model
-  `fluid-clean` (no fillers or repeats), set by [trascrizione_owui.py](openwebui/admin/trascrizione_owui.py).
+  `fluid-clean` (no fillers or repeats), set by [trascrizione_owui.py](../shared/comune/owui/trascrizione_owui.py).

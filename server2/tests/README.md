@@ -330,7 +330,7 @@ experts on disk until the container was restarted:
 | --- | --- | --- | --- |
 | just after the start of the container | 48 GiB | 13.1 GiB | 37.1 tokens/s |
 | after using the other models | 14.7 GiB | 3.2 GiB | **21.7 tokens/s** |
-| after using the other models, with the [patch](../config/ai-image/patch/janas-v2026.12.16-memoria-container.patch) | 48.2 GiB | 13.1 GiB | **39.2 tokens/s** |
+| after using the other models, with the [patch](../config/ai-image/patch/janas-v2026.12.28-memoria-container.patch) | 48.2 GiB | 13.1 GiB | **39.2 tokens/s** |
 
 The patch adds `active_file`, as `MemAvailable` does outside containers (one line in `src/common/sysinfo_linux.c`). On a host without
 containers the original is right. To check it, the log of the entry must say `expert cache 13.1 GiB` (Qwen3.6 20.4, Qwen4 13.0).
@@ -408,7 +408,7 @@ would not fit beside an image model.
 ## Task model
 
 Chat titles, tags and search queries on 30 real chats, with the Italian prompts of
-[prompt_compiti.py](../openwebui/admin/prompt_compiti.py):
+[shared/comune/owui](../../shared/comune/owui) (`titolo.txt`, `domande.txt`, `tag.txt`):
 
 | Model | Valid JSON | Seconds per request |
 | --- | --- | --- |
@@ -481,7 +481,7 @@ sticker is the wording to try first.
 
 ## Queue
 
-[coda.py](../services/queue/coda.py) with the real models: while an image is drawn, a request to the task model passes in 3 s, and a chat sent
+[coda.py](../../shared/comune/servizi/coda.py) with the real models: while an image is drawn, a request to the task model passes in 3 s, and a chat sent
 after the image waits for its end, in order of arrival.
 
 **A fault found and fixed**: a request body passed on as it arrives lost its `Content-Length`, because the HTTP client sends a stream in

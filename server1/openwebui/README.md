@@ -6,8 +6,8 @@
 
 Open WebUI tools, functions and the scripts that configure Open WebUI through its API.
 
+The code is shared by the two servers: [shared/](../../shared/README.md).
+
 | Name | Content |
 | --- | --- |
 | [admin/](admin/README.md) | Scripts that configure Open WebUI through its API (run them in the order given in setup.md) |
-| [functions/](functions/README.md) | Open WebUI functions installed from their own file |
-| [tools/](tools/README.md) | Open WebUI tools, as installed |

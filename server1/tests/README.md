@@ -387,7 +387,7 @@ language of the chat.
 
 Two small models serve the tools, not the chat. **Choosing the tools** (🧰 Auto tools filter): the helper reads the message
 and names the tools to switch on, with the instructions of
-[auto_strumenti.py.modello](../openwebui/admin/auto_strumenti.py.modello). 90 messages in Italian with a known answer: 60
+[auto_strumenti.py.modello](../../shared/comune/owui/auto_strumenti.py.modello). 90 messages in Italian with a known answer: 60
 used while writing the instructions, 30 new; plain image requests count as "no other tool":
 
 | Model | First 60 | 30 new ones | Median (s) | Slowest (s) |
@@ -553,6 +553,28 @@ automatic checks Qwen3.6 passes 60 with the normal head and 75 with the 4-bit on
 Swift Qwen4 gets worse in 9 questions out of 10 and passes 69 checks instead of 72: it keeps the normal head. Both
 Qwen3.6 entries use the 4-bit one.
 
+### Output head at 1 bit (Janas)
+
+A change of ours to Janas: a 1-bit copy of the output head picks 1024 candidate words, and only those rows are then computed with the
+real head. While a model writes a tool call, with grammars and with token probabilities, the whole head is used. Greedy and sampled
+text, helper machines stopped, model already in memory:
+
+| Entry | In use before → 1-bit head (tokens/s) | With tools on | Blind grade, before → 1-bit head |
+| --- | --- | --- | --- |
+| Swift Qwen4 35B-A3B | 20.4 → **23.7** (+16 %) | 21.3 → 24.3 (+14 %) | 6.77 → 6.90 |
+| Qwen3.6 35B-A3B (4-bit head before) | 25.3 → **27.0** (+6 %) | 29.7 → 31.5 (+6 %) | 6.93 → 7.04 |
+
+- Grades: 24 questions in Italian, two runs, two judges. Differences +0.13 (from −0.06 to +0.33) and +0.11 (from −0.15 to +0.33): equal
+  quality. They were given on v2026.12.16; the speeds are those of v2026.12.28, in use now.
+- Tool calls 16 out of 16; same scores in the programming tasks. Prompt reading does not change.
+- Not used on Gemma 4, where the candidates miss too many of the right words.
+
+### Gemma 4 with 7 experts
+
+`JANAS_EXPERTS=7` uses 7 experts per token instead of 8: 21.7 → 22.7 tokens/s (+5 %), same memory. Blind grade on 24 questions, two runs,
+two judges: 7.58 with 8, 7.56 with 7 (difference −0.02, from −0.31 to +0.30). The rule, written before the grades, was to accept a loss of
+at most 0.2: 7 experts are in use. An IQ4_XS file was tried too and not used.
+
 ### Uncensored Qwen3.6: abliterated and heretic
 
 Two versions without refusals, both on Janas with the MTP block, on the same 10 questions, graded blind:
@@ -647,6 +669,16 @@ SHA-256 of the file and the token limit). Gemma 4 26B-A4B, 880×672 pictures, te
 | Text only | 0.4 | 0.4 |
 
 The answers are identical word for word in every step, and the server takes the same memory (17.3 GiB).
+
+### Picture detail in Gemma 4
+
+Gemma 4 on Janas reads a picture as at most 280 tokens by default (`vision.max_soft_tokens` in the `.vision.jns` file). With 560:
+
+| Picture | 280 tokens | **560 tokens** (in use) |
+| --- | --- | --- |
+| dense page of text, words read | 85 % | **97.5 %** |
+| dark screenshot, words read | 93 % | **99 %** |
+| first answer on a new picture starts after | 18 s | 40 s |
 
 ### Qwen3.6 35B at 4 bits throughout, tried and not used
 
@@ -924,7 +956,7 @@ xychart-beta horizontal
 LoRA styles only. Most styles of the menu are long descriptions for FLUX.3 klein; 15 styles for which a description exists
 run on their LoRA instead, because the LoRA was better in a side-by-side comparison (Van Gogh, Munch, Klimt, Sumi-e,
 black and white manga, vintage American comic, …: `ALLA_LORA` in
-[stili_scelte.py](../openwebui/admin/catalogo/stili_scelte.py)).
+[stili_scelte.py](../../shared/comune/catalogo/stili_scelte.py)).
 
 ### Every entry of the menu at 880×672
 
@@ -965,7 +997,7 @@ to 5 s:
 The time depends on the base model and hardly on the prompt: 261 of 273 FLUX.3 klein entries are within 5 s of their median.
 The LoRA of a style usually adds 5–30 s. In use two entries draw at another size: SD 1.5 starts from 592×448 and makes a
 second pass (80 s), Iris-3B draws at about 1 megapixel. The styles of
-[stili_raccolta.py](../openwebui/admin/catalogo/stili_raccolta.py), all on FLUX.3 klein with the prompt alone, are not in the
+[stili_raccolta.py](../../shared/comune/catalogo/stili_raccolta.py), all on FLUX.3 klein with the prompt alone, are not in the
 table.
 
 ### FLUX.3 Image Klein
@@ -1274,6 +1306,16 @@ xychart-beta
 | redo a 15 s section (turbo 2B) | 112 |
 | extend by 30 s (turbo 2B) | 168 |
 
+**Q4 against Q8**, songs of 3 minutes, times in minutes. Q4_K_M takes 14–27 % less; the owner listened to the pairs and chose Q4, now used
+by every variant that has a Q4 file (the table above is of the Q8 files):
+
+| Song, variant | Q4_K_M | Q8_0 |
+| --- | --- | --- |
+| rock, alta | **7:00** | 8:09 |
+| rock, finale | **8:27** | 11:15 |
+| rock, massima | **19:15** | 26:33 |
+| pop, massima | **19:42** | 26:57 |
+
 ## Sounds
 
 | Model | Request | Output | Seconds |
@@ -1294,6 +1336,23 @@ xychart-beta horizontal
     y-axis "s per s of audio" 0 --> 55
     bar [0.4, 0.27, 1.4, 3.85, 16.5, 32.4]
 ```
+
+### Sound models in Q4
+
+Same request, same seed, model already in memory; the best of three runs for Stable Audio, one run for the others. The files were
+compared by ear on a private page.
+
+| Model | Request | Before (s) | Q4 (s) | Memory before → Q4 (GB) | Used |
+| --- | --- | ---: | ---: | --- | --- |
+| Stable Audio 3 small · music, model and decoder | 30 s | 7.2 | 6.7 | 2.3 → 1.9 | **Q4_K_M** |
+| Stable Audio 3 small · effects, model and decoder | 8 s / 12 s | 3.0 / 3.6 | 3.1 / 3.9 | 2.1 → 1.5 | **Q4_K_M** |
+| Stable Audio 3 medium, model and decoder | 30 s | 32.3 | 28.4 | 7.4 → 5.6 | **Q4_K_M** |
+| MOSS-SoundEffect v2 | 8 s / 12 s, 10 steps | 204 / 200 | 193 / 194 | 5.2 → 3.9 | Q8_0: the Q4 sounds worse |
+| Magenta RealTime 3 | 20 s | 79 | 61 | 3.3 → 2.3 | Q8_0, being compared |
+| ACE-Step `veloce-plus` | song | 259 | 212 | 3.7 → 3.8 | Q8_0, being compared |
+| ACE-Music V1 Flash | song | 336 | 322 | 20.7 → 18.9 | Q8_0, being compared |
+
+MiDashengLM-Gen was removed: its scenes were not convincing in Q8_0 nor in Q4. A request for a scene now goes to the effects.
 
 ## Voices
 
@@ -1362,6 +1421,14 @@ fillers and repeated words.
 ## Faces
 
 PhotoMaker v1 and v2 on RealVisXL Lightning, from one synthetic face photo: 2–3.5 minutes per portrait (v2 needs the InsightFace embedding, computed on the CPU in a few seconds).
+
+**Stable Audio 3 in Q4_K_M**, model and decoder, in use now. Mean of two requests, model already loaded:
+
+| Model | Before (F16, F32 decoder): s, GiB | Q4_K_M: s, GiB |
+| --- | --- | --- |
+| small · music | 7.3, 2.2 | **6.7, 1.7** |
+| small · effects | **3.3**, 2.0 | 3.5, **1.5** |
+| medium · music | 32.5, 7.3 | **28.4, 5.5** |
 
 ## Open WebUI
 

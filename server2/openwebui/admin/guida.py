@@ -49,9 +49,9 @@ def quant(voce):
 CHAT = [  # id, quando usarlo, legge immagini, contesto
     ("gemma-4-26b-a4b", "**Predefinito.** Gemma 4 26B-A4B (Google): uso generale, scrittura, analisi, domande di tutti i giorni; motore Janas; ragiona (selettore); **legge le immagini**", "sì", "32k"),
     ("qwen4-35b-a3b", "Qwen4 35B-A3B (Qwen) nella versione Swift, motore Janas: codice, analisi, strumenti, traduzioni e testi lunghi; ragiona meno degli altri (selettore, parte da Medium); solo testo", "no", "32k"),
-    ("qwen3.6-35b-a3b-janas", "Il più accurato: codice, analisi, strumenti; motore Janas con la correzione delle lingue; ragiona (selettore, parte da High); solo testo (per le immagini 💎 Gemma 4)", "no", "32k"),
+    ("janas-qwen3.6-35b-a3b", "Il più accurato: codice, analisi, strumenti; motore Janas con la correzione delle lingue; ragiona (selettore, parte da High); solo testo (per le immagini 💎 Gemma 4)", "no", "32k"),
     ("nemochonk-nano", "NemoChonk Nano 95B-A7B: **codice**, il più accurato qui; ragiona (tetto ~2000 token); **legge le immagini**; lento, e occupa quasi tutta la memoria dei modelli", "sì", "32k"),
-    ("hy-mt3-30b-a3b", "**Traduzioni** (Tencent, 102 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "24k"),
+    ("hy-mt3-30b", "**Traduzioni** (Tencent, 102 lingue): incolla il testo, risponde con la traduzione in italiano, o in inglese se il testo è italiano; per un'altra lingua scrivi all'inizio «in francese:». Ogni messaggio è tradotto a sé", "no", "24k"),
     ("qwen3.6-35b-a3b-abliterated", "Nessun rifiuto (versione heretic): immagini esplicite e argomenti delicati; motore Janas; ragiona; chiama gli strumenti di immagini ma non legge le foto (solo testo)", "no", "32k"),
     ("qwen3.6-35b-a3b-documenti", "Documenti lunghi, fino a circa 100 pagine: leggerli richiede minuti", "sì", "128k"),
 ]
@@ -64,9 +64,9 @@ def velocita(mid):
     if mid.startswith("qwen4") and mid not in v._T:
         return "? (da misurare a PC fermo)"
     if mid.startswith(("nemochonk", "inkling", "nemotron", "flint", "lfm", "hy-mt", "qwen4")):
-        return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt3-30b-a3b": "20"}.get(mid, "?"))
-    if mid == "qwen3.6-35b-a3b-janas":
-        return v.v("qwen3.6-35b-a3b-janas", "?")
+        return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt3-30b": "20"}.get(mid, "?"))
+    if mid == "janas-qwen3.6-35b-a3b":
+        return v.v("janas-qwen3.6-35b-a3b", "?")
     if mid.endswith("abliterated"):
         return v.v("qwen3.6-35b-a3b-abliterated", "18")
     return v.v("qwen3.6-35b-a3b", "18")
@@ -138,7 +138,7 @@ def guida_modelli():
          "- 🌍 **Traduzione di un testo:** Hy-MT3 30B translator.",
          "- 🔞 **Immagine esplicita:** LUSTIFY (rapida) o Z-Image NSFW (segue meglio il prompt).",
          "- 🎵 **Canzone con voce e testo** (anche in italiano): strumento Music; per rifarla in un altro stile, aggiungere o estrarre una parte, strumento 🎛️ Remix.",
-         "- 🔊 **Musica senza voce, loop, effetti, scene sonore:** strumento Sounds.",
+         "- 🔊 **Musica senza voce, loop, effetti:** strumento Sounds.",
          "- 🗣️ **Lettura ad alta voce delle risposte:** icona dell'altoparlante sotto la risposta.",
          "",
          "Nessun modello è caricato all'avvio: il primo messaggio aspetta il caricamento (pochi secondi se il modello "
@@ -249,14 +249,11 @@ def guida_modelli():
             ("Musica strumentale, loop esatti", "🎹 Stable Audio 3 medium", "suoni-medium-30s", "30 s per 30 s", "più ricco e vario, fino a 120 s"),
             ("Musica strumentale", "🎷 Magenta RealTime 3", "suoni-magenta3-20s", "1:15 per 20 s", "48 kHz stereo, groove e strumenti acustici; niente loop esatti"),
             ("Effetti e ambienti", "💥 ⭐ **Stable Audio 3 small sfx** (predefinito)", "suoni-effetto-5s", "3 s per 5 s", "rapido, fino a 120 s"),
-            ("Effetti e ambienti", "💥 MOSS-SoundEffect v2 (media, 25 passi)", "suoni-moss-5s", "8 min per effetto", "più precisi, 48 kHz mono, fino a 30 s; tre livelli: «moss» 10 passi (~1 min 30 s), «moss media» 25, «moss alta» 50 (~7 min)"),
-            ("Scena sonora", "🎬 MiDashengLM-Gen", "suoni-scena-10s", "1 min per 10 s", "frase parlata **in inglese**, musica, effetti e ambiente; 16 kHz mono")]:
+            ("Effetti e ambienti", "💥 MOSS-SoundEffect v2 (media, 25 passi)", "suoni-moss-5s", "8 min per effetto", "più precisi, 48 kHz mono, fino a 30 s; tre livelli: «moss» 10 passi (~1 min 30 s), «moss media» 25, «moss alta» 50 (~7 min)")]:
         r.append(f"| {cosa} | {mod} | ~{v.v(chiave, pos)} | {note} |")
     r += ["",
-          "Stable Audio 3 (small e medium) gira in Q4_K_M, dal 20 al 35% più rapido della versione a 16 bit; Magenta, "
-          "MOSS e MiDashengLM in Q8_0 (non ne esiste una versione Q4).", "",
-          "Per una scena si può dettare ogni livello: «una stazione, l'annuncio «The train to Milan is arriving on "
-          "platform four», freni e passi, sala grande».", "",
+          "Stable Audio 3 (small e medium) gira in Q4_K_M, dal 20 al 35% più rapido della versione a 16 bit; Magenta e "
+          "MOSS in Q8_0.", "",
           "## 🗣️ Voce", "",
           "- **Lettura delle risposte:** 16 voci (Piper, Kokoro, Kitten, Canora) dal servizio voci del container; "
           "predefinita Kokoro *if_sara* (italiano). Si cambia in **Settings → Audio**.",
@@ -321,8 +318,8 @@ STRUMENTI = [
      ["dopo una canzone, o allegando un MP3: «rifalla in versione jazz» (rifai_canzone remix, variante veloce, 2-4 min)",
       "«aggiungi la batteria», «tieni solo la voce», «costruisci un arrangiamento intorno a questa voce» (rifai_canzone "
       "add / extract / complete, con la DiT base a 50 passi: più lento)"]),
-    ("suoni_stable_audio", "🔊 Sounds", "Musica strumentale, loop esatti, effetti sonori e scene sonore, senza voce "
-     "cantata: Stable Audio 3 small e medium, Magenta RealTime 3, MOSS-SoundEffect v2 e MiDashengLM-Gen.",
+    ("suoni_stable_audio", "🔊 Sounds", "Musica strumentale, loop esatti ed effetti sonori, senza voce "
+     "cantata: Stable Audio 3 small e medium, Magenta RealTime 3 e MOSS-SoundEffect v2.",
      ["«Una base lo-fi hip hop di 30 secondi con piano elettrico»",
       "«Un loop di batteria di 8 battute a 90 bpm» (loop esatto, ripetibile senza stacco)",
       "«L'effetto di una porta di legno che cigola, con MOSS»",

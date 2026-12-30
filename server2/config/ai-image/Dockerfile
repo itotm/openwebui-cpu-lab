@@ -14,8 +14,8 @@ WORKDIR /home/user/src
 
 FROM base AS ik
 ARG IK_COMMIT=8de58eeb9
-RUN git clone -q https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp-20261227 \
- && cd ik_llama.cpp-20261227 && git checkout -q ${IK_COMMIT} && git rev-parse HEAD > COMMIT \
+RUN git clone -q https://github.com/ikawrakow/ik_llama.cpp ik_llama.cpp \
+ && cd ik_llama.cpp && git checkout -q ${IK_COMMIT} && git rev-parse HEAD > COMMIT \
  && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_CURL=OFF \
  && nice -n 10 cmake --build build --config Release -j 12 \
       --target llama-server llama-bench llama-sweep-bench llama-cli llama-perplexity \
@@ -32,12 +32,12 @@ RUN git clone -q --depth 1 --branch ${LCPP_TAG} https://github.com/ggml-org/llam
  && rm -rf .git && find build -name '*.o' -delete
 
 FROM base AS janas
-ARG JANAS_TAG=v2026.12.16
+ARG JANAS_TAG=v2026.12.28
 # two local patches: the encoded pictures stay in memory (64 MB, JANAS_IMAGE_CACHE_MB; 0 = off), as on server1; the file cache of
 # the container counts as free memory even when it is marked active (cgroup v2)
-COPY --chown=user:user patch/janas-v2026.12.16-cache-immagini.patch patch/janas-v2026.12.16-memoria-container.patch /home/user/src/
+COPY --chown=user:user patch/janas-v2026.12.28-cache-immagini.patch patch/janas-v2026.12.28-memoria-container.patch /home/user/src/
 RUN git clone -q --depth 1 --branch ${JANAS_TAG} https://github.com/prabanta-dev/janas janas \
- && cd janas && git apply ../janas-v2026.12.16-cache-immagini.patch ../janas-v2026.12.16-memoria-container.patch \
+ && cd janas && git apply ../janas-v2026.12.28-cache-immagini.patch ../janas-v2026.12.28-memoria-container.patch \
  && { git rev-parse HEAD; echo "+ picture cache, container memory"; } > COMMIT \
  && rm -f tests/test_gpu_selfcheck_cache.c \
  && nice -n 10 ./build.sh release \
@@ -108,7 +108,7 @@ RUN cd /tmp && curl -fsSL -o ls.tgz https://github.com/mostlygeek/llama-swap/rel
  && echo "${LLAMA_SWAP_SHA256}  ls.tgz" | sha256sum -c - \
  && tar xzf ls.tgz -C /usr/local/bin llama-swap && rm ls.tgz && /usr/local/bin/llama-swap --version
 USER user
-COPY --from=ik    --chown=user:user /home/user/src/ik_llama.cpp-20261227 /home/user/src/ik_llama.cpp-20261227
+COPY --from=ik    --chown=user:user /home/user/src/ik_llama.cpp /home/user/src/ik_llama.cpp
 COPY --from=lcpp  --chown=user:user /home/user/src/llama.cpp-b13361       /home/user/src/llama.cpp
 COPY --from=janas --chown=user:user /home/user/src/janas                 /home/user/src/janas
 COPY --from=sd    --chown=user:user /home/user/src/stable-diffusion.cpp  /home/user/src/stable-diffusion.cpp

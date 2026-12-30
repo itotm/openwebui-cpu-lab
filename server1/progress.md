@@ -83,9 +83,9 @@ xychart-beta horizontal
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta
     title "Qwen3.6 35B-A3B, generation speed"
-    x-axis ["19 Nov", "20 Nov", "24 Nov", "7 Dec", "16 Dec", "24 Dec"]
+    x-axis ["19 Nov", "20 Nov", "24 Nov", "7 Dec", "16 Dec", "24 Dec", "29 Dec"]
     y-axis "tokens/s" 0 --> 30
-    bar [11.3, 16.3, 18.8, 26.8, 27.9, 25.8]
+    bar [11.3, 16.3, 18.8, 26.8, 27.9, 25.8, 27]
 ```
 
 ```mermaid
@@ -105,10 +105,12 @@ xychart-beta
 | Qwen3.6 35B-A3B | 7 Dec | 26.8 | from here real answers instead of the short test; memory at 3333 MT/s |
 | Qwen3.6 35B-A3B | 16 Dec | 27.9 | newer Janas |
 | Qwen3.6 35B-A3B | 24 Dec | 25.8 | 4-bit output head (+5.8 % in the direct comparison) |
+| Qwen3.6 35B-A3B | 29 Dec | 27.0 | 1-bit output head (25.3 → 27.0 in the direct comparison) |
 | Gemma 4 26B-A4B | 19 Nov | 10.3 | stock llama.cpp |
 | Gemma 4 26B-A4B | 27 Nov | 20.9 | ik_llama.cpp with MTP drafts, 150 W, QAT file |
 | Gemma 4 26B-A4B | 10 Dec | 22.3 | newer ik_llama.cpp |
 | Gemma 4 26B-A4B | 24 Dec | 24 | Janas, since 20 Dec |
+| Gemma 4 26B-A4B | 29 Dec | 22.7 | 7 experts instead of 8 (21.7 → 22.7 in the direct comparison; other questions than on 24 Dec) |
 
 ## Images
 
@@ -199,6 +201,8 @@ xychart-beta horizontal
 | ik_llama.cpp in place of llama.cpp | prompt reading: Qwen3.6 80 → 129 tokens/s, Gemma 4 57 → 113 | 1.6–2 times |
 | Janas in place of ik_llama.cpp | Qwen3.6 17.6 → 26.8 tokens/s, Gemma 4 20.7 → 22.2 | +52 % and +7 % |
 | LLAMAFILE in stable-diffusion.cpp and acestep.cpp | klein at 512×512 136 → 111 s, 30 s of music 131 → 85 s | 18–35 % less time |
+| 1-bit output head in Janas | Qwen4 20.4 → 23.7 tokens/s, Qwen3.6 25.3 → 27.0 | +16 % and +6 % |
+| Q4 in place of Q8 for songs of 3 minutes | massima 26:33 → 19:15, alta 8:09 → 7:00 | 14–27 % less time |
 | Memory from 3200 to 3333 MT/s | bandwidth +4–10 % | +2…+4 % in chat |
 
 ## How to read the numbers

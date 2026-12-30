@@ -7,6 +7,4 @@
 The queue in front of llama-swap: one heavy job at a time
 ([how it works](../../architecture.md#one-heavy-job-at-a-time)).
 
-| Name | Content |
-| --- | --- |
-| [coda.py](coda.py) | Proxy on the port of llama-swap that lets one heavy job through at a time, in order of arrival (program `coda` of supervisord) |
+The code is shared by the two servers: [shared/](../../../shared/README.md).

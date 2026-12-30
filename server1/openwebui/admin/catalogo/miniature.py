@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the example thumbnails of the image menu and measures the time of each entry. Runs where llama-swap runs, with
-the Python of ~/venv-sfondo plus Pillow, in a folder that holds a copy of catalogo/.
+the Python of ~/venv-sfondo plus Pillow, in a folder that holds a copy of catalogo/ and of voci_chat.py.
 
 For every entry and style of the menu with a prompt in catalogo_immagini.ESEMPI: one image through llama-swap
 (/upstream/<menu name>/sdcpp/v1/img_gen, as the Images tool does), with the LoRA and the prompt words of the valves,
@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(QUI, "catalogo"))
 import catalogo_immagini as v  # noqa: E402
 from PIL import Image  # noqa: E402
 
-CHIAVE = open("/etc/llama/api-key").read().strip()
+CHIAVE = next(r.split("=", 1)[1].strip() for r in open("/etc/llama/llama-swap.env") if r.startswith("LLAMA_API_KEY="))
 URL = "http://127.0.0.1:8080"
 AREA = (768, 768)
 LATO = 720   # px del lato lungo: il riquadro del menu la mostra a 504 px

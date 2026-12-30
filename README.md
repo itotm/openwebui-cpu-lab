@@ -25,10 +25,10 @@ versions, configuration files, models with their origin and sha256, setup steps 
 | How to replicate | [setup.md](server1/setup.md) | [setup.md](server2/setup.md) |
 | Models | [models.md](server1/models.md), [models.tsv](server1/models.tsv) | [models.md](server2/models.md), [models.tsv](server2/models.tsv) |
 | Configuration files | [config/](server1/config/README.md) | [config/](server2/config/README.md) |
-| Open WebUI tools, functions and admin scripts | [openwebui/tools/](server1/openwebui/tools/README.md), [openwebui/functions/](server1/openwebui/functions/README.md), [openwebui/admin/](server1/openwebui/admin/README.md) | [openwebui/tools/](server2/openwebui/tools/README.md), [openwebui/functions/](server2/openwebui/functions/README.md), [openwebui/admin/](server2/openwebui/admin/README.md) |
+| Open WebUI tools, functions, admin scripts, image catalogue, services | [shared/](shared/README.md): one copy for both, with one configuration file per server: [server1.json](shared/macchine/server1.json) | [server2.json](shared/macchine/server2.json) |
+| What only one server has | [openwebui/admin/](server1/openwebui/admin/README.md) | [openwebui/admin/](server2/openwebui/admin/README.md) |
 | Services | [services/](server1/services/README.md) | [services/](server2/services/README.md) |
 | Scripts | [scripts/](server1/scripts/README.md) (local conversions) | [scripts/](server2/scripts/README.md) (model download, local conversions) |
-| Image catalogue | [openwebui/admin/catalogo/](server1/openwebui/admin/catalogo/README.md) | [openwebui/admin/](server2/openwebui/admin/README.md) |
 | Chat entries | [config.yaml](server1/config/llama-swap/config.yaml) | [config.yaml](server2/config/llama-swap/config.yaml) |
 | Tests | [tests/](server1/tests/README.md) | [tests/](server2/tests/README.md) |
 | From the first tests to today | [progress.md](server1/progress.md) | – |
@@ -72,6 +72,8 @@ server1 adds video (stable-diffusion.cpp), faces (PhotoMaker) and stem separatio
 - **Secrets.** No keys, tokens or passwords are stored here. Configuration files reference them through environment
   variables (`LLAMA_API_KEY`, `TERMINAL_API_KEY`, and on server2 `WEBUI_SECRET_KEY`, `SEARXNG_SECRET`) kept in
   `.env` files that are not part of the repository.
+- **One code.** The scripts in [shared/](shared/README.md) are the same on every machine: paths, addresses, threads and missing tools are
+  values of a configuration file, never a test on the machine in the code.
 - **Placeholders.** `<TIMEZONE>` and `<COUNTRY>` stand for local values in prompts and compose files.
 - **Language.** Documentation is in English. Code comments, tool valves, some UI strings and the in-app guide are in
   Italian, as they run on the servers: they are kept unchanged.

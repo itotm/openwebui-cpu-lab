@@ -71,7 +71,7 @@ git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp
   && cmake --build build -j $J )
 ```
 
-Janas: clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-2026.12.16`, check out `v2026.12.16`
+Janas (without our own changes, which are not published: leave out `JANAS_HEAD1` and `JANAS_HEAD1_DRAFT`): clone its [repository](https://github.com/prabanta-dev/janas) in `~/src/janas-v2026.12.28`, check out `v2026.12.28`
 and run `./build.sh release build`, so that `bin/x86_64-linux/janas-server` exists. The same
 folder has `gguf2jns`, `jns_planes` and `jns_check`, used to convert the uncensored Qwen3.6 and Swift Qwen4, and
 `hf2jns_vision`, for the image encoder of Gemma 4 ([models.md](models.md#converted-quantized-or-modified-locally)).
@@ -97,7 +97,12 @@ described at the top of [models.md](models.md).
 
 ## 4. Python services
 
+The services come from [shared/](../shared/README.md): write the values of the machine in
+[server1.json](../shared/macchine/server1.json) (paths, addresses, threads, time zone), then build and check the files.
+
 ```sh
+( cd ../shared && python3 costruisci.py server1 && python3 verifica.py server1 )    # verifica.py needs pydantic, aiohttp, fastapi, pillow
+
 python3 -m venv ~/venv-tts    && ~/venv-tts/bin/pip install kokoro==0.7.16 piper-tts==1.8.0 \
     torch==2.15.0+cpu --extra-index-url https://download.pytorch.org/whl/cpu transformers==5.24.1 onnxruntime==1.32.0 soundfile==0.14.0
 python3 -m venv ~/venv-volti  && ~/venv-volti/bin/pip install insightface==0.7.3 onnxruntime==1.32.0 pillow==13.0.0
@@ -107,11 +112,12 @@ python3 -m venv ~/venv-stems  && ~/venv-stems/bin/pip install demucs==4.1.0 \
     torch==2.15.0+cpu torchaudio==2.11.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu
 
 mkdir -p ~/voci ~/trascrizione ~/servizio-volti ~/servizio-utilita
-cp services/voices/voci_server.py services/voices/audiocpp.json ~/voci/
-cp services/transcription/trascrizione_server.py services/transcription/audiocpp.json ~/trascrizione/
-cp services/queue/coda.py ~/coda-ai/
+AI=../shared/uscita/server1/ai
+cp $AI/voci/voci_server.py services/voices/audiocpp.json ~/voci/
+cp $AI/trascrizione/trascrizione_server.py services/transcription/audiocpp.json ~/trascrizione/
+cp $AI/coda-ai/coda.py ~/coda-ai/
+cp $AI/servizio-utilita/*.py ~/servizio-utilita/
 cp services/faces/servizio_volti.py ~/servizio-volti/
-cp services/utilities/*.py ~/servizio-utilita/
 ```
 
 ## 5. llama-swap and the services (systemd)
@@ -138,7 +144,8 @@ adapters when it starts: restart it after adding one.
 ```sh
 sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-webui/esempi /srv/open-webui/stato /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
 cp config/open-webui/compose.yaml /srv/open-webui/stack/
-cp config/open-webui/custom.css config/open-webui/loader.js /srv/open-webui/
+cp ../shared/uscita/server1/owui/custom.css /srv/open-webui/
+touch /srv/open-webui/loader.js      # section 7 writes it; without the file the engine would mount a folder in its place
 cp config/open-webui/searxng/settings.yml /srv/searxng/config/     # then set server.secret_key
 sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time zone
 
@@ -150,19 +157,21 @@ docker build -t localhost/open-terminal-custom:0.19.3-4 config/open-webui/open-t
 cd /srv/open-webui/stack && docker compose up -d
 ```
 
+The commands are written for Docker; the scripts call the engine named by `CONTENITORI` and `PYTHON_PILLOW` in
+[server1.json](../shared/macchine/server1.json), `podman` here: put `docker` there if you use it, and in `CGROUP_CONTAINER` its path.
+
 `/srv/open-webui/esempi` holds the thumbnails that `loader.js` shows beside image models and styles; it can stay empty, and
 [miniature.py](openwebui/admin/catalogo/miniature.py) makes them. The fonts of the Lettering tool
 ([list](software.md#fonts-of-the-lettering-tool)) go in `/srv/open-webui/data/caratteri`;
-[lettering_controlla.py](openwebui/admin/catalogo/lettering_controlla.py) checks `lettering.json` and copies it there. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
+[lettering_controlla.py](../shared/comune/catalogo/lettering_controlla.py) checks `lettering.json` and copies it there. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
 and keeps logins valid for 52 weeks (`JWT_EXPIRES_IN`).
 
-The status bar needs its service, which runs as the user (no root). Set in `stato_ai.py` the address of llama-swap (`LLAMA`),
-the stack `.env` with the key (`ENV`) and, if the engines do not run in an Incus container called `ai`, the cgroup of the
-AI services (`CG_AI`); without the service the bar does not appear and nothing else changes.
+The status icon needs its service, which runs as the user (no root). Its addresses, the stack `.env` with the key and the cgroup of the
+containers are values of [server1.json](../shared/macchine/server1.json); without the service the icon does not appear and nothing else changes.
 
 ```sh
 mkdir -p ~/owui/stato ~/.config/systemd/user
-cp services/status/stato_ai.py ~/owui/stato/ && cp config/systemd/stato-ai.service ~/.config/systemd/user/
+cp ../shared/uscita/server1/owui/stato/stato_ai.py ~/owui/stato/ && cp config/systemd/stato-ai.service ~/.config/systemd/user/
 sudo loginctl enable-linger $USER
 systemctl --user daemon-reload && systemctl --user enable --now stato-ai
 ```
@@ -176,22 +185,16 @@ create the admin account.
 1. In *Admin Panel → Settings → General* enable API keys; in *Settings → Account* create an API key and save it in
    `~/.owui-chiave` (mode 600) on the machine that runs the scripts.
 2. The user that runs the scripts needs read access to the stack `.env` and permission to run `docker exec`.
-3. Copy the scripts and the tools into one folder, `~/owui`, and adapt [sito.py](openwebui/admin/sito.py) (stack
-   `.env` path, Open Terminal home on the host):
+3. Copy the files built in section 4 into one folder, `~/owui`, with those that only this server has:
 
    ```sh
-   mkdir -p ~/owui/filtri && cp -r openwebui/admin/* openwebui/tools/*.py openwebui/functions/filtro_traduzione.py ~/owui/ && cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml
-   cp config/llama-swap/config.yaml ~/owui/catalogo/config.yaml
+   mkdir -p ~/owui && cp -r ../shared/uscita/server1/owui/. ~/owui/ && cp -r openwebui/admin/. ~/owui/
+   cp config/llama-swap/config.yaml ~/owui/config-attuale.yaml && cp config/llama-swap/config.yaml ~/owui/catalogo/config.yaml
    ls /srv/modelli/immagini/lora > ~/owui/catalogo/lora.txt      # styles without their LoRA file are left out
-   cp openwebui/functions/tempi_risposta.py openwebui/admin/installa_tempi.py ~/owui/filtri/
    ```
 
-   [immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py), [ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py) and
-   [scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py) are the same code with different methods private: change
-   [the source](openwebui/admin/catalogo/originali/openwebui-tool-immagini_sdcpp.py), then run
-   `python3 strumenti_immagini.py lora.txt` in `~/owui/catalogo`.
-   [musica_acestep.py](openwebui/tools/musica_acestep.py) and [remix_acestep.py](openwebui/tools/remix_acestep.py) work
-   the same way: `python3 remix.py <full Music file>` writes both.
+   `strumenti_immagini.py` writes Images, Retouch and Lettering from one source; Music and Remix are both written by `costruisci.py`. A
+   change is made in [shared/comune](../shared/README.md), then the files are built again.
 
 4. Run, in this order, from `~/owui`:
 

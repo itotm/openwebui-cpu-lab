@@ -113,12 +113,12 @@ runs in parallel either: the chat model waits while a tool works, and a tool cal
 | --- | --- | --- | --- | --- |
 | 💎 `gemma-4-26b-a4b` (default) | Janas, QAT UD-Q4_K_XL (the GGUF opened directly), MTP assistant Q4_0 (`--mtp`), images through a `.vision.jns` file beside the GGUF, `--kv 16`, `--think on --reasoning-budget 2048`, `--keep-memory 3`, temperature 0.7, top-k 64, top-p 0.95, min-p 0.05 | 32k | 22 GiB | 38 tokens/s (36–50 in real chats); prompt read at 340 tokens/s |
 | 🐲 `qwen4-35b-a3b` | Janas, Swift Qwen4 GSQ-RCO IQ3_XXS (two-part GGUF), `--kv 16`, `--langfix` (removes words in the wrong language), `--reasoning-budget 2048`, temperature 0.7; text only | 32k | 18 GiB | 32 tokens/s |
-| 🐉 `qwen3.6-35b-a3b-janas` | Janas, Q4_K_M converted to Janas' `.jns` format, `--kv 16`, `--langfix` (a probe retrained for Qwen3.6), `--reasoning-budget 2048`, temperature 0.7, min-p 0.05; text only | 32k | 21 GiB | 44–55 tokens/s |
+| 🐉 `janas-qwen3.6-35b-a3b` | Janas, Q4_K_M converted to Janas' `.jns` format, `--kv 16`, `--langfix` (a probe retrained for Qwen3.6), `--reasoning-budget 2048`, temperature 0.7, min-p 0.05; text only | 32k | 21 GiB | 44–55 tokens/s |
 | 🔓 `qwen3.6-35b-a3b-abliterated` | Janas, Qwen3.6 "heretic" Q4_K_S converted to `.jns`, same options and language fix as 🐉 Qwen3.6; text only (the id of the entry is still the one of the abliterated model it replaced) | 32k | 20 GiB | 54–59 tokens/s |
 | 📄 `qwen3.6-35b-a3b-documenti` | ik_llama.cpp, UD-Q4_K_XL with MTP head (`mtp`), projector F16, temperature 0.7 | 128k | 35 GiB | 30 tokens/s; prompt read at 716 tokens/s up to 6k tokens, about 190 on a 97k-token document |
 | 💻 `nemochonk-nano` | ik_llama.cpp, NemoChonk Nano 95B-A7B GSQ-RCO IQ3_XXS, projector Q8_0, `--reasoning-budget 2048`, temperature 0.7: the entry for code | 32k | 37 GiB | 15.2 tokens/s; prompt read at 354 tokens/s |
-| 🌍 `hy-mt3-30b-a3b` | llama.cpp, Q4_K_M with the bf16 tensors in Q8_0, temperature 0.7, top-p 1.0, top-k 0, min-p 0, repeat penalty 1.0; translations only, 102 languages; 24k because the book translator sends long blocks | 24k | 23 GiB | 20 tokens/s on long texts |
-| `gemma-4-e2b-compiti` (hidden) | llama.cpp, Gemma 4 E2B Q8_0, thinking off (`enable_thinking: false` in the chat template), temperature 0.2: the Open WebUI task model | 16k | 7 GiB (`piccoli`) | about 2 s per task |
+| 🌍 `hy-mt3-30b` | llama.cpp, Q4_K_M with the bf16 tensors in Q8_0, temperature 0.7, top-p 1.0, top-k 0, min-p 0, repeat penalty 1.0; translations only, 102 languages; 24k because the book translator sends long blocks | 24k | 23 GiB | 20 tokens/s on long texts |
+| `gemma-4-e2b` (hidden) | llama.cpp, Gemma 4 E2B Q8_0, thinking off (`enable_thinking: false` in the chat template), temperature 0.2: the Open WebUI task model | 16k | 7 GiB (`piccoli`) | about 2 s per task |
 | `gemma-4-e4b` (hidden) | llama.cpp, Gemma 4 E4B QAT UD-Q4_K_XL with projector F16, temperature 0.2, always without thinking: picks tools and image entries, writes the notes of the Lettering projects, reads drawn words back | 16k | 6 GiB (`aiutanti`) | 22 tokens/s; 0.4 s per choice, about 4 s when it has to load |
 | `qwen3-vl-4b` (hidden) | llama.cpp, Qwen3-VL 4B Q8_0 with projector F16 (the text-encoder files of Mage-Flow and FLUX.3), temperature 0.2: finds the parts to label in a drawing and reads the drawn titles back | 16k | 7 GiB (`aiutanti`) | about 30 s per drawing; loads in 3.6 s |
 | `embeddinggemma-2` (hidden) | llama.cpp `--embedding`, Q8_0 | 8k | 1 GiB | – |
@@ -152,7 +152,7 @@ memory-mapped, and at 37 a helper of 6 or 7 GiB still fits beside it in the 44 o
   style does not keep a merged 16-bit copy of the weights for every LoRA combination. BEYOND REALITY is a bf16 file
   quantized to Q8_0 at load (`--type q8_0`).
 - Songs and sounds: `audio-ace-music` (ACE-Music V1 Flash), `audio-sa3-music`, `audio-sa3-sfx`, `audio-sa3-medium`
-  (Stable Audio 3, Q4_K_M), `audio-magenta-rt3`, `audio-moss-sfx`, `audio-midasheng` (audio.cpp, Q8_0).
+  (Stable Audio 3, Q4_K_M), `audio-magenta-rt3`, `audio-moss-sfx` (audio.cpp, Q8_0).
 
 Image entries (build and quantization chosen by measuring both builds; Q4_0 only where it saves at least 4 % of the
 time; warm time of a 768×768 image through llama-swap):
@@ -213,10 +213,10 @@ The 467 described styles also run on Fibo 2.0, when it is named ("in oil paintin
 "with 4 steps" in the message changes the steps, except for the models with a LoRA made for few steps.
 
 15 of the LoRA styles have a FLUX.3 description too, but their LoRA is better (`ALLA_LORA` in
-[stili_scelte.py](openwebui/admin/stili_scelte.py)). LoRA, strengths, prompt words and synonyms are in
-[voci_en.py](openwebui/admin/voci_en.py) (`STILI`, `SINONIMI_STILI`), with the larger catalogues in
-[stili_epoche.py](openwebui/admin/stili_epoche.py) (styles by period), [stili_aggiunti.py](openwebui/admin/stili_aggiunti.py),
-[stili_flux3.py](openwebui/admin/stili_flux3.py) and [stili_raccolta.py](openwebui/admin/stili_raccolta.py) (the FLUX.3
+[stili_scelte.py](../shared/comune/catalogo/stili_scelte.py)). LoRA, strengths, prompt words and synonyms are in
+[catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) (`STILI`, `SINONIMI_STILI`), with the larger catalogues in
+[stili_epoche.py](../shared/comune/catalogo/stili_epoche.py) (styles by period), [stili_aggiunti.py](../shared/comune/catalogo/stili_aggiunti.py),
+[stili_flux3.py](../shared/comune/catalogo/stili_flux3.py) and [stili_raccolta.py](../shared/comune/catalogo/stili_raccolta.py) (the FLUX.3
 descriptions); the files are listed in [models.md](models.md).
 
 ## Services outside llama-swap
@@ -226,13 +226,13 @@ They run in the `ai` container under [supervisord](config/ai-image/supervisord.c
 | Service | Command | Notes |
 | --- | --- | --- |
 | ace-server (acestep.cpp) | `ace-server --port 8085 --models /srv/modelli/musica/acestep --adapters /srv/modelli/musica/adapters --max-batch 1` | DiT networks in Q4_K_M (sftturbo50 2B in Q8_0), language models 4B Q6_K and 1.7B Q8_0; reads models and LoRA adapters only at start (`docker exec ai supervisorctl -s unix:///tmp/supervisor.sock restart ace-server` after adding one) |
-| voice service | [voci_server.py](services/voices/voci_server.py) on `:8086` | 27 voices: Kokoro (8), Libra (8), Kitten (4) and Reverb (3) through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora (1, torch) and Piper (3, onnx) in process; loaded at first use, unloaded after 15 minutes idle |
-| dictation service | [trascrizione_server.py](services/transcription/trascrizione_server.py) on `:8088` | ffmpeg turns the browser recording into 16 kHz WAV; a child `audiocpp_server` (127.0.0.1:8089, [audiocpp.json](services/transcription/audiocpp.json)) transcribes it with Fluid Speech Pro clean (the default), Fluid Speech Pro or Cohere Transcribe 2.0 Nano |
+| voice service | [voci_server.py](../shared/comune/servizi/voci_server.py) on `:8086` | 27 voices: Kokoro (8), Libra (8), Kitten (4) and Reverb (3) through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora (1, torch) and Piper (3, onnx) in process; loaded at first use, unloaded after 15 minutes idle |
+| dictation service | [trascrizione_server.py](../shared/comune/servizi/trascrizione_server.py) on `:8088` | ffmpeg turns the browser recording into 16 kHz WAV; a child `audiocpp_server` (127.0.0.1:8089, [audiocpp.json](services/transcription/audiocpp.json)) transcribes it with Fluid Speech Pro clean (the default), Fluid Speech Pro or Cohere Transcribe 2.0 Nano |
 
 ### Book translator
 
 The `libri` container ([config/books/](config/books/README.md)) watches `open-webui/data/libri`, where the
-[Books tool](openwebui/tools/libri.py) puts the attached EPUB, and translates one book at a time through the queue: Gemma 4 26B reads
+[Books tool](../shared/comune/owui/libri.py) puts the attached EPUB, and translates one book at a time through the queue: Gemma 4 26B reads
 the book and notes characters and terms, Hy-MT3 translates it in blocks. It has no port. If it stops, or the machine is switched
 off, it goes on from where it was (`libri/dati`). [config.json](config/books/config.json) offers one quality, `recommended` (those
 of server1 that use other models are left out), with the pace measured here for the estimate given in the chat
@@ -240,7 +240,7 @@ of server1 that use other models are left out), with the pace measured here for 
 
 ### Status service
 
-[stato_ai.py](services/status/stato_ai.py) runs on the host as a systemd user service
+[stato_ai.py](../shared/comune/servizi/stato_ai.py) runs on the host as a systemd user service
 ([stato-ai.service](config/systemd/stato-ai.service)). Every 5 seconds it writes `monitor/uscita/stato.json`: memory, swap, CPU and
 temperature of the machine, CPU and memory of each container (from the cgroup files), and the loaded models with their state,
 declared GiB and minutes to unloading (from the event stream of llama-swap), and the queue. A model counts as at work also when llama-swap
@@ -259,13 +259,13 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
 
 - [config/compose.yaml](config/compose.yaml): Open WebUI with its data in `open-webui/data`, published only on
   127.0.0.1. The environment variables count only at the first start; after that the saved settings count, and the
-  scripts in [openwebui/admin/](openwebui/admin/README.md) write them through the API (order in [setup.md](setup.md)).
+  scripts in [shared/](../shared/README.md) write them through the API (order in [setup.md](setup.md)).
 - `CORS_ALLOW_ORIGIN` lists the addresses Open WebUI is opened from; a page of any other origin cannot use its API with
   the login cookie of the browser. A new address must be added there.
-- [custom.css](config/open-webui/custom.css) and [loader.js](config/open-webui/loader.js) are mounted into the
+- [custom.css](../shared/comune/catalogo/custom.css) and [loader.js](../shared/comune/catalogo/loader_modello.js) are mounted into the
   container, with the thumbnails folder `esempi/mini` as `/static/esempi` (the thumbnails are not in this repository).
-  loader.js is generated by [genera_loader.py](openwebui/admin/genera_loader.py) from
-  [loader_modello.js](config/open-webui/loader_modello.js): a wider image-model menu with large group headings that
+  loader.js is generated by [genera_loader.py](../shared/comune/catalogo/genera_loader.py) from
+  [loader_modello.js](../shared/comune/catalogo/loader_modello.js): a wider image-model menu with large group headings that
   open and close (accordion) and the number of different styles, the time in grey, a ⧉ on entries that are in more than one
   group, a tooltip on every symbol, a hover box with the description, an example, a thumbnail and the largest size of each
   model and style (also on the options the tools propose), a voice drop-down in *Settings → Audio* and the status bar.
@@ -355,7 +355,7 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
   the last message, drops the system prompt and translates into Italian, into English if the text is Italian, or into
   the language written at the start ("in French: …").
 - **Task model** (chat titles, tags, search queries): Gemma 4 E2B without thinking, with Italian prompts
-  ([prompt_compiti.py](openwebui/admin/prompt_compiti.py)); follow-up questions are off. It must be among the models of
+  ([titolo.txt, domande.txt, tag.txt](../shared/comune/owui)); follow-up questions are off. It must be among the models of
   Open WebUI, otherwise the chat model writes the titles and the first answer waits 10–20 s: a card hides it from the
   menus. It is in the `piccoli` pool, so it neither evicts the chat model nor spoils its prompt cache.
   **Embeddings**: EmbeddingGemma 2 with its query and document prefixes. Both through llama-swap.

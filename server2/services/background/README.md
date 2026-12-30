@@ -6,6 +6,4 @@
 
 Background removal service started by llama-swap.
 
-| Name | Content |
-| --- | --- |
-| [sfondo_server.py](sfondo_server.py) | Background removal for the Images tool (remove_background) |
+The code is shared by the two servers: [shared/](../../../shared/README.md).

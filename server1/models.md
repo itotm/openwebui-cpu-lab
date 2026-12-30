@@ -47,8 +47,6 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `janas/qwen3.6-35b-a3b-q4km.jns` | 22.29 | HF `prabanta-dev/Qwen3.6-35B-A3B-JNS` |  | `janas-qwen3.6-35b-a3b` |
 | `nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf` | 37.01 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | 2cf406d8e2e4… | `nemochonk-nano` |
 | `nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` | 1.83 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | fb2f2b7bd583… | `nemochonk-nano` |
-| `qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf` | 17.72 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | c2e4ae9c8589… | `qwen3-vl-30b-a3b-thinking` |
-| `qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf` | 1.08 | HF `unsloth/Qwen3-VL-30B-A3B-Thinking-GGUF` | 7c5d39a9dc46… | `qwen3-vl-30b-a3b-thinking` |
 | `qwen3-vl-4b/mmproj-Qwen3VL-4B-Instruct-F16.gguf` | 0.84 | HF `Qwen/Qwen3-VL-4B-Instruct-GGUF` |  | `qwen3-vl-4b` |
 | `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documenti` |
 | `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documenti` |
@@ -210,15 +208,15 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf` | 6.77 | HF `audio-cpp/ACE-Music-V1-Flash-GGUF` | ba4214d5165a… | `audio-ace-music` |
 | `acestep/Qwen3-Embedding-0.6B-Q8_0.gguf` | 0.78 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 972f23255e46… | `(ace-server)` |
 | `acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf` | 1.98 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 726f99a82f05… | `(ace-server)` |
-| `acestep/acestep-5Hz-lm-4B-Q6_K.gguf` | 3.44 | HF `Serveurperso/ACE-Step-1.5-GGUF` |  | `(ace-server)` |
-| `acestep/acestep-v15-base-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 10329f321010… | `(ace-server)` |
-| `acestep/acestep-v15-sft-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 17f1984e48aa… | `(ace-server)` |
+| `acestep/acestep-5Hz-lm-4B-Q6_K.gguf` | 3.44 | HF `Serveurperso/ACE-Step-1.5-GGUF` | d39b8b5070fa… | `(ace-server)` |
+| `acestep/acestep-v15-base-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 942ec6a7bc11… | `(ace-server)` |
+| `acestep/acestep-v15-sft-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 2531bb61b9e5… | `(ace-server)` |
 | `acestep/acestep-v15-sftturbo50-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 3fab14cf0d8e… | `(ace-server)` |
-| `acestep/acestep-v15-turbo-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 288f708a61cf… | `(ace-server)` |
-| `acestep/acestep-v15-xl-base-Q8_0.gguf` | 5.31 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 45d05b88ccbf… | `(ace-server)` |
-| `acestep/acestep-v15-xl-sft-Q8_0.gguf` | 5.31 | HF `Serveurperso/ACE-Step-1.5-GGUF` | d7b06fadab21… | `(ace-server)` |
-| `acestep/acestep-v15-xl-sftturbo50-Q8_0.gguf` | 5.31 | HF `Serveurperso/ACE-Step-1.5-GGUF` | ec6bef50f2ae… | `(ace-server)` |
-| `acestep/acestep-v15-xl-turbo-Q8_0.gguf` | 5.31 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 4f1044fb6463… | `(ace-server)` |
+| `acestep/acestep-v15-turbo-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 55b4d8514850… | `(ace-server)` |
+| `acestep/acestep-v15-xl-base-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 13b08ac84e0c… | `(ace-server)` |
+| `acestep/acestep-v15-xl-sft-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | fa144d3ea8a8… | `(ace-server)` |
+| `acestep/acestep-v15-xl-sftturbo50-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 7f7619d78037… | `(ace-server)` |
+| `acestep/acestep-v15-xl-turbo-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 475e60e8644b… | `(ace-server)` |
 | `acestep/vae-BF16.gguf` | 0.34 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 0599862ac5d1… | `(ace-server)` |
 | `adapters/blues-2b-base.safetensors` | 0.17 | local: converted from civitai modelVersion 2999441 (DoRA) | 790991a8a0fe… | `(ace-server)` |
 | `adapters/capodanno-cinese-2b/` | 0.09 | HF `ACE-Music/ACE-Step-v1.5-chinese-new-year-LoRA` | 2 files | `(ace-server)` |
@@ -314,19 +312,18 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `demucs/torch/hub/checkpoints/d12395a8-e57c48e6.th` | 0.08 | auto: downloaded by demucs at first use |  | `audio-tracce` |
 | `demucs/torch/hub/checkpoints/f7e0c4bc-ba3fe64a.th` | 0.08 | auto: downloaded by demucs at first use |  | `audio-tracce` |
 | `magenta-rt3/magenta-rt3-base-q8_0.gguf` | 3.59 | HF `audio-cpp/Magenta-RealTime-3-GGUF` | a2446c79d8da… | `audio-magenta-rt3` |
-| `midashenglm-gen/midashenglm-gen-q8_0.gguf` | 3.38 | HF `audio-cpp/audio.cpp-gguf` |  | `audio-midasheng` |
 | `moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf` | 4.00 | HF `audio-cpp/audio.cpp-gguf` |  | `audio-moss-sfx` |
-| `sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf` | 0.00 | HF `thepatch/stable-audio-3-medium-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-medium-dit-1.5B-v1.0-F16.gguf` | 2.91 | ? |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-medium-same-l-v1.0-F32.gguf` | 3.41 | ? |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-music-conditioner-v1.0-F32.gguf` | 0.00 | HF `thepatch/stable-audio-3-small-music-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-music-dit-0.5B-v1.0-F16.gguf` | 0.92 | HF `thepatch/stable-audio-3-small-music-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-music-same-s-v1.0-F32.gguf` | 0.43 | HF `thepatch/stable-audio-3-small-music-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-sfx-conditioner-v1.0-F32.gguf` | 0.00 | HF `thepatch/stable-audio-3-small-sfx-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-F16.gguf` | 0.92 | HF `thepatch/stable-audio-3-small-sfx-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/stable-audio-3-small-sfx-same-s-v1.0-F32.gguf` | 0.43 | HF `thepatch/stable-audio-3-small-sfx-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/t5gemma-b-b-ul2-encoder-0.3B-v1.0-F16.gguf` | 0.56 | HF `thepatch/t5gemma-b-b-ul2-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
-| `sa3/t5gemma-b-b-ul2-v1.0-vocab.gguf` | 0.01 | HF `thepatch/t5gemma-b-b-ul2-GGUF` |  | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-medium-GGUF` | 8482cc42559f… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-medium-dit-1.5B-v1.0-Q4_K_M.gguf` | 1.01 | HF `thepatch/stable-audio-3-medium-GGUF` | eb91cce41996… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-medium-same-l-v1.0-Q4_K_M.gguf` | 0.60 | HF `thepatch/stable-audio-3-medium-GGUF` | b2a39c6113ae… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-small-music-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-small-music-GGUF` | b9c24f2617a9… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-small-music-dit-0.5B-v1.0-Q4_K_M.gguf` | 0.33 | HF `thepatch/stable-audio-3-small-music-GGUF` | 0efe300deccc… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-small-music-same-s-v1.0-Q4_K_M.gguf` | 0.08 | HF `thepatch/stable-audio-3-small-music-GGUF` | 9f4a9da93c0c… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-small-sfx-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | c4f253c47d8f… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-small-sfx-dit-0.5B-v1.0-Q4_K_M.gguf` | 0.32 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | 09eaa89a98d2… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/stable-audio-3-small-sfx-same-s-v1.0-Q4_K_M.gguf` | 0.08 | HF `thepatch/stable-audio-3-small-sfx-GGUF` | b1f75f772657… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/t5gemma-b-b-ul2-encoder-0.3B-v1.0-F16.gguf` | 0.56 | HF `thepatch/t5gemma-b-b-ul2-GGUF` | 26d7da5bdbe7… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
+| `sa3/t5gemma-b-b-ul2-v1.0-vocab.gguf` | 0.01 | HF `thepatch/t5gemma-b-b-ul2-GGUF` | d58ef7556878… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 
 ## Voice (TTS)
 

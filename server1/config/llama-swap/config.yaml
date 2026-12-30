@@ -37,7 +37,7 @@ macros:
   sa3: >
     nice -n 19 /home/user/src/sa3.cpp-5e04b64/build/bin/sa3-server
     --host 127.0.0.1 --port ${PORT}
-    --models-dir /srv/modelli/musica/sa3 --threads 10
+    --models-dir /srv/modelli/musica/sa3 --threads 10 --encoding q4_k_m --ae-encoding q4_k_m
   # MiniMax-H3 video needs the leejet build: the Unsloth one takes it for P-H3-Image and asks for another VAE
   sdh: >
     nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
@@ -55,7 +55,7 @@ macros:
   lc: >
     env -u LLAMA_API_KEY /home/user/src/llama.cpp-v1.2.0/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT} -t 10 -tb 20 --jinja
-  janas: /home/user/src/janas-2026.12.16/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT} --no-store
+  janas: /home/user/src/janas-v2026.12.28/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT} --no-store
   acpp: >
     nice -n 19 /home/user/src/audio.cpp-cc24933d/build/bin/audiocpp_server
     --host 127.0.0.1 --port ${PORT} --backend cpu --threads 10
@@ -87,19 +87,9 @@ models:
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
+      - "JANAS_HEAD1=1024"   # 1-bit output head: rows scored exactly
+      - "JANAS_HEAD1_DRAFT=128"   # lo stesso per le bozze
     cmd: ${janas} --name qwen4-35b-a3b --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' --langfix /srv/modelli/llm/qwen4-langfix/langfix_v4.pt /srv/modelli/llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns
-  qwen3-vl-30b-a3b-thinking:
-    capacities:
-      ram: 22
-      chat: 1
-    evict_cost: 10
-    disableKeepAlives: true
-    name: "👁️ Qwen3-VL 30B-A3B Thinking"
-    description: "Reads images in detail: text in photos and scanned pages (receipts, letters, forms), screenshots, charts and tables, handwriting; describes and compares pictures. Thinks step by step before answering. ~18 tokens/s, 32k context."
-    cmd: >
-      ${ik} ${c32} -ctk q8_0 -ctv q8_0 --reasoning-budget 4096 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0
-      -m ${llm}/qwen3-vl-30b-a3b-thinking/Qwen3-VL-30B-A3B-Thinking-UD-Q4_K_XL.gguf
-      --mmproj ${llm}/qwen3-vl-30b-a3b-thinking/mmproj-F16.gguf
   qwen3.6-35b-a3b-abliterated:
     capacities:
       ram: 26
@@ -125,6 +115,7 @@ models:
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
+      - "JANAS_EXPERTS=7"
     cmd: ${janas} --name gemma-4-26b-a4b --ctx 32768 --kv 16 --think on --reasoning-budget 2048 --sampling '{"temperature":0.7,"top_k":64,"top_p":0.95,"min_p":0.05}' --mtp /srv/modelli/llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf /srv/modelli/llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
   janas-qwen3.6-35b-a3b:
     capacities:
@@ -137,6 +128,8 @@ models:
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
+      - "JANAS_HEAD1=1024"
+      - "JANAS_HEAD1_DRAFT=128"
       - "JANAS_HEAD_BITS=4"
     cmd: ${janas} --name janas-qwen3.6-35b-a3b --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen3.6-35b-a3b-q4km.jns
 
@@ -1479,7 +1472,7 @@ models:
     checkEndpoint: /health
     env:
       - "SA3_MAX_DURATION=120"
-    cmd: ${sa3} --model medium --encoding f16
+    cmd: ${sa3} --model medium
   audio-magenta-rt3:
     capacities:
       ram: 6
@@ -1514,18 +1507,6 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family moss_soundeffect --model-id moss --model ${mus}/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf
-  audio-midasheng:
-    capacities:
-      ram: 5
-      suoni: 1
-    evict_cost: 1
-    disableKeepAlives: true
-    name: "MiDashengLM-Gen · audio scenes"
-    description: "Audio scenes that mix speech, music, effects and ambience, 16 kHz mono (Xiaomi, Apache 2.0) (Sounds tool)"
-    unlisted: true
-    checkEndpoint: /health
-    cmd: ${acpp} --task gen --family midashenglm_gen --model-id midasheng --model ${mus}/midashenglm-gen/midashenglm-gen-q8_0.gguf
-
   vid-h3-flash:
     capacities:
       ram: 28

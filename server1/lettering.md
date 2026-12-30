@@ -1,7 +1,7 @@
 # Lettering: images with exact words
 
 Image models misspell words, above all the small ones. The 🔤 Lettering tool
-([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py), version 1.9.1) splits the work: one model draws the scene without
+([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.1) splits the work: one model draws the scene without
 words, another finds the parts, a third draws the title, and the program typesets all the other words with real fonts. It
 makes labelled projects (machines, inventions, diagrams), titles, captions and signs.
 
@@ -209,7 +209,7 @@ image style, the drawing follows that style.
 ### 3. Fonts and title by tags
 
 Fonts and title follow the style and change every time. The data are in
-[lettering.json](openwebui/admin/catalogo/lettering.json), which the tool reads again by itself when it changes:
+[lettering.json](../shared/comune/catalogo/lettering.json), which the tool reads again by itself when it changes:
 
 | Table | Content |
 | --- | --- |
@@ -232,7 +232,7 @@ flowchart LR
 - The chat model has no part in it; a font asked for in the message still wins.
 - Before, the 12 styles had three fixed fonts each, and every style of the Image menu got those of the technical plate.
 - To change a font or a tag: edit the file, then run
-  [lettering_controlla.py](openwebui/admin/catalogo/lettering_controlla.py), which checks it, measures new fonts and
+  [lettering_controlla.py](../shared/comune/catalogo/lettering_controlla.py), which checks it, measures new fonts and
   publishes it. No restart.
 
 ### 4. Scene and notes
@@ -528,9 +528,9 @@ flowchart LR
 ```
 
 Images, Retouch and Lettering come from
-[one source](openwebui/admin/catalogo/originali/openwebui-tool-immagini_sdcpp.py): change that file, never
-`scritte_sdcpp.py`. Build with [strumenti_immagini.py](openwebui/admin/catalogo/strumenti_immagini.py), then install with
-[strumenti.py](openwebui/admin/strumenti.py) and [funzioni.py](openwebui/admin/funzioni.py), as in
+[one source](../shared/comune/strumenti/immagini_sdcpp.py): change that file, never
+`scritte_sdcpp.py`. Build with [strumenti_immagini.py](../shared/comune/strumenti/strumenti_immagini.py), then install with
+[strumenti.py](../shared/comune/owui/strumenti.py) and [funzioni.py](../shared/comune/owui/funzioni.py), as in
 [setup.md](setup.md). llama-swap does not need a reload.
 
 ## Troubleshooting

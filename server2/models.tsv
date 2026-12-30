@@ -134,19 +134,19 @@ llm/embeddinggemma-2/embeddinggemma-2-Q8_0.gguf	309855520	6f1bd4ac6c5df7444f9cca
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf	14249047104	a7c5bc715f5ff8e99a3e8901ce7d2b42b402c669bf24f7c5250747633d0f5891	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
 llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns	1146617856	ba9ee2638a257fbfcfb8746cb7484242aa34c63d1e4c4e399baab22e67531581	local: made with hf2jns_vision of Janas	gemma-4-26b-a4b
 llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf	251939328	7272d97595f0d4c74bd7b623492b7dbdaafd8b7c72f329a8270ba4eca68f768a	hf:unsloth/gemma-4-26B-A4B-it-qat-GGUF	gemma-4-26b-a4b
-llm/gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf	5048352864	605d3c2647d7c58c1e4b5375ccb5702acf94c2611b4c8d4877812f8fdd32d053	hf:unsloth/gemma-4-E2B-it-GGUF	gemma-4-e2b-compiti
+llm/gemma-4-e2b/gemma-4-E2B-it-Q8_0.gguf	5048352864	605d3c2647d7c58c1e4b5375ccb5702acf94c2611b4c8d4877812f8fdd32d053	hf:unsloth/gemma-4-E2B-it-GGUF	gemma-4-e2b
 llm/gemma-4-e4b-qat/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf	4215695776	df0fd4ee07072c607c29a0a1cb4f98918426cca12f45a2776bdd6ee6d09a4de3	hf:unsloth/gemma-4-E4B-it-qat-GGUF	gemma-4-e4b
 llm/gemma-4-e4b-qat/mmproj-F16.gguf	990372672	ddf46c21d7078e95338cfc22306b19b276a29a5ad089023449dd54d4b6170a51	hf:unsloth/gemma-4-E4B-it-GGUF	gemma-4-e4b
-llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf	18790973088	d949d32638ecc7897cda2e4f5b8766188852600f53f378ae5717b1d3eef3cd94	local: converted from tencent/Hy-MT3-30B-A3B-GGUF (Q4_K_M)	hy-mt3-30b-a3b
+llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf	18790973088	d949d32638ecc7897cda2e4f5b8766188852600f53f378ae5717b1d3eef3cd94	local: converted from tencent/Hy-MT3-30B-A3B-GGUF (Q4_K_M)	hy-mt3-30b
 llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf	19502694048	6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea	hf:tencent/Hy-MT3-30B-A3B-GGUF	(source of a local conversion)
 llm/nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf	1827190720	fb2f2b7bd583683da7ed12e3db68cc5c8ce62071a074860758d26be878e9beac	hf:ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF	nemochonk-nano
 llm/nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf	37009231456	2cf406d8e2e4d1ac09012c77a5e47a0933ff91d2a80b174dffa053b067285276	hf:ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF	nemochonk-nano
-llm/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns			local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M)	qwen3.6-35b-a3b-janas
+llm/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns			local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M)	janas-qwen3.6-35b-a3b
 llm/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf	22853663008	55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
 llm/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf	899283584	71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160	hf:unsloth/Qwen3.6-35B-A3B-MTP-GGUF	qwen3.6-35b-a3b-documenti
 llm/qwen3.6-heretic/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved.i1-Q4_K_S.gguf	20365814304	a01facbb6b3070693d1dcb236f8e24f595743a0873994c44b663f3db7196a1e2	hf:mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF	(source of a local conversion)
 llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns	20366438400	1eb493f282d2d81209dd6286da2163d2edd9230223fde991a2bf3f150e399622	local: converted from mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF (Q4_K_S)	qwen3.6-35b-a3b-abliterated
-llm/qwen36-langfix/langfix_qwen36.pt			local: derived from yi-sudo/qwen4-langfix	qwen3.6-35b-a3b-janas,qwen3.6-35b-a3b-abliterated
+llm/qwen36-langfix/langfix_qwen36.pt			local: derived from yi-sudo/qwen4-langfix	janas-qwen3.6-35b-a3b,qwen3.6-35b-a3b-abliterated
 llm/qwen4-langfix/langfix_v4.pt			GitHub yi-sudo/qwen4-langfix (v4)	qwen4-35b-a3b
 llm/swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf	15537914080	f16bc2bd2fec98d1b9157920e7d02cd7aa7aa5f6d7fa950d97e5a02ca3ec1a8c	hf:ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
 llm/swift-qwen4-35b-a3b-gsq/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf	21760487616	537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e	hf:ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
@@ -416,7 +416,6 @@ musica/adapters/trap-xl/adapter_config.json	1014		hf:ryanontheinside/trap-aceste
 musica/adapters/trap-xl/adapter_model.safetensors	167839168	d401b1ecfc135d324ba03ff8f9641a0983292bfb9bd8cbd83eb14629d7c532c8	hf:ryanontheinside/trap-acestep1.5-xl-v1	(ace-server)
 musica/adapters/trap-xl/metadata.json	3685		hf:ryanontheinside/trap-acestep1.5-xl-v1	(ace-server)
 musica/magenta-rt3/magenta-rt3-base-q8_0.gguf	3594652384	a2446c79d8dac9d6558a8decefbc7f442008caf31c05ee1a744de0980ae5a429	hf:audio-cpp/Magenta-RealTime-3-GGUF	audio-magenta-rt3
-musica/midashenglm-gen/midashenglm-gen-q8_0.gguf	3381370752	1b0ec63a3e1c1711ee7ed26b6ea7ee2b1f013b61d751420c8c88d1d377e34677	hf:audio-cpp/audio.cpp-gguf	audio-midasheng
 musica/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf	4001175520	99feab80176e5fdd178aa005fa5e4079f8f6a8c45e576b8c4b48f26981ce63a1	hf:audio-cpp/audio.cpp-gguf	audio-moss-sfx
 musica/sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf	793184	8482cc42559f665db517fd469e0dd073de36071ebbdbe0ef4d38b5392fe6c724	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-medium-dit-1.5B-v1.0-Q4_K_M.gguf	1009175872	eb91cce41996c38b7271ec05adf4d3d4f047dead45fd18ec7901a48b819cbfc4	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx

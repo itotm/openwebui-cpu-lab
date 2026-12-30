@@ -20,13 +20,13 @@ Paths are inside the `ai` container; the llama-swap macros point to them.
 | Engine | Version | Directory | Used for | Build / run options |
 | --- | --- | --- | --- | --- |
 | [llama-swap](https://github.com/mostlygeek/llama-swap) | v286, official Linux binary (sha256 checked in the Dockerfile) | `/usr/local/bin/llama-swap` | single OpenAI-compatible endpoint for every model, on 127.0.0.1:8081 behind the queue on `:8080` | run by supervisord with `--watch-config` |
-| [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) | 8de58eeb9 (`main`) | `~/src/ik_llama.cpp-20261227` | NemoChonk Nano, Qwen3.6 documents (macro `ik`) | `-DGGML_NATIVE=ON -DLLAMA_CURL=OFF`; `-t 6 -tb 12 -b 2048 -ub 2048`, KV cache `q8_0` |
+| [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) | 8de58eeb9 (`main`) | `~/src/ik_llama.cpp` | NemoChonk Nano, Qwen3.6 documents (macro `ik`) | `-DGGML_NATIVE=ON -DLLAMA_CURL=OFF`; `-t 6 -tb 12 -b 2048 -ub 2048`, KV cache `q8_0` |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | b13361 + pull request [#33456](https://github.com/ggml-org/llama.cpp/pull/33456) ([patch](config/ai-image/patch/llamacpp-pr33456-096cffb6-b13361.patch): vision projector of Unlimited-SVG) | `~/src/llama.cpp` | task model Gemma 4 E2B, helpers Gemma 4 E4B and Qwen3-VL 4B, Hy-MT3 30B-A3B, Unlimited-SVG, EmbeddingGemma 2 (macro `lc`) | `-DGGML_NATIVE=ON -DLLAMA_CURL=OFF`; `-t 12 -tb 12`, KV cache `q8_0` |
-| [Janas](https://github.com/prabanta-dev/janas) | v2026.12.16 + two [local patches](config/ai-image/patch/README.md): picture cache, free memory of the container | `~/src/janas` | 💎 Gemma 4 26B-A4B, 🐲 Qwen4 35B-A3B, 🐉 Qwen3.6 35B-A3B and 🔓 Qwen3.6 uncensored (macro `janas`) | `./build.sh release` (one GPU self-check test removed before the build, it needs a GPU); `--kv 16`; `--mtp` for the drafts of Gemma 4, `--langfix` against words in the wrong language for the Qwen entries; `JANAS_EXPERT_IO=buffered`; calibration cache in `~/.cache/janas` (volume `cache-janas`) |
+| [Janas](https://github.com/prabanta-dev/janas) | v2026.12.28 + two [local patches](config/ai-image/patch/README.md): picture cache, free memory of the container | `~/src/janas` | 💎 Gemma 4 26B-A4B, 🐲 Qwen4 35B-A3B, 🐉 Qwen3.6 35B-A3B and 🔓 Qwen3.6 uncensored (macro `janas`) | `./build.sh release` (one GPU self-check test removed before the build, it needs a GPU); `--kv 16`; `--mtp` for the drafts of Gemma 4, `--langfix` against words in the wrong language for the Qwen entries; `JANAS_EXPERT_IO=buffered`; calibration cache in `~/.cache/janas` (volume `cache-janas`) |
 | [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) | master-1350-f8259ea | `~/src/stable-diffusion.cpp/build` | MiniMax-H3, Iris, Mage-Flow Edit, Ideogram 4.6 (macro `sd`); fix faces, Kandinsky ImageSR fine upscale and x4 upscale (DGL jobs) | `-DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DSD_SERVER_BUILD_FRONTEND=OFF`; 24 threads |
 | stable-diffusion.cpp, [Unsloth build](https://github.com/unslothai/stable-diffusion.cpp) | master-982-0518b34-ua1f8282, prebuilt Linux x86-64 zip (sha256 checked) | `~/src/sd-unsloth/corrente` | most image models, FLUX.3 klein included (macro `sdu`); picks the CPU variant at start | 12 threads; `LD_LIBRARY_PATH` set to its folder |
 | [sa3.cpp](https://github.com/betweentwomidnights/sa3.cpp) | 5e04b64 | `~/src/sa3.cpp` | Stable Audio 3 small and medium | `-DSA3_BUILD_SAT=ON -DGGML_CUDA=OFF -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON`; 12 threads; DiT and decoder quantized to Q4_K_M at load |
-| [audio.cpp](https://github.com/0xShug0/audio.cpp) | cc24933d | `~/src/audio.cpp` | Magenta RealTime 3, MOSS-SoundEffect v2, MiDashengLM-Gen, ACE-Music V1 Flash; Kokoro, Kitten, Reverb and Libra voices; dictation (Fluid Speech Pro) | `scripts/build_linux.sh --deployment-build --backend cpu`; 12 threads |
+| [audio.cpp](https://github.com/0xShug0/audio.cpp) | cc24933d | `~/src/audio.cpp` | Magenta RealTime 3, MOSS-SoundEffect v2, ACE-Music V1 Flash; Kokoro, Kitten, Reverb and Libra voices; dictation (Fluid Speech Pro) | `scripts/build_linux.sh --deployment-build --backend cpu`; 12 threads |
 | [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp) | dea01b490b | `~/src/acestep.cpp` | ACE-Step 1.5 songs (`ace-server`, `:8085`) | `-DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DGGML_BLAS=OFF` |
 
 All CMake builds use `-DCMAKE_BUILD_TYPE=Release`. Image servers run with `nice -n 19`.
@@ -51,47 +51,47 @@ All CMake builds use `-DCMAKE_BUILD_TYPE=Release`. Image servers run with `nice 
 
 ## Open WebUI tools and functions
 
-Source in [openwebui/tools/](openwebui/tools/README.md):
+Source in [shared/](../shared/README.md). The versions are those installed here; the shared copy is newer and is being installed:
 
 | Tool | Version | What it does |
 | --- | --- | --- |
-| Images ([immagini_sdcpp.py](openwebui/tools/immagini_sdcpp.py)) | 1.9.1 | generate and edit; the entry picked in the Image menu always wins, else the model or style named in the message, else Gemma 4 E4B reads the catalogue and the tool asks with the entries that fit; 522 styles named in Italian, with synonyms; a prompt that is not in English is sent back to the chat model; quick drafts ("in bozza"), steps on request; edits on Fibo 2.0 |
-| Retouch ([ritocchi_sdcpp.py](openwebui/tools/ritocchi_sdcpp.py)) | 1.9.1 | remove background, upscale (x4, or "fine" x2 and x4 with Kandinsky ImageSR), extend an image beyond its borders, fix faces and hands in photos, turn an image into an SVG (Unlimited-SVG) |
-| Lettering ([scritte_sdcpp.py](openwebui/tools/scritte_sdcpp.py)) | 1.9.1 | images with exact words: a title or caption laid over the scene, a sign inside it, or a project with 2–20 labels, explanations, arrows, notes and a title, in one of 32 styles or in a new one, with a different layout every time; the words typeset with real fonts, the titles drawn by an image model and read back; fonts and titles follow the style by tags ([lettering.json](openwebui/admin/lettering.json)) |
-| Music ([musica_acestep.py](openwebui/tools/musica_acestep.py)) | 0.9.6 | songs with ACE-Step 1.5 (variants, 48 genre styles: 47 adapters, and Country made by its description alone) or ACE-Music V1 Flash, up to 600 s |
-| Remix ([remix_acestep.py](openwebui/tools/remix_acestep.py)) | 0.9.6 | remix a song of the chat or an attached file in a new style, add or extract an instrument part, complete an arrangement |
-| Sounds ([suoni_stable_audio.py](openwebui/tools/suoni_stable_audio.py)) | 0.6.1 | instrumental music, exact loops, sound effects and sound scenes (Stable Audio 3, Magenta RealTime 3, MOSS-SoundEffect v2, MiDashengLM-Gen) |
-| Documents ([documenti.py](openwebui/tools/documenti.py)) | 0.3.1 | PDF, DOCX, ODT, HTML, Markdown, PPTX, XLSX, ODS, CSV, charts, Mermaid/Graphviz diagrams and exact figures written as SVG (geometry, theorems, shapes with measures) through Open Terminal, with a download panel |
-| Web ([web.py](openwebui/tools/web.py)) | 0.1.0 | SearXNG search and page reading (HTML and PDF); private addresses refused |
-| Books ([libri.py](openwebui/tools/libri.py)) | 0.2.0 | starts the translation of an attached EPUB in the background, says how far it is and gives the translated EPUB |
+| Images ([immagini_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py)) | 1.9.3 | generate and edit; the entry picked in the Image menu always wins, then the preferences, then the model or style named in the message, else Gemma 4 E4B reads the catalogue and the tool asks with the entries that fit; 522 styles named in Italian, with synonyms; a prompt that is not in English is sent back to the chat model; quick drafts ("in bozza"), steps on request; edits on Fibo 2.0 |
+| Retouch ([ritocchi_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py)) | 1.9.3 | remove background, upscale (x4, or "fine" x2 and x4 with Kandinsky ImageSR), extend an image beyond its borders, fix faces and hands in photos, turn an image into an SVG (Unlimited-SVG) |
+| Lettering ([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py)) | 1.9.3 | images with exact words: a title or caption laid over the scene, a sign inside it, or a project with 2–20 labels, explanations, arrows, notes and a title, in one of 32 styles or in a new one, with a different layout every time; the words typeset with real fonts, the titles drawn by an image model and read back; fonts and titles follow the style by tags ([lettering.json](../shared/comune/catalogo/lettering.json)) |
+| Music ([musica_acestep.py](../shared/comune/strumenti/musica_acestep.py)) | 0.11.8 | songs with ACE-Step 1.5 (variants, 48 genre styles: 47 adapters, and Country made by its description alone) or ACE-Music V1 Flash, up to 600 s |
+| Remix ([remix_acestep.py](../shared/comune/strumenti/musica_acestep.py)) | 0.11.8 | remix a song of the chat or an attached file in a new style, add or extract an instrument part, complete an arrangement |
+| Sounds ([suoni_stable_audio.py](../shared/comune/strumenti/suoni_stable_audio.py)) | 0.6.6 | instrumental music, exact loops and sound effects (Stable Audio 3, Magenta RealTime 3, MOSS-SoundEffect v2) |
+| Documents ([documenti.py](../shared/comune/owui/documenti.py)) | 0.3.1 | PDF, DOCX, ODT, HTML, Markdown, PPTX, XLSX, ODS, CSV, charts, Mermaid/Graphviz diagrams and exact figures written as SVG (geometry, theorems, shapes with measures) through Open Terminal, with a download panel |
+| Web ([web.py](../shared/comune/owui/web.py)) | 0.1.0 | SearXNG search and page reading (HTML and PDF); private addresses refused |
+| Books ([libri.py](../shared/comune/owui/libri.py)) | 0.2.0 | starts the translation of an attached EPUB in the background, says how far it is and gives the translated EPUB |
 
 Images, Retouch and Lettering are generated from one source: in each, the functions of the other two are private
 (`_name`), so Open WebUI does not offer them to the model; all three have the same valves.
 
-Functions, from [funzioni.py](openwebui/admin/funzioni.py) unless noted:
+Functions, from [funzioni.py](../shared/comune/owui/funzioni.py) unless noted:
 
 | Function | Type | What it does |
 | --- | --- | --- |
-| 🧰 Auto tools 0.4.10 ([auto_strumenti.py.modello](openwebui/admin/auto_strumenti.py.modello)) | toggle in the "+" menu, on by default on every chat model except the translator | Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for the whole chat; checks in the code correct it (Lettering only when words are asked for, charts and geometry to Documents, dictated words, backgrounds to remove, files to download, explicit web searches) and decide the plain cases when it does not answer; Books, for a whole EPUB, is decided by the code alone |
+| 🧰 Auto tools 0.4.10 ([auto_strumenti.py.modello](../shared/comune/owui/auto_strumenti.py.modello)) | toggle in the "+" menu, on by default on every chat model except the translator | Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for the whole chat; checks in the code correct it (Lettering only when words are asked for, charts and geometry to Documents, dictated words, backgrounds to remove, files to download, explicit web searches) and decide the plain cases when it does not answer; Books, for a whole EPUB, is decided by the code alone |
 | Images (Image button) | global filter | adds the Images tool to the request when the *Image* button of the chat is on (off by default; it serves to pick the model) |
 | Retouch, Lettering, Documents, Web, Books | toggles in the "+" menu, off by default | each adds its tool; Lettering, Documents and Books also add a line to the system prompt, and Lettering a note with the number of labels to write; every toggle records its id in the request metadata, which the tools read |
 | Current time | global filter, invisible | appends the current time to the last user message (not for the translator) |
 | traduzione_hy_mt | global filter, acts on the translator only | builds the translation request Hy-MT3 expects from the last message |
 | Export files | action (button under each answer) | saves code blocks, diagrams and charts of the message as files, plus Markdown and PDF |
-| ⏱ Timings 0.4.0 ([tempi_risposta.py](openwebui/functions/tempi_risposta.py)) | global filter | a status line above each answer with the total time split into loading, choice of the tools, waiting, prompt reading, thinking, tools, reading of the tool results and answer, with tokens/s measured by the engine, draft acceptance and context used; installed by [installa_tempi.py](openwebui/admin/installa_tempi.py) |
+| ⏱ Timings 0.4.0 ([tempi_risposta.py](../shared/comune/owui/tempi_risposta.py)) | global filter | a status line above each answer with the total time split into loading, choice of the tools, waiting, prompt reading, thinking, tools, reading of the tool results and answer, with tokens/s measured by the engine, draft acceptance and context used; installed by [installa_tempi.py](../shared/comune/owui/installa_tempi.py) |
 
 Music, Remix and Sounds have no toggle: Auto tools or the Tools submenu switch them on.
 
-The **status bar** in the corner of every page is not a function: [loader.js](config/open-webui/loader.js) draws it from a
+The **status bar** in the corner of every page is not a function: [loader.js](../shared/comune/catalogo/loader_modello.js) draws it from a
 small JSON file written by the [status service](services/status/README.md).
 
 ## Fonts of the Lettering tool
 
 The Lettering tool typesets words with real fonts from a folder of the Open WebUI data
-(`/app/backend/data/caratteri`, valve `cartella_caratteri`; the valve `caratteri` maps keywords to files, [lettering.json](openwebui/admin/lettering.json),
+(`/app/backend/data/caratteri`, valve `cartella_caratteri`; the valve `caratteri` maps keywords to files, [lettering.json](../shared/comune/catalogo/lettering.json),
 in the same folder, gives each file its tags): 65 files, all under the SIL OFL 1.1 or Apache 2.0 licence. The font files are not in
 this repository;
-[lettering_controlla.py](openwebui/admin/lettering_controlla.py) checks that every file named in the list is there. [Routed Gothic](https://github.com/dse/routed-gothic) (upright and half italic, the lettering of the blueprint) comes
+[lettering_controlla.py](../shared/comune/catalogo/lettering_controlla.py) checks that every file named in the list is there. [Routed Gothic](https://github.com/dse/routed-gothic) (upright and half italic, the lettering of the blueprint) comes
 from its own repository, the others from [Google Fonts](https://fonts.google.com/): Montserrat (the default), Almendra, Amatic
 SC, Anton, Architects Daughter, Audiowide, B612 Mono, Bangers, Bebas Neue, Berkshire Swash, Cabin Sketch, Caveat, Chakra Petch,
 Cinzel, Cinzel Decorative, Comic Neue, Cormorant, Covered By Your Grace, Creepster, EB Garamond, Eagle Lake, Elsie Swash Caps,
