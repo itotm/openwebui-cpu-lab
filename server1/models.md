@@ -28,6 +28,8 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `llm/hy-mt3-q8/Hy-MT3-30B-A3B-Q4_K_M-bf16aq8.gguf` | `Hy-MT3-30B-A3B-Q4_K_M.gguf` of `tencent/Hy-MT3-30B-A3B-GGUF` (sha256 `6e301af0e6d374ff16953dd61665c53e2993ef0b439e2d5ee28f1b6f6570bfea`) | [bf16_q8.py](scripts/bf16_q8.py): the 146 tensors published in BF16 rewritten as Q8_0 |
 | `llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns` (+ `-mtp.jns`) | `Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` of `ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF`; as second part, the Q8_0 n-gram table `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf` of `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`, saved as `…-00002-of-00002.gguf` | `gguf2jns`, `jns_planes` and `jns_check --verify` of Janas; the n-gram table ends up inside the `.jns`, the MTP block in the `-mtp.jns` next to it |
 | `immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | safetensors metadata corrected: sd-server aborts on the published header |
+| `musica/magenta-rt3/magenta-rt3-base-q4_k.gguf` | the F16 GGUF of the same repository | `audiocpp_gguf --type q4_k --family magenta_realtime_3` |
+| `musica/acestep/acestep-v15-sftturbo50-Q4_K_M.gguf` | the BF16 GGUF of the same repository | `quantize <in> <out> Q4_K_M` of acestep.cpp |
 | `musica/adapters/blues-2b-base.safetensors`, `reggae-2b-base.safetensors` | the "Blues" and "Reggae" DoRA adapters for the ACE-Step 1.5 2B base DiT by ryanontheinside, Civitai modelVersion 2999441 and 3024671 | [converti_dora.py](scripts/converti_dora.py): DoRA rewritten as LoKr, which acestep.cpp loads |
 
 <!-- generated; files: 370, total 589 GB, unknown origin: 17 -->
@@ -211,7 +213,7 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `acestep/acestep-5Hz-lm-4B-Q6_K.gguf` | 3.44 | HF `Serveurperso/ACE-Step-1.5-GGUF` | d39b8b5070fa… | `(ace-server)` |
 | `acestep/acestep-v15-base-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 942ec6a7bc11… | `(ace-server)` |
 | `acestep/acestep-v15-sft-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 2531bb61b9e5… | `(ace-server)` |
-| `acestep/acestep-v15-sftturbo50-Q8_0.gguf` | 2.55 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 3fab14cf0d8e… | `(ace-server)` |
+| `acestep/acestep-v15-sftturbo50-Q4_K_M.gguf` | 1.45 | local: converted from Serveurperso/ACE-Step-1.5-GGUF | c185cb0ef50e… | `(ace-server)` |
 | `acestep/acestep-v15-turbo-Q4_K_M.gguf` | 1.45 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 55b4d8514850… | `(ace-server)` |
 | `acestep/acestep-v15-xl-base-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 13b08ac84e0c… | `(ace-server)` |
 | `acestep/acestep-v15-xl-sft-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | fa144d3ea8a8… | `(ace-server)` |
@@ -311,7 +313,7 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `demucs/torch/hub/checkpoints/955717e8-8726e21a.th` | 0.08 | auto: downloaded by demucs at first use |  | `audio-tracce` |
 | `demucs/torch/hub/checkpoints/d12395a8-e57c48e6.th` | 0.08 | auto: downloaded by demucs at first use |  | `audio-tracce` |
 | `demucs/torch/hub/checkpoints/f7e0c4bc-ba3fe64a.th` | 0.08 | auto: downloaded by demucs at first use |  | `audio-tracce` |
-| `magenta-rt3/magenta-rt3-base-q8_0.gguf` | 3.59 | HF `audio-cpp/Magenta-RealTime-3-GGUF` | a2446c79d8da… | `audio-magenta-rt3` |
+| `magenta-rt3/magenta-rt3-base-q4_k.gguf` | 2.43 | local: converted from audio-cpp/Magenta-RealTime-3-GGUF | b93b570d0465… | `audio-magenta-rt3` |
 | `moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf` | 4.00 | HF `audio-cpp/audio.cpp-gguf` |  | `audio-moss-sfx` |
 | `sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf` | <0.01 | HF `thepatch/stable-audio-3-medium-GGUF` | 8482cc42559f… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |
 | `sa3/stable-audio-3-medium-dit-1.5B-v1.0-Q4_K_M.gguf` | 1.01 | HF `thepatch/stable-audio-3-medium-GGUF` | eb91cce41996… | `audio-sa3-medium`, `audio-sa3-music`, `audio-sa3-sfx` |

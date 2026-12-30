@@ -1348,9 +1348,9 @@ compared by ear on a private page.
 | Stable Audio 3 small · effects, model and decoder | 8 s / 12 s | 3.0 / 3.6 | 3.1 / 3.9 | 2.1 → 1.5 | **Q4_K_M** |
 | Stable Audio 3 medium, model and decoder | 30 s | 32.3 | 28.4 | 7.4 → 5.6 | **Q4_K_M** |
 | MOSS-SoundEffect v2 | 8 s / 12 s, 10 steps | 204 / 200 | 193 / 194 | 5.2 → 3.9 | Q8_0: the Q4 sounds worse |
-| Magenta RealTime 3 | 20 s | 79 | 61 | 3.3 → 2.3 | Q8_0, being compared |
-| ACE-Step `veloce-plus` | song | 259 | 212 | 3.7 → 3.8 | Q8_0, being compared |
-| ACE-Music V1 Flash | song | 336 | 322 | 20.7 → 18.9 | Q8_0, being compared |
+| Magenta RealTime 3 | 20 s | 79 | 61 | 3.3 → 2.3 | **Q4_K** |
+| ACE-Step `veloce-plus` | song | 259 | 212 | 3.7 → 3.8 | **Q4_K_M** |
+| ACE-Music V1 Flash | song | 336 | 322 | 20.7 → 18.9 | Q8_0: the Q4 saves only 4% of the time |
 
 MiDashengLM-Gen was removed: its scenes were not convincing in Q8_0 nor in Q4. A request for a scene now goes to the effects.
 

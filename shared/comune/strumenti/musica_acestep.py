@@ -47,7 +47,7 @@ _VARIANTI = {
     # le due versioni "plus" (fusioni sftturbo50 della community) non sono misurate: si dichiarano
     # un po' più ricche della turbo corrispondente, allo stesso costo.
     "veloce": ("acestep-v15-turbo-Q4_K_M.gguf", 8, 3.0, 1.0, "turbo 2B, la più rapida (punteggio 4,07)"),
-    "veloce-plus": ("acestep-v15-sftturbo50-Q8_0.gguf", 8, 3.0, 1.0, "sftturbo50 2B, rapida con più dettaglio"),
+    "veloce-plus": ("@@FILE_VELOCE_PLUS@@", 8, 3.0, 1.0, "sftturbo50 2B, rapida con più dettaglio"),
     "alta": ("acestep-v15-xl-turbo-Q4_K_M.gguf", 8, 3.0, 2.7, "XL turbo, miglior rapporto qualità/tempo (4,37)"),
     "alta-plus": ("acestep-v15-xl-sftturbo50-Q4_K_M.gguf", 8, 3.0, 2.7, "XL sftturbo50, come alta con timbro più ricco"),
     "finale": ("acestep-v15-sft-Q4_K_M.gguf", 50, 1.0, 6.25, "SFT 2B a {passi} passi (4,80 a 50 passi)"),

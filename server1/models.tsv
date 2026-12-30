@@ -148,7 +148,7 @@ musica/acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf	1975837568	726f99a82f050b32ebc5c5e3
 musica/acestep/acestep-5Hz-lm-4B-Q6_K.gguf	3442713504	d39b8b5070fa617a0f57dcc26e710f8096a293c21721c5f714318bab7b40cfdb	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-base-Q4_K_M.gguf	1445710208	942ec6a7bc11a40809af5f337063f2af2acc63e4fcd4a92b0cb42dc2bc7c41e8	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-sft-Q4_K_M.gguf	1445710208	2531bb61b9e5017fbc8875446e02f54b052eeec41ba3200dd72c6061b59b33d0	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/acestep-v15-sftturbo50-Q8_0.gguf	2549527936	3fab14cf0d8efa249edf49b6fd0392bac54f1a80514567a5ae4164853339ecb3	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
+musica/acestep/acestep-v15-sftturbo50-Q4_K_M.gguf	1445710208	c185cb0ef50ecf23cf7e8a222f622530483468e9d8807036100b2e82cb8c8fe5	local: converted from Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-turbo-Q4_K_M.gguf	1445710272	55b4d8514850f3d0f82536f37e99673aaf48df802b5ae5b153eea32a2e2daa5e	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-base-Q4_K_M.gguf	2989922656	13b08ac84e0cdca8ac770d6bc12842046113c9479ddcedd2672ac87ac458ff78	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-sft-Q4_K_M.gguf	2989922656	fa144d3ea8a892a11a43753070e40bb2105c5bfddb57c99d542fda22297bb1b5	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
@@ -343,7 +343,7 @@ musica/demucs/torch/hub/checkpoints/92cfc3b6-ef3bcb9c.th	84141271		auto: downloa
 musica/demucs/torch/hub/checkpoints/955717e8-8726e21a.th	84141911		auto: downloaded by demucs at first use	audio-tracce
 musica/demucs/torch/hub/checkpoints/d12395a8-e57c48e6.th	84141271		auto: downloaded by demucs at first use	audio-tracce
 musica/demucs/torch/hub/checkpoints/f7e0c4bc-ba3fe64a.th	84141271		auto: downloaded by demucs at first use	audio-tracce
-musica/magenta-rt3/magenta-rt3-base-q8_0.gguf	3594652384	a2446c79d8dac9d6558a8decefbc7f442008caf31c05ee1a744de0980ae5a429	hf:audio-cpp/Magenta-RealTime-3-GGUF	audio-magenta-rt3
+musica/magenta-rt3/magenta-rt3-base-q4_k.gguf	2428141792	b93b570d046550908a295e363ac3c98a070c912d1c212af36f2de7fb4d96a6f5	local: converted from audio-cpp/Magenta-RealTime-3-GGUF	audio-magenta-rt3
 musica/moss-soundeffect-v2/moss-soundeffect-v2-q8_0.gguf	4001175520		hf:audio-cpp/audio.cpp-gguf	audio-moss-sfx
 trascrizione/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf	544394400		?	(transcription service)
 trascrizione/Fluid-Speech-Pro-Clean-GGUF/fluid-speech-pro-clean-q8_0.gguf	918042960		?	(transcription service)

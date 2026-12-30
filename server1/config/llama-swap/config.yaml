@@ -1483,7 +1483,7 @@ models:
     description: "Instrumental music 48 kHz stereo from a style description (Google DeepMind, CC-BY 4.0) (Sounds tool)"
     unlisted: true
     checkEndpoint: /health
-    cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q8_0.gguf
+    cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q4_k.gguf
   audio-ace-music:
     capacities:
       ram: 8
