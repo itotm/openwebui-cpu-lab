@@ -39,7 +39,7 @@ COPY --chown=user:user patch/janas-v2026.12.28-cache-immagini.patch patch/janas-
 RUN git clone -q --depth 1 --branch ${JANAS_TAG} https://github.com/prabanta-dev/janas janas \
  && cd janas && git apply ../janas-v2026.12.28-cache-immagini.patch ../janas-v2026.12.28-memoria-container.patch \
  && { git rev-parse HEAD; echo "+ picture cache, container memory"; } > COMMIT \
- && rm -f tests/test_gpu_selfcheck_cache.c \
+ && rm -f tests/test_gpu_selfcheck_*.c \
  && nice -n 10 ./build.sh release \
  && rm -rf .git
 
