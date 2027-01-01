@@ -101,6 +101,31 @@ def _casi(m, lingua, moduli):
         esito(not guasti, "riconoscimento", guasti, gruppo=gruppo, lingua=lingua, n=n)
 
 
+def _formato(m, lingua, modulo):
+    """generate_image fino alla richiesta di disegno: formato e grandezza insieme, e le preferenze dell'utente che vincono"""
+    class Finto(modulo.Tools):
+        async def _scegli(self, *a):
+            return "FLUX.3 klein", None, ""
+
+        async def _crea(self, modifica, prompt, size, *a, **k):
+            bozza = modulo._BOZZA.get()   # in bozza la grandezza la decide il modello di immagini
+            visto.append((modulo._dimensioni(size) or modulo._proporzione(size), None if bozza else modulo._livello_dimensione(size), bozza))
+            return "{}"
+
+    alto = next(x for x in modulo._OPZIONI_FORMATO if "9:16" in x)
+    bozza = next(x for x in modulo._OPZIONI_DIMENSIONE if modulo._livello_dimensione(x) == "bozza")
+    casi = (("9:16", "draft", {}, ((9, 16), None, True)), ("16:9", "large", {}, ((16, 9), "grande", False)), ("", "1536x1024", {}, ((1536, 1024), None, False)),
+            ("", "", {}, (None, None, False)), ("16:9", "large", {"formato": alto}, ((9, 16), "grande", False)), ("16:9", "large", {"dimensione": bozza}, ((16, 9), None, True)))
+    guasti = []
+    for forma, misura, preferenze, atteso in casi:
+        visto = []
+        messaggi = [{"role": "user", "content": {"it": "un gatto sul tetto", "en": "a cat on the roof"}[lingua]}]
+        r = asyncio.run(Finto().generate_image("A red cat sitting on the roof of an old house", aspect_ratio=forma, size=misura, __user__={"id": "u", "valves": preferenze}, __messages__=messaggi))
+        if visto != [atteso]:
+            guasti.append(f"{forma!r} {misura!r} {preferenze}: {visto} {r}")
+    esito(not guasti, "formato_e_grandezza", guasti, lingua=lingua, n=len(casi))
+
+
 def _coda(m):
     """memoria 44: caricati chat 25, immagine 14 e aiutante 5, fermi; arriva un modello da 18"""
     t = file_di(m, "it", "coda.py")
@@ -171,3 +196,4 @@ def prova(macchine):
             _servizi(m, lingua)
             if m == macchine[0]:   # il codice è uno solo: i casi si provano una volta per lingua
                 _casi(m, lingua, moduli)
+                _formato(m, lingua, moduli["openwebui-tool-immagini_sdcpp.py"])

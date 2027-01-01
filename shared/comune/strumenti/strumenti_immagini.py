@@ -18,7 +18,7 @@ import icone as ic  # noqa: E402
 
 presenti = c.lora_qui(*sys.argv[1:2])
 testo = open(os.path.join(QUI, "originali", "openwebui-tool-immagini_sdcpp.py"), encoding="utf-8").read()
-assert re.search(r"^version: 1\.9\.11$", testo, re.M), "⟦messaggi.attesa_la_1_9_11⟧"
+assert re.search(r"^version: 1\.9\.12$", testo, re.M), "⟦messaggi.attesa_la_1_9_12⟧"
 icona, titolo = ic.STRUMENTI["immagini_sdcpp.py"]
 assert re.search(r"^title: " + re.escape(titolo) + "$", testo, re.M)
 testo = re.sub(r"^title: .*$", f"title: {icona} {titolo}", testo, count=1, flags=re.M)

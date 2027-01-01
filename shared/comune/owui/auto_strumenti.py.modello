@@ -1,7 +1,7 @@
 """
 title: Auto tools
 description: Switches on the tools a message needs (images, lettering, retouch, music, sounds, documents, web, books…); they stay on for the whole chat
-version: 0.5.0
+version: 0.5.1
 icon_url: @ICONA@
 """
 
@@ -45,7 +45,7 @@ RIGA_WEB = ("The user explicitly asked for a web search in the last message: cal
             "even if the subject looks absurd, invented or already known to you, and use what you find (names, ideas, details) in the result.")
 ESCLUSI = ("hy-mt", "traduzioni")
 # valvole personali degli strumenti: nome per il modello di chat e parametro della funzione che decidono ("" = nessuno)
-_IMMAGINI = {"stile": ("style", "style"), "formato": ("format", "size"), "dimensione": ("dimension", "size"), "modello_stili": ("model", "model"), "passi": ("steps", "")}
+_IMMAGINI = {"stile": ("style", "style"), "formato": ("format", "aspect_ratio"), "dimensione": ("dimension", "size"), "modello_stili": ("model", "model"), "passi": ("steps", "")}
 _CANZONI = {"variante": ("variant", "variante"), "stile": ("music style", "style")}
 VALVOLE = {
     "immagini_sd_cpp": ("generate_image", _IMMAGINI),
@@ -76,8 +76,9 @@ def _riga_valvole(preferenze: dict) -> str:
         scelte = {k: _valore(k, x) for k, x in preferenze[t].items() if k in campi}
         righe, liberi = [], []
         for p in dict.fromkeys(x[1] for x in campi.values() if x[1]):
-            mie, tutte = {k: x for k, x in scelte.items() if campi[k][1] == p}, [k for k in campi if campi[k][1] == p]
-            valori = ", ".join(f"{campi[k][0]} «{x}»" if len(tutte) > 1 and p != "style" else f"«{x}»" for k, x in mie.items())
+            mie = {k: x for k, x in scelte.items() if campi[k][1] == p}
+            piu = p != "style" and sum(c[1] == p for c in campi.values()) > 1   # Sounds: un parametro, due preferenze
+            valori = ", ".join(f"{campi[k][0]} «{x}»" if piu else f"«{x}»" for k, x in mie.items())
             if not mie:
                 liberi.append(p)
             elif p == "style" and set(mie) == {"progetto"}:
@@ -86,11 +87,8 @@ def _riga_valvole(preferenze: dict) -> str:
             elif p == "style" and "progetto" in mie:
                 righe.append(f"- {p}: the user has already set «{mie['progetto']}» for projects and labelled drawings, «{mie['stile']}» for other images: always leave it "
                              "empty, even if the message names another style.")
-            elif len(mie) == len(tutte) or p in ("style", "model"):
+            else:
                 righe.append(f"- {p}: the user has already set {valori}: always leave it empty, even if the message asks for something else.")
-            else:   # size vale per formato e dimensione: resta libero quello che manca
-                manca = " or ".join(campi[k][0] for k in tutte if k not in mie)
-                righe.append(f"- {p}: the user has already set {valori}, never write another; write only the {manca}, if the message asks for it, else leave it empty.")
         if liberi:
             righe.append(f"- {', '.join(liberi)}: only what the message asks for, in its words, else empty.")
         altre = [f"{campi[k][0]} «{x}»" for k, x in scelte.items() if not campi[k][1]]

@@ -17,6 +17,7 @@ from server import chiave_llama, chiedi, salta
 
 CONTO = {"it": "Quanto fa 17 + 25? Rispondi solo con il numero.", "en": "What is 17 + 25? Reply with the number only."}
 DISEGNA = {"it": "Disegnami un gatto rosso su un tetto.", "en": "Draw me a red cat on a roof."}
+FORMATO = {"it": "Un castello sul lago, immagine grande in 16:9.", "en": "A castle on the lake, large image in 16:9."}
 TRADUCI = {"it": ("The cat is sleeping on the table.", "gatto", "tavolo"), "en": ("Il gatto dorme sul tavolo.", "cat", "table")}
 AUTO = {"it": [("Disegnami un gatto che suona il piano", "image"), ("Fammi una canzone allegra sul mare", "music"), ("Che cosa vuol dire resiliente?", "answer"),
                ("Cerca sul web le notizie di oggi sui treni", "web"), ("Fai il progetto illustrato di una macchina per sbucciare le uova", "lettering")],
@@ -36,6 +37,14 @@ SIMILI = {"it": ("Come si cuoce la pasta?", "Gli spaghetti vanno messi nell'acqu
 DETTATO = {"it": ("Domani mattina la biblioteca apre alle nove.", "biblioteca"), "en": ("Tomorrow morning the library opens at nine.", "library")}
 STRUMENTO = [{"type": "function", "function": {"name": "generate_image", "description": "Create an image from a text prompt.",
                                                "parameters": {"type": "object", "properties": {"prompt": {"type": "string", "description": "the scene, in English"}}, "required": ["prompt"]}}}]
+
+
+def _specifica(f):
+    """la funzione di uno strumento come la vede il modello di chat: nomi e descrizioni dal suo docstring"""
+    inizio, *parametri = re.split(r"\n\s*:param (\w+): ", f.__doc__)
+    coppie = iter(parametri)   # nome, descrizione, nome, descrizione…
+    campi = {k: {"type": "string", "description": x.strip()} for k, x in zip(coppie, coppie)}
+    return {"type": "function", "function": {"name": f.__name__, "description": inizio.strip(), "parameters": {"type": "object", "properties": campi, "required": ["prompt"]}}}
 
 
 class Modelli:
@@ -165,5 +174,11 @@ def prova(macchine):
                 chiamate = [c["function"] for c in r.get("tool_calls") or []]
                 if [c["name"] for c in chiamate] != ["generate_image"] or "cat" not in json.loads(chiamate[0]["arguments"])["prompt"].lower():
                     guasti.append(f"{chiamate} {str(r.get('content'))[:200]!r}")
+                # la descrizione vera di Images: il formato e la grandezza devono arrivare tutti e due
+                r = q.risposta(nome, FORMATO[lingua], massimo=1500, tools=[_specifica(lettering.Tools.generate_image)], **extra)
+                x = [json.loads(c["function"]["arguments"]) for c in r.get("tool_calls") or []] or [{}]
+                insieme = lettering._forma_e_misura(x[0].get("aspect_ratio"), x[0].get("size"))
+                if lettering._proporzione(insieme) != (16, 9) or lettering._livello_dimensione(insieme) != "grande":
+                    guasti.append(f"{FORMATO[lingua]}: {insieme!r} {str(r.get('content'))[:100]!r}")
                 return guasti
             _prova("modelli_chat", chat, modello=nome)

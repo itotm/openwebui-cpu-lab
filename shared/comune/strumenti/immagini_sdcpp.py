@@ -1,7 +1,7 @@
 """
 title: Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool).
-version: 1.9.11
+version: 1.9.12
 """
 
 # Tool per Open WebUI (chiamata degli strumenti "Native")
@@ -450,7 +450,7 @@ def _dimensioni(testo: str):
 
 
 # Proporzioni e dimensione senza scrivere i pixel. Il modello della chat può
-# passare aspect_ratio ("16:9", "verticale"...) e resolution ("small"/"medium"/"large"); in più due menu a
+# passare aspect_ratio ("16:9", "verticale"...) e size ("small"/"medium"/"large"/"draft" o pixel); in più due menu a
 # tendina personali (UserValves, Chat Controls → Valves) valgono quando la richiesta non dice niente.
 _PREDEFINITO = "⟦immagini.predefinito_dimensione_della_connessione⟧"
 _OPZIONI_FORMATO = [
@@ -553,6 +553,12 @@ _NON_BOZZA = re.compile("⟦parole.bozza_no⟧")
 
 _CODA_STILE = "Subject, shown alone and in full:"
 _NOTA_BOZZA = "quick low-quality test image, as asked; say in a few words that it is a draft"
+
+
+def _forma_e_misura(aspect_ratio, size) -> str:
+    """«9:16» e «draft» -> «9:16 draft», come li leggono le funzioni qui sotto. I pixel esatti valgono da soli."""
+    forma, misura = str(aspect_ratio or "").strip(), str(size or "").strip()
+    return misura if _dimensioni(misura) else f"{forma} {misura}".strip()
 
 
 def _lato_bozza(alias: str) -> int:
@@ -3940,6 +3946,7 @@ class Tools:
     async def generate_image(
         self,
         prompt: str,
+        aspect_ratio: str = "",
         size: str = "",
         style: str = "",
         model: str = "",
@@ -3955,10 +3962,12 @@ class Tools:
         """Create an image (one to a few minutes; call once per image). Model and style come from the chat's Image menu or the tool asks the user: never choose or guess them, call at once.
 
         :param prompt: ENGLISH ONLY, ⟦!immagini.prompt_tradotto⟧: translate it yourself, other languages are rejected. Describe what is seen, 40-80 words: the main subject with its look, pose or action; the other elements and where they stand; the place, time of day and weather; the framing. Keep every detail the user gave and add only plausible ones, never another main subject. Only the scene, never how it is made: no \"painting of\", \"photo of\", \"in the style of\", palette, artist or model names; the tool adds the look. A technique goes in only if the user wrote it.
-        :param size: Only if asked: "16:9", "portrait", "large", "1536x1024", "draft" (bozza: quick test)...
+        :param aspect_ratio: Shape of the whole image. Fill it whenever the user asks for one: their ratio copied ("3:4"), or "square", "portrait", "landscape", "panoramic"; or says where it will be used: "9:16" for a phone, "16:9" for a computer. Empty if no shape is asked, or if the word describes a thing in the scene (a square table).
+        :param size: Fill it whenever asked, also together with aspect_ratio: "draft" for ⟦!immagini.richiesta_bozza⟧, "small", "large" for a big image (not a big thing in it), or pixels "1536x1024". Else empty.
         :param style: Only a style, painter or art movement the user wrote, copied ("stile Van Gogh" -> "Van Gogh"); never infer one; else empty.
         :param model: Only an image model the user wrote, copied; never infer one; else empty.
         """
+        size = _forma_e_misura(aspect_ratio, size)
         _decidi_bozza(size, __user__, self._ultimo_messaggio(__messages__))
         size = _misura_valvole(size, __user__)
         if _non_inglese(prompt):   # prima di scegliere modello e stile
@@ -3996,6 +4005,7 @@ class Tools:
         self,
         prompt: str,
         image_urls: list[str],
+        aspect_ratio: str = "",
         size: str = "",
         __request__=None,
         __user__=None,
@@ -4010,8 +4020,10 @@ class Tools:
 
         :param prompt: Only the change, precise: what to add, remove or turn into what, where, with its colour, material and size; what must stay the same if it matters. ENGLISH ONLY (translate it yourself; other languages are rejected).
         :param image_urls: Image "url"s exactly as in the chat; [] = the latest image.
-        :param size: Only if asked: other proportions, "large", "draft" (bozza: quick test) or pixels.
+        :param aspect_ratio: New shape, only if the user asks for one: their ratio copied, or "square", "portrait", "landscape"; else empty = the one of the image.
+        :param size: Fill it whenever asked, also together with aspect_ratio: "draft" for ⟦!immagini.richiesta_bozza⟧, "small", "large" for a big image (not a big thing in it), or pixels "1536x1024". Else empty.
         """
+        size = _forma_e_misura(aspect_ratio, size)
         _decidi_bozza(size, __user__, self._ultimo_messaggio(__messages__))
         size = _misura_valvole(size, __user__, True)
         if _non_inglese(prompt):
@@ -4614,6 +4626,7 @@ class Tools:
         lettering: str = "",
         method: str = "",
         image_url: str = "",
+        aspect_ratio: str = "",
         size: str = "",
         style: str = "",
         model: str = "",
@@ -4637,7 +4650,8 @@ class Tools:
         :param lettering: Only if asked: look of the letters in English ("red bold serif", "neon", "handwritten").
         :param method: Only if asked: "font" = typeset font (exact, flat look), "ai" = drawn by the model only.
         :param image_url: Only to write on a specific older chat image: its "url" exactly as in the chat.
-        :param size: Only if asked: "16:9", "portrait", "large", "draft" (bozza: quick test)...
+        :param aspect_ratio: Shape of the whole image. Fill it whenever the user asks for one: their ratio copied ("3:4"), or "square", "portrait", "landscape", "panoramic"; or says where it will be used: "9:16" for a phone, "16:9" for a computer. Empty if no shape is asked, or if the word describes a thing in the scene (a square table).
+        :param size: Fill it whenever asked, also together with aspect_ratio: "draft" for ⟦!immagini.richiesta_bozza⟧, "small", "large" for a big image (not a big thing in it), or pixels "1536x1024". Else empty.
         :param style: Only a style named in the user's message, in their words.
         :param model: Only an image model named in the user's message, in their words.
         """
@@ -4647,9 +4661,10 @@ class Tools:
         scritta = str(text or "").strip().strip('"“”«»').strip()
         if isinstance(labels, dict) and any("|" in str(k) for k in labels):   # chiamata letta male dal server
             labels, x = _argomenti_interi(labels, dict(text=text, prompt=prompt, note=note, simple_title=simple_title, placement=placement, lettering=lettering,
-                                                       method=method, image_url=image_url, size=size, style=style, model=model))
+                                                       method=method, image_url=image_url, aspect_ratio=aspect_ratio, size=size, style=style, model=model))
             scritta, prompt, note, image_url = x["text"].strip().strip('"“”«»').strip(), x["prompt"], x["note"], x["image_url"]
-            size, style, model, simple_title = x["size"], x["style"], x["model"], x["simple_title"]
+            aspect_ratio, size, style, model, simple_title = x["aspect_ratio"], x["size"], x["style"], x["model"], x["simple_title"]
+        size = _forma_e_misura(aspect_ratio, size)
         _decidi_bozza(size, __user__, self._ultimo_messaggio(__messages__))
         size = _misura_valvole(size, __user__)
         semplice = _vuole_titolo_semplice([self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user"], simple_title)

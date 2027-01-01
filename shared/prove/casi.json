@@ -148,6 +148,26 @@
     "en": ["draft"]
    }
   ],
+  "_forma_e_misura": [
+   {
+    "con": ["@", "draft"],
+    "atteso": "9:16 draft",
+    "it": ["9:16"],
+    "en": ["9:16"]
+   },
+   {
+    "con": ["@", "1536x1024"],
+    "atteso": "1536x1024",
+    "it": ["orizzontale"],
+    "en": ["landscape"]
+   },
+   {
+    "con": ["@", ""],
+    "atteso": "16:9",
+    "it": ["16:9"],
+    "en": ["16:9"]
+   }
+  ],
   "_decidi_bozza": [
    {
     "con": ["", null, "@"],

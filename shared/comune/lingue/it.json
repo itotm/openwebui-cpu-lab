@@ -417,7 +417,8 @@
   "prova_lunghezza": "lunghezza media",
   "posizione_in_coda": " (posizione {n})",
   "prova_titolo": "  titolo",
-  "scena_file": "scena"
+  "scena_file": "scena",
+  "richiesta_bozza": "a bozza or quick test"
  },
  "suoni": {
   "effetto_sonoro": "Effetto sonoro",
@@ -1658,8 +1659,8 @@
   "loader_js_descrizioni_esempi_con": "loader.js: {descr} descrizioni, {esempi} esempi ({sum} con la miniatura), {doppi} voci in più gruppi: {join}",
   "senza_descrizione": "senza descrizione:",
   "uso": "{f}: uso {x}",
-  "attesa_la_1_9_11": "attesa la 1.9.11",
-  "immagini_sdcpp_py_e_1": "immagini_sdcpp.py, {file} e {file2} 1.9.11: {n} valvole con icona",
+  "attesa_la_1_9_12": "attesa la 1.9.12",
+  "immagini_sdcpp_py_e_1": "immagini_sdcpp.py, {file} e {file2} 1.9.12: {n} valvole con icona",
   "senza_icona": ", SENZA icona: {senza}",
   "stili_catalogo_menu_stile_voci": "; stili {stili} (catalogo {c}), menu «🖌 Stile» {c2} voci",
   "stili_saltati_manca_una_lora": "stili saltati (manca una LoRA):",
@@ -1903,7 +1904,8 @@
   "inst_fatto": "Fatto. Controllo: python3 prove/prova.py server --macchina {macchina}. Per tornare indietro: python3 aggiorna.py {macchina} --ripristina {copia}",
   "installa_aggiorna": "{macchina} {lingua}: aggiorna.py installa solo quello che cambia e torna indietro",
   "uscita_manca": "{macchina}: niente da confrontare, uscita/ non è ancora stata costruita",
-  "servizi_lingua": "{macchina}, {lingua}: convertitore di documenti e servizio volti, {n} nomi e messaggi"
+  "servizi_lingua": "{macchina}, {lingua}: convertitore di documenti e servizio volti, {n} nomi e messaggi",
+  "formato_e_grandezza": "Images: formato e grandezza insieme, {lingua}, {n} casi"
  },
  "traduttore": {
   "verso": " to Italian, to English if the text is Italian,",

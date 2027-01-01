@@ -417,7 +417,8 @@
   "prova_lunghezza": "average length",
   "posizione_in_coda": " (position {n})",
   "prova_titolo": "  title",
-  "scena_file": "scene"
+  "scena_file": "scene",
+  "richiesta_bozza": "a quick test"
  },
  "suoni": {
   "effetto_sonoro": "Sound effect",
@@ -1658,8 +1659,8 @@
   "loader_js_descrizioni_esempi_con": "loader.js: {descr} descriptions, {esempi} examples ({sum} with a thumbnail), {doppi} entries in several groups: {join}",
   "senza_descrizione": "without a description:",
   "uso": "{f}: use {x}",
-  "attesa_la_1_9_11": "expected 1.9.11",
-  "immagini_sdcpp_py_e_1": "immagini_sdcpp.py, {file} and {file2} 1.9.11: {n} valves with an icon",
+  "attesa_la_1_9_12": "expected 1.9.12",
+  "immagini_sdcpp_py_e_1": "immagini_sdcpp.py, {file} and {file2} 1.9.12: {n} valves with an icon",
   "senza_icona": ", WITHOUT an icon: {senza}",
   "stili_catalogo_menu_stile_voci": "; styles {stili} (catalogue {c}), «🖌 Style» menu {c2} entries",
   "stili_saltati_manca_una_lora": "styles skipped (a LoRA is missing):",
@@ -1903,7 +1904,8 @@
   "inst_fatto": "Done. Check: python3 prove/prova.py server --macchina {macchina}. To go back: python3 aggiorna.py {macchina} --ripristina {copia}",
   "installa_aggiorna": "{macchina} {lingua}: aggiorna.py installs only what changed and goes back",
   "uscita_manca": "{macchina}: nothing to compare, uscita/ has not been built yet",
-  "servizi_lingua": "{macchina}, {lingua}: document converter and face service, {n} names and messages"
+  "servizi_lingua": "{macchina}, {lingua}: document converter and face service, {n} names and messages",
+  "formato_e_grandezza": "Images: shape and size together, {lingua}, {n} cases"
  },
  "traduttore": {
   "verso": " to English, to Italian if the text is English,",

@@ -1540,6 +1540,10 @@ PhotoMaker v1 and v2 on RealVisXL Lightning, from one synthetic face photo: 2–
   comes back as an error that asks for it in English. The check is right on 30 hand-written cases out of 30 and on 81 real
   prompts out of 81 (quoted words do not count). Qwen4 and Qwen3.6 write the prompt in English at the first call 12 times
   out of 12; after a rejected call Qwen4 and Gemma 4 call again in English 18 times out of 18.
+- **Shape and size of an image** (Images 1.9.12): with one parameter for both, the chat models passed one and dropped the other ("large image in 16:9" →
+  `16:9`, "vertical draft" → `draft`). With `aspect_ratio` and `size` apart, on the same 22 Italian requests without reasoning, calls with every value
+  right: Gemma 4 26B 17 → 21, Qwen4 14 → 20, Qwen3.6 12 → 19. On 35 requests, 13 of them new: 31, 33 and 27. What is left is mostly the shape of a thing in
+  the scene taken for that of the picture ("a vertical painting on the wall"). Gemma 4 E4B asked apart gets 32: not worth one more call per image.
 - **Choice of the image model**: 27 cases (entry picked in the menu, name in the message, ambiguous name, unknown style,
   edits, …) without the helper: no error. With the helper 4 out of 4: it takes 45–57 s the first time, when it reads the
   catalogue, then 5–16 s.

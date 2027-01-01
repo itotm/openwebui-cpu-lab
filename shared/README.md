@@ -72,7 +72,7 @@ python3 prove/prova.py modelli --macchina server1             # on the server: s
 | `lettering` | a whole project and a sign with fake models and a fake picture: author and titles, words, box, colours, reread words, draft, preferences | 12 s |
 | `installa` | every installation script against a fake Open WebUI, twice: things of the user stay, the second run changes nothing, the Image menu only offers names that llama-swap has | 12 s |
 | `server` | llama-swap configuration and model files, services, installed files, tools, functions, model cards and connections of Open WebUI | 1 s |
-| `modelli` | one sum and one tool call for each chat model; for the helpers the real questions of Auto tools, Lettering, titles, vision; embeddings, voice and dictation | 7 min |
+| `modelli` | one sum and two tool calls for each chat model, one with a shape and a size together; for the helpers the real questions of Auto tools, Lettering, titles, vision; embeddings, voice and dictation | 7 min |
 
 Messages are in the language of the first machine; `PROVE_LINGUA=en` changes it. A new phrase a tool should understand goes in `casi.json` first.
 
@@ -107,10 +107,12 @@ reported for Qwen3.6, also with the reference implementation ([llama.cpp #29970]
 - **A preference wins.** What is chosen in the preferences of a tool (Images, Lettering, Music, Remix, Sounds, Video) is always used; then
   comes what the message asks for. For an image or lettering style, with neither of the two, a window offers the entries that fit. The chat model can
   propose the entries of the window, it never picks the style itself.
-- **The chat model knows the preferences.** Auto tools (0.5.0) reads those of the tools it switches on and writes one line per parameter:
+- **The chat model knows the preferences.** Auto tools (0.5.1) reads those of the tools it switches on and writes one line per parameter:
   already set, so leave it empty even if the message asks for something else; or free, so pass it only if the message asks for it. For Images
   and Lettering the lines go at the end of the last message, in the automatic note these tools remove before reading it; for the others in the
   system prompt. In the system prompt Gemma 4 26B still passed the style named in the message, at the end of the message it did not.
+- **One parameter, one thing.** Images and Lettering take the shape (`aspect_ratio`) and the size or draft (`size`) apart: with one parameter
+  for both, the chat models passed one and dropped the other. The message is read by the chat model, the code only turns “9:16” into pixels.
 - **A tool repairs what it can** instead of sending the call back to the chat model: on a CPU a second call costs minutes.
 - An orange ⚙️ next to the “+” of the chat box shows which tools have a preference that is not the default.
 - In a project the author and their titles, real or invented, are found by a language model and copied letter for letter from the message; the code only

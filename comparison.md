@@ -164,7 +164,7 @@ differs:
 | The same as a draft | 15 / 21 s | 67 / 92 s |
 | Edits with Fibo 2.0 at 0.59 megapixels | 1 min 21 s | 5 min 50 s |
 | Image entries | 33 | 31 (no One Obsession Anima and Qwen-Image texfix) |
-| 🧰 Auto tools 0.5.0 | without faces and video | faces and video too |
+| 🧰 Auto tools 0.5.1 | without faces and video | faces and video too |
 | 📚 Books | one quality, `recommended` | more qualities |
 | Music | 48 genres | 47 genres |
 
