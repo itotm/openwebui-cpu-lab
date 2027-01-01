@@ -61,16 +61,16 @@ xychart-beta horizontal
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Times faster than the first measurement"
-    x-axis ["60 s song (ACE-Step)", "Chat, Gemma 4 26B-A4B", "Chat, Qwen3.6 35B-A3B", "Image, FLUX.2 klein 4B", "Prompt reading, Gemma 4", "1 s video, LTX-2.3", "1 s video, MiniMax-H3 Flash", "Prompt reading, Qwen3.6"]
+    x-axis ["60 s song (ACE-Step)", "Chat, Qwen3.6 35B-A3B", "Chat, Gemma 4 26B-A4B", "Image, FLUX.2 klein 4B", "Prompt reading, Gemma 4", "1 s video, LTX-2.3", "1 s video, MiniMax-H3 Flash", "Prompt reading, Qwen3.6"]
     y-axis "times faster" 0 --> 3
-    bar [2.7, 2.3, 2.3, 2.2, 2.1, 2, 1.8, 1.7]
+    bar [2.7, 2.6, 2.3, 2.2, 2.1, 2, 1.8, 1.7]
 ```
 
 | Work | First measurement | Now | Times faster |
 | --- | --- | --- | --- |
 | 60 s song (ACE-Step) | 310 s (19 Nov) | 115 s (28 Nov) | **2.7×** |
-| Chat, Gemma 4 26B-A4B | 10.3 tokens/s (19 Nov) | 24 tokens/s (24 Dec) | **2.3×** |
-| Chat, Qwen3.6 35B-A3B | 11.3 tokens/s (19 Nov) | 25.8 tokens/s (24 Dec) | **2.3×** |
+| Chat, Gemma 4 26B-A4B | 10.3 tokens/s (19 Nov) | 23.2 tokens/s (1 Jan) | **2.3×** |
+| Chat, Qwen3.6 35B-A3B | 11.3 tokens/s (19 Nov) | 29.9 tokens/s (1 Jan) | **2.6×** |
 | Image, FLUX.2 klein 4B | 193 s (27 Nov, 65 W) | 88 s (19 Dec) | **2.2×** |
 | Prompt reading, Gemma 4 | 57 tokens/s (19 Nov) | 122 tokens/s (16 Dec) | **2.1×** |
 | 1 s video, LTX-2.3 | 9.3 min (24 Nov) | 4.6 min (28 Nov) | **2.0×** |
@@ -83,18 +83,18 @@ xychart-beta horizontal
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta
     title "Qwen3.6 35B-A3B, generation speed"
-    x-axis ["19 Nov", "20 Nov", "24 Nov", "7 Dec", "16 Dec", "24 Dec", "29 Dec"]
-    y-axis "tokens/s" 0 --> 30
-    bar [11.3, 16.3, 18.8, 26.8, 27.9, 25.8, 27]
+    x-axis ["19 Nov", "20 Nov", "24 Nov", "7 Dec", "16 Dec", "24 Dec", "29 Dec", "1 Jan"]
+    y-axis "tokens/s" 0 --> 35
+    bar [11.3, 16.3, 18.8, 26.8, 27.9, 25.8, 27, 29.9]
 ```
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta
     title "Gemma 4 26B-A4B, generation speed"
-    x-axis ["19 Nov", "27 Nov", "10 Dec", "24 Dec"]
+    x-axis ["19 Nov", "27 Nov", "10 Dec", "24 Dec", "29 Dec", "1 Jan"]
     y-axis "tokens/s" 0 --> 30
-    bar [10.3, 20.9, 22.3, 24]
+    bar [10.3, 20.9, 22.3, 24, 22.7, 23.2]
 ```
 
 | Model | Date | Tokens/s | What changed |
@@ -106,11 +106,13 @@ xychart-beta
 | Qwen3.6 35B-A3B | 16 Dec | 27.9 | newer Janas |
 | Qwen3.6 35B-A3B | 24 Dec | 25.8 | 4-bit output head (+5.8 % in the direct comparison) |
 | Qwen3.6 35B-A3B | 29 Dec | 27.0 | 1-bit output head (25.3 → 27.0 in the direct comparison) |
+| Qwen3.6 35B-A3B | 1 Jan | 29.9 | nothing: other questions, the ones of the [comparison](../comparison.md#speed) |
 | Gemma 4 26B-A4B | 19 Nov | 10.3 | stock llama.cpp |
 | Gemma 4 26B-A4B | 27 Nov | 20.9 | ik_llama.cpp with MTP drafts, 150 W, QAT file |
 | Gemma 4 26B-A4B | 10 Dec | 22.3 | newer ik_llama.cpp |
 | Gemma 4 26B-A4B | 24 Dec | 24 | Janas, since 20 Dec |
 | Gemma 4 26B-A4B | 29 Dec | 22.7 | 7 experts instead of 8 (21.7 → 22.7 in the direct comparison; other questions than on 24 Dec) |
+| Gemma 4 26B-A4B | 1 Jan | 23.2 | nothing: the questions of the comparison |
 
 ## Images
 

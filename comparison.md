@@ -21,31 +21,46 @@ DDR5-6000. Each server's own pages hold only its own data; this page puts the tw
 
 ## Speed
 
-Same entries and options on both machines, speed set (six questions, seed 1234), tokens/s:
+The chat entries of the two configurations as they are now, measured with the same script: three answers of each model, then the reading of a
+text of about 2,000 tokens, model already in memory, only the time of the engine, tokens/s. server2: three rounds; server1: one,
+with Qwen4 measured four minutes after its first answers (see [warm-up](server1/tests/README.md#speed-with-the-model-fully-in-memory)).
 
-| Entry | server2 | server1 | Ratio |
-| --- | --- | --- | --- |
-| Gemma 4 on ik_llama.cpp (MTP 2, no `-mtprot`) | 39.5 | 19.6 | 2.0 |
-| Gemma 4 on ik_llama.cpp, MTP `n_max=3,p_min=0.6` | 42.6 | 20.9 | 2.0 |
-| Gemma 4 on Janas, Q4_0 assistant | 42.8–44.8 | 23.1 | 1.9 |
-| Qwen3.6 on Janas | 51.0 | 26.1–28.3 | 1.9 |
-| Qwen3.6 on ik_llama.cpp (MTP 2) | 33.0 | 17.4 | 1.9 |
-| Qwen4 UD-Q4_K_XL on ik_llama.cpp | 24.9 | 13.2 | 1.9 |
-| Qwen4 on Janas | 26.8 | 16 | 1.7 |
-| Ornith 1.5 on ik_llama.cpp, MTP 3 | 37.6 | 19.1 | 2.0 |
-| Ornith 1.5 on Janas | 44.2–45.6 | 23.0 | 1.9 |
-| NemoChonk Nano on ik_llama.cpp | 15.2 | 7.5 | 2.0 |
+| Entry | Engine | server2 | server1 | Ratio | Prompt reading, server2 | Prompt reading, server1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 💎 Gemma 4 26B-A4B | Janas | 46.1 | 23.2 | 2.0 | 444 | 148 |
+| 🐉 Qwen3.6 35B-A3B | Janas, 1-bit output head | 55.6 | 29.9 | 1.9 | 376 | 159 |
+| 🔓 Qwen3.6 35B-A3B uncensored | Janas | 58.1 | 30.1 | 1.9 | 390 | 150 |
+| 🐲 Qwen4 35B-A3B (Swift GSQ) | Janas, 1-bit output head | 42.8 | 26.0 | 1.6 | 242 | 101 |
+| 📄 Qwen3.6 35B-A3B documents 128k | ik_llama.cpp, MTP | 32.4 | 16.7 | 1.9 | 739 | 164 |
+| 💻 NemoChonk Nano 95B-A7B | ik_llama.cpp | 14.7 | 7.6 | 1.9 | 373 | 82 |
+| 🌍 Hy-MT3 30B | llama.cpp | 24.7 | 14.3 | 1.7 | 255 | 92 |
+| Gemma 4 E2B (tasks) | llama.cpp | 24.6 | 22.6 | 1.1 | 1344 | 705 |
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "server2 / server1, generation speed"
-    x-axis ["Gemma 4 ik", "Gemma 4 ik MTP 3", "Ornith ik MTP 3", "Gemma 4 Janas", "Qwen3.6 Janas", "Qwen3.6 ik", "Qwen4 ik", "Ornith Janas", "Qwen4 Janas"]
+    x-axis ["Gemma 4", "Qwen3.6 documents", "NemoChonk Nano", "Qwen3.6 uncensored", "Qwen3.6", "Hy-MT3", "Qwen4", "Gemma 4 E2B"]
     y-axis "ratio" 0 --> 2.5
-    bar [2.0, 2.0, 2.0, 1.9, 1.9, 1.9, 1.9, 1.9, 1.7]
+    bar [2.0, 1.9, 1.9, 1.9, 1.9, 1.7, 1.6, 1.1]
 ```
 
-- Chat: server2 is 1.7–2 times faster, more than the bandwidth ratio (about 1.6): AVX-512 adds its share.
+Two rounds of the same entry can differ by up to 15 %.
+
+Other engines and files, tried on both machines with the speed set (six questions, seed 1234), tokens/s:
+
+| Model and engine | server2 | server1 | Ratio |
+| --- | --- | --- | --- |
+| Gemma 4 on ik_llama.cpp (MTP 2, no `-mtprot`) | 39.5 | 19.6 | 2.0 |
+| Gemma 4 on ik_llama.cpp, MTP `n_max=3,p_min=0.6` | 42.6 | 20.9 | 2.0 |
+| Qwen3.6 on ik_llama.cpp (MTP 2) | 33.0 | 17.4 | 1.9 |
+| Qwen4 UD-Q4_K_XL on ik_llama.cpp | 24.9 | 13.2 | 1.9 |
+| Ornith 1.5 on ik_llama.cpp, MTP 3 | 37.6 | 19.1 | 2.0 |
+| Ornith 1.5 on Janas | 44.2–45.6 | 23.0 | 1.9 |
+
+- Chat: server2 is 1.6–2.0 times faster, for most entries more than the bandwidth ratio (about 1.6): AVX-512 adds its share. The small task
+  model gains only 1.1 times.
+- Short prompts: server2 reads them 2 to 5 times faster.
 - Images: server2 generates an image 3 to 6 times faster: FLUX.3 klein 5 (32 s against 160), Fibo 2.0 4.5 (35 against 157), Qwen-Image 2.1 4.8
   (54 against 261), Krea 2 4.4, Juggernaut 5.7 times. Kandinsky x2 is
   1.9 times faster, an extended image about 4.
@@ -103,7 +118,7 @@ GSQ-RCO IQ3_XXS (3.25 bits), temperature 0.7, thinking capped at 2048 tokens:
 On server2 MTP drafts help (+29 %) and the GSQ file answers in a third less time than UD-Q4_K_XL: with AVX-512 the
 IQ1–IQ3 types of ik_llama.cpp are fast. On server1 MTP does not help and the GSQ file is slower per answer. On both, the
 graders found garbled words mixed with other languages. Both servers use the same quantization of the Swift fine-tune
-on Janas instead (server2 32 tokens/s, server1 22.4 tokens/s in chat), with `langfix` against the characters of other
+on Janas instead (server2 42.8 tokens/s, server1 26.0), with `langfix` against the characters of other
 languages.
 
 ## Long document
@@ -120,7 +135,8 @@ ik_llama.cpp:
 
 Janas v2026.12.01 → v2026.12.07: on server1 the newer version is 5 % slower on Qwen3.6; on server2 it is on average 2.3 %
 faster (Qwen3.6 −1 %, Gemma 4 +4 %, Ornith +3 %). On server1 v2026.12.09 is within 3 % of v2026.12.01, as much as one run
-varies. server1 now uses v2026.12.28 with a [1-bit output head](server1/tests/README.md#output-head-at-1-bit-janas), server2 v2026.12.16.
+varies. Both servers now use v2026.12.28 with a [1-bit output head](server1/tests/README.md#output-head-at-1-bit-janas) on
+Qwen3.6 and Qwen4.
 
 ## Chat quality
 
@@ -164,7 +180,7 @@ differs:
 | Preloaded model | none (chat models and helpers load in 3–5 s from the PCIe 5.0 SSD), unload after 15 minutes | Gemma 4 26B, the helpers Gemma 4 E4B and Qwen3-VL 4B and the task model; no model has a time limit, each stays until its memory is needed |
 | Two Janas models at once | not possible (one chat slot) | possible, with `--no-store` in the common command |
 | Qwen4 file on Janas (Swift GSQ-RCO IQ3_XXS) | the GGUF opened directly | converted to `.jns` |
-| Entry for code | NemoChonk Nano GSQ-RCO IQ3_XXS, 15.2 tokens/s | the same, 7.5 tokens/s ([test](server1/tests/README.md#programming-nemochonk-nano)) |
+| Entry for code | NemoChonk Nano GSQ-RCO IQ3_XXS, 14.7 tokens/s | the same, 7.6 tokens/s ([test](server1/tests/README.md#programming-nemochonk-nano)) |
 | FLUX.3 klein, Fibo 2.0 and Qwen-Image 2.1 files | Q8_0: Q5_1 takes [39–53 % longer](server2/tests/README.md#q8_0-against-q5_1) | Q5_1: [19–33 % faster](server1/tests/README.md#q5_1-files-and-the-full-size-draft) than Q8 |
 | Juggernaut text encoder | Qwen3.5-9B Q4_K_M, the file of MOSS-Image | Qwen3.5-9B Q8_0 |
 | Janas KV cache | `--kv 16` for every entry (8 bits was slower here) | `--kv 8`, Gemma 4 26B `--kv 16` |

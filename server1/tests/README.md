@@ -103,7 +103,26 @@ Inkling 2 Mini 61 s (433 prompt tokens), both correct.
 **Tools and long context**: Gemma 4 and Qwen3.6 on Janas call the right tool with the right parameters 8 times out of 8
 and use the tool result in the next turn; both find 4 out of 4 facts hidden in documents of 11k and 25k tokens.
 
+### Speed of the entries in use
+
+The chat entries as they are in the configuration, all with the same script: three answers each, then the reading of a text of about 2,000
+tokens, model already in memory, only the time of the engine. One round; Qwen4 measured again a few
+minutes after loading, because it is slower while its file is still coming into memory. The same on the other server: [comparison](../../comparison.md#speed).
+
+| Entry | Engine | Generation (tokens/s) | Prompt reading (tokens/s) |
+| --- | --- | --- | --- |
+| 💎 Gemma 4 26B-A4B | Janas | **23.2** | 148 |
+| 🐉 Qwen3.6 35B-A3B | Janas, 1-bit output head | **29.9** | 159 |
+| 🔓 Qwen3.6 35B-A3B uncensored | Janas | **30.1** | 150 |
+| 🐲 Qwen4 35B-A3B (Swift GSQ) | Janas, 1-bit output head | **26.0** | 101 |
+| 📄 Qwen3.6 35B-A3B documents 128k | ik_llama.cpp, MTP | **16.7** | 164 |
+| 💻 NemoChonk Nano 95B-A7B | ik_llama.cpp | **7.6** | 82 |
+| 🌍 Hy-MT3 30B | llama.cpp | **14.3** | 92 |
+| Gemma 4 E2B (tasks) | llama.cpp | **22.6** | 705 |
+
 ### Speed, memory and loading
+
+Earlier and longer test, before the 1-bit output head and the move of Gemma 4 to Janas.
 
 Every chat entry of the configuration on its own server with the command line of its llama-swap entry, one at a time,
 machine otherwise idle: P1 an explanation and P2 Python code, up to 1,500 tokens each (thinking included), P3 a summary
@@ -641,6 +660,18 @@ the loading to end (300 s for the two Janas models):
 Qwen4 had shown 13–16 tokens/s in a night of tests and seemed to have slowed down: it was being measured while it loaded. With
 the long questions of [the speed table](#speed-memory-and-loading) it gives 19.4 and 27.7 tokens/s, as before.
 
+The same with the three questions of [the entries in use](#speed-of-the-entries-in-use), Qwen4 on v2026.12.28:
+
+| When | Generation (tokens/s) | Prompt reading (tokens/s) |
+| --- | --- | --- |
+| just loaded, after another chat model had been measured | 17.4 | 46 |
+| just loaded again, 20 minutes later | 20.7 | 98 |
+| after four minutes without requests | **26.0** | **101** |
+
+Janas fills its expert cache in the background one expert at a time, and only while no request is being answered: with questions one
+after the other the experts are read during the answers instead. The `warming` state of `/health` does not help: when the answers fill
+the cache first, it stays `warming` for good.
+
 ### Swift Inkling 2 Mini, tried and not used
 
 Swift Inkling 2 Mini (GSQ-RCO IQ3_S, 11.4 GB) thinks less than Inkling 2 Mini and is a third smaller. Both on ik_llama.cpp with
@@ -656,7 +687,7 @@ The entry was there for code, where the original completes more tasks.
 ### Picture cache in Janas
 
 A client sends the whole conversation at every message, pictures included, and Janas encodes every picture again each
-time. The configuration runs Janas v2026.12.16 with one change of our own: the encoded pictures stay in memory (64 MB, key: the
+time. The configuration runs Janas v2026.12.28 with one change of our own: the encoded pictures stay in memory (64 MB, key: the
 SHA-256 of the file and the token limit). Gemma 4 26B-A4B, 880×672 pictures, temperature 0, seconds before the first token:
 
 | Request | Original | With the cache |
@@ -728,7 +759,7 @@ Same entries and parameters on two builds of each engine: chat with 6 questions 
 
 Same tests as [speed, memory and loading](#speed-memory-and-loading). Only Gemma 4 gains clearly (+7 % in generation);
 the rest moves by a few percent, within the noise of one run. Janas' `k8v4` cache (4-bit values) reads the prompt 10 %
-slower on Qwen4 and is not used. The configuration runs ik_llama.cpp 8de58eeb9 and Janas v2026.12.16 with `--kv 8`.
+slower on Qwen4 and is not used. The configuration runs ik_llama.cpp 8de58eeb9 and Janas v2026.12.28 with `--kv 8`.
 
 llama.cpp v1.1.1 → v1.2.0 (Hy-MT3 30B and EmbeddingGemma 2): the same translation of a paragraph, 12.1 tokens/s on v1.2.0,
 and identical embedding vectors (768 dimensions, cosine 1.0).

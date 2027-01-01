@@ -125,6 +125,22 @@ ik_llama.cpp with MTP:
 The agentic Gemma 4 is level with the base model (+0.18, interval −0.20 … +0.62) and slower; the distilled models lose
 1.3–3.4 points, beyond the noise. None is used.
 
+### Speed of the entries in use
+
+The chat entries as they are in the configuration, all with the same script: three answers each, then the reading of a text of about 2,000
+tokens, model already in memory, only the time of the engine, mean of three rounds. The same on the other server: [comparison](../../comparison.md#speed).
+
+| Entry | Engine | Generation (tokens/s) | Prompt reading (tokens/s) |
+| --- | --- | --- | --- |
+| 💎 Gemma 4 26B-A4B | Janas | **46.1** | 444 |
+| 🐉 Qwen3.6 35B-A3B | Janas, 1-bit output head | **55.6** | 376 |
+| 🔓 Qwen3.6 35B-A3B uncensored | Janas | **58.1** | 390 |
+| 🐲 Qwen4 35B-A3B (Swift GSQ) | Janas, 1-bit output head | **42.8** | 242 |
+| 📄 Qwen3.6 35B-A3B documents 128k | ik_llama.cpp, MTP | **32.4** | 739 |
+| 💻 NemoChonk Nano 95B-A7B | ik_llama.cpp | **14.7** | 373 |
+| 🌍 Hy-MT3 30B | llama.cpp | **24.7** | 255 |
+| Gemma 4 E2B (tasks) | llama.cpp | **24.6** | 1344 |
+
 ## Threads
 
 ik_llama.cpp, speed set up to 1024 tokens, prompt reading on about 9k tokens. Generation in tokens/s, prompt reading in
