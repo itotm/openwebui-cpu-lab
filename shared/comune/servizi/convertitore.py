@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Convertitore dello strumento "📄 Documents" di Open WebUI (container `strumenti`, /opt/documenti).
+"""Converter of the "📄 Documents" tool of Open WebUI (container `strumenti`, /opt/documenti).
 
-Uso: converti.py CARTELLA      (CARTELLA contiene lavoro.json, scritto dallo strumento con /files/write)
-Scrive i file prodotti nella stessa cartella e stampa una riga «RISULTATO {json}»:
-  {"files": [{"path", "name", "mime"}], "warnings": [...]}   oppure   {"error": "..."}
+Usage: converti.py FOLDER      (FOLDER holds lavoro.json, written by the tool with /files/write)
+Writes the produced files into the same folder and prints one line «RISULTATO {json}»:
+  {"files": [{"path", "name", "mime"}], "warnings": [...]}   or   {"error": "..."}
 
-Tipi di lavoro (campo "kind"):
-  document     markdown -> pdf | docx | odt | html | md | pptx; i blocchi ```mermaid, ```dot e ```chart diventano figure
-  spreadsheet  fogli (righe) -> xlsx | ods | csv, con intestazione in grassetto, filtri e un grafico facoltativo
-  chart        un grafico -> svg | png | html (Chart.js interattivo, funziona senza internet)
-  diagram      mermaid, graphviz o svg (figure esatte, geometria) -> svg | png
-  export       un messaggio della chat -> .md, PDF e un file per ogni blocco (mermaid/dot/chart -> svg+png+sorgente)
+Job kinds (field "kind"):
+  document     markdown -> pdf | docx | odt | html | md | pptx; ```mermaid, ```dot and ```chart blocks become figures
+  spreadsheet  sheets (rows) -> xlsx | ods | csv, with a bold header row, filters and an optional chart
+  chart        one chart -> svg | png | html (interactive Chart.js, works without internet)
+  diagram      mermaid, graphviz or svg (exact figures, geometry) -> svg | png
+  export       one chat message -> .md, PDF and one file per block (mermaid/dot/chart -> svg+png+source)
 """
 import csv
 import html
@@ -53,17 +53,17 @@ def esegui(cmd, cartella, scadenza=180, env=None):
         r = subprocess.run(cmd, cwd=cartella, capture_output=True, text=True, timeout=scadenza,
                            env={**os.environ, **(env or {})})
     except subprocess.TimeoutExpired:
-        raise Errore(f"{cmd[0]}: oltre {scadenza} s, interrotto")
+        raise Errore(f"⟦convertitore.oltre_secondi|cmd=cmd[0]|scadenza=scadenza⟧")
     if r.returncode != 0:
         righe = [l for l in (r.stderr or r.stdout or "").strip().splitlines()
                  if l.strip() and not l.lstrip().startswith("at ") and "mermaid-cli-intercept" not in l]
         utili = [l for l in righe if re.search(r"error|expecting|line \d|^-+\^", l, re.I)]
         coda = (utili or righe)[-8:]
-        raise Errore(f"{os.path.basename(cmd[0])} non è riuscito: " + " | ".join(coda)[:1500])
+        raise Errore(f"⟦convertitore.non_riuscito|cmd=os.path.basename(cmd[0])⟧" + " | ".join(coda)[:1500])
     return r.stdout
 
 
-def nome_file(testo, predefinito="documento"):
+def nome_file(testo, predefinito="⟦convertitore.nome_documento⟧"):
     s = re.sub(r"[^\w\- ]+", "", str(testo or ""), flags=re.U).strip()
     s = re.sub(r"\s+", "-", s)[:60].strip("-")
     return s or predefinito
@@ -74,13 +74,13 @@ def nome_file(testo, predefinito="documento"):
 # ----------------------------------------------------------------------------------------------------------
 def numero(v, dove):
     if isinstance(v, bool) or v is None:
-        raise Errore(f"{dove}: serve un numero, non {v!r}")
+        raise Errore(f"⟦convertitore.serve_numero|dove=dove|v=v!r⟧")
     if isinstance(v, (int, float)):
         return v
     try:
         return float(str(v).replace(",", "."))
     except ValueError:
-        raise Errore(f"{dove}: «{v}» non è un numero")
+        raise Errore(f"⟦convertitore.non_numero|dove=dove|v=v⟧")
 
 
 def valida_grafico(spec):
@@ -88,32 +88,32 @@ def valida_grafico(spec):
         try:
             spec = json.loads(spec)
         except json.JSONDecodeError as e:
-            raise Errore(f"grafico: JSON non valido ({e})")
+            raise Errore(f"⟦convertitore.grafico_json|e=e⟧")
     if not isinstance(spec, dict):
-        raise Errore("grafico: serve un oggetto JSON con type, x, series")
+        raise Errore("⟦convertitore.grafico_oggetto⟧")
     tipo = str(spec.get("type") or "bar").lower()
     if tipo not in TIPI_GRAFICO:
-        raise Errore(f"grafico: type «{tipo}» sconosciuto; validi: {', '.join(sorted(TIPI_GRAFICO))}")
+        raise Errore(f"⟦convertitore.grafico_tipo|tipo=tipo|tipi_grafico=', '.join(sorted(TIPI_GRAFICO))⟧")
     x = spec.get("x") or spec.get("labels") or []
     serie = spec.get("series") or []
     if isinstance(serie, dict):
         serie = [serie]
     if not isinstance(x, list) or not x:
-        raise Errore("grafico: «x» deve essere una lista non vuota (etichette o valori dell'asse x)")
+        raise Errore("⟦convertitore.grafico_x⟧")
     if not isinstance(serie, list) or not serie:
-        raise Errore("grafico: «series» deve essere una lista di {name, values}")
+        raise Errore("⟦convertitore.grafico_series⟧")
     pulite = []
     for i, s in enumerate(serie):
         if not isinstance(s, dict) or not isinstance(s.get("values"), list):
-            raise Errore(f"grafico: la serie {i + 1} deve essere {{\"name\": ..., \"values\": [...]}}")
-        valori = [numero(v, f"serie «{s.get('name', i + 1)}», valore {j + 1}") for j, v in enumerate(s["values"])]
+            raise Errore(f"⟦convertitore.grafico_serie|i=i + 1⟧")
+        valori = [numero(v, f"⟦convertitore.serie_valore|i=s.get('name', i + 1)|j=j + 1⟧") for j, v in enumerate(s["values"])]
         if len(valori) != len(x):
-            raise Errore(f"grafico: la serie «{s.get('name', i + 1)}» ha {len(valori)} valori ma x ne ha {len(x)}")
-        pulite.append({"name": str(s.get("name") or f"Serie {i + 1}"), "values": valori})
+            raise Errore(f"⟦convertitore.serie_lunga|i=s.get('name', i + 1)|valori=len(valori)|x=len(x)⟧")
+        pulite.append({"name": str(s.get("name") or f"⟦convertitore.serie|i=i + 1⟧"), "values": valori})
     if tipo in ("pie", "donut") and len(pulite) > 1:
         pulite = pulite[:1]
     if tipo == "scatter":
-        x = [numero(v, f"x, valore {j + 1}") for j, v in enumerate(x)]
+        x = [numero(v, f"⟦convertitore.x_valore|j=j + 1⟧") for j, v in enumerate(x)]
     return {"type": tipo, "title": str(spec.get("title") or ""), "x": x, "series": pulite,
             "x_label": str(spec.get("x_label") or ""), "y_label": str(spec.get("y_label") or "")}
 
@@ -276,9 +276,9 @@ def pulisci_svg(sorgente):
     try:
         radice = ET.fromstring(testo)
     except ET.ParseError as e:
-        raise Errore(f"SVG non valido: {e}") from None
+        raise Errore(f"⟦convertitore.svg_non_valido|e=e⟧") from None
     if radice.tag.split("}")[-1] != "svg":
-        raise Errore("SVG: l'elemento principale deve essere <svg>")
+        raise Errore("⟦convertitore.svg_radice⟧")
     for padre in list(radice.iter()):
         for figlio in list(padre):
             if figlio.tag.split("}")[-1].lower() in ("script", "foreignobject"):
@@ -334,9 +334,9 @@ def diagramma(linguaggio, sorgente, percorso, fmt, cartella):
         if fmt == "png":
             esegui(["rsvg-convert", "-z", "2", "-b", "white", "-o", percorso, base + ".svg"], cartella, 60)
     else:
-        raise Errore(f"diagramma: linguaggio «{linguaggio}» sconosciuto (mermaid, graphviz o svg)")
+        raise Errore(f"⟦convertitore.diagramma_linguaggio|linguaggio=linguaggio⟧")
     if not os.path.exists(percorso) or os.path.getsize(percorso) == 0:
-        raise Errore("diagramma: nessun file prodotto (controllare la sintassi)")
+        raise Errore("⟦convertitore.diagramma_vuoto⟧")
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -356,7 +356,7 @@ def prepara_markdown(md, fmt, cartella, avvisi):
         nonlocal serve_chartjs
         contatore[0] += 1
         n, lin, src = contatore[0], m.group("lin"), m.group("src")
-        nome = f"figura-{n}.{formato_img}"
+        nome = "⟦convertitore.nome_figura⟧" + f"-{n}.{formato_img}"
         try:
             if lin in ("chart", "grafico"):
                 g = valida_grafico(src)
@@ -367,7 +367,7 @@ def prepara_markdown(md, fmt, cartella, avvisi):
             else:
                 diagramma("mermaid" if lin == "mermaid" else "graphviz", src, os.path.join(cartella, nome), formato_img, cartella)
         except Errore as e:
-            avvisi.append(f"figura {n} ({lin}) non disegnata: {e}")
+            avvisi.append(f"⟦convertitore.figura_no|n=n|lin=lin|e=e⟧")
             return m.group(0)
         return f"\n![]({nome})\n"
 
@@ -377,11 +377,11 @@ def prepara_markdown(md, fmt, cartella, avvisi):
 def documento(lav, cartella, avvisi):
     fmt = str(lav.get("format") or "pdf").lower().lstrip(".")
     if fmt not in ("pdf", "docx", "odt", "html", "md", "pptx"):
-        raise Errore(f"formato «{fmt}» non gestito: pdf, docx, odt, html, md, pptx")
-    titolo = str(lav.get("title") or "").strip() or "Documento"
+        raise Errore(f"⟦convertitore.formato_documento|fmt=fmt⟧")
+    titolo = str(lav.get("title") or "").strip() or "⟦convertitore.titolo_documento⟧"
     md = str(lav.get("markdown") or "")
     if not md.strip():
-        raise Errore("il testo (markdown) è vuoto")
+        raise Errore("⟦convertitore.testo_vuoto⟧")
     if not re.match(r"\s*#\s", md):
         md = f"# {titolo}\n\n{md}"
     nome = nome_file(lav.get("filename") or titolo)
@@ -398,7 +398,7 @@ def documento(lav, cartella, avvisi):
         f.write(md)
     shutil.copy(os.path.join(QUI, "stile.css"), os.path.join(cartella, "stile.css"))
     base = ["pandoc", "sorgente.md", "-f", "markdown+emoji-implicit_figures", "--resource-path", cartella,
-            "-M", f"pagetitle={titolo}", "-M", f"lang={lav.get('language') or 'it'}"]
+            "-M", f"pagetitle={titolo}", "-M", f"lang={lav.get('language') or '@@LINGUA@@'}"]
     if fmt == "html":
         extra = []
         if serve_chartjs:
@@ -421,7 +421,7 @@ def documento(lav, cartella, avvisi):
 # fogli di calcolo
 # ----------------------------------------------------------------------------------------------------------
 def nome_foglio(testo, usati):
-    s = re.sub(r"[\[\]:*?/\\]", " ", str(testo or "Foglio")).strip()[:31] or "Foglio"
+    s = re.sub(r"[\[\]:*?/\\]", " ", str(testo or "⟦convertitore.titolo_foglio⟧")).strip()[:31] or "⟦convertitore.titolo_foglio⟧"
     base, i = s, 2
     while s.lower() in usati:
         s = f"{base[:28]} {i}"
@@ -451,18 +451,18 @@ def colonna(c, n_colonne):
 def foglio(lav, cartella, avvisi):
     fmt = str(lav.get("format") or "xlsx").lower().lstrip(".")
     if fmt not in ("xlsx", "ods", "csv"):
-        raise Errore(f"formato «{fmt}» non gestito: xlsx, ods, csv")
+        raise Errore(f"⟦convertitore.formato_foglio|fmt=fmt⟧")
     fogli = lav.get("sheets") or []
     if isinstance(fogli, dict):
         fogli = [fogli]
     if not fogli or not all(isinstance(f, dict) and isinstance(f.get("rows"), list) for f in fogli):
-        raise Errore("sheets deve essere una lista di {\"name\": ..., \"rows\": [[intestazioni], [riga], ...]}")
-    titolo = str(lav.get("title") or "Foglio")
-    nome = nome_file(lav.get("filename") or titolo, "foglio")
+        raise Errore("⟦convertitore.fogli⟧")
+    titolo = str(lav.get("title") or "⟦convertitore.titolo_foglio⟧")
+    nome = nome_file(lav.get("filename") or titolo, "⟦convertitore.nome_foglio⟧")
     if fmt == "csv":
         usciti = []
         for i, f in enumerate(fogli):
-            suffisso = "" if len(fogli) == 1 else "-" + nome_file(f.get("name") or f"foglio-{i + 1}")
+            suffisso = "" if len(fogli) == 1 else "-" + nome_file(f.get("name") or "⟦convertitore.nome_foglio⟧" + f"-{i + 1}")
             p = os.path.join(cartella, f"{nome}{suffisso}.csv")
             with open(p, "w", newline="", encoding="utf-8") as fh:
                 w = csv.writer(fh)
@@ -514,7 +514,7 @@ def foglio(lav, cartella, avvisi):
                                               all(isinstance(r[c - 1], (int, float)) or (isinstance(r[c - 1], str) and r[c - 1].startswith("="))
                                                   for r in righe[1:] if len(r) >= c)]
                 if not cy:
-                    raise Errore("nessuna colonna numerica per il grafico")
+                    raise Errore("⟦convertitore.nessuna_colonna⟧")
                 classi = {"bar": BarChart, "barh": BarChart, "stacked_bar": BarChart, "line": LineChart, "area": AreaChart,
                           "pie": PieChart, "donut": PieChart, "scatter": ScatterChart}
                 ch = classi.get(tipo, BarChart)()
@@ -540,7 +540,7 @@ def foglio(lav, cartella, avvisi):
                     ch.y_axis.title = g.get("y_label") or None
                 ws.add_chart(ch, f"{get_column_letter(n_col + 2)}2")
             except Errore as e:
-                avvisi.append(f"grafico del foglio «{ws.title}» non creato: {e}")
+                avvisi.append(f"⟦convertitore.foglio_grafico|title=ws.title|e=e⟧")
     if lav.get("title"):
         wb.properties.title = titolo
     xlsx = os.path.join(cartella, f"{nome}.xlsx")
@@ -563,7 +563,7 @@ def formati(lav, validi, predefiniti):
     f = [str(x).lower().lstrip(".") for x in f if str(x).strip()]
     sbagliati = [x for x in f if x not in validi]
     if sbagliati:
-        raise Errore(f"formati non gestiti: {', '.join(sbagliati)} (validi: {', '.join(validi)})")
+        raise Errore(f"⟦convertitore.formati|sbagliati=', '.join(sbagliati)|validi=', '.join(validi)⟧")
     return list(dict.fromkeys(f)) or predefiniti
 
 
@@ -571,7 +571,7 @@ def grafico(lav, cartella, avvisi):
     g = valida_grafico(lav.get("chart") or lav.get("spec") or {})
     if lav.get("title") and not g["title"]:
         g["title"] = str(lav["title"])
-    nome = nome_file(lav.get("filename") or g["title"] or "grafico", "grafico")
+    nome = nome_file(lav.get("filename") or g["title"] or "⟦convertitore.nome_grafico⟧", "⟦convertitore.nome_grafico⟧")
     spec = os.path.join(cartella, f"{nome}.json")
     with open(spec, "w", encoding="utf-8") as f:
         json.dump(g, f, ensure_ascii=False, indent=1)
@@ -579,7 +579,7 @@ def grafico(lav, cartella, avvisi):
     for fmt in formati(lav, ["html", "svg", "png"], ["html", "svg", "png"]):
         p = os.path.join(cartella, f"{nome}.{fmt}")
         if fmt == "html":
-            pagina = ("<!DOCTYPE html>\n<html lang=\"it\"><head><meta charset=\"utf-8\">"
+            pagina = ("<!DOCTYPE html>\n<html lang=\"@@LINGUA@@\"><head><meta charset=\"utf-8\">"
                       f"<title>{html.escape(g['title'] or nome)}</title>"
                       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
                       "<style>body{font-family:'Liberation Sans','DejaVu Sans',sans-serif;margin:1.5em auto;max-width:1000px;padding:0 1em}</style>"
@@ -596,9 +596,9 @@ def diagramma_solo(lav, cartella, avvisi):
     linguaggio = str(lav.get("language") or "mermaid").lower()
     sorgente = str(lav.get("source") or "").strip()
     if not sorgente:
-        raise Errore("il sorgente del diagramma è vuoto")
+        raise Errore("⟦convertitore.sorgente_vuoto⟧")
     sorgente = re.sub(r"^```\w*\s*\n|\n```\s*$", "", sorgente)
-    nome = nome_file(lav.get("filename") or lav.get("title") or "diagramma", "diagramma")
+    nome = nome_file(lav.get("filename") or lav.get("title") or "⟦convertitore.nome_diagramma⟧", "⟦convertitore.nome_diagramma⟧")
     usciti = []
     for fmt in formati(lav, ["svg", "png"], ["svg", "png"]):
         p = os.path.join(cartella, f"{nome}.{fmt}")
@@ -625,8 +625,8 @@ BLOCCO_GENERICO = re.compile(r"^(?P<rec>```+|~~~+)[ \t]*\{?\.?(?P<lin>[\w+#.-]*)
 def esporta(lav, cartella, avvisi):
     md = str(lav.get("markdown") or "")
     if not md.strip():
-        raise Errore("il messaggio è vuoto")
-    nome = nome_file(lav.get("title") or "messaggio", "messaggio")
+        raise Errore("⟦convertitore.messaggio_vuoto⟧")
+    nome = nome_file(lav.get("title") or "⟦convertitore.nome_messaggio⟧", "⟦convertitore.nome_messaggio⟧")
     usciti = []
     p = os.path.join(cartella, f"{nome}.md")
     with open(p, "w", encoding="utf-8") as f:
@@ -637,7 +637,7 @@ def esporta(lav, cartella, avvisi):
         lin, src = m.group("lin").lower(), m.group("src")
         tipo = {"graphviz": "dot", "grafico": "chart"}.get(lin, lin)
         contatori[tipo] = contatori.get(tipo, 0) + 1
-        base = f"{tipo if tipo else 'testo'}-{contatori[tipo]}"
+        base = (tipo or "⟦convertitore.nome_testo⟧") + f"-{contatori[tipo]}"
         try:
             if tipo in ("mermaid", "dot"):
                 for fmt in ("svg", "png"):
@@ -665,13 +665,13 @@ def esporta(lav, cartella, avvisi):
                     f.write(src.rstrip() + "\n")
                 usciti.append(q)
         except Errore as e:
-            avvisi.append(f"blocco {base} non esportato: {e}")
+            avvisi.append(f"⟦convertitore.blocco_no|base=base|e=e⟧")
     if lav.get("pdf", True):
         try:
-            usciti.append(documento({"format": "pdf", "title": lav.get("title") or "Messaggio", "markdown": md,
+            usciti.append(documento({"format": "pdf", "title": lav.get("title") or "⟦convertitore.titolo_messaggio⟧", "markdown": md,
                                      "filename": nome}, cartella, avvisi)[0])
         except Errore as e:
-            avvisi.append(f"PDF non creato: {e}")
+            avvisi.append(f"⟦convertitore.pdf_no|e=e⟧")
     return usciti
 
 
@@ -683,7 +683,7 @@ def main():
             lav = json.load(f)
         funzioni = {"document": documento, "spreadsheet": foglio, "chart": grafico, "diagram": diagramma_solo, "export": esporta}
         if lav.get("kind") not in funzioni:
-            raise Errore(f"kind «{lav.get('kind')}» sconosciuto")
+            raise Errore(f"⟦convertitore.kind|kind=lav.get('kind')⟧")
         usciti = funzioni[lav["kind"]](lav, cartella, avvisi)
         risultato = {"files": [{"path": p, "name": os.path.basename(p),
                                 "mime": MIME.get(os.path.splitext(p)[1].lstrip("."), "text/plain" if os.path.splitext(p)[1].lstrip(".") in ESTENSIONI.values() or os.path.basename(p) == "Dockerfile" else "application/octet-stream"),
@@ -691,7 +691,7 @@ def main():
     except Errore as e:
         risultato = {"error": str(e), "warnings": avvisi}
     except Exception as e:  # imprevisto: tipo e messaggio, senza traceback lungo
-        risultato = {"error": f"errore imprevisto ({type(e).__name__}: {e})", "warnings": avvisi}
+        risultato = {"error": f"⟦convertitore.imprevisto|name=type(e).__name__|e=e⟧", "warnings": avvisi}
     print("RISULTATO " + json.dumps(risultato, ensure_ascii=False), flush=True)
 
 

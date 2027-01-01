@@ -118,7 +118,7 @@ cp $AI/voci/voci_server.py services/voices/audiocpp.json ~/voci/
 cp $AI/trascrizione/trascrizione_server.py services/transcription/audiocpp.json ~/trascrizione/
 cp $AI/coda-ai/coda.py ~/coda-ai/
 cp $AI/servizio-utilita/*.py ~/servizio-utilita/
-cp services/faces/servizio_volti.py ~/servizio-volti/
+cp $AI/servizio-volti/servizio_volti.py ~/servizio-volti/
 ```
 
 ## 5. llama-swap and the services (systemd)
@@ -154,6 +154,7 @@ sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time
 printf 'LLAMA_API_KEY=%s\nTERMINAL_API_KEY=%s\n' "<llama-swap key>" "$(openssl rand -hex 32)" > /srv/open-webui/stack/.env
 chmod 600 /srv/open-webui/stack/.env
 
+cp ../shared/uscita/server1/terminale/documenti/converti.py config/open-webui/open-terminal/documenti/     # the document converter
 docker build -t localhost/open-terminal-custom:0.19.3-4 config/open-webui/open-terminal
 cd /srv/open-webui/stack && docker compose up -d
 ```

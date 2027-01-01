@@ -164,6 +164,8 @@
   "owui/video_sdcpp.py": "strumenti/video_sdcpp.py",
   "owui/visi_photomaker.py": "strumenti/visi_photomaker.py",
   "owui/catalogo/alias_config.py": "catalogo/alias_config.py",
-  "owui/guida_strumenti.py": "guide/guida_strumenti.py"
+  "owui/guida_strumenti.py": "guide/guida_strumenti.py",
+  "ai/servizio-volti/servizio_volti.py": "servizi/volti.py",
+  "terminale/documenti/converti.py": "servizi/convertitore.py"
  }
 }

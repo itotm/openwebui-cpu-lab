@@ -46,7 +46,7 @@ class Action:
         if not testo:
             await stato("⟦esporta.nessun_testo_da_esportare⟧", True)
             return
-        titolo = "messaggio"
+        titolo = "⟦convertitore.nome_messaggio⟧"
         try:
             from open_webui.models.chats import Chats
             chat = await Chats.get_chat_by_id(__chat_id__ or body.get("chat_id"))

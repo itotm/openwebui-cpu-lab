@@ -1,17 +1,22 @@
 """Gli script costruiti, nelle due lingue: si compilano, sono uguali fra le macchine, si caricano, riconoscono i messaggi. Senza modelli."""
 import ast
+import asyncio
 import json
 import os
 import re
+import subprocess
+import sys
+import tempfile
+import types
 import unittest.mock
 
-from base import LINGUE, MACCHINE, carica, codice, costruisci, esito, file_di, funzioni_auto, legge, uscita
+from base import LINGUE, MACCHINE, carica, codice, costruisci, esito, file_di, funzioni_auto, legge, lingue, uscita
 
 ATTESE = {"video_sdcpp.py": ["generate_video"], "visi_photomaker.py": ["generate_image_with_face"], "documenti.py": None, "web.py": None, "libri.py": None,
           "suoni_stable_audio.py": ["genera_suono"], "musica_acestep.py": ["genera_canzone"], "remix_acestep.py": ["rifai_canzone", "separa_tracce"],
           "openwebui-tool-immagini_sdcpp.py": ["edit_image", "expand_image", "fix_faces", "generate_image", "image_to_svg", "image_with_text",
                                                "remove_background", "upscale_image"]}
-SOLO_DOVE_CI_SONO = ("guide/guida.py", "guide/guida_strumenti.py", "strumenti/video_sdcpp.py", "strumenti/visi_photomaker.py")   # strumenti che una macchina può non avere
+SOLO_DOVE_CI_SONO = ("guide/guida.py", "guide/guida_strumenti.py", "strumenti/video_sdcpp.py", "strumenti/visi_photomaker.py", "servizi/volti.py", "servizi/convertitore.py")   # strumenti che una macchina può non avere
 DA_PROVARE = {"immagini": "openwebui-tool-immagini_sdcpp.py", "musica": "musica_acestep.py", "suoni": "suoni_stable_audio.py", "traduzione": "filtro_traduzione.py"}
 
 
@@ -119,6 +124,42 @@ def _assenti(m, lingua):
           "assenti", [righe, list(g.SCELTE)], macchina=m, lingua=lingua, n=len(via))
 
 
+def _servizi(m, lingua):
+    """il convertitore di Documents, lanciato come nel container, e il servizio volti: nomi predefiniti e errori sono nella lingua"""
+    nomi, testi, guasti, n = {os.path.basename(f) for f in uscita(m, lingua)}, lingue.leggi(lingua), [], 0
+    if "converti.py" in nomi:
+        c = testi["convertitore"]
+        serie = {"kind": "chart", "chart": {"x": [1, 2], "series": [{"values": [1]}]}}
+        casi = (({"kind": "spreadsheet", "format": "csv", "sheets": [{"rows": [["a"], [1]]}, {"rows": [["b"]]}]},
+                 [f"{c['titolo_foglio']}-{c['nome_foglio']}-{i}.csv" for i in (1, 2)]),
+                ({"kind": "document", "format": "md", "markdown": "x"}, [c["titolo_documento"] + ".md"]),
+                ({"kind": "document"}, c["testo_vuoto"]), ({"kind": "boh"}, c["kind"].format(kind="boh")),
+                ({"kind": "chart", "chart": {"x": [1]}}, c["grafico_series"]), (serie, c["serie_lunga"].format(i=1, valori=1, x=2)),
+                ({"kind": "export", "markdown": ""}, c["messaggio_vuoto"]))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "converti.py")
+            open(p, "w", encoding="utf-8").write(file_di(m, lingua, "converti.py"))
+            for lavoro, atteso in casi:
+                json.dump(lavoro, open(os.path.join(d, "lavoro.json"), "w"))
+                r = subprocess.run([sys.executable, "-B", p, d], capture_output=True, text=True).stdout
+                r = json.loads(r.split("RISULTATO ")[1]) if "RISULTATO " in r else {"error": r}
+                avuto = r.get("error") or [f["name"] for f in r["files"]]
+                n += 1
+                if avuto != atteso:
+                    guasti.append(f"{lavoro}: {avuto} / {atteso}")
+    if "servizio_volti.py" in nomi:
+        v = carica(file_di(m, lingua, "servizio_volti.py"), "servizio_volti")
+        for richiesta, chiave in (({}, "manca_prompt"), ({"prompt": "a woman"}, "parola_img"), ({"prompt": "a woman img"}, "manca_foto")):
+            async def corpo(r=richiesta):
+                return r
+            avuto = json.loads(asyncio.run(v.crea_lavoro(types.SimpleNamespace(json=corpo))).text)["error"]
+            n += 1
+            if avuto != testi["volti"][chiave]:
+                guasti.append(f"{richiesta}: {avuto}")
+    if n:
+        esito(not guasti, "servizi_lingua", guasti, macchina=m, lingua=lingua, n=n)
+
+
 def prova(macchine):
     for m in macchine:
         _un_solo_codice(m)
@@ -127,5 +168,6 @@ def prova(macchine):
             _compila(m, lingua)
             moduli = _strumenti(m, lingua)
             _assenti(m, lingua)
+            _servizi(m, lingua)
             if m == macchine[0]:   # il codice è uno solo: i casi si provano una volta per lingua
                 _casi(m, lingua, moduli)

@@ -6,9 +6,11 @@
 
 Converter of the Documents tool, copied to `/opt/documenti` in the Open Terminal image.
 
+The converter itself is shared by the two servers: [convertitore.py](../../../../shared/comune/servizi/convertitore.py), built as `converti.py`; the
+[setup](../../../setup.md) puts it next to these files before the image is built.
+
 | Name | Content |
 | --- | --- |
-| [converti.py](converti.py) | Converter of the "📄 Documents" tool of Open WebUI (container `strumenti`, /opt/documenti) |
 | [icone.py](icone.py) | 64x64 PNG icons of emoji (Noto Color Emoji) for Open WebUI filters and actions |
 | [mermaid.json](mermaid.json) | Mermaid settings of the converter (labels without HTML, wider wrapping) |
 | [puppeteer.json](puppeteer.json) | Chromium settings used by mermaid-cli |

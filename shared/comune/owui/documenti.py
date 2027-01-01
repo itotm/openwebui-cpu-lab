@@ -105,7 +105,7 @@ class Tools:
         Show a chart in the chat and give it as HTML (interactive), SVG, PNG and JSON.
         :param chart: {"type":"bar|barh|stacked_bar|line|area|pie|donut|scatter","x":[..],"series":[{"name":"..","values":[..]}],"x_label":"..","y_label":".."}
         """
-        return await self._lavoro({"kind": "chart", "title": title, "chart": chart}, title or "grafico",
+        return await self._lavoro({"kind": "chart", "title": title, "chart": chart}, title or "⟦convertitore.nome_grafico⟧",
                                   __event_emitter__, __request__, __user__, __metadata__)
 
     async def create_diagram(self, source: str, language: str = "mermaid", title: str = "", __event_emitter__=None,
@@ -115,7 +115,7 @@ class Tools:
         :param language: mermaid or graphviz; svg = you write the full <svg> yourself, for exact figures (geometry, theorems, labelled shapes): pixel coordinates in viewBox=\"0 0 800 600\", font-size 22 or more, every point computed exactly (a square on a side shares that whole side and lies outside the shape)
         """
         return await self._lavoro({"kind": "diagram", "title": title, "source": source, "language": language},
-                                  title or "diagramma", __event_emitter__, __request__, __user__, __metadata__)
+                                  title or "⟦convertitore.nome_diagramma⟧", __event_emitter__, __request__, __user__, __metadata__)
 
     # ------------------------------------------------------------------------------------------------------
     async def _lavoro(self, lavoro: dict, titolo: str, emettitore, request, utente, metadata):
@@ -128,7 +128,7 @@ class Tools:
                 except Exception:
                     pass
 
-        nomi = {"document": "documento", "spreadsheet": "foglio", "chart": "grafico", "diagram": "diagramma"}
+        nomi = {"document": "⟦convertitore.nome_documento⟧", "spreadsheet": "⟦convertitore.nome_foglio⟧", "chart": "⟦convertitore.nome_grafico⟧", "diagram": "⟦convertitore.nome_diagramma⟧"}
         tipo = nomi[lavoro["kind"]]
         cartella = f"{self.valves.cartella.rstrip('/')}/{time.strftime('%Y%m%d-%H%M%S')}-{_slug(titolo, tipo)}"
         try:

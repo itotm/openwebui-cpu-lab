@@ -228,6 +228,7 @@
   "owui/strumenti_immagini.py": "strumenti/strumenti_immagini.py",
   "owui/connessioni.py": "catalogo/connessioni.py",
   "owui/alias_config.py": "catalogo/alias_config.py",
-  "owui/guida.py": "guide/guida.py"
+  "owui/guida.py": "guide/guida.py",
+  "strumenti/documenti/converti.py": "servizi/convertitore.py"
  }
 }

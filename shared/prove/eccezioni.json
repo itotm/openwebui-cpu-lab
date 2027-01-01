@@ -48,6 +48,7 @@
   "link",
   "login",
   "main",
+  "maker",
   "male",
   "markdown",
   "mermaid",
@@ -80,10 +81,12 @@
   "translator",
   "txt",
   "upload",
+  "viewbox",
   "vignette",
   "webm",
   "webp",
-  "whisper"
+  "whisper",
+  "xml"
  ],
  "restano_uguali": {
   "auto_strumenti.py.modello": [
@@ -108,17 +111,19 @@
    "piccoli",
    "richiesta"
   ],
+  "converti.py": [
+   "<div class=\"grafico\" style=\"position:relative;width:100%;height:440px\"><canvas id=\"",
+   "RISULTATO ",
+   "^(?P<rec>```+|~~~+)[ \\t]*\\{?\\.?(?P<lin>mermaid|dot|graphviz|chart|grafico)\\}?[ \\t]*\\n(?P<src>.*?)\\n(?P=rec)[ \\t]*$",
+   "grafico",
+   "grafico-"
+  ],
   "documenti.py": [
    "RISULTATO ",
-   "diagramma",
-   "documento",
-   "foglio",
-   "grafico",
    "python3 /opt/documenti/converti.py '"
   ],
   "esporta.py.modello": [
    "RISULTATO ",
-   "messaggio",
    "python3 /opt/documenti/converti.py '"
   ],
   "filtro_traduzione.py": [
@@ -150,6 +155,14 @@
    "stile",
    "voce"
   ],
+  "guida.py": [
+   "--reasoning-budget (\\d+)",
+   "libri",
+   "UserValves"
+  ],
+  "guida_strumenti.py": [
+   "UserValves"
+  ],
   "icone.py": [
    "        progetto: str = Field\\([\\s\\S]*?\\n        \\)\\n"
   ],
@@ -157,6 +170,9 @@
    "etichette",
    "testo",
    "titolo"
+  ],
+  "modelli.py": [
+   "traduzioni"
   ],
   "musica_acestep.py": [
    "\" controls preload=\"metadata\" data-tipo=\"",
@@ -279,20 +295,12 @@
   "web.py": [
    "\\[(?:(?:[a-z] ?)?\\d{1,3}|[a-z]|nota \\d{1,3}|note \\d{1,3}|citation needed|senza fonte|chiarimento necessario)\\]",
    "\\s*(?:…|\\.\\.\\.)?\\s*(?:read more|leggi (?:di più|tutto|altro)|continua a leggere|mehr lesen|en savoir plus)\\.?\\s*$"
-  ],
-  "modelli.py": [
-   "traduzioni"
-  ],
-  "guida_strumenti.py": [
-   "UserValves"
-  ],
-  "guida.py": [
-   "--reasoning-budget (\\d+)",
-   "libri",
-   "UserValves"
   ]
  },
  "parole_nelle_pagine": {
+  "converti.py": [
+   "grafico"
+  ],
   "filtro_traduzione.py": [
    "alla",
    "allo",
@@ -332,6 +340,15 @@
    "testo",
    "traduzioni",
    "ultimo"
+  ],
+  "guida.py": [
+   "descrizione",
+   "enum",
+   "guida",
+   "opzioni",
+   "schema",
+   "titolo",
+   "uservalves"
   ],
   "lettering_controlla.py": [
    "buon",
@@ -396,15 +413,6 @@
    "scarica",
    "scheda",
    "testo"
-  ],
-  "guida.py": [
-   "descrizione",
-   "enum",
-   "guida",
-   "opzioni",
-   "schema",
-   "titolo",
-   "uservalves"
   ]
  },
  "altre_lingue": [
@@ -473,6 +481,7 @@
   "guidance",
   "heretic",
   "hhmmss",
+  "img",
   "inputs",
   "installa",
   "interpreter",
@@ -523,6 +532,7 @@
   "rifai",
   "rimuovi",
   "risograph",
+  "rows",
   "ryzen",
   "safetensors",
   "sans",
@@ -557,6 +567,7 @@
   "transfer",
   "translator",
   "turbotime",
+  "unet",
   "unlimited",
   "upscaler",
   "uscita",

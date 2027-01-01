@@ -4,8 +4,6 @@
 
 [← up](../README.md)
 
-Face service of the Faces tool.
+Face service of the Faces tool, started by llama-swap.
 
-| Name | Content |
-| --- | --- |
-| [servizio_volti.py](servizio_volti.py) | Face service for PhotoMaker, started by llama-swap |
+The code is in [shared/](../../../shared/README.md): [volti.py](../../../shared/comune/servizi/volti.py).

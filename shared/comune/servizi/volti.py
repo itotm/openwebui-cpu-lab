@@ -62,7 +62,7 @@ async def avvia_sd_server():
     comando += ARG.sd_extra
     if ARG.nice:
         comando = ["nice", "-n", str(ARG.nice)] + comando
-    print("servizio-volti: avvio", " ".join(comando), flush=True)
+    print("⟦volti.avvio⟧", " ".join(comando), flush=True)
     # sd-server scrive in output/ della cartella di lavoro: una cartella sua
     os.makedirs(ARG.workdir, exist_ok=True)
     FIGLIO = await asyncio.create_subprocess_exec(*comando, cwd=ARG.workdir)
@@ -200,9 +200,9 @@ def errore(stato: int, messaggio: str):
 
 async def health(request):
     if FIGLIO is None or FIGLIO.returncode is not None:
-        return errore(503, "sd-server non è in esecuzione")
+        return errore(503, "⟦volti.sd_fermo⟧")
     if not await sd_pronto(request.app["sessione"]):
-        return errore(503, "sd-server in avvio")
+        return errore(503, "⟦volti.sd_avvio⟧")
     return web.json_response({"ok": True})
 
 
@@ -226,15 +226,15 @@ async def crea_lavoro(request):
     try:
         p = await request.json()
     except Exception:
-        return errore(400, "JSON non valido")
+        return errore(400, "⟦volti.json⟧")
     versione = str(p.get("versione") or "v1")
     immagini_b64 = [x for x in (p.get("images") or []) if isinstance(x, str) and x]
     if not str(p.get("prompt") or "").strip():
-        return errore(400, "manca il prompt")
+        return errore(400, "⟦volti.manca_prompt⟧")
     if " img" not in f" {p['prompt']}" and "img" not in str(p["prompt"]).split():
-        return errore(400, "il prompt deve contenere la parola img dopo il soggetto (es. 'a woman img')")
+        return errore(400, "⟦volti.parola_img⟧")
     if not immagini_b64:
-        return errore(400, "manca almeno una foto del volto")
+        return errore(400, "⟦volti.manca_foto⟧")
     for chiave, predefinito in (("width", 1024), ("height", 1024), ("steps", 6), ("cfg", 1.0), ("style_strength", 20.0), ("seed", -1)):
         p.setdefault(chiave, predefinito)
     if int(p["seed"]) < 0:
@@ -242,7 +242,7 @@ async def crea_lavoro(request):
 
     app_volti = await asyncio.to_thread(insightface) if (versione == "v2" or p.get("ritaglio", True)) else None
     if versione == "v2" and app_volti is None:
-        return errore(400, f"PhotoMaker v2 richiede InsightFace, che qui non funziona ({_insightface['errore']}); usa la v1")
+        return errore(400, f"⟦volti.v2_no|errore=_insightface['errore']⟧")
 
     cartella = tempfile.mkdtemp(prefix="pm-", dir=CARTELLA_LAVORI)
     note, dati_volto = [], []
@@ -253,7 +253,7 @@ async def crea_lavoro(request):
                 volti = await asyncio.to_thread(analizza, app_volti, immagine)
                 if not volti:
                     if versione == "v2":
-                        raise ValueError(f"nella foto {i + 1} non trovo un volto")
+                        raise ValueError(f"⟦volti.senza_volto|i=i + 1⟧")
                     note.append(f"no face found in photo {i + 1}: used whole")
                 else:
                     if len(volti) > 1:
@@ -279,7 +279,7 @@ async def crea_lavoro(request):
     sorgente = programma(p, cartella, versione)
     if not await aspetta_sd(request.app):  # dopo un annullamento sd-server può essere in riavvio
         shutil.rmtree(cartella, ignore_errors=True)
-        return errore(503, "sd-server non pronto")
+        return errore(503, "⟦volti.sd_non_pronto⟧")
     with open(os.path.join(cartella, "programma.dgl"), "w") as f:
         f.write(sorgente)
     async with request.app["sessione"].post(
@@ -338,7 +338,7 @@ async def annulla(request):
         stato = None
     if stato in ("completed", "failed", "cancelled") or stato is None:
         return web.json_response({"id": i, "status": stato or "unknown"})
-    print(f"servizio-volti: annullo il lavoro {i} ({stato}) riavviando sd-server", flush=True)
+    print(f"⟦volti.annullo|i=i|stato=stato⟧", flush=True)
     # in background: il tool aspetta la risposta solo 5 s; i lavori nuovi aspettano la fine del riavvio
     request.app["riavvio"] = True
     asyncio.ensure_future(riavvia_sd_server(request.app))
@@ -374,7 +374,7 @@ async def aspetta_sd(app, scadenza=180) -> bool:
 
 async def sorveglia():
     await FIGLIO.wait()
-    print(f"servizio-volti: sd-server terminato (codice {FIGLIO.returncode}), esco", flush=True)
+    print(f"⟦volti.sd_terminato|returncode=FIGLIO.returncode⟧", flush=True)
     os.kill(os.getpid(), signal.SIGTERM)
 
 
@@ -418,8 +418,8 @@ def main():
     a.add_argument("--model-dir", action="append", default=[])
     a.add_argument("-t", "--threads", type=int, default=10)
     a.add_argument("--nice", type=int, default=19)
-    a.add_argument("--base", required=True, help="checkpoint SDXL (un solo file con UNet, testo e VAE)")
-    a.add_argument("--vae", default="", help="VAE separato (vuoto = quello del checkpoint)")
+    a.add_argument("--base", required=True, help="⟦volti.aiuto_base⟧")
+    a.add_argument("--vae", default="", help="⟦volti.aiuto_vae⟧")
     a.add_argument("--pm-v1", default="")
     a.add_argument("--pm-v2", default="")
     a.add_argument("--metodo", default="dpm++2m")
@@ -427,7 +427,7 @@ def main():
     a.add_argument("--max-foto", type=int, default=4)
     a.add_argument("--insightface-root", default=os.path.expanduser("~/.insightface"))
     a.add_argument("--workdir", default=os.path.expanduser("~/.cache/servizio-volti"))
-    a.add_argument("sd_extra", nargs="*", help="altre opzioni per sd-server, dopo --")
+    a.add_argument("sd_extra", nargs="*", help="⟦volti.aiuto_altre⟧")
     ARG = a.parse_args()
     CARTELLA_LAVORI = tempfile.mkdtemp(prefix="lavori-", dir=os.makedirs(ARG.workdir, exist_ok=True) or ARG.workdir)
 
@@ -439,7 +439,7 @@ def main():
     app.router.add_post("/photomaker/jobs/{id}/cancel", annulla)
     app.on_startup.append(all_avvio)
     app.on_cleanup.append(alla_chiusura)
-    web.run_app(app, host=ARG.host, port=ARG.port, print=lambda *_: print(f"servizio-volti: in ascolto su {ARG.host}:{ARG.port}", flush=True))
+    web.run_app(app, host=ARG.host, port=ARG.port, print=lambda *_: print(f"⟦volti.in_ascolto|host=ARG.host|port=ARG.port⟧", flush=True))
 
 
 if __name__ == "__main__":
