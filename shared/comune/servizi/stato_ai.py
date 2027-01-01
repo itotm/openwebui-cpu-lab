@@ -117,15 +117,15 @@ class Llama:
                         try:
                             self._evento(json.loads(riga[5:]))
                         except (ValueError, KeyError, TypeError) as e:
-                            print("evento non letto:", e, riga[:120], flush=True)
+                            print("⟦messaggi.evento_non_letto⟧", e, riga[:120], flush=True)
             except TimeoutError:
                 # 120 s senza eventi sono normali a riposo, non un guasto: ci si ricollega subito senza dirlo
                 # alla barra (llama-swap rimanda lo stato di modelli e richieste); se non risponde più, fallisce il collegamento nuovo
                 if self.collegato and not nuovo:
                     continue
-                print("llama-swap non risponde (timeout)", flush=True)
+                print("⟦messaggi.llama_swap_non_risponde_timeout⟧", flush=True)
             except Exception as e:
-                print("llama-swap non raggiungibile:", type(e).__name__, str(e)[:120], flush=True)
+                print("⟦messaggi.llama_swap_non_raggiungibile⟧", type(e).__name__, str(e)[:120], flush=True)
             self.collegato = False
             self.richieste = {}
             time.sleep(5)
@@ -171,7 +171,7 @@ class Llama:
             globale = int(c.get("globalTTL") or 0)
             self.ttl = {k: int(v.get("ttl", globale) or 0) for k, v in (c.get("models") or {}).items()}
         except Exception as e:
-            print("config di llama-swap non letta:", type(e).__name__, str(e)[:120], flush=True)
+            print("⟦messaggi.config_di_llama_swap_non⟧", type(e).__name__, str(e)[:120], flush=True)
         return self.cap
 
     def _cpu_processo(self, pid):
@@ -302,7 +302,7 @@ class Pc:
             r = subprocess.run([CONTENITORI, "ps", "--no-trunc", "--format", "{{.ID}} {{.Names}}"], capture_output=True, text=True, timeout=20)
             nomi.update({"cg:" + CGROUP + CGROUP_CONTAINER.format(id=i, uid=os.getuid()): n for i, n in (x.split(" ", 1) for x in r.stdout.split("\n") if " " in x)})
         except Exception as e:
-            print(CONTENITORI, "ps non riuscito:", e, flush=True)
+            print(CONTENITORI, "⟦messaggi.ps_non_riuscito⟧", e, flush=True)
         for p in os.listdir("/proc"):   # macchine virtuali: processi qemu con «-name <vm>»
             if not p.isdigit():
                 continue
@@ -352,7 +352,7 @@ def main():
             os.chmod(tmp, 0o644)
             os.replace(tmp, os.path.join(USCITA, "stato.json"))
         except Exception as e:
-            print("giro non riuscito:", type(e).__name__, e, flush=True)
+            print("⟦messaggi.giro_non_riuscito⟧", type(e).__name__, e, flush=True)
         time.sleep(max(0.5, PASSO - (time.monotonic() - inizio)))
 
 

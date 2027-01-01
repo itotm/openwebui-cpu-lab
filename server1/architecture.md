@@ -226,7 +226,7 @@ Three small services are started by llama-swap like any other entry: the face se
   [tempi.json](openwebui/admin/catalogo/tempi.json) and are indicative.
 - **554 styles**, each on the model that draws it best, chosen by looking at the pictures side by side: 280 run on Fibo 2.0 and 266 on
   FLUX.3 klein as a long English description of the style, 8 on a LoRA: FLUX.2 klein 9B (3), SDXL 1.0 base (2), FLUX.3 klein, FLUX.2 klein 4B
-  and Anima 1.2b (1 each). The list is in [stili_definitivi.py](../shared/comune/catalogo/stili_definitivi.py).
+  and Anima 1.2b (1 each). The list is in [stili.json](../shared/comune/catalogo/stili.json).
 - **Which image model is used**: an entry picked in the menu wins over everything, also over a model named in the
   message. With *Auto* the tool takes the model or style named in the message; a name that fits several entries ("flux")
   brings up a choice among them. When nothing is named, Gemma 4 E4B reads the catalogue (about 550 lines, kept in its
@@ -240,6 +240,8 @@ Three small services are started by llama-swap like any other entry: the face se
   (🎀 FLUX.3 o Fibo, the best one for each style by default) makes it the rule. The entry of the menu wins over everything, then the valve, then the message. The style with a FLUX.3 LoRA stays on FLUX.3.
 - **Steps**: the user valve `passi` (👣) or "with 8 steps" in the message change the steps of an image or an edit. Models that
   use a LoRA made for few steps (Ideogram, MOSS-Image, Krea 2, the SDXL ones…) keep their own.
+- **Language**: names of styles and menus, messages, words recognised in a request and voices come from one file per language, chosen by `LINGUA`
+  ([shared/](../shared/README.md#language)). server1 runs in Italian.
 - **Image prompts in English**: image models understand English best. A prompt in another language is rejected with an
   error that asks the chat model to write it again in English; quoted words do not count.
 - **Lettering**: for a project the chat model writes the title, a note and 2–20 lines "part in English | name |

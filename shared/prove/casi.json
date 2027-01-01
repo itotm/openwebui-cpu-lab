@@ -1,0 +1,394 @@
+{
+ "auto_strumenti": {
+  "_correggi": [
+   {
+    "con": [
+     ["retouch"],
+     "@",
+     "[attached: image]"
+    ],
+    "atteso": ["image"],
+    "it": ["Metti un cappello rosso all'uomo di questa foto.", "togli gli occhiali", "aggiungi un gatto accanto", "cambia il vestito in uno blu", "rendi la foto più gialla"],
+    "en": ["Put a red hat on the man in this photo.", "remove the glasses", "add a cat next to him", "change the dress to a blue one", "make the photo more yellow"]
+   },
+   {
+    "con": [
+     ["retouch"],
+     "@",
+     "[attached: image]"
+    ],
+    "atteso": ["retouch"],
+    "it": ["Togli lo sfondo da questa foto.", "Allarga questa foto a destra e a sinistra.", "Ingrandisci questa foto.", "sistema la mano", "trasformala in svg", "migliora la qualità", "ritaglia la persona"],
+    "en": ["Remove the background from this photo.", "Extend this photo to the left and right.", "Upscale this photo.", "fix the hand", "turn it into an svg", "improve the quality", "cut out the person"]
+   },
+   {
+    "con": [
+     ["image"],
+     "@",
+     ""
+    ],
+    "atteso": ["lettering"],
+    "it": ["Progetto di una macchina per sbucciare le uova", "fammi il progetto di un aspirapolvere a pedali"],
+    "en": ["Project of a machine for peeling eggs", "make me the project of a pedal-powered vacuum cleaner"]
+   },
+   {
+    "con": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "atteso": ["web"],
+    "it": ["cerca sul web le novità sui treni", "cerca online il prezzo del rame"],
+    "en": ["search the web for train news", "look up the price of copper online"]
+   },
+   {
+    "con": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "atteso": ["answer"],
+    "it": ["come si cerca sul web?", "quanto è alto il monte Bianco?", "ciao, come va?"],
+    "en": ["how do I search the web?", "how tall is Mont Blanc?", "hi, how are you?"]
+   },
+   {
+    "con": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "atteso": ["documents"],
+    "it": ["fammi un diagramma di flusso della procedura di reso", "fammi un file excel con la tabella"],
+    "en": ["make me a flowchart of the returns procedure", "make me an excel file with the table"]
+   },
+   {
+    "con": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "atteso": ["lettering"],
+    "it": ["vista esplosa di un orologio da taschino"],
+    "en": ["exploded view of a pocket watch"]
+   }
+  ],
+  "_chiede_scritte": [
+   {
+    "con": ["@"],
+    "atteso": true,
+    "it": ["aggiungi la scritta BUONE FESTE", "un cartello con scritto APERTO"],
+    "en": ["add the words HAPPY HOLIDAYS", "a sign that says OPEN"]
+   },
+   {
+    "con": ["@"],
+    "atteso": false,
+    "it": ["un gatto sul divano", "disegna una barca a vela"],
+    "en": ["a cat on the sofa", "draw a sailing boat"]
+   }
+  ]
+ },
+ "immagini": {
+  "_non_inglese": [
+   {
+    "con": ["@"],
+    "atteso": true,
+    "it": ["un gatto rosso che dorme sul divano della nonna"],
+    "en": ["un gatto rosso che dorme sul divano della nonna", "un gato rojo que duerme en el sofá con los niños", "ein roter Kater auf dem Sofa und eine Lampe"]
+   },
+   {
+    "con": ["@"],
+    "atteso": false,
+    "it": ["a red cat sleeping on the sofa, soft light"],
+    "en": ["a red cat sleeping on the sofa in Piazza della Signoria", "a poster of the Día de los Muertos with a skull and flowers", "red cat, no background, soft light"]
+   }
+  ],
+  "_proporzione": [
+   {
+    "con": ["@"],
+    "atteso": [16.0, 9.0],
+    "it": ["16:9", "16x9"],
+    "en": ["16:9", "16 x 9"]
+   },
+   {
+    "con": ["@"],
+    "verso": "alto",
+    "it": ["verticale"],
+    "en": ["portrait", "vertical"]
+   },
+   {
+    "con": ["@"],
+    "verso": "largo",
+    "it": ["orizzontale"],
+    "en": ["landscape", "horizontal"]
+   }
+  ],
+  "_livello_dimensione": [
+   {
+    "con": ["@"],
+    "atteso": "piccola",
+    "it": ["piccola"],
+    "en": ["small"]
+   },
+   {
+    "con": ["@"],
+    "atteso": "media",
+    "it": ["media · circa 768×768"],
+    "en": ["medium · about 768×768"]
+   },
+   {
+    "con": ["@"],
+    "atteso": "grande",
+    "it": ["grande"],
+    "en": ["large"]
+   },
+   {
+    "con": ["@"],
+    "atteso": "bozza",
+    "it": ["bozza"],
+    "en": ["draft"]
+   }
+  ],
+  "_decidi_bozza": [
+   {
+    "con": ["", null, "@"],
+    "atteso": true,
+    "it": ["un gatto, in bozza", "fammi una bozza veloce di un drago"],
+    "en": ["a cat, as a draft", "make me a quick draft of a dragon"]
+   },
+   {
+    "con": ["", null, "@"],
+    "atteso": false,
+    "it": ["un gatto sul tetto", "niente bozza, un gatto sul tetto"],
+    "en": ["a cat on the roof", "not a draft, a cat on the roof"]
+   }
+  ],
+  "_posto_dal_messaggio": [
+   {
+    "con": ["@"],
+    "atteso": "bottom",
+    "it": ["scrivici sotto CIAO", "con la scritta CIAO in basso"],
+    "en": ["write below HELLO", "with the words HELLO at the bottom"]
+   },
+   {
+    "con": ["@"],
+    "atteso": "",
+    "it": ["scrivi CIAO sotto il gatto", "un gatto sul tetto"],
+    "en": ["write HELLO under the cat", "a cat on the roof"]
+   }
+  ],
+  "_posizione_semplice": [
+   {
+    "con": ["@"],
+    "atteso": "top",
+    "it": ["in alto", "top"],
+    "en": ["at the top", "top"]
+   },
+   {
+    "con": ["@"],
+    "atteso": null,
+    "it": ["on the shop sign above the door"],
+    "en": ["on the shop sign above the door"]
+   }
+  ],
+  "_vuole_titolo_semplice": [
+   {
+    "con": [
+     ["@"],
+     ""
+    ],
+    "atteso": true,
+    "it": ["progetto di un trattore, titolo semplice"],
+    "en": ["project of a tractor, simple title"]
+   },
+   {
+    "con": [
+     ["@"],
+     ""
+    ],
+    "atteso": false,
+    "it": ["progetto di un trattore", "non voglio un titolo semplice"],
+    "en": ["project of a tractor", "I do not want a simple title"]
+   }
+  ],
+  "_posto_titolo": [
+   {
+    "con": [
+     ["@"]
+    ],
+    "contiene": "bottom",
+    "it": ["il titolo in basso"],
+    "en": ["the title at the bottom"]
+   },
+   {
+    "con": [
+     ["@"]
+    ],
+    "atteso": "",
+    "it": ["progetto di un trattore"],
+    "en": ["project of a tractor"]
+   }
+  ],
+  "_tono": [
+   {
+    "con": [
+     ["@"]
+    ],
+    "indice": 1,
+    "atteso": true,
+    "it": ["progetto buffo di un trattore", "con spiegazioni divertenti"],
+    "en": ["a funny project of a tractor", "with funny explanations"]
+   },
+   {
+    "con": [
+     ["@"]
+    ],
+    "indice": 1,
+    "atteso": false,
+    "it": ["progetto serio di un trattore", "progetto di un trattore"],
+    "en": ["a serious project of a tractor", "project of a tractor"]
+   }
+  ],
+  "_vuole_riquadro": [
+   {
+    "con": ["@"],
+    "atteso": true,
+    "it": ["con un riquadro con le avvertenze"],
+    "en": ["with a box with the warnings"]
+   },
+   {
+    "con": ["@"],
+    "atteso": false,
+    "it": ["senza riquadro", "niente riquadro", "senza il riquadro con l'avviso"],
+    "en": ["without the box", "no box", "without the warning box"]
+   }
+  ],
+  "_dettaglio_chiesto": [
+   {
+    "con": [
+     "@",
+     []
+    ],
+    "atteso": false,
+    "it": ["senza dettaglio ingrandito"],
+    "en": ["without an enlarged detail"]
+   },
+   {
+    "con": [
+     "@",
+     []
+    ],
+    "atteso": null,
+    "it": ["progetto di un trattore"],
+    "en": ["project of a tractor"]
+   }
+  ],
+  "_titolo_generico": [
+   {
+    "con": ["@", ""],
+    "atteso": true,
+    "it": ["", "Progetto di un trattore"],
+    "en": ["", "Project of a tractor"]
+   },
+   {
+    "con": ["@", "trattore"],
+    "atteso": false,
+    "it": ["Trattorix 3000"],
+    "en": ["Tractorix 3000"]
+   }
+  ]
+ },
+ "musica": {
+  "_durata_nel_messaggio": [
+   {
+    "con": ["@"],
+    "atteso": 150,
+    "it": ["una canzone di 2 minuti e 30 secondi", "2 minuti e mezzo", "2m30s"],
+    "en": ["a song of 2 minutes and 30 seconds", "2 minutes and a half", "2m30s"]
+   },
+   {
+    "con": ["@"],
+    "atteso": 90,
+    "it": ["un minuto e mezzo", "90 secondi"],
+    "en": ["one minute and a half", "90 seconds"]
+   },
+   {
+    "con": ["@"],
+    "atteso": 30,
+    "it": ["mezzo minuto"],
+    "en": ["half a minute", "a track of half a minute"]
+   },
+   {
+    "con": ["@"],
+    "atteso": 0,
+    "it": ["una canzone allegra"],
+    "en": ["a cheerful song"]
+   }
+  ],
+  "_tonalita": [
+   {
+    "con": ["@"],
+    "atteso": "C major",
+    "it": ["do maggiore", "C major"],
+    "en": ["C major"]
+   },
+   {
+    "con": ["@"],
+    "atteso": "A minor",
+    "it": ["la minore"],
+    "en": ["A minor"]
+   }
+  ],
+  "_variante": [
+   {
+    "con": ["@"],
+    "atteso": "bozza",
+    "it": ["bozza"],
+    "en": ["draft"]
+   },
+   {
+    "con": ["@"],
+    "atteso": "veloce",
+    "it": ["veloce"],
+    "en": ["fast"]
+   },
+   {
+    "con": ["@"],
+    "atteso": "",
+    "it": ["chissà"],
+    "en": ["whatever"]
+   }
+  ]
+ },
+ "suoni": {
+  "_sembra_italiano": [
+   {
+    "con": ["@"],
+    "atteso": true,
+    "it": ["il rumore della pioggia sul tetto di una casa"],
+    "en": ["il rumore della pioggia sul tetto di una casa"]
+   },
+   {
+    "con": ["@"],
+    "atteso": false,
+    "it": ["rain falling on the roof of a house"],
+    "en": ["rain falling on the roof of a house"]
+   }
+  ]
+ },
+ "traduzione": {
+  "nella_lingua": [
+   {
+    "con": ["@"],
+    "atteso": true,
+    "it": ["Questa è la casa che ho comprato con gli amici."],
+    "en": ["This is the house that I bought with my friends."]
+   },
+   {
+    "con": ["@"],
+    "atteso": false,
+    "it": ["This is the house that I bought with my friends."],
+    "en": ["Questa è la casa che ho comprato con gli amici."]
+   }
+  ]
+ }
+}

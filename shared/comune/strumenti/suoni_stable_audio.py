@@ -1,7 +1,7 @@
 """
 title: 🔊 Sounds (Stable Audio, Magenta, MOSS)
 description: Instrumental music, exact loops, sound effects and ambiences (no singing) from an English prompt: Stable Audio 3 small/medium (sa3.cpp), Magenta RealTime 3 and MOSS-SoundEffect v2 (audio.cpp), all via llama-swap, played in the chat.
-version: 0.6.6
+version: 0.6.7
 """
 
 # Tool per Open WebUI (chiamata degli strumenti "Native")
@@ -32,12 +32,12 @@ _CODA = asyncio.Lock()
 
 # tipo -> variante di sa3-server (--model), valvola con il nome della voce di llama-swap, testi
 _TIPI = {
-    "strumentale": {"variante": "small-music", "valvola": "modello_strumentale", "nome": "Strumentale",
-                    "titolo": "Brano strumentale", "descrizione": "brano strumentale"},
-    "effetto": {"variante": "small-sfx", "valvola": "modello_effetti", "nome": "Effetto sonoro",
-                "titolo": "Effetto sonoro", "descrizione": "effetto sonoro"},
+    "strumentale": {"variante": "small-music", "valvola": "modello_strumentale", "nome": "⟦suoni.strumentale⟧",
+                    "titolo": "⟦suoni.brano_strumentale⟧", "descrizione": "⟦suoni.brano_strumentale_2⟧"},
+    "effetto": {"variante": "small-sfx", "valvola": "modello_effetti", "nome": "⟦suoni.effetto_sonoro⟧",
+                "titolo": "⟦suoni.effetto_sonoro⟧", "descrizione": "⟦suoni.effetto_sonoro_2⟧"},
     "loop": {"variante": "small-music", "valvola": "modello_strumentale", "nome": "Loop",
-             "titolo": "Loop", "descrizione": "loop strumentale"},
+             "titolo": "Loop", "descrizione": "⟦suoni.loop_strumentale⟧"},
 }  # fmt: skip
 
 # i modelli. "motore": sa3 (sa3-server, lavoro asincrono a passi) o acpp (audiocpp_server, risposta sincrona)
@@ -49,81 +49,68 @@ _MOTORI = {
                "tipi": ("strumentale", "loop"), "massimo": 120, "stima": (1.5, 0.95)},
     "magenta": {"motore": "acpp", "id": "magenta", "valvola": "modello_magenta", "nome": "Magenta RealTime 3",
                 "tipi": ("strumentale",), "massimo": 120, "stima": _TEMPI["stima magenta"]},
-    "moss": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (veloce, 10 passi)",
+    "moss": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "⟦suoni.moss_soundeffect_v2_veloce_10⟧",
              "tipi": ("effetto",), "massimo": 30, "stima": _TEMPI["stima moss"], "passi": 10},
-    "moss-media": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (media, 25 passi)",
+    "moss-media": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "⟦suoni.moss_soundeffect_v2_media_25⟧",
                    "tipi": ("effetto",), "massimo": 30, "stima": _TEMPI["stima moss"], "passi": 25},
-    "moss-alta": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "MOSS-SoundEffect v2 (alta, 50 passi)",
+    "moss-alta": {"motore": "acpp", "id": "moss", "valvola": "modello_moss", "nome": "⟦suoni.moss_soundeffect_v2_alta_50⟧",
                   "tipi": ("effetto",), "massimo": 30, "stima": _TEMPI["stima moss"], "passi": 50},
 }  # fmt: skip
-_SINONIMI_MODELLO = {
-    "stable audio": "small", "stable-audio": "small", "sa3": "small", "small-music": "small", "small-sfx": "small",
-    "stable audio medium": "medium", "sa3 medium": "medium", "stable-audio-medium": "medium",
-    "magenta realtime": "magenta", "magenta rt": "magenta", "magenta-rt2": "magenta", "magenta realtime 2": "magenta", "magenta-rt3": "magenta", "magenta realtime 3": "magenta",
-    "moss-soundeffect": "moss", "moss soundeffect": "moss", "moss-sfx": "moss", "moss veloce": "moss", "moss-veloce": "moss",
-    "moss fast": "moss", "moss media": "moss-media", "moss normale": "moss-media", "moss medium": "moss-media",
-    "moss-medium": "moss-media", "moss alta": "moss-alta", "moss high": "moss-alta", "moss-high": "moss-alta",
-    "moss alta qualità": "moss-alta", "moss hq": "moss-alta", "moss-hq": "moss-alta", "moss best": "moss-alta",
-}  # fmt: skip
+_SINONIMI_MODELLO = dict(x.split("=") for x in "⟦suoni.sinonimi_modello⟧".split(";"))   # altri nomi -> modello
 
 # Nomi italiani degli stati di /poll_status
 _FASI = {
-    "queued": "in coda su sa3-server",
-    "generating": "generazione",
-    "encoding": "codifica dell'audio di partenza",
-    "decoding": "decodifica dell'audio",
-    "finalizing": "rifinitura",
+    "queued": "⟦suoni.in_coda_su_sa3_server⟧",
+    "generating": "⟦suoni.generazione⟧",
+    "encoding": "⟦suoni.codifica_dell_audio_di_partenza⟧",
+    "decoding": "⟦suoni.decodifica_dell_audio⟧",
+    "finalizing": "⟦suoni.rifinitura⟧",
 }
 
 # Altri nomi che il modello della chat potrebbe usare per "tipo"
-_SINONIMI_TIPO = {
-    "musica": "strumentale", "music": "strumentale", "instrumental": "strumentale", "brano": "strumentale", "base": "strumentale",
-    "effetti": "effetto", "effect": "effetto", "sfx": "effetto", "sound effect": "effetto", "ambiente": "effetto", "ambience": "effetto",
-    "loops": "loop", "giro": "loop",
-    "scena": "effetto", "scene": "effetto", "scena sonora": "effetto", "soundscape": "effetto", "audio scene": "effetto",
-}  # fmt: skip
+_SINONIMI_TIPO = dict(x.split("=") for x in "⟦suoni.sinonimi_tipo⟧".split(";"))
 
 # Battute accettate da /generate/loop (valid_loop_bars in tools/sa3-server.cpp)
 _BATTUTE = (4, 8, 16, 32)
 
 # Menu a tendina delle preferenze dell'utente (UserValves). Tempi a 8 passi;
 # il tempo cresce in proporzione ai passi.
-_PREDEFINITO = "predefinito (scelto dall'amministratore)"
-_PREDEFINITI = "predefiniti (scelti dall'amministratore)"
+_PREDEFINITO = "⟦suoni.predefinito_scelto_dall_amministratore⟧"
+_PREDEFINITI = "⟦suoni.predefiniti_scelti_dall_amministratore⟧"
 _OPZIONI_FORMATO = [
     _PREDEFINITO,
-    "⭐ mp3 · leggero, va bene per tutto",
-    "wav · senza perdita, solo per i suoni brevi (gli altri restano MP3)",
+    "⟦suoni.mp3_leggero_va_bene_per⟧",
+    "⟦suoni.wav_senza_perdita_solo_per⟧",
 ]
 _OPZIONI_PASSI = [
     _PREDEFINITI,
-    "4 · metà tempo, qualità da ascoltare",
+    "⟦suoni.4_meta_tempo_qualita_da⟧",
     "6",
-    f"⭐ 8 · quelli per cui il modello è distillato · 30 s di musica in ~{_TEMPI['passi 8']}",
+    f"⟦suoni.8_quelli_per_cui_il|tempi=_TEMPI['passi 8']⟧",
     "12",
-    "16 · tempo doppio, non è detto che suoni meglio",
+    "⟦suoni.16_tempo_doppio_non_e⟧",
     "24",
-    "32 · tempo quadruplo",
+    "⟦suoni.32_tempo_quadruplo⟧",
 ]
 _OPZIONI_MUSICA = [
     _PREDEFINITO,
-    f"⭐ small · Stable Audio 3 small: il più rapido, 30 s in circa {_TEMPI['small']}",
-    f"medium · Stable Audio 3 medium: più ricco e vario, 30 s in circa {_TEMPI['medium']}",
-    f"magenta · Magenta RealTime 3 (Google): 48 kHz stereo, buono per groove e strumenti acustici, 30 s in circa {_TEMPI['magenta']}; niente loop esatti",
+    f"⟦suoni.small_stable_audio_3_small|tempi=_TEMPI['small']⟧",
+    f"⟦suoni.medium_stable_audio_3_medium|tempi=_TEMPI['medium']⟧",
+    f"⟦suoni.magenta_magenta_realtime_3_google|tempi=_TEMPI['magenta']⟧",
 ]
 _OPZIONI_EFFETTI = [
     _PREDEFINITO,
-    "⭐ small · Stable Audio 3 small sfx: rapido, 5 s in circa 2 s",
-    f"moss · MOSS-SoundEffect v2 veloce (10 passi): effetti più precisi e puliti, 48 kHz, fino a 30 s, circa {_TEMPI['moss']}",
-    f"moss-media · MOSS-SoundEffect v2 a 25 passi: più dettaglio, circa {_TEMPI['moss-media']}",
-    f"moss-alta · MOSS-SoundEffect v2 a 50 passi: il più curato, circa {_TEMPI['moss-alta']}",
+    "⟦suoni.small_stable_audio_3_small_2⟧",
+    f"⟦suoni.moss_moss_soundeffect_v2_veloce|tempi=_TEMPI['moss']⟧",
+    f"⟦suoni.moss_media_moss_soundeffect_v2|tempi=_TEMPI['moss-media']⟧",
+    f"⟦suoni.moss_alta_moss_soundeffect_v2|tempi=_TEMPI['moss-alta']⟧",
 ]
 _OPZIONI_CODA = [
     _PREDEFINITO,
-    "⭐ 0 · finale chiuso",
+    "⟦suoni.0_finale_chiuso⟧",
     "2",
     "4",
-    "6 · come sa3-server di serie: il brano continua oltre la fine, più calcolo",
+    "⟦suoni.6_come_sa3_server_di⟧",
 ]
 
 
@@ -133,12 +120,22 @@ def _chiave_opzione(valore) -> str:
     return "" if testo.lower().startswith("predefinit") else testo
 
 
+# parola di un menu nella lingua scelta -> parola del codice; vuota se sono le stesse
+_VOCI_MENU = dict(v.split("=") for v in "⟦suoni.voci_menu⟧".split(";") if v)
+
+
+def _in_codice(voce: str) -> str:
+    """La voce di un menu con la prima parola come la conosce il codice: «draft · 448×256» -> «bozza · 448×256»."""
+    m = re.match(r"\W*([\w-]+)(?= ·| \(|$)", voce)
+    return voce[:m.start(1)] + _VOCI_MENU[m.group(1)] + voce[m.end(1):] if m and m.group(1) in _VOCI_MENU else voce
+
+
 def _valvola_utente(__user__, nome: str) -> str:
     """Una preferenza dell'utente: Open WebUI passa le UserValves come oggetto o come dizionario."""
     valvole = (__user__ or {}).get("valves") if isinstance(__user__, dict) else None
     if isinstance(valvole, dict):
-        return str(valvole.get(nome) or "")
-    return str(getattr(valvole, nome, "") or "")
+        return _in_codice(str(valvole.get(nome) or ""))
+    return _in_codice(str(getattr(valvole, nome, "") or ""))
 # /generate/loop genera su una tela più lunga di questi secondi e poi taglia (SA3_LOOP_PAD_SECONDS)
 _MARGINE_LOOP = 2.0
 # La decodifica finale costa circa come due passi di generazione (docs/BENCHMARKS.md di sa3.cpp,
@@ -240,7 +237,7 @@ class _Segnaposto:
                 continue
             assente = 0
             secondi = int(time.monotonic() - inizio)
-            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await stato(f"⟦suoni.in_coda_davanti_ora_lavora|titolo=titolo|davanti=davanti|lavora=lavora.get('modello', '?')|secondi=secondi // 60|secondi2=secondi % 60:02d⟧")
             await asyncio.sleep(2)
 
     async def in_coda(self) -> bool:
@@ -297,7 +294,7 @@ def _seme(seed) -> int:
 def _nome_file(titolo: str, estensione: str) -> str:
     base = unicodedata.normalize("NFKD", titolo or "").encode("ascii", "ignore").decode()
     base = re.sub(r"[^A-Za-z0-9]+", "-", base).strip("-").lower()[:60]
-    return (base or "suono") + "." + estensione
+    return (base or "⟦suoni.suono⟧") + "." + estensione
 
 
 def _con_bpm(prompt: str, bpm: int) -> str:
@@ -357,7 +354,7 @@ def _leggi_wav(wav: bytes):
         if campioni <= 0 or frequenza <= 0:
             raise ValueError
     except (wave.Error, EOFError, ValueError):
-        raise ErroreSuoni("sa3-server ha finito il lavoro, ma l'audio restituito non è un file WAV valido.") from None
+        raise ErroreSuoni("⟦suoni.sa3_server_ha_finito_il⟧") from None
     return campioni / frequenza, frequenza, canali, bit
 
 
@@ -401,7 +398,7 @@ async def _in_mp3(wav: bytes, kbps: int) -> bytes:
     tornare indietro a scrivere l'intestazione con la durata esatta."""
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        raise ErroreSuoni("ffmpeg non è installato")
+        raise ErroreSuoni("⟦suoni.ffmpeg_non_e_installato⟧")
     with tempfile.TemporaryDirectory(prefix="suoni-sa3-") as cartella:
         ingresso, uscita = os.path.join(cartella, "ingresso.wav"), os.path.join(cartella, "uscita.mp3")
 
@@ -428,16 +425,16 @@ async def _in_mp3(wav: bytes, kbps: int) -> bytes:
                 pass
             raise
         if processo.returncode != 0:
-            raise ErroreSuoni(f"ffmpeg è uscito con errore {processo.returncode}: {errori.decode('utf-8', 'replace').strip()[-200:]}")
+            raise ErroreSuoni(f"⟦suoni.ffmpeg_e_uscito_con_errore|processo=processo.returncode|errori=errori.decode('utf-8', 'replace').strip()[-200:]⟧")
         mp3 = await asyncio.to_thread(leggi)
     # Un MP3 comincia con un tag ID3 oppure con il sync di un frame MPEG.
     if len(mp3) < 256 or not (mp3[:3] == b"ID3" or (mp3[0] == 0xFF and (mp3[1] & 0xE0) == 0xE0)):
-        raise ErroreSuoni("ffmpeg non ha prodotto un MP3 valido")
+        raise ErroreSuoni("⟦suoni.ffmpeg_non_ha_prodotto_un⟧")
     return mp3
 
 
 _PAGINA = """<!DOCTYPE html>
-<html lang="it">
+<html lang="⟦!suoni.codice_lingua⟧">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -480,7 +477,7 @@ _PAGINA = """<!DOCTYPE html>
   <p class="meta">__META__</p>
   <audio id="player" controls__RIPETI__ preload="metadata" src="data:__MIME__;base64,__AUDIO__"></audio>
   <p class="azioni"><a id="scarica" href="#" download="__FILE__">__SCARICA__</a> <span class="meta">(__PESO__)</span></p>
-  <p class="avviso" id="avviso">Il browser non riesce a riprodurre l'audio qui dentro: usa "__SCARICA__".</p>
+  <p class="avviso" id="avviso">⟦!suoni.il_browser_non_riesce⟧ "__SCARICA__".</p>
   __NOTA__
   <h2>Prompt</h2>
   <p class="prompt">__PROMPT__</p>
@@ -533,12 +530,12 @@ _PAGINA = """<!DOCTYPE html>
 
 
 def _pagina_html(titolo: str, meta: str, prompt: str, piede: str, nota: str, audio: bytes, formato: str, ripeti: bool) -> str:
-    peso = f"{len(audio) / 1048576:.1f} MB".replace(".", ",")
+    peso = f"{len(audio) / 1048576:.1f} MB".replace(".", "⟦comuni.decimale⟧")
     parti = {
         "__TITOLO__": html.escape(titolo),
         "__META__": html.escape(meta),
         "__FILE__": html.escape(_nome_file(titolo, formato), quote=True),
-        "__SCARICA__": "Scarica l'MP3" if formato == "mp3" else "Scarica il WAV",
+        "__SCARICA__": "⟦suoni.scarica_l_mp3⟧" if formato == "mp3" else "⟦suoni.scarica_il_wav⟧",
         "__MIME__": "audio/mpeg" if formato == "mp3" else "audio/wav",
         "__RIPETI__": " loop" if ripeti else "",
         "__PESO__": peso,
@@ -555,9 +552,7 @@ def _pagina_html(titolo: str, meta: str, prompt: str, piede: str, nota: str, aud
 
 
 # le prove con prompt in italiano rendevano male (pioggia, porta, musica lo-fi): il modello vuole l'inglese.
-_PAROLE_IT = set("il lo la gli le un una uno di del della dei delle che con per nel nella sul sulla tra fra da e è non più come "
-                 "pioggia porta musica suono rumore vento mare passi chitarra batteria lenta lento allegra allegro triste "
-                 "forte piano bosco città notte sottofondo campane uccelli tuono".split())
+_PAROLE_IT = set("⟦suoni.italiano_nei_prompt⟧".split())
 _PAROLE_EN = set("the a an of and with in on at for to from rain door music sound noise wind sea steps guitar drums slow "
                  "fast happy sad loud soft forest city night background bells birds thunder".split())
 
@@ -569,100 +564,100 @@ def _sembra_italiano(testo) -> bool:
 
 class Tools:
     class Valves(BaseModel):
-        llama_swap_url: str = Field(title="🔌 Indirizzo di llama-swap", 
+        llama_swap_url: str = Field(title="⟦suoni.indirizzo_di_llama_swap⟧", 
             default="@@LLAMA_OWUI@@",
-            description="Indirizzo di llama-swap, come lo vede il container di Open WebUI (senza /v1).",
+            description="⟦suoni.indirizzo_di_llama_swap_come⟧",
         )
-        llama_swap_api_key: str = Field(title="🔑 Chiave di llama-swap", 
+        llama_swap_api_key: str = Field(title="⟦suoni.chiave_di_llama_swap⟧", 
             default="",
-            description="Chiave API di llama-swap. Vuoto = quella della connessione OpenAI di Open WebUI che ha lo stesso indirizzo.",
+            description="⟦suoni.chiave_api_di_llama_swap⟧",
         )
-        modello_strumentale: str = Field(title="🎹 Voce: Stable Audio small, musica", 
+        modello_strumentale: str = Field(title="⟦suoni.voce_stable_audio_small_musica⟧", 
             default="audio-sa3-music",
-            description="Voce di llama-swap che avvia sa3-server con --model small-music (strumentali e loop).",
+            description="⟦suoni.voce_di_llama_swap_che⟧",
         )
-        modello_effetti: str = Field(title="💥 Voce: Stable Audio small, effetti", 
+        modello_effetti: str = Field(title="⟦suoni.voce_stable_audio_small_effetti⟧", 
             default="audio-sa3-sfx",
-            description="Voce di llama-swap che avvia sa3-server con --model small-sfx (effetti sonori).",
+            description="⟦suoni.voce_di_llama_swap_che_2⟧",
         )
-        modello_medium: str = Field(title="🎹 Voce: Stable Audio medium", default="audio-sa3-medium", description="Voce di llama-swap che avvia sa3-server con --model medium.")
-        modello_magenta: str = Field(title="🎷 Voce: Magenta RealTime 3", default="audio-magenta-rt3", description="Voce di llama-swap con audiocpp_server e Magenta RealTime 3 (id «magenta»).")
-        modello_moss: str = Field(title="💥 Voce: MOSS-SoundEffect", default="audio-moss-sfx", description="Voce di llama-swap con audiocpp_server e MOSS-SoundEffect v2 (id «moss»).")
-        musica_predefinita: str = Field(title="🎹 Musica: modello predefinito", default="small", description="Modello per la musica quando né la richiesta né l'utente ne scelgono uno: small, medium o magenta.")
-        effetti_predefiniti: str = Field(title="💥 Effetti: modello predefinito", default="small", description="Modello per gli effetti quando né la richiesta né l'utente ne scelgono uno: small, moss, moss-media o moss-alta.")
-        passi: int = Field(title="👣 Passi", default=8, description="Passi di generazione (steps). 8 è il valore predefinito di sa3-server.")
-        coda_secondi: float = Field(title="🔚 Coda in secondi", 
+        modello_medium: str = Field(title="⟦suoni.voce_stable_audio_medium⟧", default="audio-sa3-medium", description="⟦suoni.voce_di_llama_swap_che_3⟧")
+        modello_magenta: str = Field(title="⟦suoni.voce_magenta_realtime_3⟧", default="audio-magenta-rt3", description="⟦suoni.voce_di_llama_swap_con⟧")
+        modello_moss: str = Field(title="⟦suoni.voce_moss_soundeffect⟧", default="audio-moss-sfx", description="⟦suoni.voce_di_llama_swap_con_2⟧")
+        musica_predefinita: str = Field(title="⟦suoni.musica_modello_predefinito⟧", default="small", description="⟦suoni.modello_per_la_musica_quando⟧")
+        effetti_predefiniti: str = Field(title="⟦suoni.effetti_modello_predefinito⟧", default="small", description="⟦suoni.modello_per_gli_effetti_quando⟧")
+        passi: int = Field(title="⟦suoni.passi⟧", default=8, description="⟦suoni.passi_di_generazione_steps_8⟧")
+        coda_secondi: float = Field(title="⟦suoni.coda_in_secondi⟧", 
             default=0.0,
-            description="Secondi di tela in più oltre la durata chiesta (duration_padding_sec). 0 = il suono si chiude da solo entro la durata; 6 (predefinito di sa3-server) = finale tronco a piena energia, e più calcolo.",
+            description="⟦suoni.secondi_di_tela_in_piu⟧",
         )
-        tieni_modello: bool = Field(title="📌 Tieni il modello in memoria", 
+        tieni_modello: bool = Field(title="⟦suoni.tieni_il_modello_in_memoria⟧", 
             default=True,
-            description="Tiene il modello in RAM fra una generazione e l'altra (keep_models), finché llama-swap non chiude sa3-server. Spento = sa3-server libera e rilegge i file a ogni generazione.",
+            description="⟦suoni.tiene_il_modello_in_ram⟧",
         )
-        durata_strumentale: int = Field(title="🕒 Durata di uno strumentale", default=30, description="Durata in secondi di uno strumentale quando il modello della chat non la indica.")
-        durata_effetto: int = Field(title="🕒 Durata di un effetto", default=5, description="Durata in secondi di un effetto quando il modello della chat non la indica.")
-        max_duration: int = Field(title="🕒 Durata massima", 
+        durata_strumentale: int = Field(title="⟦suoni.durata_di_uno_strumentale⟧", default=30, description="⟦suoni.durata_in_secondi_di_uno⟧")
+        durata_effetto: int = Field(title="⟦suoni.durata_di_un_effetto⟧", default=5, description="⟦suoni.durata_in_secondi_di_un⟧")
+        max_duration: int = Field(title="⟦suoni.durata_massima⟧", 
             default=120,
-            description="Durata massima in secondi: le richieste più lunghe vengono accorciate. I modelli small arrivano a 120 s.",
+            description="⟦suoni.durata_massima_in_secondi_le⟧",
         )
-        mp3_bitrate: int = Field(title="💾 Bitrate dell'MP3", 
+        mp3_bitrate: int = Field(title="⟦suoni.bitrate_dell_mp3⟧", 
             default=128,
-            description="Bitrate dell'MP3 in kbps (conversione con ffmpeg). L'audio resta salvato dentro la chat: 128 kbps sono circa 1 MB al minuto, il WAV oltre 10. 0 = nessuna conversione, sempre WAV fino a durata_massima_wav.",
+            description="⟦suoni.bitrate_dell_mp3_in_kbps⟧",
         )
-        durata_massima_wav: int = Field(title="💾 Durata massima del WAV", 
+        durata_massima_wav: int = Field(title="⟦suoni.durata_massima_del_wav⟧", 
             default=30,
-            description="Fino a questa durata in secondi si può avere il WAV originale (loop, preferenza dell'utente). È anche il tetto di durata quando la conversione in MP3 non è disponibile. 30 s di WAV sono 5,3 MB.",
+            description="⟦suoni.fino_a_questa_durata_in⟧",
         )
-        poll_interval: float = Field(title="🔁 Intervallo di controllo", default=1.0, description="Ogni quanti secondi chiedere a sa3-server lo stato del lavoro.")
-        status_interval: float = Field(title="📣 Intervallo della riga di stato", default=3.0, description="Ogni quanti secondi aggiornare la riga di stato nella chat.")
-        timeout: int = Field(title="⏳ Tempo massimo", 
+        poll_interval: float = Field(title="⟦suoni.intervallo_di_controllo⟧", default=1.0, description="⟦suoni.ogni_quanti_secondi_chiedere_a⟧")
+        status_interval: float = Field(title="⟦suoni.intervallo_della_riga_di_stato⟧", default=3.0, description="⟦suoni.ogni_quanti_secondi_aggiornare_la⟧")
+        timeout: int = Field(title="⟦suoni.tempo_massimo⟧", 
             default=900,
-            description="Tempo massimo in secondi per una generazione (avvio compreso); oltre, si chiede a llama-swap di chiudere sa3-server.",
+            description="⟦suoni.tempo_massimo_in_secondi_per⟧",
         )
-        timeout_caricamento: int = Field(title="⏳ Tempo massimo di caricamento", 
+        timeout_caricamento: int = Field(title="⟦suoni.tempo_massimo_di_caricamento⟧", 
             default=300,
-            description="Tempo massimo in secondi per l'avvio di sa3-server e per il caricamento del modello.",
+            description="⟦suoni.tempo_massimo_in_secondi_per_2⟧",
         )
-        http_timeout: int = Field(title="⏳ Tempo massimo di una richiesta", default=30, description="Tempo massimo in secondi per una singola richiesta HTTP.")
-        stima_fissa: float = Field(title="🧮 Stima: secondi fissi", 
+        http_timeout: int = Field(title="⟦suoni.tempo_massimo_di_una_richiesta⟧", default=30, description="⟦suoni.tempo_massimo_in_secondi_per_3⟧")
+        stima_fissa: float = Field(title="⟦suoni.stima_secondi_fissi⟧", 
             default=1.5,
-            description="Stima dei tempi: secondi fissi per ogni generazione a modello caricato (misurato: circa 1 s).",
+            description="⟦suoni.stima_dei_tempi_secondi_fissi⟧",
         )
-        stima_per_secondo: float = Field(title="🧮 Stima: secondi per secondo di audio", 
+        stima_per_secondo: float = Field(title="⟦suoni.stima_secondi_per_secondo_di⟧", 
             default=0.25,
-            description="Stima dei tempi: secondi di calcolo per ogni secondo di audio a 8 passi (misurato: 0,24; 30 s di musica in 7 s, 120 s in 29 s). La riga finale di ogni generazione riporta il valore misurato.",
+            description="⟦suoni.stima_dei_tempi_secondi_di⟧",
         )
-        correzione_stima: float = Field(title="🧮 Correzione della stima", 
+        correzione_stima: float = Field(title="⟦suoni.correzione_della_stima⟧", 
             default=@@CORREZIONE_SUONI@@,
-            description="Moltiplica la stima dei tempi mostrata nello stato (0 = nessuna stima). Dopo la prima generazione la stima si corregge da sola con il tempo misurato.",
+            description="⟦suoni.moltiplica_la_stima_dei_tempi⟧",
         )
 
     class UserValves(BaseModel):
         # str con "enum" nello schema (non Literal): Open WebUI mostra il menu a tendina, e un valore
         # salvato con un'etichetta vecchia ("", "wav") resta valido.
-        formato: str = Field(title="💾 Formato", 
+        formato: str = Field(title="⟦suoni.formato⟧", 
             default=_PREDEFINITO,
-            description="Formato dell'audio (⭐ = consigliato). I loop fino a 30 s restano comunque WAV, per ripetersi senza stacco.",
+            description="⟦suoni.formato_dell_audio_consigliato_i⟧",
             json_schema_extra={"enum": _OPZIONI_FORMATO},
         )
-        passi: str = Field(title="👣 Passi", 
+        passi: str = Field(title="⟦suoni.passi⟧", 
             default=_PREDEFINITI,
-            description="Passi della generazione: il tempo cresce in proporzione (⭐ = consigliato).",
+            description="⟦suoni.passi_della_generazione_il_tempo⟧",
             json_schema_extra={"enum": _OPZIONI_PASSI},
         )
-        coda: str = Field(title="🔚 Coda", 
+        coda: str = Field(title="⟦suoni.coda⟧", 
             default=_PREDEFINITO,
-            description="Secondi generati oltre la fine e poi tagliati, per strumentali ed effetti di Stable Audio (⭐ = consigliato).",
+            description="⟦suoni.secondi_generati_oltre_la_fine⟧",
             json_schema_extra={"enum": _OPZIONI_CODA},
         )
-        modello_musica: str = Field(title="🎹 Modello per la musica", 
+        modello_musica: str = Field(title="⟦suoni.modello_per_la_musica⟧", 
             default=_PREDEFINITO,
-            description="Modello per la musica strumentale. Se lo scegli qui vale sempre, anche se nel messaggio ne chiedi un altro (i loop esatti usano sempre Stable Audio).",
+            description="⟦suoni.modello_per_la_musica_strumentale⟧",
             json_schema_extra={"enum": _OPZIONI_MUSICA},
         )
-        modello_effetti: str = Field(title="💥 Modello per gli effetti", 
+        modello_effetti: str = Field(title="⟦suoni.modello_per_gli_effetti⟧", 
             default=_PREDEFINITO,
-            description="Modello per gli effetti sonori. Se lo scegli qui vale sempre, anche se nel messaggio ne chiedi un altro.",
+            description="⟦suoni.modello_per_gli_effetti_sonori⟧",
             json_schema_extra={"enum": _OPZIONI_EFFETTI},
         )
 
@@ -688,7 +683,7 @@ class Tools:
         """Audio without singing, played in the chat: instrumental music, a sound effect or ambience, or an exact loop. Call once; on error report it unless the error says to retry; then one short sentence, no links.
 
         :param prompt: English, only what is heard. Music, 2-3 sentences: genre and era, instruments and how they are played, rhythm and energy, mood. Effects, one sentence: which sounds, what makes them, how near, in what place. No lyrics or artist names.
-        :param tipo: strumentale, effetto or loop (only if asked; needs bpm).
+        :param tipo: ⟦!suoni.tipo_strumentale⟧, ⟦!suoni.tipo_effetto⟧ or loop (only if asked; needs bpm).
         :param duration: Seconds, max 120 (0 = default); not for loops.
         :param bpm: 40-300; needed for loops.
         :param bars: Loop: 4, 8, 16 or 32.
@@ -697,11 +692,11 @@ class Tools:
         :param model: Only if named: small, medium, magenta (music); small, moss, moss-media, moss-alta (effects).
         """
         if _sembra_italiano(prompt):
-            return {"error": "Prompt in italiano: Stable Audio capisce solo l'inglese. Richiama genera_suono una volta con il prompt tradotto in inglese."}
+            return {"error": "The prompt is not in English: Stable Audio only understands English. Call genera_suono again once, with the prompt translated into English."}
         t = " ".join(str(tipo or "").lower().split())
         t = _SINONIMI_TIPO.get(t, t) or "strumentale"
         if t not in _TIPI:
-            return {"error": f'Suono non generato: tipo "{tipo}" sconosciuto. Usa "strumentale", "effetto" oppure "loop".'}
+            return {"error": f'No sound generated: unknown type "{tipo}". Use "⟦!suoni.tipo_strumentale⟧", "⟦!suoni.tipo_effetto⟧" or "loop".'}
         return await self._esegui(t, prompt, duration, title, seed, bpm if t != "effetto" else 0, bars if t == "loop" else 0,
                                   __event_emitter__, __user__, model)
 
@@ -722,15 +717,15 @@ class Tools:
             if motore and tipo in motore["tipi"]:
                 if da_dove == "preferito":
                     altro = _MOTORI.get(chiesto) if chiesto != menu else None
-                    return candidato, f"Dalle valvole: {motore['nome']}" + (f", non {altro['nome']}" if altro else "") + "."
+                    return candidato, f"⟦suoni.dalle_valvole|motore=motore['nome']⟧" + (f"⟦suoni.non|altro=altro['nome']⟧" if altro else "") + "."
                 return candidato, ""
             if motore and da_dove == "richiesto":
-                adatto = "loop esatti" if tipo == "loop" else ("effetti" if tipo == "effetto" else "musica")
-                nota = f"{motore['nome']} non fa {adatto}: "
+                adatto = "⟦suoni.loop_esatti⟧" if tipo == "loop" else ("⟦suoni.effetti⟧" if tipo == "effetto" else "⟦suoni.musica_minuscolo⟧")
+                nota = f"⟦suoni.non_fa|motore=motore['nome']|adatto=adatto⟧"
                 # si prosegue con la scelta successiva, e la nota dice quale
                 for altro, _ in ((amministratore, ""), ("small", "")):
                     if altro in _MOTORI and tipo in _MOTORI[altro]["tipi"]:
-                        return altro, nota + f"usato {_MOTORI[altro]['nome']}."
+                        return altro, nota + f"⟦suoni.usato|motori=_MOTORI[altro]['nome']⟧"
         return "small", ""
 
     async def _esegui(self, tipo: str, prompt, duration, title, seed, bpm, bars, __event_emitter__, __user__, model=""):
@@ -757,7 +752,7 @@ class Tools:
         try:
             testo = " ".join(str(prompt or "").split())[:1000]
             if not testo:
-                raise ErroreSuoni("Manca la descrizione del suono (prompt): serve una frase in inglese.")
+                raise ErroreSuoni("⟦suoni.manca_la_descrizione_del_suono⟧")
             titolo = " ".join(str(title or "").split())[:120] or voce["titolo"]
             seme = _seme(seed)
             if motore["motore"] == "acpp" and seme < 0:
@@ -785,16 +780,15 @@ class Tools:
             if tipo == "loop":
                 battute = int(_numero(bars, 8))
                 if not 40 <= battiti <= 300:
-                    raise ErroreSuoni("Per un loop servono i battiti al minuto (bpm), fra 40 e 300.")
+                    raise ErroreSuoni("⟦suoni.per_un_loop_servono_i⟧")
                 if battute not in _BATTUTE:
-                    raise ErroreSuoni("Le battute di un loop (bars) possono essere solo 4, 8, 16 oppure 32.")
+                    raise ErroreSuoni("⟦suoni.le_battute_di_un_loop⟧")
                 durata = battute * 240.0 / battiti
                 tela = durata + _MARGINE_LOOP
                 if tela > massimo:
-                    motivo = "" if mp3_possibile else " (la conversione in MP3 non è disponibile, quindi il limite è quello del WAV)"
+                    motivo = "" if mp3_possibile else "⟦suoni.la_conversione_in_mp3_non⟧"
                     raise ErroreSuoni(
-                        f"{battute} battute a {battiti} BPM durano {_durata(durata)}: troppo per il limite di "
-                        f"{massimo} secondi{motivo}. Riduci le battute o alza i BPM."
+                        f"⟦suoni.battute_a_bpm_durano_troppo|battute=battute|battiti=battiti|durata=_durata(durata)|massimo=massimo|motivo=motivo⟧"
                     )
                 richiesta.update({"prompt": _con_bpm(testo, battiti), "bpm": battiti, "bars": battute})
                 percorso = "/generate/loop"
@@ -806,8 +800,8 @@ class Tools:
                     durata = int({"strumentale": v.durata_strumentale, "effetto": v.durata_effetto}[tipo])
                 durata = max(minimo, min(durata, massimo))
                 if chiesta > durata:
-                    motivo = f"il massimo di {motore['nome']}" if mp3_possibile else "il massimo senza conversione in MP3"
-                    note.append(f"Durata ridotta da {chiesta} a {durata} secondi ({motivo}).")
+                    motivo = f"⟦suoni.il_massimo_di|motore=motore['nome']⟧" if mp3_possibile else "⟦suoni.il_massimo_senza_conversione_in⟧"
+                    note.append(f"⟦suoni.durata_ridotta_da_a_secondi|chiesta=chiesta|durata=durata|motivo=motivo⟧")
                 if tipo == "strumentale" and not 30 <= battiti <= 300:
                     battiti = 0
                 try:
@@ -834,7 +828,7 @@ class Tools:
             etichetta = f"{nome} ({_durata(durata)})"
 
             if _CODA.locked():
-                await stato(f"{nome} in coda: un'altra generazione di suoni è in corso, attendo che finisca…")
+                await stato(f"⟦suoni.in_coda_un_altra_generazione|nome=nome⟧")
             await _CODA.acquire()   # si aspetta il turno senza limite
             try:
                 inizio = time.monotonic()
@@ -854,38 +848,38 @@ class Tools:
             tiene_wav = (tipo == "loop" or vuole_wav) and durata_reale <= massimo_wav + 0.5
             inizio_mp3 = time.monotonic()
             if mp3_possibile and not tiene_wav:
-                await stato(f"{etichetta} · conversione in MP3")
+                await stato(f"⟦suoni.conversione_in_mp3|etichetta=etichetta⟧")
                 try:
                     audio, formato = await _in_mp3(wav, int(v.mp3_bitrate)), "mp3"
                 except ErroreSuoni as errore:
-                    note.append(f"Conversione in MP3 non riuscita ({errore}): questo è il WAV originale, molto più pesante.")
+                    note.append(f"⟦suoni.conversione_in_mp3_non_riuscita|errore=errore⟧")
                 except (asyncio.TimeoutError, OSError) as errore:
-                    note.append(f"Conversione in MP3 non riuscita ({type(errore).__name__}): questo è il WAV originale, molto più pesante.")
+                    note.append(f"⟦suoni.conversione_in_mp3_non_riuscita_2|type=type(errore).__name__⟧")
             elif not mp3_possibile:
-                motivo = "disattivata (mp3_bitrate = 0)" if int(v.mp3_bitrate) <= 0 else "non disponibile (manca ffmpeg nel container di Open WebUI)"
-                note.append(f"Conversione in MP3 {motivo}: questo è il WAV originale, con durata limitata a {massimo_wav} secondi.")
+                motivo = "disattivata (mp3_bitrate = 0)" if int(v.mp3_bitrate) <= 0 else "⟦suoni.non_disponibile_manca_ffmpeg_nel⟧"
+                note.append(f"⟦suoni.conversione_in_mp3_questo_e|motivo=motivo|massimo=massimo_wav⟧")
             if tipo == "loop" and formato == "mp3":
-                note.append("Loop troppo lungo per il WAV: l'MP3 aggiunge qualche millisecondo di silenzio all'inizio, quindi la ripetizione non è perfetta.")
+                note.append("⟦suoni.loop_troppo_lungo_per_il⟧")
             elif vuole_wav and formato == "mp3":
-                note.append(f"Il WAV è previsto solo fino a {massimo_wav} secondi: questo è un MP3.")
+                note.append(f"⟦suoni.il_wav_e_previsto_solo|massimo=massimo_wav⟧")
             tempi["conversione"] = time.monotonic() - inizio_mp3 if formato == "mp3" else 0.0
 
             trascorso = time.monotonic() - inizio
-            al_secondo = tempi["generazione"] / tela if tela > 0 else 0.0
+            al_secondo = tempi["⟦suoni.generazione⟧"] / tela if tela > 0 else 0.0
 
             meta = [_durata(durata_reale), voce["descrizione"]]
             if tipo == "loop":
-                meta.append(f"{richiesta['bars']} battute")
+                meta.append(f"⟦suoni.battute|battute=richiesta['bars']⟧")
             if battiti:
                 meta.append(f"{battiti} BPM")
             meta.append(f"seed {seme_usato}")
-            meta.append("MP3" if formato == "mp3" else f"WAV {frequenza / 1000:g} kHz".replace(".", ","))
+            meta.append("MP3" if formato == "mp3" else f"WAV {frequenza / 1000:g} kHz".replace(".", "⟦comuni.decimale⟧"))
 
             parti_tempo = []
             if tempi["avvio"] + tempi["caricamento"] >= 1:
-                parti_tempo.append(f"avvio e caricamento del modello {_durata(tempi['avvio'] + tempi['caricamento'])}")
+                parti_tempo.append(f"⟦suoni.avvio_e_caricamento_del_modello|durata=_durata(tempi['avvio'] + tempi['caricamento'])⟧")
             parti_tempo.append(
-                f"generazione {_durata(tempi['generazione'])} ({al_secondo:.1f} s di calcolo per secondo di audio)".replace(".", ",")
+                f"⟦suoni.generazione_s_di_calcolo_per|durata=_durata(tempi['generazione'])|al=al_secondo:.1f⟧".replace(".", "⟦comuni.decimale⟧")
             )
             if tempi["conversione"] >= 1:
                 parti_tempo.append(f"MP3 {_durata(tempi['conversione'])}")
@@ -895,24 +889,24 @@ class Tools:
                 titolo=titolo,
                 meta=" · ".join(meta),
                 prompt=richiesta["prompt"],
-                piede=f"Generato con {motore['nome']}"
-                + (f" ({passi} passi)" if motore["motore"] == "sa3" else (f" ({richiesta['steps']} passi)" if richiesta.get("steps") else ""))
-                + f" in {_durata(trascorso)}: {riepilogo}.",
+                piede=f"⟦suoni.generato_con|motore=motore['nome']⟧"
+                + (f"⟦suoni.passi_2|passi=passi⟧" if motore["motore"] == "sa3" else (f"⟦suoni.passi_3|richiesta=richiesta['steps']⟧" if richiesta.get("steps") else ""))
+                + f"⟦suoni.in|durata=_durata(trascorso)|riepilogo=riepilogo⟧",
                 nota=" ".join(note),
                 audio=audio,
                 formato=formato,
                 ripeti=tipo == "loop",
             )
 
-            valvola = nota_motore if nota_motore.startswith("Dalle valvole") else ""
-            await stato(f"{nome} pronto in {_durata(trascorso)} · {riepilogo}" + (f" · d{valvola[1:].rstrip('.')}" if valvola else ""), finito=True)
+            valvola = nota_motore if nota_motore.startswith("⟦suoni.dalle_valvole_inizio⟧") else ""
+            await stato(f"⟦suoni.pronto_in|nome=nome|durata=_durata(trascorso)|riepilogo=riepilogo⟧" + (f" · d{valvola[1:].rstrip('.')}" if valvola else ""), finito=True)
 
             # Il modello della chat riceve solo questo riassunto, non l'HTML.
             contesto = {
                 "stato": "ok",
                 "messaggio": (
-                    f"{nome} generato. Il player audio con il pulsante di download è già visibile all'utente "
-                    "sopra questa risposta. Rispondi con una frase breve e non creare link."
+                    "Sound generated. The audio player with its download button is already visible to the user above this reply. "
+                    "Reply with one short sentence in the user's language and do not create links."
                 ),
                 "titolo": titolo,
                 "tipo": tipo,
@@ -925,23 +919,23 @@ class Tools:
                 "note": note or None,
                 "tempo_di_generazione_secondi": round(trascorso),
                 "tempo_caricamento_secondi": round(tempi["avvio"] + tempi["caricamento"]),
-                "tempo_calcolo_secondi": round(tempi["generazione"]),
+                "tempo_calcolo_secondi": round(tempi["⟦suoni.generazione⟧"]),
             }
             return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
 
         except ErroreSuoni as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"{nome}: generazione interrotta dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦suoni.generazione_interrotta_dopo|nome=nome|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto durante la generazione ({type(errore).__name__}: {errore})."
+            messaggio = f"⟦suoni.errore_imprevisto_durante_la_generazione|type=type(errore).__name__|errore=errore⟧"
 
-        await stato(f"{nome} non generato: {messaggio}", finito=True)
+        await stato(f"⟦suoni.non_generato|nome=nome|messaggio=messaggio⟧", finito=True)
         # La chiave "error" fa segnare la chiamata come fallita a Open WebUI.
         return {
             "error": messaggio,
-            "istruzioni": "Riferisci questo messaggio all'utente in italiano e non richiamare lo strumento da solo.",
+            "istruzioni": "Tell the user this message in their language; do not call the tool again on your own.",
         }
 
     # ------------------------------------------------------------------
@@ -975,7 +969,7 @@ class Tools:
         modello = motore["alias"]
         base = re.sub(r"/v1$", "", v.llama_swap_url.strip().rstrip("/"))
         if not modello or not base:
-            raise ErroreSuoni("Nelle Valves del tool mancano l'indirizzo di llama-swap o il nome della voce da usare.")
+            raise ErroreSuoni("⟦suoni.nelle_valves_del_tool_mancano⟧")
         radice = f"{base}/upstream/{quote(modello, safe='')}"
         chiave = v.llama_swap_api_key.strip() or await self._chiave_da_open_webui(base)
         intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
@@ -988,21 +982,19 @@ class Tools:
             inizio += attesa
             scadenza += attesa
             # 1. Avvio: la prima richiesta fa partire sa3-server (llama-swap risponde quando /health è pronto).
-            await stato(f"{etichetta} · avvio di sa3-server ({modello})…")
+            await stato(f"⟦suoni.avvio_di_sa3_server|etichetta=etichetta|modello=modello⟧")
             salute = await self._con_stato(
                 self._chiedi(sessione, "GET", f"{radice}/health", lettura=attesa_lunga),
-                f"{etichetta} · avvio di sa3-server ({modello})", stato, inizio,
-                coda=(segnaposto, f"{etichetta} · in coda, aspetto che finisca un'altra generazione"),
+                f"⟦suoni.avvio_di_sa3_server_2|etichetta=etichetta|modello=modello⟧", stato, inizio,
+                coda=(segnaposto, f"⟦suoni.in_coda_aspetto_che_finisca|etichetta=etichetta⟧"),
             )  # fmt: skip
             if not isinstance(salute, dict) or "model" not in salute or "loaded" not in salute:
                 raise ErroreSuoni(
-                    f"La voce «{modello}» di llama-swap ha risposto, ma non come sa3-server (GET /health inatteso): "
-                    "controlla il nome della voce nelle Valves e il comando nel config.yaml di llama-swap."
+                    f"⟦suoni.la_voce_di_llama_swap|modello=modello⟧"
                 )
             if str(salute.get("model")) != variante:
                 raise ErroreSuoni(
-                    f"La voce «{modello}» di llama-swap avvia sa3-server con il modello «{salute.get('model')}», "
-                    f"ma per questo suono serve «{variante}»: controlla --model nel config.yaml di llama-swap."
+                    f"⟦suoni.la_voce_di_llama_swap_2|modello=modello|salute=salute.get('model')|variante=variante⟧"
                 )
             fine_avvio = time.monotonic()
 
@@ -1011,12 +1003,12 @@ class Tools:
                 try:
                     await self._con_stato(
                         self._chiedi(sessione, "POST", f"{radice}/load", lettura=attesa_lunga),
-                        f"{etichetta} · caricamento del modello", stato, fine_avvio,
+                        f"⟦suoni.caricamento_del_modello|etichetta=etichetta⟧", stato, fine_avvio,
                     )  # fmt: skip
                 except ErroreSuoni as errore:
                     if errore.http == 503:
                         raise ErroreSuoni(
-                            f"sa3-server non riesce a caricare il modello {variante}: {errore.dettaglio or 'errore non precisato'}"
+                            f"⟦suoni.sa3_server_non_riesce_a|variante=variante|errore=errore.dettaglio or "⟦suoni.errore_non_precisato⟧"⟧"
                         ) from None
                     if errore.http not in (404, 405, 409):
                         raise
@@ -1028,7 +1020,7 @@ class Tools:
             avviato = await self._chiedi(sessione, "POST", f"{radice}{percorso}", dati=richiesta)
             id_lavoro = str(avviato.get("session_id") or "") if isinstance(avviato, dict) else ""
             if not id_lavoro:
-                raise ErroreSuoni(f"sa3-server non ha avviato il lavoro: risposta inattesa ({json.dumps(avviato)[:200]}).")
+                raise ErroreSuoni(f"⟦suoni.sa3_server_non_ha_avviato|json=json.dumps(avviato)[:200]⟧")
             finale = await self._segui(
                 sessione, base, radice, modello, variante, id_lavoro, int(richiesta["steps"]), tela, inizio, scadenza, stato, etichetta,
                 motore.get("stima"),
@@ -1040,17 +1032,17 @@ class Tools:
         except ValueError:
             wav = b""
         if not wav:
-            raise ErroreSuoni("sa3-server ha finito il lavoro ma non ha restituito l'audio.")
+            raise ErroreSuoni("⟦suoni.sa3_server_ha_finito_il_2⟧")
         seme = (finale.get("meta") or {}).get("seed", avviato.get("seed"))
         tempi = {
             "avvio": fine_avvio - inizio,
             "caricamento": fine_caricamento - fine_avvio,
-            "generazione": fine - fine_caricamento,
+            "⟦suoni.generazione⟧": fine - fine_caricamento,
         }
         # La stima della prossima generazione parte da questa misura.
         prevista = _stima_base(v, tela, int(richiesta["steps"]), motore.get("stima"))
         if prevista > 0:
-            _MISURATO[variante] = min(8.0, max(0.1, tempi["generazione"] / prevista))
+            _MISURATO[variante] = min(8.0, max(0.1, tempi["⟦suoni.generazione⟧"] / prevista))
         return wav, seme, tempi
 
     async def _genera_acpp(self, motore: dict, richiesta: dict, tela: float, inizio: float, stato, etichetta: str):
@@ -1060,7 +1052,7 @@ class Tools:
         modello = motore["alias"]
         base = re.sub(r"/v1$", "", v.llama_swap_url.strip().rstrip("/"))
         if not modello or not base:
-            raise ErroreSuoni("Nelle Valves del tool mancano l'indirizzo di llama-swap o il nome della voce da usare.")
+            raise ErroreSuoni("⟦suoni.nelle_valves_del_tool_mancano⟧")
         radice = f"{base}/upstream/{quote(modello, safe='')}"
         chiave = v.llama_swap_api_key.strip() or await self._chiave_da_open_webui(base)
         intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
@@ -1076,15 +1068,14 @@ class Tools:
             attesa = await segnaposto.turno(stato, etichetta)
             inizio += attesa
             scadenza += attesa
-            await stato(f"{etichetta} · avvio di audio.cpp ({modello})…")
+            await stato(f"⟦suoni.avvio_di_audio_cpp|etichetta=etichetta|modello=modello⟧")
             salute = await self._con_stato(
                 self._chiedi(sessione, "GET", f"{radice}/health", lettura=attesa_lunga),
-                f"{etichetta} · avvio di audio.cpp ({modello})", stato, inizio,
+                f"⟦suoni.avvio_di_audio_cpp_2|etichetta=etichetta|modello=modello⟧", stato, inizio,
             )  # fmt: skip
             if not isinstance(salute, dict) or str(salute.get("status")) != "ok":
                 raise ErroreSuoni(
-                    f"La voce «{modello}» di llama-swap ha risposto, ma non come audiocpp_server (GET /health inatteso): "
-                    "controlla il nome della voce nelle Valves e il comando nel config.yaml di llama-swap."
+                    f"⟦suoni.la_voce_di_llama_swap_3|modello=modello⟧"
                 )
             fine_avvio = time.monotonic()
             stima = _stima_base(v, tela, passi if motore.get("passi") else 0, motore.get("stima"))
@@ -1104,24 +1095,24 @@ class Tools:
                         break
                     adesso = time.monotonic()
                     if adesso >= scadenza:
-                        raise ErroreSuoni(f"La generazione ha superato il tempo massimo di {_durata(scadenza - inizio)}.")
+                        raise ErroreSuoni(f"⟦suoni.la_generazione_ha_superato_il|durata=_durata(scadenza - inizio)⟧")
                     trascorso = adesso - inizio
                     stima_fine = (fine_avvio - inizio) + stima if stima > 0 else 0
                     if stima_fine <= 0:
                         nota = ""
                     elif trascorso <= stima_fine + max(3.0, 0.1 * stima_fine):
-                        nota = f" (stima totale ≈ {_durata(max(stima_fine, trascorso))})"
+                        nota = f"⟦suoni.stima_totale|durata=_durata(max(stima_fine, trascorso))⟧"
                     else:
-                        nota = f" (più lunga della stima di {_durata(stima_fine)}: forse il primo caricamento del modello)"
-                    await stato(f"{etichetta} · generazione con {motore['nome']} · {_durata(trascorso)} trascorsi{nota}")
+                        nota = f"⟦suoni.piu_lunga_della_stima_di|durata=_durata(stima_fine)⟧"
+                    await stato(f"⟦suoni.generazione_con_trascorsi|etichetta=etichetta|motore=motore['nome']|durata=_durata(trascorso)|nota=nota⟧")
             except (ErroreSuoni, asyncio.CancelledError) as errore:
                 compito.cancel()
                 fermato = await asyncio.shield(self._ferma(sessione, base, modello))
                 if isinstance(errore, ErroreSuoni):
                     seguito = (
-                        "Ho fatto chiudere audio.cpp a llama-swap, così non continua a occupare la CPU."
+                        "⟦suoni.ho_fatto_chiudere_audio_cpp⟧"
                         if fermato
-                        else "Non sono riuscito a far chiudere audio.cpp a llama-swap: il calcolo prosegue fino alla fine."
+                        else "⟦suoni.non_sono_riuscito_a_far⟧"
                     )
                     raise ErroreSuoni(f"{errore} {seguito}") from None
                 raise
@@ -1130,10 +1121,10 @@ class Tools:
         wav = await asyncio.to_thread(_wav_da_audiocpp, risposta)
         if not wav:
             chiavi = sorted(risposta)[:8] if isinstance(risposta, dict) else type(risposta).__name__
-            raise ErroreSuoni(f"audio.cpp ha finito il lavoro ma non trovo l'audio nella risposta (chiavi: {chiavi}).")
-        tempi = {"avvio": fine_avvio - inizio, "caricamento": 0.0, "generazione": fine - fine_avvio}
+            raise ErroreSuoni(f"⟦suoni.audio_cpp_ha_finito_il|chiavi=chiavi⟧")
+        tempi = {"avvio": fine_avvio - inizio, "caricamento": 0.0, "⟦suoni.generazione⟧": fine - fine_avvio}
         if stima > 0:
-            _MISURATO[motore["chiave"]] = min(8.0, max(0.1, tempi["generazione"] / (stima / _MISURATO.get(motore["chiave"], 1.0))))
+            _MISURATO[motore["chiave"]] = min(8.0, max(0.1, tempi["⟦suoni.generazione⟧"] / (stima / _MISURATO.get(motore["chiave"], 1.0))))
         return wav, seme, tempi
 
     async def _chiedi(self, sessione, metodo: str, url: str, dati=None, lettura=None, solo_esito: bool = False):
@@ -1148,8 +1139,7 @@ class Tools:
                 codice = risposta.status
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as errore:
             raise ErroreSuoni(
-                f"Non riesco a raggiungere llama-swap all'indirizzo {self.valves.llama_swap_url} ({type(errore).__name__}). "
-                "Controlla che il server sia acceso e l'indirizzo nelle Valves del tool.",
+                f"⟦suoni.non_riesco_a_raggiungere_llama|valves=self.valves.llama_swap_url|type=type(errore).__name__⟧",
                 definitivo=False,
             ) from None
         try:
@@ -1164,12 +1154,12 @@ class Tools:
                 dettaglio = dettaglio.get("message")
             dettaglio = str(dettaglio or corpo[:200].decode("utf-8", "replace")).strip()
             if codice == 401:
-                messaggio = "llama-swap ha rifiutato la chiave API (HTTP 401): controlla llama_swap_api_key nelle Valves del tool."
+                messaggio = "⟦suoni.llama_swap_ha_rifiutato_la⟧"
             else:
-                messaggio = f"Richiesta rifiutata (HTTP {codice}: {dettaglio or 'nessun dettaglio'})."
+                messaggio = f"⟦suoni.richiesta_rifiutata|codice=codice|dettaglio=dettaglio or "⟦suoni.nessun_dettaglio⟧"⟧"
             raise ErroreSuoni(messaggio, http=codice, dettaglio=dettaglio)
         if dato is None and not solo_esito:
-            raise ErroreSuoni("Risposta che non riesco a leggere (non è JSON): controlla le voci di llama-swap.")
+            raise ErroreSuoni("⟦suoni.risposta_che_non_riesco_a⟧")
         return dato
 
     async def _con_stato(self, richiesta, descrizione: str, stato, inizio_fase: float, coda=None):
@@ -1215,7 +1205,7 @@ class Tools:
                 adesso = time.monotonic()
                 if adesso >= scadenza:
                     raise ErroreSuoni(
-                        f"La generazione ha superato il tempo massimo di {_durata(scadenza - inizio)}."
+                        f"⟦suoni.la_generazione_ha_superato_il|durata=_durata(scadenza - inizio)⟧"
                     )
                 try:
                     lavoro = await self._chiedi(sessione, "GET", f"{radice}/poll_status/{id_lavoro}", lettura=120)
@@ -1224,8 +1214,7 @@ class Tools:
                     if errore.http == 404:
                         in_corso = False
                         raise ErroreSuoni(
-                            "sa3-server è stato chiuso a metà lavoro: il modello è stato scaricato da llama-swap "
-                            "(a mano o con un riavvio)."
+                            "⟦suoni.sa3_server_e_stato_chiuso⟧"
                         ) from None
                     errori += 1
                     if errore.definitivo or errori >= _MAX_ERRORI_POLLING:
@@ -1239,7 +1228,7 @@ class Tools:
                     return lavoro
                 if condizione == "failed":
                     in_corso = False
-                    raise ErroreSuoni(f"sa3-server ha segnalato un errore: {lavoro.get('error') or 'nessun dettaglio'}")
+                    raise ErroreSuoni(f"⟦suoni.sa3_server_ha_segnalato_un|lavoro=lavoro.get('error') or "⟦suoni.nessun_dettaglio⟧"⟧")
 
                 # Passi conclusi: valgono solo durante la generazione (nelle altre fasi "step" conta altro).
                 fatti, totale = int(_numero(lavoro.get("step"))), int(_numero(lavoro.get("total_steps")))
@@ -1249,12 +1238,12 @@ class Tools:
                         primo_passo, quando_primo = fatti, adesso
                     ultimo_passo, quando_ultimo = fatti, adesso
 
-                descrizione = _FASI.get(condizione, condizione or "in corso")
+                descrizione = _FASI.get(condizione, condizione or "⟦suoni.in_corso⟧")
                 if condizione == "generating":
                     if fatti <= 0:
-                        descrizione = "preparazione (modello e prompt)"
+                        descrizione = "⟦suoni.preparazione_modello_e_prompt⟧"
                     elif totale > 0:
-                        descrizione += f" · passo {min(fatti + 1, totale)} di {totale}"
+                        descrizione += f"⟦suoni.passo_di|min=min(fatti + 1, totale)|totale=totale⟧"
                 percento = int(_numero(lavoro.get("progress")))
                 if percento > 0:
                     descrizione += f" · {min(percento, 100)}%"
@@ -1272,13 +1261,13 @@ class Tools:
                 if stima_fine <= 0:
                     nota = ""
                 elif trascorso <= stima_fine + max(3.0, 0.1 * stima_fine):
-                    nota = f" (stima totale ≈ {_durata(max(stima_fine, trascorso))})"
+                    nota = f"⟦suoni.stima_totale|durata=_durata(max(stima_fine, trascorso))⟧"
                 else:
                     # Oltre la stima: CPU occupata da altro (chat, immagini) o valori delle Valves da correggere.
-                    nota = f" (più lunga della stima di {_durata(stima_fine)})"
+                    nota = f"⟦suoni.piu_lunga_della_stima_di_2|durata=_durata(stima_fine)⟧"
 
                 if descrizione != ultimo_testo or adesso >= prossimo_stato:
-                    await stato(f"{etichetta} · {descrizione} · {_durata(trascorso)} trascorsi{nota}")
+                    await stato(f"⟦suoni.trascorsi|etichetta=etichetta|descrizione=descrizione|durata=_durata(trascorso)|nota=nota⟧")
                     ultimo_testo, prossimo_stato = descrizione, adesso + ogni
                 await asyncio.sleep(pausa)
         except (ErroreSuoni, asyncio.CancelledError) as errore:
@@ -1287,9 +1276,9 @@ class Tools:
                 fermato = await asyncio.shield(self._ferma(sessione, base, modello))
                 if isinstance(errore, ErroreSuoni):
                     seguito = (
-                        "Ho fatto chiudere sa3-server a llama-swap, così non continua a occupare la CPU."
+                        "⟦suoni.ho_fatto_chiudere_sa3_server⟧"
                         if fermato
-                        else "Non sono riuscito a far chiudere sa3-server a llama-swap: il calcolo prosegue fino alla fine del lavoro."
+                        else "⟦suoni.non_sono_riuscito_a_far_2⟧"
                     )
                     raise ErroreSuoni(f"{errore} {seguito}") from None
             raise

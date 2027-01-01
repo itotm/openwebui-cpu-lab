@@ -19,4 +19,4 @@ if not f.get("is_active"):
 if not f.get("is_global"):
     api("POST", f"/api/v1/functions/id/{FID}/toggle/global")
 f = api("GET", f"/api/v1/functions/id/{FID}")
-print(f"{FID}: «{f['name']}» tipo {f.get('type')} attivo {f.get('is_active')} globale {f.get('is_global')}")
+print(f"⟦messaggi.funzione_installata|fid=FID|nome=f['name']|tipo=f.get('type')|attivo=f.get('is_active')|globale=f.get('is_global')⟧")

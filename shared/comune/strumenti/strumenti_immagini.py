@@ -18,7 +18,7 @@ import icone as ic  # noqa: E402
 
 presenti = c.lora_qui(*sys.argv[1:2])
 testo = open(os.path.join(QUI, "originali", "openwebui-tool-immagini_sdcpp.py"), encoding="utf-8").read()
-assert re.search(r"^version: 1\.9\.10$", testo, re.M), "attesa la 1.9.10"
+assert re.search(r"^version: 1\.9\.11$", testo, re.M), "⟦messaggi.attesa_la_1_9_11⟧"
 icona, titolo = ic.STRUMENTI["immagini_sdcpp.py"]
 assert re.search(r"^title: " + re.escape(titolo) + "$", testo, re.M)
 testo = re.sub(r"^title: .*$", f"title: {icona} {titolo}", testo, count=1, flags=re.M)
@@ -75,9 +75,9 @@ valvole["passi_fissi"] = c.passi_fissi()
 valvole.update(@@VALVOLE_IMMAGINI@@)   # valori di questa macchina
 json.dump(valvole, open(os.path.join(QUI, "valvole-immagini.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 stili = [x for x in valvole["stili"].split("; ") if x]
-print(f"immagini_sdcpp.py, {file_r} e {file_s} 1.9.10: {n - len(senza)} valvole con icona" + (f", SENZA icona: {senza}" if senza else "")
-      + f"; stili {len(stili)} (catalogo {len(c.STILI)}), menu «🖌 Stile» {len(c.opzioni_stile(presenti))} voci")
+print(f"⟦messaggi.immagini_sdcpp_py_e_1|file=file_r|file2=file_s|n=n - len(senza)⟧" + (f"⟦messaggi.senza_icona|senza=senza⟧" if senza else "")
+      + f"⟦messaggi.stili_catalogo_menu_stile_voci|stili=len(stili)|c=len(c.STILI)|c2=len(c.opzioni_stile(presenti))⟧")
 saltati = [x[2] for x in c.STILI if x not in c._stili_presenti(presenti)]
 if saltati:
-    print("stili saltati (manca una LoRA):", saltati)
-print("valvole:", {k: len(v) if isinstance(v, str) else v for k, v in valvole.items()})
+    print("⟦messaggi.stili_saltati_manca_una_lora⟧", saltati)
+print("⟦messaggi.valvole⟧", {k: len(v) if isinstance(v, str) else v for k, v in valvole.items()})

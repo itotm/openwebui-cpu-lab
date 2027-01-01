@@ -15,11 +15,11 @@ def aspetta(porta, limite=180):
     while not libera(porta):
         if time.time() - t > limite:
             try: chi = subprocess.run(['ss', '-ltnpH', f'sport = :{porta}'], capture_output=True, text=True).stdout.strip()
-            except FileNotFoundError: chi = "(manca il programma ss: non so quale)"
-            raise RuntimeError(f'porta {porta} ancora occupata dopo {limite} s: {chi or "nessun programma visibile in ascolto"}')
+            except FileNotFoundError: chi = "⟦messaggi.manca_il_programma_ss_non⟧"
+            raise RuntimeError(f"⟦messaggi.porta_ancora_occupata_dopo_s|porta=porta|limite=limite|chi=chi or "⟦messaggi.nessun_programma_visibile_in_ascolto⟧"⟧")
         time.sleep(1)
     return round(time.time() - t)
 if __name__ == '__main__':
     try:
-        for p in map(int, sys.argv[1:]): print(f'porta {p} libera, attesa {aspetta(p)} s', flush=True)
+        for p in map(int, sys.argv[1:]): print(f"⟦messaggi.porta_libera_attesa_s|p=p|aspetta=aspetta(p)⟧", flush=True)
     except RuntimeError as e: sys.exit(str(e))

@@ -22,7 +22,7 @@ CHAT = {
     "qwen3.6-35b-a3b-abliterated": ("🔓 Qwen3.6 35B-A3B uncensored", f"No refusals (heretic version): for explicit images and topics the others avoid. {_PENSA} Text only: it calls the image tools but does not read pictures. ~{_v('qwen3.6-35b-a3b-abliterated')} tokens/s, 32k context.", False, None),
     "qwen3.6-35b-a3b-documenti": ("📄 Qwen3.6 35B-A3B · documents 128k", f"For long documents, up to about 100 pages (128k context): reading them takes minutes, then ~{_v('qwen3.6-35b-a3b-documenti')} tokens/s. Thinks, reads images.", True, "📄 Qwen3.6 35B-A3B · documents 128k"),
     "nemochonk-nano": ("💻 NemoChonk Nano 95B-A7B", f"For code, the most accurate one here. Thinks before answering, reads images; slow. ~{_v('nemochonk-nano')} tokens/s, 32k context.", True, None),
-    "hy-mt3-30b": ("🌍 Hy-MT3 30B translator", f"Tencent translator (102 languages): write or paste the text; it goes to Italian, or to English if it is Italian, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~{_v('hy-mt3-30b')} tokens/s, 24k context.", False, None),
+    "hy-mt3-30b": ("🌍 Hy-MT3 30B translator", f"Tencent translator (102 languages): write or paste the text; it goes ⟦!traduttore.verso_voce⟧, or to the language named at the start (\"in French: ...\"). One message at a time, no chat. ~{_v('hy-mt3-30b')} tokens/s, 24k context.", False, None),
 }
 
 # A che cosa serve la voce, poi che cosa sa leggere e come si comporta

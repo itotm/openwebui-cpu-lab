@@ -70,36 +70,36 @@ _MODELLI = {
 
 # Menu a tendina (UserValves). Il valore è il testo prima di "·"; ⭐ = consigliati.
 # Tempi a 150 W, per 1 s di video in qualità bozza.
-_PREDEFINITO = "predefinito · decide l'amministratore"
+_PREDEFINITO = "⟦video.predefinito_decide_l_amministratore⟧"
 _OPZIONI_MODELLO = [
     _PREDEFINITO,
-    "⭐ automatico · con persone/oggetti di riferimento H3 Flash Ref, altrimenti il predefinito",
-    "h3-flash · MiniMax-H3 Flash 14B, 6 passi, con audio, testo o immagine iniziale/finale · ~6 min per 1 s in bozza",
-    "h3-ref · MiniMax-H3 Flash Ref, con audio, mantiene persone e oggetti delle immagini di riferimento · ~8 min per 1 s",
-    "h3 · MiniMax-H3 pruned 20B, 8 passi, con audio, il più lento della famiglia · ~10 min per 1 s",
-    "ltx · LTX-2.5 distilled 22B, 8 passi (2 con «meno»), con audio, testo o immagine iniziale/finale · ~6 min per 2 s (352×352), 2 min 40 con «meno»",
+    "⟦video.automatico_con_persone_oggetti_di⟧",
+    "⟦video.h3_flash_minimax_h3_flash⟧",
+    "⟦video.h3_ref_minimax_h3_flash⟧",
+    "⟦video.h3_minimax_h3_pruned_20b⟧",
+    "⟦video.ltx_ltx_2_5_distilled⟧",
 ]
-_OPZIONI_DURATA = [_PREDEFINITO, "1 · secondo, per provare", "⭐ 2 · secondi", "3 · secondi", "5 · secondi, lungo su CPU", "8 · secondi, molto lungo su CPU"]
+_OPZIONI_DURATA = [_PREDEFINITO, "⟦video.1_secondo_per_provare⟧", "⟦video.2_secondi⟧", "⟦video.3_secondi⟧", "⟦video.5_secondi_lungo_su_cpu⟧", "⟦video.8_secondi_molto_lungo_su⟧"]
 _OPZIONI_QUALITA = [
     _PREDEFINITO,
-    "bozza · 448×256, il più rapido",
-    "⭐ normale · 576×320",
-    "alta · 768×448, circa il doppio del tempo",
-    "piena · 1024×576, circa 4 volte il tempo",
+    "⟦video.bozza_448_256_il_piu⟧",
+    "⟦video.normale⟧",
+    "⟦video.alta_768_448_circa_il⟧",
+    "⟦video.piena_1024_576_circa_4⟧",
 ]
-_OPZIONI_FORMATO = [_PREDEFINITO, "⭐ orizzontale · 16:9", "verticale · 9:16", "quadrato · 1:1", "come-immagine · proporzioni dell'immagine iniziale"]
+_OPZIONI_FORMATO = [_PREDEFINITO, "⟦video.orizzontale⟧", "⟦video.verticale⟧", "⟦video.quadrato⟧", "⟦video.come_immagine_proporzioni_dell_immagine⟧"]
 _OPZIONI_PASSI = [
     _PREDEFINITO,
-    "meno · circa due terzi dei passi, più rapido e meno pulito",
-    "⭐ normali · quelli del modello",
-    "più · circa una volta e mezza, più lento",
+    "⟦video.meno_circa_due_terzi_dei⟧",
+    "⟦video.normali_quelli_del_modello⟧",
+    "⟦video.piu_circa_una_volta_e⟧",
 ]
 _OPZIONI_AUDIO = [
     _PREDEFINITO,
-    "⭐ automatico · quello del modello se lo genera, altrimenti Stable Audio",
-    "modello · solo quello generato dal modello",
-    "stable-audio · sempre Stable Audio, anche sui modelli con audio proprio",
-    "nessuno · video muto",
+    "⟦video.automatico_quello_del_modello_se⟧",
+    "⟦video.modello_solo_quello_generato_dal⟧",
+    "⟦video.stable_audio_sempre_stable_audio⟧",
+    "⟦video.video_muto⟧",
 ]
 
 # Aree per qualità (larghezza×altezza in 16:9; le altre proporzioni tengono la stessa area)
@@ -107,24 +107,24 @@ _QUALITA = {"bozza": (448, 256), "normale": (576, 320), "alta": (768, 448), "pie
 _FORMATI = {"orizzontale": 16 / 9, "verticale": 9 / 16, "quadrato": 1.0}
 
 _FASI = {
-    "queued": "in coda",
-    "waiting": "in attesa che finisca un altro lavoro",
-    "preparing": "preparazione",
-    "conditioning": "lettura del prompt",
-    "sampling": "disegno",
-    "vae_encode": "codifica delle immagini",
-    "vae_decode": "decodifica dei fotogrammi",
-    "audio_decode": "decodifica dell'audio",
-    "upscaling": "ingrandimento",
-    "encoding": "montaggio del file",
+    "queued": "⟦video.in_coda⟧",
+    "waiting": "⟦video.in_attesa_che_finisca_un⟧",
+    "preparing": "⟦video.preparazione⟧",
+    "conditioning": "⟦video.lettura_del_prompt⟧",
+    "sampling": "⟦video.disegno⟧",
+    "vae_encode": "⟦video.codifica_delle_immagini⟧",
+    "vae_decode": "⟦video.decodifica_dei_fotogrammi⟧",
+    "audio_decode": "⟦video.decodifica_dell_audio⟧",
+    "upscaling": "⟦video.ingrandimento⟧",
+    "encoding": "⟦video.montaggio_del_file⟧",
 }
 _RIEPILOGO = [
     ("conditioning", "prompt"),
-    ("vae_encode", "codifica immagini"),
-    ("sampling", "disegno"),
-    ("vae_decode", "fotogrammi"),
+    ("vae_encode", "⟦video.codifica_immagini⟧"),
+    ("sampling", "⟦video.disegno⟧"),
+    ("vae_decode", "⟦video.fotogrammi⟧"),
     ("audio_decode", "audio"),
-    ("encoding", "file"),
+    ("encoding", "⟦video.file⟧"),
 ]
 _TERMINALI = ("completed", "failed", "cancelled")
 _BARRA = re.compile(r"\|[#=> .-]*\|\s*(\d+)/(\d+)")
@@ -218,7 +218,7 @@ class _Segnaposto:
                 continue
             assente = 0
             secondi = int(time.monotonic() - inizio)
-            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await stato(f"⟦video.in_coda_davanti_ora_lavora|titolo=titolo|davanti=davanti|lavora=lavora.get('modello', '?')|secondi=secondi // 60|secondi2=secondi % 60:02d⟧")
             await asyncio.sleep(2)
 
     async def in_coda(self) -> bool:
@@ -253,12 +253,27 @@ def _chiave_opzione(valore) -> str:
     return "" if testo.lower().startswith("predefinit") else testo
 
 
+# parola di un menu nella lingua scelta -> parola del codice; vuota se sono le stesse
+_VOCI_MENU = dict(v.split("=") for v in "⟦video.voci_menu⟧".split(";") if v)
+
+
+def _in_codice(voce: str) -> str:
+    """La voce di un menu con la prima parola come la conosce il codice: «draft · 448×256» -> «bozza · 448×256»."""
+    m = re.match(r"\W*([\w-]+)(?= ·| \(|$)", voce)
+    return voce[:m.start(1)] + _VOCI_MENU[m.group(1)] + voce[m.end(1):] if m and m.group(1) in _VOCI_MENU else voce
+
+
+def _nel_menu(parola: str) -> str:
+    """Il contrario: la parola del codice come si legge nel menu."""
+    return next((a for a, b in _VOCI_MENU.items() if b == parola), parola)
+
+
 def _valvola_utente(__user__, nome: str) -> str:
     """Una preferenza dell'utente: Open WebUI passa le UserValves come oggetto o come dizionario."""
     valvole = (__user__ or {}).get("valves") if isinstance(__user__, dict) else None
     if isinstance(valvole, dict):
-        return str(valvole.get(nome) or "")
-    return str(getattr(valvole, nome, "") or "")
+        return _in_codice(str(valvole.get(nome) or ""))
+    return _in_codice(str(getattr(valvole, nome, "") or ""))
 
 
 def _numero(valore) -> float:
@@ -386,7 +401,7 @@ def _prompt_lingbot(prompt: str) -> str:
 async def _ffmpeg(argomenti: list, timeout: int = 600) -> None:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        raise ErroreVideo("ffmpeg non è installato nel container di Open WebUI (serve l'immagine completa, non la «slim»)")
+        raise ErroreVideo("⟦video.ffmpeg_non_e_installato_nel⟧")
     processo = await asyncio.create_subprocess_exec(
         ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", *argomenti,
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE,
@@ -450,7 +465,7 @@ async def _converti(avi: bytes, wav_esterno: bytes = None, muto: bool = False, d
                     return f.read()
 
             return await asyncio.to_thread(leggi), estensione, mime
-        raise ultimo or ErroreVideo("nessuna codifica video disponibile in ffmpeg")
+        raise ultimo or ErroreVideo("⟦video.nessuna_codifica_video_disponibile_in⟧")
 
 
 def _nome_file(prompt: str, estensione: str) -> str:
@@ -460,7 +475,7 @@ def _nome_file(prompt: str, estensione: str) -> str:
 
 
 _PAGINA = """<!DOCTYPE html>
-<html lang="it">
+<html lang="⟦!video.codice_lingua⟧">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -490,8 +505,8 @@ _PAGINA = """<!DOCTYPE html>
 <body>
 <div class="scheda">
   <video id="player" controls playsinline preload="metadata" src="data:__MIME__;base64,__VIDEO__"></video>
-  <p class="azioni"><a id="scarica" href="#" download="__FILE__">Scarica il video</a> <span class="meta">(__PESO__)</span></p>
-  <p class="avviso" id="avviso">Il browser non riesce a riprodurre il video qui dentro: usa "Scarica il video".</p>
+  <p class="azioni"><a id="scarica" href="#" download="__FILE__">⟦!video.scarica_il_video⟧</a> <span class="meta">(__PESO__)</span></p>
+  <p class="avviso" id="avviso">⟦!video.il_browser_non_riesce⟧ "⟦!video.scarica_il_video⟧".</p>
   <p class="meta">__META__</p>
   <details><summary>Prompt</summary><p class="prompt">__PROMPT__</p></details>
 </div>
@@ -530,7 +545,7 @@ _PAGINA = """<!DOCTYPE html>
 
 def _pagina(video: bytes, mime: str, nome_file: str, meta: str, prompt: str) -> str:
     peso = len(video)
-    peso_testo = f"{peso / 1_000_000:.1f} MB".replace(".", ",") if peso >= 100_000 else f"{peso // 1000} kB"
+    peso_testo = f"{peso / 1_000_000:.1f} MB".replace(".", "⟦comuni.decimale⟧") if peso >= 100_000 else f"{peso // 1000} kB"
     pagina = (
         _PAGINA.replace("__FILE__", html.escape(nome_file, quote=True))
         .replace("__PESO__", peso_testo)
@@ -543,69 +558,69 @@ def _pagina(video: bytes, mime: str, nome_file: str, meta: str, prompt: str) -> 
 
 class Tools:
     class Valves(BaseModel):
-        llama_swap_url: str = Field(title="🔌 Indirizzo di llama-swap", 
+        llama_swap_url: str = Field(title="⟦video.indirizzo_di_llama_swap⟧", 
             default="@@LLAMA_OWUI@@",
-            description="Indirizzo di llama-swap come lo vede il container di Open WebUI (senza /v1).",
+            description="⟦video.indirizzo_di_llama_swap_come⟧",
         )
-        llama_swap_api_key: str = Field(title="🔑 Chiave di llama-swap", 
+        llama_swap_api_key: str = Field(title="⟦video.chiave_di_llama_swap⟧", 
             default="",
-            description="Chiave API di llama-swap. Vuoto = quella della connessione OpenAI di Open WebUI che ha lo stesso indirizzo.",
+            description="⟦video.chiave_api_di_llama_swap⟧",
         )
-        modello_predefinito: str = Field(title="🎬 Modello predefinito", 
+        modello_predefinito: str = Field(title="⟦video.modello_predefinito⟧", 
             default="h3-flash",
-            description="Modello usato quando né la chat né l'utente ne scelgono uno: h3-flash, h3, ltx (h3-ref si usa da solo quando ci sono immagini di riferimento).",
+            description="⟦video.modello_usato_quando_ne_la⟧",
         )
-        voci: str = Field(title="🗂️ Voci di llama-swap", 
+        voci: str = Field(title="⟦video.voci_di_llama_swap⟧", 
             default="",
-            description="ID diversi delle voci di llama-swap, se cambiano: 'chiave=voce' separati da virgole (es. 'ltx=vid-ltx25-distilled'). Vuoto = quelle del catalogo del tool.",
+            description="⟦video.id_diversi_delle_voci_di⟧",
         )
-        durata_predefinita: float = Field(title="🕒 Durata predefinita", default=2.0, description="Secondi di video quando né la chat né l'utente li indicano.")
-        durata_massima: float = Field(title="🕒 Durata massima", default=8.0, description="Le richieste più lunghe vengono accorciate (secondi).")
-        qualita_predefinita: str = Field(title="🖼️ Qualità predefinita", default="normale", description="bozza (448×256), normale (576×320), alta (768×448), piena (1024×576); le altre proporzioni tengono la stessa area.")
-        voce_audio: str = Field(title="🔊 Voce per l'audio", 
+        durata_predefinita: float = Field(title="⟦video.durata_predefinita⟧", default=2.0, description="⟦video.secondi_di_video_quando_ne⟧")
+        durata_massima: float = Field(title="⟦video.durata_massima⟧", default=8.0, description="⟦video.le_richieste_piu_lunghe_vengono⟧")
+        qualita_predefinita: str = Field(title="⟦video.qualita_predefinita⟧", default="⟦video.normale_codice⟧", description="⟦video.bozza_448_256_normale_576⟧")
+        voce_audio: str = Field(title="⟦video.voce_per_l_audio⟧", 
             default="audio-sa3-sfx",
-            description="Voce di llama-swap di Stable Audio 3 (sa3-server) per l'audio dei modelli muti. Vuoto = niente audio aggiunto.",
+            description="⟦video.voce_di_llama_swap_di⟧",
         )
-        passi_audio: int = Field(title="👣 Passi dell'audio", default=8, description="Passi di Stable Audio per l'audio aggiunto.")
-        anteprima: str = Field(title="👀 Anteprima", default="proj", description="Anteprima durante il disegno: 'proj' (quasi gratis, sfocata) o 'none'.")
-        larghezza_anteprima: int = Field(title="📏 Larghezza dell'anteprima", default=512, description="Larghezza in pixel a cui ingrandire l'anteprima mostrata nella chat (0 = com'è).")
-        max_riferimenti: int = Field(title="🔢 Immagini di riferimento, massimo", default=4, description="Numero massimo di immagini di riferimento per H3 Ref (ognuna allunga il lavoro).")
-        poll_interval: float = Field(title="🔁 Intervallo di controllo", default=2.0, description="Ogni quanti secondi chiedere a sd-server lo stato del lavoro.")
-        status_interval: float = Field(title="📣 Intervallo della riga di stato", default=10.0, description="Ogni quanti secondi aggiornare la riga di stato anche se la fase non cambia.")
-        timeout: int = Field(title="⏳ Tempo massimo", default=4 * 3600, description="Tempo massimo in secondi per un video (caricamento compreso); oltre, il lavoro viene annullato.")
-        timeout_caricamento: int = Field(title="⏳ Tempo massimo di caricamento", default=1800, description="Tempo massimo in secondi per il caricamento del modello video.")
+        passi_audio: int = Field(title="⟦video.passi_dell_audio⟧", default=8, description="⟦video.passi_di_stable_audio_per⟧")
+        anteprima: str = Field(title="⟦video.anteprima⟧", default="proj", description="⟦video.anteprima_durante_il_disegno_proj⟧")
+        larghezza_anteprima: int = Field(title="⟦video.larghezza_dell_anteprima⟧", default=512, description="⟦video.larghezza_in_pixel_a_cui⟧")
+        max_riferimenti: int = Field(title="⟦video.immagini_di_riferimento_massimo⟧", default=4, description="⟦video.numero_massimo_di_immagini_di⟧")
+        poll_interval: float = Field(title="⟦video.intervallo_di_controllo⟧", default=2.0, description="⟦video.ogni_quanti_secondi_chiedere_a⟧")
+        status_interval: float = Field(title="⟦video.intervallo_della_riga_di_stato⟧", default=10.0, description="⟦video.ogni_quanti_secondi_aggiornare_la⟧")
+        timeout: int = Field(title="⟦video.tempo_massimo⟧", default=4 * 3600, description="⟦video.tempo_massimo_in_secondi_per⟧")
+        timeout_caricamento: int = Field(title="⟦video.tempo_massimo_di_caricamento⟧", default=1800, description="⟦video.tempo_massimo_in_secondi_per_2⟧")
 
     class UserValves(BaseModel):
         # str con "enum" nello schema (non Literal): Open WebUI mostra il menu a tendina, e un valore
         # salvato con un'etichetta vecchia non fa fallire la validazione (si ricade sul predefinito).
-        modello: str = Field(title="🎬 Modello", 
+        modello: str = Field(title="⟦video.modello⟧", 
             default=_PREDEFINITO,
-            description="Modello video (⭐ = consigliato). Se lo scegli qui vale sempre, anche se nel messaggio ne chiedi un altro.",
+            description="⟦video.modello_video_consigliato_se_lo⟧",
             json_schema_extra={"enum": _OPZIONI_MODELLO},
         )
-        durata: str = Field(title="🕒 Durata", 
+        durata: str = Field(title="⟦video.durata⟧", 
             default=_PREDEFINITO,
-            description="Durata del video in secondi. Se la scegli qui vale sempre, anche se nel messaggio ne chiedi un'altra. Su CPU ogni secondo costa molto.",
+            description="⟦video.durata_del_video_in_secondi⟧",
             json_schema_extra={"enum": _OPZIONI_DURATA},
         )
-        qualita: str = Field(title="🖼️ Qualità", 
+        qualita: str = Field(title="⟦video.qualita⟧", 
             default=_PREDEFINITO,
-            description="Risoluzione: più è alta, più tempo serve (⭐ = consigliata).",
+            description="⟦video.risoluzione_piu_e_alta_piu⟧",
             json_schema_extra={"enum": _OPZIONI_QUALITA},
         )
-        formato: str = Field(title="📐 Formato", 
+        formato: str = Field(title="⟦video.formato⟧", 
             default=_PREDEFINITO,
-            description="Proporzioni del video. Se le scegli qui valgono sempre, anche se nel messaggio ne chiedi altre. Con un'immagine iniziale «come-immagine» tiene le sue.",
+            description="⟦video.proporzioni_del_video_se_le⟧",
             json_schema_extra={"enum": _OPZIONI_FORMATO},
         )
-        passi: str = Field(title="👣 Passi", 
+        passi: str = Field(title="⟦video.passi⟧", 
             default=_PREDEFINITO,
-            description="Passi di disegno (non vale per H3 Flash, che ne ha 6 fissi).",
+            description="⟦video.passi_di_disegno_non_vale⟧",
             json_schema_extra={"enum": _OPZIONI_PASSI},
         )
         audio: str = Field(title="🔊 Audio", 
             default=_PREDEFINITO,
-            description="Audio del video (⭐ = consigliato).",
+            description="⟦video.audio_del_video_consigliato⟧",
             json_schema_extra={"enum": _OPZIONI_AUDIO},
         )
 
@@ -651,7 +666,7 @@ class Tools:
 
         try:
             if not str(prompt or "").strip():
-                raise ErroreVideo("manca la descrizione del video (prompt)")
+                raise ErroreVideo("⟦video.manca_la_descrizione_del_video⟧")
             utente = self._utente(__user__)
 
             # 1. Immagini (prima di avviare il modello: se mancano, inutile scomodare llama-swap)
@@ -697,7 +712,7 @@ class Tools:
             fotogrammi = _fotogrammi(secondi, info["fps"], info["griglia"])
             durata_reale = fotogrammi / info["fps"]
 
-            qualita = _chiave_opzione(_valvola_utente(__user__, "qualita")) or str(v.qualita_predefinita or "normale")
+            qualita = _chiave_opzione(_valvola_utente(__user__, "qualita")) or _in_codice(str(v.qualita_predefinita or "normale"))
             qualita = qualita if qualita in _QUALITA else "normale"
             proporzione, nota_formato = self._proporzione(aspect_ratio, __user__, immagine_inizio)
             if nota_formato:
@@ -757,11 +772,11 @@ class Tools:
             if anteprime != "none":
                 file_esistenti = await self._file_del_messaggio(__chat_id__, __message_id__)
 
-            etichetta = f"{larghezza}×{altezza}, {durata_reale:.1f} s".replace(".", ",")
+            etichetta = f"{larghezza}×{altezza}, {durata_reale:.1f} s".replace(".", "⟦comuni.decimale⟧")
             if riferimenti:
-                etichetta += f", {len(riferimenti)} riferiment{'o' if len(riferimenti) == 1 else 'i'}"
+                etichetta += f", {len(riferimenti)} " + ("⟦video.riferimento⟧" if len(riferimenti) == 1 else "⟦video.riferimenti⟧")
             elif immagine_inizio is not None:
-                etichetta += ", da immagine" + (" a immagine" if immagine_fine is not None else "")
+                etichetta += "⟦video.da_immagine⟧" + ("⟦video.a_immagine⟧" if immagine_fine is not None else "")
 
             # 5. llama-swap e sd-server
             base, intestazioni = await self._llama_swap()
@@ -775,19 +790,19 @@ class Tools:
                 try:
                     _, caricamento = await self._carica(sessione, base, radice, voce, inizio, stato, nome_modello, segnaposto)
                 except ErroreVideo as errore:
-                    raise ErroreVideo(f"{errore} — in llama-swap c'è la voce «{voce}»?") from None
+                    raise ErroreVideo(f"⟦video.in_llama_swap_c_e|errore=errore|voce=voce⟧") from None
 
                 lavoro = await self._json(sessione, "POST", f"{radice}/sdcpp/v1/vid_gen", corpo)
                 id_lavoro = str(lavoro.get("id") or "")
                 if not id_lavoro:
-                    raise ErroreVideo(f"sd-server non ha accettato il lavoro: {json.dumps(lavoro)[:300]}")
+                    raise ErroreVideo(f"⟦video.sd_server_non_ha_accettato|json=json.dumps(lavoro)[:300]⟧")
 
                 async def nuova_anteprima(png_b64: str, passo: int, totale: int):
                     nonlocal anteprima_mostrata
                     url = self._anteprima_data_url(png_b64)
                     if url:
                         anteprima_mostrata = True
-                        await mostra_file(file_esistenti + [{"type": "image", "url": url, "name": f"anteprima {passo}/{totale}", "content_type": "image/png"}])
+                        await mostra_file(file_esistenti + [{"type": "image", "url": url, "name": f"⟦video.anteprima_2|passo=passo|totale=totale⟧", "content_type": "image/png"}])
 
                 finale, fasi, passi_fatti = await self._segui(
                     sessione, radice, id_lavoro, nome_modello, etichetta, inizio, scadenza, stato,
@@ -797,7 +812,7 @@ class Tools:
                 risultato = finale.get("result") or {}
                 avi = await asyncio.to_thread(base64.b64decode, str(risultato.get("b64_json") or ""))
                 if not avi:
-                    raise ErroreVideo("sd-server ha finito il lavoro ma non ha restituito il video")
+                    raise ErroreVideo("⟦video.sd_server_ha_finito_il⟧")
                 fotogrammi_reali = int(risultato.get("frame_count") or fotogrammi)
                 fps_reali = int(risultato.get("fps") or info["fps"])
                 durata_reale = fotogrammi_reali / max(1, fps_reali)
@@ -823,7 +838,7 @@ class Tools:
                 anteprima_mostrata = False
 
             # 7. Conversione per il browser
-            await stato(f"Video ({nome_modello}, {etichetta}) · conversione per il browser · {_durata(time.monotonic() - inizio)}")
+            await stato(f"⟦video.video_conversione_per_il_browser|nome=nome_modello|etichetta=etichetta|durata=_durata(time.monotonic() - inizio)⟧")
             inizio_conv = time.monotonic()
             video, estensione, mime = await _converti(avi, wav, muto or (not info["audio"] and wav is None), durata_reale)
             secondi_conv = time.monotonic() - inizio_conv
@@ -834,13 +849,13 @@ class Tools:
                 riepilogo += f" · audio Stable Audio {_durata(secondi_audio)}"
                 tempi["added_audio"] = round(secondi_audio, 1)
             tempi["conversion"] = round(secondi_conv, 1)
-            await stato(f"Video pronto in {_durata(totale)} · {riepilogo}" + (f" · {valvole}" if valvole else ""), finito=True)
+            await stato(f"⟦video.video_pronto_in|durata=_durata(totale)|riepilogo=riepilogo⟧" + (f" · {valvole}" if valvole else ""), finito=True)
 
             ha_audio = (info["audio"] and not muto and not audio_aggiunto) or wav is not None
             meta = (
-                f"{nome_modello} · {larghezza}×{altezza} · {durata_reale:.1f} s a {fps_reali} fps".replace(".", ",")
-                + (" · con audio" if ha_audio else " · muto")
-                + f" · generato in {_durata(totale)}"
+                f"⟦video.s_a_fps|nome=nome_modello|larghezza=larghezza|altezza=altezza|durata=durata_reale:.1f|fps=fps_reali⟧".replace(".", "⟦comuni.decimale⟧")
+                + ("⟦video.con_audio⟧" if ha_audio else "⟦video.muto⟧")
+                + f"⟦video.generato_in|durata=_durata(totale)⟧"
             )
             pagina = _pagina(video, mime, _nome_file(prompt, estensione), meta, str(prompt).strip())
             contesto = {
@@ -865,14 +880,14 @@ class Tools:
         except asyncio.CancelledError:
             if anteprima_mostrata:
                 await mostra_file(file_esistenti)
-            await stato(f"Video interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦video.video_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"errore imprevisto ({type(errore).__name__}: {errore})"
+            messaggio = f"⟦video.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
 
         if anteprima_mostrata:
             await mostra_file(file_esistenti)
-        await stato(f"Video non generato ({nome_modello}): {messaggio}", finito=True)
+        await stato(f"⟦video.video_non_generato|nome=nome_modello|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     # ------------------------------------------------------------------
@@ -936,15 +951,15 @@ class Tools:
         cose = []
         m = _modello_da_testo("" if o("modello") == "automatico" else o("modello"))
         if m:
-            cose.append(_MODELLI[m]["nome"] + (f" (qui {_MODELLI[chiave]['nome']})" if m != chiave else ""))
+            cose.append(_MODELLI[m]["nome"] + (f"⟦video.qui|modelli=_MODELLI[chiave]['nome']⟧" if m != chiave else ""))
         if _numero(o("durata")):
             cose.append(f"{_numero(o('durata')):g} s")
         if o("formato") in _FORMATI or (o("formato") == "come-immagine" and immagine_inizio is not None):
-            cose.append(o("formato"))
+            cose.append(_nel_menu(o("formato")))
         for n in ("qualita", "passi", "audio"):
             if o(n):
-                cose.append({"qualita": "qualità ", "passi": "passi ", "audio": "audio "}[n] + o(n))
-        return "dalle valvole: " + ", ".join(cose) if cose else ""
+                cose.append({"qualita": "⟦video.qualita_detta⟧", "passi": "⟦video.passi_detti⟧", "audio": "audio "}[n] + _nel_menu(o(n)))
+        return "⟦video.dalle_valvole⟧" + ", ".join(cose) if cose else ""
 
     # ------------------------------------------------------------------
     # Open WebUI (sostituibili nel banco di prova)
@@ -992,7 +1007,7 @@ class Tools:
     async def _llama_swap(self):
         base = re.sub(r"/v1$", "", str(self.valves.llama_swap_url or "").strip().rstrip("/"))
         if not base:
-            raise ErroreVideo("nelle Valves del tool manca l'indirizzo di llama-swap")
+            raise ErroreVideo("⟦video.nelle_valves_del_tool_manca⟧")
         chiave = str(self.valves.llama_swap_api_key or "").strip() or await self._chiave_da_open_webui(base)
         return base, ({"Authorization": f"Bearer {chiave}"} if chiave else {})
 
@@ -1029,7 +1044,7 @@ class Tools:
         else:
             risolto = await load_url_image(url, utente)
             if not isinstance(risolto, str) or not risolto.startswith("data:") or "," not in risolto:
-                raise ValueError("nessuna immagine a questo indirizzo")
+                raise ValueError("⟦video.nessuna_immagine_a_questo_indirizzo⟧")
             dati = base64.b64decode(risolto.split(",", 1)[1])
         return await asyncio.to_thread(_apri_immagine, bytes(dati))
 
@@ -1074,7 +1089,7 @@ class Tools:
             if immagini and urls:
                 note.append("the given image URL could not be read: the most recent image of the conversation was used instead")
         if not immagini:
-            raise ErroreVideo("non trovo l'immagine indicata né altre immagini in questa conversazione: allegane una o generane una prima")
+            raise ErroreVideo("⟦video.non_trovo_l_immagine_indicata⟧")
         if len(immagini) > massimo:
             note.append(f"only the first {massimo} of {len(immagini)} images were used")
             immagini = immagini[:massimo]
@@ -1098,13 +1113,13 @@ class Tools:
                     except Exception:
                         dettaglio = testo[:200]
                     if risposta.status == 401:
-                        dettaglio = "chiave API rifiutata (llama_swap_api_key nelle Valves del tool)"
-                    raise ErroreVideo(f"sd-server/llama-swap ha risposto HTTP {risposta.status}: {dettaglio}")
+                        dettaglio = "⟦video.chiave_api_rifiutata_llama_swap⟧"
+                    raise ErroreVideo(f"⟦video.sd_server_llama_swap_ha|risposta=risposta.status|dettaglio=dettaglio⟧")
                 return json.loads(testo) if testo.strip() else {}
         except aiohttp.ClientError as errore:
-            raise ErroreVideo(f"llama-swap non raggiungibile ({type(errore).__name__}: {errore})") from None
+            raise ErroreVideo(f"⟦video.llama_swap_non_raggiungibile|type=type(errore).__name__|errore=errore⟧") from None
         except asyncio.TimeoutError:
-            raise ErroreVideo("llama-swap non ha risposto in tempo") from None
+            raise ErroreVideo("⟦video.llama_swap_non_ha_risposto⟧") from None
 
     @staticmethod
     async def _leggi_barre(sessione, base: str, percentuale: dict):
@@ -1137,9 +1152,9 @@ class Tools:
             while True:
                 quanto = f" {percentuale['valore']}%" if percentuale["valore"] is not None else ""
                 if segnaposto is not None and await segnaposto.in_coda():
-                    await stato(f"Video ({nome}) · in coda, aspetto che finisca un'altra generazione · {_durata(time.monotonic() - avvio)}")
+                    await stato(f"⟦video.video_in_coda_aspetto_che|nome=nome|durata=_durata(time.monotonic() - avvio)⟧")
                 else:
-                    await stato(f"Video ({nome}) · caricamento del modello{quanto} · {_durata(time.monotonic() - avvio)}")
+                    await stato(f"⟦video.video_caricamento_del_modello|nome=nome|quanto=quanto|durata=_durata(time.monotonic() - avvio)⟧")
                 done, _ = await asyncio.wait({richiesta}, timeout=max(1.0, float(v.status_interval) / 2))
                 if richiesta in done:
                     return richiesta.result(), time.monotonic() - avvio
@@ -1163,14 +1178,14 @@ class Tools:
         try:
             while True:
                 if time.monotonic() >= scadenza:
-                    raise ErroreVideo(f"tempo massimo di {_durata(scadenza - inizio)} superato, lavoro annullato")
+                    raise ErroreVideo(f"⟦video.tempo_massimo_di_superato_lavoro|durata=_durata(scadenza - inizio)⟧")
                 try:
                     lavoro = await self._json(sessione, "GET", f"{radice}/sdcpp/v1/jobs/{id_lavoro}")
                     errori = 0
                 except ErroreVideo as errore:
                     if "HTTP 404" in str(errore) or "HTTP 410" in str(errore):
                         raise ErroreVideo(
-                            "sd-server è stato chiuso a metà lavoro: il modello è stato scaricato da llama-swap (a mano o con un riavvio)"
+                            "⟦video.sd_server_e_stato_chiuso⟧"
                         ) from None
                     errori += 1
                     if errori >= _MAX_ERRORI_POLLING:
@@ -1197,9 +1212,9 @@ class Tools:
                         fasi[fase_attuale] = fasi.get(fase_attuale, 0.0) + max(0.0, trascorso_ms / 1000.0 - inizio_fase)
                     if condizione == "failed":
                         errore = lavoro.get("error") or {}
-                        raise ErroreVideo(f"sd-server ha segnalato un errore: {errore.get('message') or errore}")
+                        raise ErroreVideo(f"⟦video.sd_server_ha_segnalato_un|errore=errore.get('message') or errore⟧")
                     if condizione == "cancelled":
-                        raise ErroreVideo("il lavoro è stato annullato su sd-server")
+                        raise ErroreVideo("⟦video.il_lavoro_e_stato_annullato⟧")
                     return lavoro, fasi, (passi_totali, fasi.get("sampling", 0.0))
 
                 anteprima = lavoro.get("preview") or {}
@@ -1209,15 +1224,15 @@ class Tools:
                         ultima_anteprima = chiave
                         await nuova_anteprima(anteprima["b64_json"], int(anteprima.get("step") or 0), int(anteprima.get("total_steps") or 0))
 
-                descrizione = _FASI.get(fase, fase or "in corso")
+                descrizione = _FASI.get(fase, fase or "⟦video.in_corso⟧")
                 if fase == "sampling" and p.get("total"):
                     fatti, totale = int(p.get("completed") or 0), int(p["total"])
-                    descrizione += f" · passo {min(fatti + 1, totale)} di {totale}"
+                    descrizione += f"⟦video.passo_di|min=min(fatti + 1, totale)|totale=totale⟧"
                     if fatti > 0 and fine_ultimo_passo is not None and fatti == passo_visto:
                         al_passo = (fine_ultimo_passo - inizio_questa) / fatti
-                        descrizione += f" ({_durata(al_passo)} a passo, disegno finito fra circa {_durata(al_passo * (totale - fatti))})"
+                        descrizione += f"⟦video.a_passo_disegno_finito_fra|durata=_durata(al_passo)|durata2=_durata(al_passo * (totale - fatti))⟧"
                 elif fase == "queued" and lavoro.get("queue_position"):
-                    descrizione += f" (posizione {lavoro['queue_position']})"
+                    descrizione += f"⟦video.posizione_in_coda|n=lavoro['queue_position']⟧"
                 adesso = time.monotonic()
                 if descrizione != ultimo_testo or adesso >= prossimo:
                     await stato(f"Video ({nome}, {etichetta}) · {descrizione} · {_durata(adesso - inizio)}")
@@ -1236,7 +1251,7 @@ class Tools:
         voce = str(v.voce_audio or "").strip()
         radice = f"{base}/upstream/{quote(voce, safe='')}"
         avvio = time.monotonic()
-        await stato(f"Video · audio con Stable Audio · avvio · {_durata(avvio - inizio)}")
+        await stato(f"⟦video.video_audio_con_stable_audio|durata=_durata(avvio - inizio)⟧")
         salute = await self._json(sessione, "GET", f"{radice}/health", lettura=600)
         if isinstance(salute, dict) and salute.get("loaded") is False:
             try:
@@ -1255,20 +1270,20 @@ class Tools:
         avviato = await self._json(sessione, "POST", f"{radice}/generate", richiesta)
         sessione_id = str((avviato or {}).get("session_id") or "")
         if not sessione_id:
-            raise ErroreVideo("sa3-server non ha avviato il lavoro")
+            raise ErroreVideo("⟦video.sa3_server_non_ha_avviato⟧")
         while True:
             if time.monotonic() >= scadenza:
-                raise ErroreVideo("tempo massimo superato durante l'audio")
+                raise ErroreVideo("⟦video.tempo_massimo_superato_durante_l⟧")
             risposta = await self._json(sessione, "GET", f"{radice}/poll_status/{sessione_id}")
             condizione = str(risposta.get("status") or "")
             if condizione == "completed":
                 wav = await asyncio.to_thread(base64.b64decode, str(risposta.get("audio_data") or ""))
                 if not wav:
-                    raise ErroreVideo("sa3-server non ha restituito l'audio")
+                    raise ErroreVideo("⟦video.sa3_server_non_ha_restituito⟧")
                 return wav, time.monotonic() - avvio
             if condizione == "failed":
-                raise ErroreVideo(f"sa3-server: {risposta.get('error') or 'errore'}")
-            await stato(f"Video · audio con Stable Audio · {int(risposta.get('progress') or 0)}% · {_durata(time.monotonic() - inizio)}")
+                raise ErroreVideo(f"sa3-server: {risposta.get('error') or "⟦video.errore⟧"}")
+            await stato(f"⟦video.video_audio_con_stable_audio_2|risposta=int(risposta.get('progress') or 0)|durata=_durata(time.monotonic() - inizio)⟧")
             await asyncio.sleep(1.0)
 
     def _anteprima_data_url(self, png_b64: str) -> str:
@@ -1290,11 +1305,11 @@ class Tools:
 
     @staticmethod
     def _riepilogo(totale: float, caricamento, fasi: dict, passi):
-        parti = ["modello già in memoria" if caricamento is None else f"caricamento modello {_durata(caricamento)}"]
+        parti = ["⟦video.modello_gia_in_memoria⟧" if caricamento is None else f"⟦video.caricamento_modello|durata=_durata(caricamento)⟧"]
         tempi = {"total": round(totale, 1), "model_load": round(caricamento, 1) if caricamento is not None else 0.0}
         attesa = fasi.get("queued", 0.0) + fasi.get("waiting", 0.0)
         if attesa >= 1:
-            parti.append(f"attesa {_durata(attesa)}")
+            parti.append(f"⟦video.attesa|durata=_durata(attesa)⟧")
             tempi["queue"] = round(attesa, 1)
         n_passi, _ = passi
         noti = set()
@@ -1304,12 +1319,12 @@ class Tools:
             noti.add(fase)
             secondi = fasi[fase]
             if fase == "sampling" and n_passi:
-                parti.append(f"{n_passi} passi {_durata(secondi)} ({_durata(secondi / n_passi)} a passo)")
+                parti.append(f"⟦video.passi_a_passo|n=n_passi|durata=_durata(secondi)|durata2=_durata(secondi / n_passi)⟧")
                 tempi["steps"] = n_passi
             elif secondi >= 0.5:
                 parti.append(f"{etichetta} {_durata(secondi)}")
             tempi[fase] = round(secondi, 1)
         altro = sum(s for f, s in fasi.items() if f not in noti and f not in ("queued", "waiting"))
         if altro >= 1:
-            parti.append(f"altro {_durata(altro)}")
+            parti.append(f"⟦video.altro|durata=_durata(altro)⟧")
         return " · ".join(parti), tempi

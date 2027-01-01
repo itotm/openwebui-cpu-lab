@@ -13,6 +13,7 @@ import re
 import sys
 
 import costruisci
+from lingue import avviso
 
 
 def codice(t, senza_testi=False):
@@ -43,22 +44,22 @@ if __name__ == "__main__":
         p = os.path.join(a[1], dest)
         x = y = None
         if not os.path.exists(p):
-            esito = "manca in uso"
+            esito = avviso("cfr_manca")
         else:
             vecchio = open(p, encoding="utf-8").read()
             if vecchio == nuovo:
-                esito = "identico"
+                esito = avviso("cfr_identico")
             else:
                 x, y = (codice(vecchio), codice(nuovo)) if ".py" in dest else (None, None)
-                esito = "stesso codice" if x is not None and x == y else "DIVERSO"
-                if esito == "DIVERSO" and x is not None and y is not None:
+                esito = avviso("cfr_codice") if x is not None and x == y else avviso("cfr_diverso")
+                if esito == avviso("cfr_diverso") and x is not None and y is not None:
                     x, y = codice(vecchio, True), codice(nuovo, True)
-                    esito = "solo testi" if x == y else "DIVERSO"
+                    esito = avviso("cfr_testi") if x == y else avviso("cfr_diverso")
                 if x is None or y is None:
                     x, y = vecchio, nuovo
         conta[esito] = conta.get(esito, 0) + 1
-        righe = [r for r in difflib.unified_diff(x.split("\n"), y.split("\n"), n=0, lineterm="") if r[:3] not in ("---", "+++")] if esito == "DIVERSO" else []
-        print(f"{esito:14} {dest}" + (f"  ({sum(r[0] in '+-' for r in righe)} righe)" if righe else ""))
+        righe = [r for r in difflib.unified_diff(x.split("\n"), y.split("\n"), n=0, lineterm="") if r[:3] not in ("---", "+++")] if esito == avviso("cfr_diverso") else []
+        print(f"{esito:14} {dest}" + (f"  ({sum(r[0] in '+-' for r in righe)} " + avviso("cfr_righe") + ")" if righe else ""))
         if "--mostra" in a:
             print("\n".join("    " + r[:240] for r in righe))
     print(conta)

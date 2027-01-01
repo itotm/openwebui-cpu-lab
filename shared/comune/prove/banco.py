@@ -30,7 +30,7 @@ def cambia(cmd, **k):
 def serve(*file):
     """Esce con errore se manca un file: la prova non parte a metà."""
     m = [f for f in file if not os.path.exists(f)]
-    if m: sys.exit("mancano: " + ", ".join(m))
+    if m: sys.exit("⟦messaggi.mancano⟧" + ", ".join(m))
 def carica(f): return json.load(open(f"{D}/{f}")) if os.path.exists(f"{D}/{f}") else {}
 def salva(f, o):
     json.dump(o, open(f"{D}/{f}.tmp", "w"), ensure_ascii=False, indent=1); os.replace(f"{D}/{f}.tmp", f"{D}/{f}")
@@ -42,10 +42,10 @@ class Srv:
         if "sd-unsloth" in exe: e["LD_LIBRARY_PATH"] = os.path.dirname(exe)
         t = time.time(); s.p = subprocess.Popen(cmd, stdout=open(s.log, "w"), stderr=subprocess.STDOUT, env=e, start_new_session=True)
         while True:
-            if s.p.poll() is not None: raise RuntimeError(f"{nome}: uscito con {s.p.returncode}: " + open(s.log, errors="replace").read()[-400:])
+            if s.p.poll() is not None: raise RuntimeError(f"⟦messaggi.uscito_con|nome=nome|s=s.p.returncode⟧" + open(s.log, errors="replace").read()[-400:])
             try: urllib.request.urlopen(s.u + sonda, timeout=5).read(); break
             except OSError: time.sleep(0.5)
-            if time.time() - t > limite: s.chiudi(); raise RuntimeError(f"{nome}: non parte in {limite} s")
+            if time.time() - t > limite: s.chiudi(); raise RuntimeError(f"⟦messaggi.non_parte_in_s|nome=nome|limite=limite⟧")
         s.avvio = round(time.time() - t, 1)
     def ram(s):
         """Picco di memoria in GiB (VmHWM) del processo e dei figli."""
@@ -70,14 +70,14 @@ def lavoro(s, tipo, corpo, uscita):
     """Un lavoro asincrono di sd-server (img_gen, vid_gen): secondi, fasi, file scritto."""
     t = time.time(); j = s.req(f"/sdcpp/v1/{tipo}", corpo); fasi = []
     while True:
-        if s.p.poll() is not None: raise RuntimeError(f"server uscito con {s.p.returncode}")
+        if s.p.poll() is not None: raise RuntimeError(f"⟦messaggi.server_uscito_con|s=s.p.returncode⟧")
         st = s.req(f"/sdcpp/v1/jobs/{j['id']}"); f = json.dumps(st.get("progress") or st.get("status"))
         if not fasi or fasi[-1][1] != f: fasi.append((round(time.time() - t, 1), f))
         if st["status"] in ("completed", "failed", "cancelled"): break
         time.sleep(0.25)
     if st["status"] != "completed": raise RuntimeError(json.dumps(st.get("error") or st)[:400])
     r = st["result"]; d = r["images"][0]["b64_json"] if tipo == "img_gen" else r["b64_json"]
-    if not d: raise RuntimeError("risultato vuoto: " + json.dumps({k: (v if not isinstance(v, str) else v[:80]) for k, v in r.items()})[:300])
+    if not d: raise RuntimeError("⟦messaggi.risultato_vuoto⟧" + json.dumps({k: (v if not isinstance(v, str) else v[:80]) for k, v in r.items()})[:300])
     open(uscita, "wb").write(base64.b64decode(d))
     return {"secondi": round(time.time() - t, 1), "fasi": fasi, **{k: r[k] for k in ("fps", "frame_count") if k in r}}
 def chiedi(s, contenuto, n=400, **k):

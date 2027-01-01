@@ -33,7 +33,7 @@ class Modelli:
             pool = tutto["routing"]["router"]["settings"]["capacity"]["pools"]
         except Exception as e:
             if s.quando is None: raise
-            print("config illeggibile, tengo quella di prima:", e, flush=True); return
+            print("⟦messaggi.config_illeggibile_tengo_quella_di⟧", e, flush=True); return
         s.quando = m; s.nomi = {a: k for k, v in d.items() for a in [k, *(v.get("aliases") or [])]}
         s.pool = pool; s.posti = {k: v.get("capacities") or {} for k, v in d.items()}; s.costo = {k: v.get("evict_cost") or 1 for k, v in d.items()}
         s.leggeri = {k for k, v in d.items() if k in SUPPORTO or SUPPORTO_POSTI & set(v.get("capacities") or {})}
@@ -92,7 +92,7 @@ def crea(swap, config):
     app.cleanup_ctx.append(sessione)
 
     def negato(req):
-        if chiave and req.headers.get("Authorization", "") != f"Bearer {chiave}": return web.json_response({"error": {"message": "chiave non valida"}}, status=401)
+        if chiave and req.headers.get("Authorization", "") != f"Bearer {chiave}": return web.json_response({"error": {"message": "⟦messaggi.chiave_non_valida⟧"}}, status=401)
 
     async def fai_posto(nome):
         """Prima di caricare un modello di supporto durante un lavoro (vedi sopra). In caso di dubbio non fa niente."""
@@ -107,7 +107,7 @@ def crea(swap, config):
                 lavoro = coda.fila[0]
                 for m in modelli.da_chiudere(nome, su, lavoro.modelli):
                     if not coda.fila or coda.fila[0] is not lavoro: return   # finito nel frattempo
-                    print(f"chiudo {m}, fermo: serve posto per {nome} mentre lavora {lavoro.modello}", flush=True)
+                    print(f"⟦messaggi.chiudo_fermo_serve_posto_per|m=m|nome=nome|lavoro=lavoro.modello⟧", flush=True)
                     async with app["http"].post(f"{swap}/api/models/unload/{m}", headers=testate, timeout=aiohttp.ClientTimeout(total=30)) as r: await r.read()
             except (aiohttp.ClientError, asyncio.TimeoutError, KeyError, ValueError) as e: print("fai_posto:", repr(e), flush=True)
 
@@ -133,7 +133,7 @@ def crea(swap, config):
                 await risposta.write_eof(); return risposta
         except aiohttp.ClientConnectorError:
             if risposta is not None: raise
-            return web.json_response({"error": {"message": "llama-swap non risponde"}}, status=502)
+            return web.json_response({"error": {"message": "⟦messaggi.llama_swap_muto⟧"}}, status=502)
 
     async def segnaposto(req, modello):
         if n := negato(req): return n
@@ -200,6 +200,6 @@ def crea(swap, config):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--porta", type=int, default=8080); a.add_argument("--host", default=None, help="di serie tutti gli indirizzi")
+    a = argparse.ArgumentParser(); a.add_argument("--porta", type=int, default=8080); a.add_argument("--host", default=None, help="⟦messaggi.di_serie_tutti_gli_indirizzi⟧")
     a.add_argument("--swap", default="http://127.0.0.1:8081"); a.add_argument("--config", default="/etc/llama-swap/config.yaml"); a = a.parse_args()
     web.run_app(crea(a.swap.rstrip("/"), a.config), host=a.host, port=a.porta, handler_cancellation=True, access_log=None, print=None)

@@ -6,7 +6,7 @@ description: Reworks a song of the chat or an attached audio file with ACE-Step:
 title: 🎵 Music (ACE-Step)
 description: Songs with vocals and music from a text prompt and lyrics, made with ACE-Step 1.5 (acestep.cpp ace-server@@DOVE_ACE@@) or ACE-Music V1 Flash (audio.cpp), and played in the chat (remix, cover, repaint, extend and track separation: 🎛️ Remix tool).
 #[[fine]]
-version: 0.11.8
+version: 0.11.9
 """
 
 # Tool per Open WebUI (chiamata degli strumenti "Native")
@@ -38,24 +38,24 @@ _VARIANTI = {
     # "lampo": nessun modello linguistico (vedi _SENZA_LM). POST /synth senza codici audio: la DiT lavora
     # dal silenzio, guidata solo da stile, testo e metadati. È la più rapida perché manca tutta la
     # composizione; la qualità (struttura, voce in italiano) è da giudicare a orecchio: nessuna misura.
-    "lampo": ("acestep-v15-turbo-Q4_K_M.gguf", 8, 3.0, 1.0, "turbo 2B senza modello linguistico, una sola fase"),
+    "lampo": ("acestep-v15-turbo-Q4_K_M.gguf", 8, 3.0, 1.0, "⟦musica.turbo_2b_senza_modello_linguistico⟧"),
     # "bozza": come "veloce" ma con il modello linguistico piccolo (valvola lm_model_bozza, 1.7B invece di 4B):
     # composizione circa 20 s più rapida su 30 s di musica, un po' meno curata ().
     # Il CFG 1.0 nella fase 2 dell'LM era stato provato: sulla CPU fa risparmiare solo 2-3 s.
-    "bozza": ("acestep-v15-turbo-Q4_K_M.gguf", 8, 3.0, 1.0, "turbo 2B con modello linguistico piccolo, per provare idee"),
+    "bozza": ("acestep-v15-turbo-Q4_K_M.gguf", 8, 3.0, 1.0, "⟦musica.turbo_2b_con_modello_linguistico⟧"),
     # In ordine di qualità crescente. Punteggi: test indipendente su 4 modelli (inglese, GPU);
     # le due versioni "plus" (fusioni sftturbo50 della community) non sono misurate: si dichiarano
     # un po' più ricche della turbo corrispondente, allo stesso costo.
-    "veloce": ("acestep-v15-turbo-Q4_K_M.gguf", 8, 3.0, 1.0, "turbo 2B, la più rapida (punteggio 4,07)"),
-    "veloce-plus": ("@@FILE_VELOCE_PLUS@@", 8, 3.0, 1.0, "sftturbo50 2B, rapida con più dettaglio"),
-    "alta": ("acestep-v15-xl-turbo-Q4_K_M.gguf", 8, 3.0, 2.7, "XL turbo, miglior rapporto qualità/tempo (4,37)"),
-    "alta-plus": ("acestep-v15-xl-sftturbo50-Q4_K_M.gguf", 8, 3.0, 2.7, "XL sftturbo50, come alta con timbro più ricco"),
-    "finale": ("acestep-v15-sft-Q4_K_M.gguf", 50, 1.0, 6.25, "SFT 2B a {passi} passi (4,80 a 50 passi)"),
-    "massima": ("acestep-v15-xl-sft-Q4_K_M.gguf", 50, 1.0, 17.0, "XL SFT a {passi} passi, la migliore e la più lenta (4,90 a 50 passi)"),
+    "veloce": ("acestep-v15-turbo-Q4_K_M.gguf", 8, 3.0, 1.0, "⟦musica.turbo_2b_la_piu_rapida⟧"),
+    "veloce-plus": ("@@FILE_VELOCE_PLUS@@", 8, 3.0, 1.0, "⟦musica.sftturbo50_2b_rapida_con_piu⟧"),
+    "alta": ("acestep-v15-xl-turbo-Q4_K_M.gguf", 8, 3.0, 2.7, "⟦musica.xl_turbo_miglior_rapporto_qualita⟧"),
+    "alta-plus": ("acestep-v15-xl-sftturbo50-Q4_K_M.gguf", 8, 3.0, 2.7, "⟦musica.xl_sftturbo50_come_alta_con⟧"),
+    "finale": ("acestep-v15-sft-Q4_K_M.gguf", 50, 1.0, 6.25, "⟦musica.sft_2b_a_passi_4⟧"),
+    "massima": ("acestep-v15-xl-sft-Q4_K_M.gguf", 50, 1.0, 17.0, "⟦musica.xl_sft_a_passi_la⟧"),
     # DiT base: non nel menu; le usano le LoRA addestrate sulla base e i modi aggiungi/estrai/completa.
     # Costo stimato come le SFT (stessa architettura, 50 passi): da misurare.
-    "base": ("acestep-v15-base-Q4_K_M.gguf", 50, 1.0, 6.25, "base 2B a {passi} passi"),
-    "base-xl": ("acestep-v15-xl-base-Q4_K_M.gguf", 50, 1.0, 17.0, "base XL a {passi} passi"),
+    "base": ("acestep-v15-base-Q4_K_M.gguf", 50, 1.0, 6.25, "⟦musica.base_2b_a_passi⟧"),
+    "base-xl": ("acestep-v15-xl-base-Q4_K_M.gguf", 50, 1.0, 17.0, "⟦musica.base_xl_a_passi⟧"),
     # ACE-Music V1 Flash su audio.cpp (non ace-server): file, passi e costo non servono (vedi _ACPP)
     "ace-music": ("", 0, 0.0, 0.0, "ACE-Music V1 Flash (audio.cpp)"),
 }
@@ -68,21 +68,21 @@ _SENZA_LM = {"lampo"}
 _LM_BOZZA = {"bozza"}
 # Menu a tendina delle preferenze dell'utente. Tempi per 60 s di canzone con tutti i metadati,
 # a 150 W dove c'è un numero preciso, altrimenti stimati.
-_PREDEFINITA = "predefinita (scelta dall'amministratore)"
-_PREDEFINITO = "predefinito (scelto dall'amministratore)"
-_PREDEFINITI = "predefiniti (scelti dall'amministratore)"
+_PREDEFINITA = "⟦musica.predefinita_scelta_dall_amministratore⟧"
+_PREDEFINITO = "⟦musica.predefinito_scelto_dall_amministratore⟧"
+_PREDEFINITI = "⟦musica.predefiniti_scelti_dall_amministratore⟧"
 _TEMPI = @@TEMPI_MUSICA@@   # per 60 s di canzone, misurati su questa macchina
 _OPZIONI_VARIANTE = [
     _PREDEFINITA,
-    f"lampo · ~{_TEMPI['lampo']} per 60 s · turbo 2B senza il modello linguistico che compone: per sentire subito un'idea, struttura più semplice",
-    f"bozza · ~{_TEMPI['bozza']} per 60 s · turbo 2B con il modello linguistico piccolo: provare testo e stile prima della versione buona",
-    f"veloce · ~{_TEMPI['veloce']} per 60 s · turbo 2B: canzone completa, buona per l'uso di tutti i giorni",
-    f"veloce-plus · ~{_TEMPI['veloce-plus']} per 60 s · sftturbo50 2B: come veloce, con più dettaglio negli strumenti",
-    f"⭐ alta · ~{_TEMPI['alta']} per 60 s · XL turbo (4B): il miglior rapporto qualità/tempo",
-    f"alta-plus · ~{_TEMPI['alta-plus']} per 60 s · XL sftturbo50: come alta, timbro più ricco",
-    f"finale · ~{_TEMPI['finale']} per 60 s · SFT 2B a 32 passi: più curata, per la versione da tenere",
-    f"massima · ~{_TEMPI['massima']} per 60 s · XL SFT a 32 passi: la qualità migliore, la più lenta",
-    "ace-music · ~15 min per 60 s · ACE-Music V1 Flash (audio.cpp), un altro modello; niente stili",
+    f"⟦musica.lampo_per_60_s_turbo|tempi=_TEMPI['lampo']⟧",
+    f"⟦musica.bozza_per_60_s_turbo|tempi=_TEMPI['bozza']⟧",
+    f"⟦musica.veloce_per_60_s_turbo|tempi=_TEMPI['veloce']⟧",
+    f"⟦musica.veloce_plus_per_60_s|tempi=_TEMPI['veloce-plus']⟧",
+    f"⟦musica.alta_per_60_s_xl|tempi=_TEMPI['alta']⟧",
+    f"⟦musica.alta_plus_per_60_s|tempi=_TEMPI['alta-plus']⟧",
+    f"⟦musica.finale_per_60_s_sft|tempi=_TEMPI['finale']⟧",
+    f"⟦musica.massima_per_60_s_xl|tempi=_TEMPI['massima']⟧",
+    "⟦musica.ace_music_15_min_per⟧",
 ]
 # modello linguistico: etichetta -> (file, tempo della composizione rispetto al 4B Q8_0, misurato)
 # restano solo 4B Q6_K e 1.7B Q8_0
@@ -91,8 +91,8 @@ _LM_FILE = {
     "1.7B Q8_0": ("acestep-5Hz-lm-1.7B-Q8_0.gguf", 0.48),
 }
 _DESCRIZIONE_LM = {
-    "4B Q6_K": f"il più fedele · ~{_TEMPI['4B']} per 60 s",
-    "1.7B Q8_0": f"piccolo e rapido · ~{_TEMPI['1.7B']} per 60 s",
+    "4B Q6_K": f"⟦musica.il_piu_fedele_per_60|tempi=_TEMPI['4B']⟧",
+    "1.7B Q8_0": f"⟦musica.piccolo_e_rapido_per_60|tempi=_TEMPI['1.7B']⟧",
 }
 
 
@@ -106,14 +106,14 @@ _OPZIONI_LM = _opzioni_lm({"4B Q6_K"})
 _OPZIONI_LM_BOZZA = _opzioni_lm({"1.7B Q8_0"})
 _OPZIONI_PASSI = [
     _PREDEFINITI,
-    "20 · il più rapido, qualità da ascoltare",
+    "⟦musica.20_il_piu_rapido_qualita⟧",
     "24",
-    f"⭐ 32 · scelto · finale ~{_TEMPI['passi 32']} per 60 s",
+    f"⟦musica.32_scelto_finale_per_60|tempi=_TEMPI['passi 32']⟧",
     "40",
-    f"50 · valore di riferimento · finale ~{_TEMPI['passi 50']} per 60 s",
+    f"⟦musica.50_valore_di_riferimento_finale|tempi=_TEMPI['passi 50']⟧",
     "64",
     "80",
-    "100 · il massimo di ace-server",
+    "⟦musica.100_il_massimo_di_ace⟧",
 ]
 
 
@@ -123,26 +123,37 @@ def _chiave_opzione(valore) -> str:
     return "" if testo.lower().startswith("predefinit") else testo
 
 
+# parola di un menu nella lingua scelta -> parola del codice; vuota se sono le stesse
+_VOCI_MENU = dict(v.split("=") for v in "⟦musica.voci_menu⟧".split(";") if v)
+
+
+def _in_codice(voce: str) -> str:
+    """La voce di un menu con la prima parola come la conosce il codice: «draft · 448×256» -> «bozza · 448×256»."""
+    m = re.match(r"\W*([\w-]+)(?= ·| \(|$)", voce)
+    return voce[:m.start(1)] + _VOCI_MENU[m.group(1)] + voce[m.end(1):] if m and m.group(1) in _VOCI_MENU else voce
+
+
+def _nel_menu(parola: str) -> str:
+    """Una parola del codice come sta nel menu: «bozza» -> «draft»."""
+    return next((a for a, b in _VOCI_MENU.items() if b == parola), parola)
+
+
 def _valvola_utente(__user__, nome: str) -> str:
     """Una preferenza dell'utente: Open WebUI passa le UserValves come oggetto o come dizionario."""
     valvole = (__user__ or {}).get("valves") if isinstance(__user__, dict) else None
     if isinstance(valvole, dict):
-        return str(valvole.get(nome) or "")
-    return str(getattr(valvole, nome, "") or "")
+        return _in_codice(str(valvole.get(nome) or ""))
+    return _in_codice(str(getattr(valvole, nome, "") or ""))
 
 
 # Varianti i cui passi vengono dalla valvola passi_finale (le SFT; le turbo sono distillate per 8 passi)
 _PASSI_DA_VALVOLA = {"finale", "massima", "base", "base-xl"}
-_SINONIMI = {"turbo": "veloce", "rapida": "veloce", "prova": "bozza", "draft": "bozza", "ricco": "veloce-plus",
-             "xl": "alta", "xl-turbo": "alta", "xl-ricco": "alta-plus", "qualita": "finale", "qualità": "finale",
-             "sft": "finale", "xl-sft": "massima", "max": "massima",
-             "senza-lm": "lampo", "no-lm": "lampo", "istantanea": "lampo", "istantaneo": "lampo",
-             "immediata": "lampo", "flash": "lampo",
-             "acemusic": "ace-music", "ace-music-flash": "ace-music", "ace-music-v1": "ace-music"}
+_SINONIMI = dict(x.split("=") for x in "⟦musica.sinonimi_variante⟧".split(";"))   # altri nomi -> variante
 
 
 def _variante(nome: str) -> str:
     n = "-".join(str(nome or "").strip().lower().replace("_", " ").split())
+    n = _VOCI_MENU.get(n, n)
     n = _SINONIMI.get(n, n)
     return n if n in _VARIANTI else ""
 
@@ -172,10 +183,10 @@ _LINGUE_VALIDE = frozenset(
 # Tempo della battuta: solo il numeratore, come stringa
 _TEMPI_VALIDI = ("2", "3", "4", "6")
 # Tonalità: nota da A a G, alterazione "#" o "b" facoltativa, spazio, "major" o "minor"
-_NOTE_ITALIANE = {"do": "C", "re": "D", "mi": "E", "fa": "F", "sol": "G", "la": "A", "si": "B"}
-_ALTERAZIONI = {"#": "#", "sharp": "#", "diesis": "#", "b": "b", "flat": "b", "bemolle": "b"}
+_NOTE_CANTATE = dict(x.split("=") for x in "⟦musica.note⟧".split(";"))
+_ALTERAZIONI = dict(x.split("=") for x in "⟦musica.alterazioni⟧".split(";"))
 _TONALITA = re.compile(
-    r"(do|re|mi|fa|sol|la|si|[a-g])[\s-]?(#|b|sharp|flat|diesis|bemolle)?[\s-]?(major|maj|maggiore|minor|min|minore|m)?",
+    "⟦musica.do_re_mi_fa_sol⟧",
     re.IGNORECASE,
 )
 
@@ -302,7 +313,7 @@ class _Segnaposto:
                 continue
             assente = 0
             secondi = int(time.monotonic() - inizio)
-            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await stato(f"⟦musica.in_coda_davanti_ora_lavora|titolo=titolo|davanti=davanti|lavora=lavora.get('modello', '?')|secondi=secondi // 60|secondi2=secondi % 60:02d⟧")
             await asyncio.sleep(2)
 
     async def in_coda(self) -> bool:
@@ -343,13 +354,10 @@ def _ultimo_messaggio(messaggi) -> str:
     return ""
 
 
-_NUMERI = {"un": 1, "uno": 1, "una": 1, "due": 2, "tre": 3, "quattro": 4, "cinque": 5, "sei": 6, "sette": 7, "otto": 8,
-           "nove": 9, "dieci": 10, "undici": 11, "dodici": 12, "quindici": 15, "venti": 20, "trenta": 30,
-           "quaranta": 40, "cinquanta": 50, "novanta": 90, "a": 1, "one": 1, "two": 2, "three": 3, "four": 4,
-           "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
-_N = r"(\d+(?:[.,]\d+)?|" + "|".join(sorted(_NUMERI, key=len, reverse=True)) + r")"
-_MIN = r"(?:minuti|minuto|minutes|minute|mins|min)\b\.?"
-_SEC = r"(?:secondi|secondo|seconds|second|secs|sec|s)\b\.?"
+_NUMERI = {a: int(b) for a, b in (x.split("=") for x in "⟦musica.numeri⟧".split(";"))}
+_N = r"(?<!half )(\d+(?:[.,]\d+)?|" + "|".join(sorted(_NUMERI, key=len, reverse=True)) + r")"
+_MIN = "⟦musica.minuti_minuto_minutes_minute_mins⟧"
+_SEC = "⟦musica.secondi_secondo_seconds_second_secs⟧"
 
 
 def _numero(s: str) -> float:
@@ -368,11 +376,11 @@ def _durata_nel_messaggio(testo: str) -> int:
     if not totale:                                                                     # da 2:30, 2:30 minuti
         for m in re.finditer(r"\b(\d{1,2}):([0-5]\d)\b", t):
             prima, dopo = t[max(0, m.start() - 14):m.start()], t[m.end():m.end() + 6]
-            if re.search(r"(?:\bda|\bdi|durata|lung[aoh]\w*|\bdura|circa|long)\s*$", prima) or dopo.strip().startswith("min"):
+            if re.search("⟦musica.bda_bdi_durata_lung_aoh⟧", prima) or dopo.strip().startswith("min"):
                 totale = int(m.group(1)) * 60 + int(m.group(2))
                 break
     if not totale:
-        m = re.search(rf"\b{_N}\s*{_MIN}(?:\s*(?:e|and|,)?\s*(?:(mezzo|half)\b|{_N}\s*{_SEC}|"
+        m = re.search(rf"\b{_N}\s*{_MIN}(?:\s*(?:⟦!musica.e_fra_tempi⟧|,)?\s*(?:(⟦!musica.mezzo⟧)\b|{_N}\s*{_SEC}|"
                       rf"(\d{{1,2}})(?=\s*(?:$|[,.;:!?)]))))?", t)
         if m:
             totale = _numero(m.group(1)) * 60 + (30 if m.group(2) else 0)
@@ -380,7 +388,7 @@ def _durata_nel_messaggio(testo: str) -> int:
                 totale += _numero(m.group(3))
             elif m.group(4):
                 totale += int(m.group(4))
-    if not totale and re.search(r"\bmezzo minuto\b|\bhalf a minute\b", t):
+    if not totale and re.search("⟦musica.bmezzo_minuto_b_bhalf_a⟧", t):
         totale = 30
     if not totale:
         m = re.search(rf"\b{_N}\s*{_SEC}", t)
@@ -424,10 +432,10 @@ def _tonalita(keyscale) -> str:
     if not trovato:
         return ""
     nota, alterazione, modo = trovato.groups()
-    nota = _NOTE_ITALIANE.get(nota.lower(), nota.upper())
+    nota = _NOTE_CANTATE.get(nota.lower(), nota.upper())
     alterazione = _ALTERAZIONI.get((alterazione or "").lower(), "")
     # "Am" è minore, "AM" maggiore; senza modo si intende maggiore.
-    minore = modo == "m" or (modo or "").lower() in ("minor", "min", "minore")
+    minore = modo == "m" or (modo or "").lower() in "⟦musica.minore⟧".split()
     return f"{nota}{alterazione} {'minor' if minore else 'major'}"
 
 
@@ -473,12 +481,12 @@ def _estrai_audio(corpo: bytes, tipo_contenuto: str) -> bytes:
             posizione = corpo.find(delimitatore, fine_dati)
     # Un MP3 comincia con un tag ID3 oppure con il sync di un frame MPEG.
     if len(audio) < 1024 or not (audio[:3] == b"ID3" or (audio[0] == 0xFF and (audio[1] & 0xE0) == 0xE0)):
-        raise ErroreMusica("ace-server ha risposto, ma il risultato non contiene un file MP3 valido.")
+        raise ErroreMusica("⟦musica.ace_server_ha_risposto_ma⟧")
     return audio
 
 
 _PAGINA = """<!DOCTYPE html>
-<html lang="it">
+<html lang="⟦!musica.codice_lingua⟧">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -525,12 +533,12 @@ _PAGINA = """<!DOCTYPE html>
   <h1>__TITOLO__</h1>
   <p class="meta">__META__</p>
   <audio id="player" controls preload="metadata" src="data:audio/mpeg;base64,__AUDIO__"></audio>
-  <p class="azioni"><a id="scarica" href="#" download="__FILE__">Scarica l'MP3</a> <span class="meta">(__PESO__)</span></p>
-  <p class="avviso" id="avviso">Il browser non riesce a riprodurre l'audio qui dentro: usa "Scarica l'MP3".</p>
-  <h2>Stile</h2>
+  <p class="azioni"><a id="scarica" href="#" download="__FILE__">⟦!musica.scarica_l_mp3⟧</a> <span class="meta">(__PESO__)</span></p>
+  <p class="avviso" id="avviso">⟦!musica.il_browser_non_riesce⟧ "⟦!musica.scarica_l_mp3⟧".</p>
+  <h2>⟦!musica.stile⟧</h2>
   <p class="stile">__STILE__</p>
   <details>
-    <summary>Testo della canzone</summary>
+    <summary>⟦!musica.testo_della_canzone⟧</summary>
     <div class="testo">__TESTO__</div>
   </details>
   <p class="piede">__PIEDE__</p>
@@ -580,7 +588,7 @@ _PAGINA = """<!DOCTYPE html>
 
 
 def _pagina_html(titolo: str, meta: str, stile: str, testo: str, piede: str, mp3: bytes) -> str:
-    peso = f"{len(mp3) / 1048576:.1f} MB".replace(".", ",")
+    peso = f"{len(mp3) / 1048576:.1f} MB".replace(".", "⟦comuni.decimale⟧")
     parti = {
         "__TITOLO__": html.escape(titolo),
         "__META__": html.escape(meta),
@@ -599,100 +607,100 @@ def _pagina_html(titolo: str, meta: str, stile: str, testo: str, piede: str, mp3
 
 # Stili (LoRA di ACE-Step): "Nome=file dell'adapter:forza|famiglia|parole in testa allo stile", separati da ";"
 _STILI_PREDEFINITI = (
-    "Genere · Acustico=roti-acoustic-2b:1.0|2b|roti-4custic;"
-    "Genere · Acustico=roti-acoustic-xl:1.0|xl|roti-4custic;"
-    "Genere · Alternative=roti-alternative-2b:1.0|2b|roti-4ltrntv;"
-    "Genere · Alternative=roti-alternative-xl:1.0|xl|roti-4ltrntv;"
-    "Genere · Alternative rock=roti-alternative-rock-2b:1.0|2b|roti-4lt-r0kk;"
-    "Genere · Alternative rock=roti-alternative-rock-xl:1.0|xl|roti-4lt-r0kk;"
-    "Genere · Ambient=roti-ambient-2b:0.7|2b|roti-4mbnt;"
-    "Genere · Ambient=roti-ambient-xl:1.0|xl|roti-4mbnt;"
-    "Genere · Blues=blues-2b-base.safetensors:1.1|2b-base|blues;"
-    "Genere · Country=||Traditional Nashville country song, 1970s honky-tonk style, banjo picking, crying pedal steel guitar, fiddle fills, "
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.acustico⟧=roti-acoustic-2b:1.0|2b|roti-4custic;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.acustico⟧=roti-acoustic-xl:1.0|xl|roti-4custic;"
+    "⟦!stili_musica.genere⟧ · Alternative=roti-alternative-2b:1.0|2b|roti-4ltrntv;"
+    "⟦!stili_musica.genere⟧ · Alternative=roti-alternative-xl:1.0|xl|roti-4ltrntv;"
+    "⟦!stili_musica.genere⟧ · Alternative rock=roti-alternative-rock-2b:1.0|2b|roti-4lt-r0kk;"
+    "⟦!stili_musica.genere⟧ · Alternative rock=roti-alternative-rock-xl:1.0|xl|roti-4lt-r0kk;"
+    "⟦!stili_musica.genere⟧ · Ambient=roti-ambient-2b:0.7|2b|roti-4mbnt;"
+    "⟦!stili_musica.genere⟧ · Ambient=roti-ambient-xl:1.0|xl|roti-4mbnt;"
+    "⟦!stili_musica.genere⟧ · Blues=blues-2b-base.safetensors:1.1|2b-base|blues;"
+    "⟦!stili_musica.genere⟧ · Country=||Traditional Nashville country song, 1970s honky-tonk style, banjo picking, crying pedal steel guitar, fiddle fills, "
     "acoustic guitar boom-chicka strumming, upright bass, brushed train-beat drums, Southern twang, storytelling;"
-    "Genere · Deep house=roti-deep-house-2b:1.0|2b|roti-d33ph0us;"
-    "Genere · Deep house=roti-deep-house-xl:1.0|xl|roti-d33ph0us;"
-    "Genere · Dream pop=roti-dream-pop-2b:1.0|2b|roti-drmp0p;"
-    "Genere · Dream pop=roti-dream-pop-xl:1.0|xl|roti-drmp0p;"
-    "Genere · Dubstep=roti-dubstep-2b:0.7|2b|roti-dubst3pp;"
-    "Genere · Dubstep=roti-dubstep-xl:1.0|xl|roti-dubst3pp;"
-    "Genere · EDM=roti-edm-2b:1.0|2b|roti-3dmm;"
-    "Genere · EDM=roti-edm-xl:1.0|xl|roti-3dmm;"
-    "Genere · Elettronica=roti-electronic-2b:1.0|2b|roti-3l3ktr0n;"
-    "Genere · Elettronica=roti-electronic-xl:1.0|xl|roti-3l3ktr0n;"
-    "Genere · Electropop=roti-electropop-2b:1.0|2b|roti-3l3ktrp0p;"
-    "Genere · Electropop=roti-electropop-xl:1.0|xl|roti-3l3ktrp0p;"
-    "Genere · Emo=roti-emo-2b:0.5|2b|roti-em00;"
-    "Genere · Emo=roti-emo-xl:1.0|xl|roti-em00;"
-    "Genere · Sperimentale=roti-experimental-2b:1.0|2b|roti-3xpr1mtl;"
-    "Genere · Sperimentale=roti-experimental-xl:1.0|xl|roti-3xpr1mtl;"
-    "Genere · Folk=roti-folk-2b:1.0|2b|roti-f0lkk;"
-    "Genere · Folk=roti-folk-xl:1.0|xl|roti-f0lkk;"
-    "Genere · Funk=roti-funk-2b:1.0|2b|roti-funkk;"
-    "Genere · Funk=roti-funk-xl:1.0|xl|roti-funkk;"
-    "Genere · Future bass=roti-future-bass-2b:0.7|2b|roti-fbass;"
-    "Genere · Future bass=roti-future-bass-xl:1.0|xl|roti-fbass;"
-    "Genere · Grunge=roti-grunge-2b:1.0|2b|roti-grungg;"
-    "Genere · Grunge=roti-grunge-xl:1.0|xl|roti-grungg;"
-    "Genere · Hip hop=roti-hip-hop-2b:1.0|2b|roti-h1php0p;"
-    "Genere · Hip hop=roti-hip-hop-xl:1.0|xl|roti-h1php0p;"
-    "Genere · House=roti-house-2b:1.0|2b|roti-h0us3;"
-    "Genere · House=roti-house-xl:1.0|xl|roti-h0us3;"
-    "Genere · Indie=roti-indie-2b:1.0|2b|roti-1nd33;"
-    "Genere · Indie=roti-indie-xl:1.0|xl|roti-1nd33;"
-    "Genere · Indie rock=roti-indie-rock-2b:0.7|2b|roti-1ndr0k;"
-    "Genere · Indie rock=roti-indie-rock-xl:1.0|xl|roti-1ndr0k;"
-    "Genere · Industrial=roti-industrial-2b:1.0|2b|roti-1ndstrl;"
-    "Genere · Industrial=roti-industrial-xl:1.0|xl|roti-1ndstrl;"
-    "Genere · Jazz=roti-jazz-2b:1.0|2b|roti-j4zzz;"
-    "Genere · Jazz=roti-jazz-xl:1.0|xl|roti-j4zzz;"
-    "Genere · J-pop=roti-j-pop-2b:1.0|2b|roti-jp0pp;"
-    "Genere · J-pop=roti-j-pop-xl:1.0|xl|roti-jp0pp;"
-    "Genere · Lo-fi=roti-lo-fi-2b:1.0|2b|roti-l0f1y;"
-    "Genere · Lo-fi=roti-lo-fi-xl:1.0|xl|roti-l0f1y;"
-    "Genere · Metal=roti-metal-2b:1.0|2b|roti-m3t4al;"
-    "Genere · Metal=roti-metal-xl:1.0|xl|roti-m3t4al;"
-    "Genere · Metalcore=roti-metalcore-2b:1.0|2b|roti-mtcrr;"
-    "Genere · Metalcore=roti-metalcore-xl:1.0|xl|roti-mtcrr;"
-    "Genere · Phonk=roti-phonk-2b:1.0|2b|roti-ph0nkk;"
-    "Genere · Phonk=roti-phonk-xl:1.0|xl|roti-ph0nkk;"
-    "Genere · Pop=roti-pop-2b:1.0|2b|roti-p0pp4;"
-    "Genere · Pop=roti-pop-xl:1.0|xl|roti-p0pp4;"
-    "Genere · Post-punk=roti-post-punk-2b:1.0|2b|roti-p0stpnk;"
-    "Genere · Post-punk=roti-post-punk-xl:1.0|xl|roti-p0stpnk;"
-    "Genere · Prog rock=roti-progressive-rock-2b:1.0|2b|roti-prgr0k;"
-    "Genere · Prog rock=roti-progressive-rock-xl:1.0|xl|roti-prgr0k;"
-    "Genere · Rock psichedelico=roti-psychedelic-rock-2b:1.0|2b|roti-psych-r0kk;"
-    "Genere · Rock psichedelico=roti-psychedelic-rock-xl:1.0|xl|roti-psych-r0kk;"
-    "Genere · Punk=roti-punk-2b:0.5|2b|roti-punkkk;"
-    "Genere · Punk=roti-punk-xl:1.0|xl|roti-punkkk;"
-    "Genere · Rap=roti-rap-2b:1.0|2b|roti-r4pz;"
-    "Genere · Rap=roti-rap-xl:1.0|xl|roti-r4pz;"
-    "Genere · R&B=roti-r-b-2b:1.0|2b|roti-rrnbb;"
-    "Genere · R&B=roti-r-b-xl:1.0|xl|roti-rrnbb;"
-    "Genere · Reggae=reggae-2b-base.safetensors:1.0|2b-base|reggae;"
-    "Genere · Rock=roti-rock-2b:1.0|2b|roti-r0kkk;"
-    "Genere · Rock=roti-rock-xl:1.0|xl|roti-r0kkk;"
-    "Genere · Shoegaze=roti-shoegaze-2b:1.0|2b|roti-sh0gz;"
-    "Genere · Shoegaze=roti-shoegaze-xl:1.0|xl|roti-sh0gz;"
-    "Genere · Synth pop=roti-synth-pop-2b:0.3|2b|roti-s1nthp0p;"
-    "Genere · Synth pop=roti-synth-pop-xl:1.0|xl|roti-s1nthp0p;"
-    "Genere · Synthwave=roti-synthwave-2b:1.0|2b|roti-s1nthwv;"
-    "Genere · Synthwave=roti-synthwave-xl:1.0|xl|roti-s1nthwv;"
-    "Genere · Techno=roti-techno-2b:1.0|2b|roti-t3kn0;"
-    "Genere · Techno=roti-techno-xl:1.0|xl|roti-t3kn0;"
-    "Genere · Trap=roti-trap-2b:1.0|2b|roti-tr4ph0p;"
-    "Genere · Trap=roti-trap-xl:1.0|xl|roti-tr4ph0p;"
-    "Genere · Eurobeat=eurobeat-2b:1.0|2b|Eurobeats;"
-    "Genere · Eurobeat=eurobeat-xl.safetensors:0.8|xl|in1tial_dl0r4;"
-    "Genere · Minimal techno=minimal-techno-xl:0.85|xl|;"
-    "Genere · Naija (afrobeat anni 70)=naija-2b:1.0|2b-base|afroNaijaOldaStyle;"
-    "Genere · Capodanno cinese=capodanno-cinese-2b:1.0|2b|;"
+    "⟦!stili_musica.genere⟧ · Deep house=roti-deep-house-2b:1.0|2b|roti-d33ph0us;"
+    "⟦!stili_musica.genere⟧ · Deep house=roti-deep-house-xl:1.0|xl|roti-d33ph0us;"
+    "⟦!stili_musica.genere⟧ · Dream pop=roti-dream-pop-2b:1.0|2b|roti-drmp0p;"
+    "⟦!stili_musica.genere⟧ · Dream pop=roti-dream-pop-xl:1.0|xl|roti-drmp0p;"
+    "⟦!stili_musica.genere⟧ · Dubstep=roti-dubstep-2b:0.7|2b|roti-dubst3pp;"
+    "⟦!stili_musica.genere⟧ · Dubstep=roti-dubstep-xl:1.0|xl|roti-dubst3pp;"
+    "⟦!stili_musica.genere⟧ · EDM=roti-edm-2b:1.0|2b|roti-3dmm;"
+    "⟦!stili_musica.genere⟧ · EDM=roti-edm-xl:1.0|xl|roti-3dmm;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.elettronica⟧=roti-electronic-2b:1.0|2b|roti-3l3ktr0n;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.elettronica⟧=roti-electronic-xl:1.0|xl|roti-3l3ktr0n;"
+    "⟦!stili_musica.genere⟧ · Electropop=roti-electropop-2b:1.0|2b|roti-3l3ktrp0p;"
+    "⟦!stili_musica.genere⟧ · Electropop=roti-electropop-xl:1.0|xl|roti-3l3ktrp0p;"
+    "⟦!stili_musica.genere⟧ · Emo=roti-emo-2b:0.5|2b|roti-em00;"
+    "⟦!stili_musica.genere⟧ · Emo=roti-emo-xl:1.0|xl|roti-em00;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.sperimentale⟧=roti-experimental-2b:1.0|2b|roti-3xpr1mtl;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.sperimentale⟧=roti-experimental-xl:1.0|xl|roti-3xpr1mtl;"
+    "⟦!stili_musica.genere⟧ · Folk=roti-folk-2b:1.0|2b|roti-f0lkk;"
+    "⟦!stili_musica.genere⟧ · Folk=roti-folk-xl:1.0|xl|roti-f0lkk;"
+    "⟦!stili_musica.genere⟧ · Funk=roti-funk-2b:1.0|2b|roti-funkk;"
+    "⟦!stili_musica.genere⟧ · Funk=roti-funk-xl:1.0|xl|roti-funkk;"
+    "⟦!stili_musica.genere⟧ · Future bass=roti-future-bass-2b:0.7|2b|roti-fbass;"
+    "⟦!stili_musica.genere⟧ · Future bass=roti-future-bass-xl:1.0|xl|roti-fbass;"
+    "⟦!stili_musica.genere⟧ · Grunge=roti-grunge-2b:1.0|2b|roti-grungg;"
+    "⟦!stili_musica.genere⟧ · Grunge=roti-grunge-xl:1.0|xl|roti-grungg;"
+    "⟦!stili_musica.genere⟧ · Hip hop=roti-hip-hop-2b:1.0|2b|roti-h1php0p;"
+    "⟦!stili_musica.genere⟧ · Hip hop=roti-hip-hop-xl:1.0|xl|roti-h1php0p;"
+    "⟦!stili_musica.genere⟧ · House=roti-house-2b:1.0|2b|roti-h0us3;"
+    "⟦!stili_musica.genere⟧ · House=roti-house-xl:1.0|xl|roti-h0us3;"
+    "⟦!stili_musica.genere⟧ · Indie=roti-indie-2b:1.0|2b|roti-1nd33;"
+    "⟦!stili_musica.genere⟧ · Indie=roti-indie-xl:1.0|xl|roti-1nd33;"
+    "⟦!stili_musica.genere⟧ · Indie rock=roti-indie-rock-2b:0.7|2b|roti-1ndr0k;"
+    "⟦!stili_musica.genere⟧ · Indie rock=roti-indie-rock-xl:1.0|xl|roti-1ndr0k;"
+    "⟦!stili_musica.genere⟧ · Industrial=roti-industrial-2b:1.0|2b|roti-1ndstrl;"
+    "⟦!stili_musica.genere⟧ · Industrial=roti-industrial-xl:1.0|xl|roti-1ndstrl;"
+    "⟦!stili_musica.genere⟧ · Jazz=roti-jazz-2b:1.0|2b|roti-j4zzz;"
+    "⟦!stili_musica.genere⟧ · Jazz=roti-jazz-xl:1.0|xl|roti-j4zzz;"
+    "⟦!stili_musica.genere⟧ · J-pop=roti-j-pop-2b:1.0|2b|roti-jp0pp;"
+    "⟦!stili_musica.genere⟧ · J-pop=roti-j-pop-xl:1.0|xl|roti-jp0pp;"
+    "⟦!stili_musica.genere⟧ · Lo-fi=roti-lo-fi-2b:1.0|2b|roti-l0f1y;"
+    "⟦!stili_musica.genere⟧ · Lo-fi=roti-lo-fi-xl:1.0|xl|roti-l0f1y;"
+    "⟦!stili_musica.genere⟧ · Metal=roti-metal-2b:1.0|2b|roti-m3t4al;"
+    "⟦!stili_musica.genere⟧ · Metal=roti-metal-xl:1.0|xl|roti-m3t4al;"
+    "⟦!stili_musica.genere⟧ · Metalcore=roti-metalcore-2b:1.0|2b|roti-mtcrr;"
+    "⟦!stili_musica.genere⟧ · Metalcore=roti-metalcore-xl:1.0|xl|roti-mtcrr;"
+    "⟦!stili_musica.genere⟧ · Phonk=roti-phonk-2b:1.0|2b|roti-ph0nkk;"
+    "⟦!stili_musica.genere⟧ · Phonk=roti-phonk-xl:1.0|xl|roti-ph0nkk;"
+    "⟦!stili_musica.genere⟧ · Pop=roti-pop-2b:1.0|2b|roti-p0pp4;"
+    "⟦!stili_musica.genere⟧ · Pop=roti-pop-xl:1.0|xl|roti-p0pp4;"
+    "⟦!stili_musica.genere⟧ · Post-punk=roti-post-punk-2b:1.0|2b|roti-p0stpnk;"
+    "⟦!stili_musica.genere⟧ · Post-punk=roti-post-punk-xl:1.0|xl|roti-p0stpnk;"
+    "⟦!stili_musica.genere⟧ · Prog rock=roti-progressive-rock-2b:1.0|2b|roti-prgr0k;"
+    "⟦!stili_musica.genere⟧ · Prog rock=roti-progressive-rock-xl:1.0|xl|roti-prgr0k;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.rock_psichedelico⟧=roti-psychedelic-rock-2b:1.0|2b|roti-psych-r0kk;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.rock_psichedelico⟧=roti-psychedelic-rock-xl:1.0|xl|roti-psych-r0kk;"
+    "⟦!stili_musica.genere⟧ · Punk=roti-punk-2b:0.5|2b|roti-punkkk;"
+    "⟦!stili_musica.genere⟧ · Punk=roti-punk-xl:1.0|xl|roti-punkkk;"
+    "⟦!stili_musica.genere⟧ · Rap=roti-rap-2b:1.0|2b|roti-r4pz;"
+    "⟦!stili_musica.genere⟧ · Rap=roti-rap-xl:1.0|xl|roti-r4pz;"
+    "⟦!stili_musica.genere⟧ · R&B=roti-r-b-2b:1.0|2b|roti-rrnbb;"
+    "⟦!stili_musica.genere⟧ · R&B=roti-r-b-xl:1.0|xl|roti-rrnbb;"
+    "⟦!stili_musica.genere⟧ · Reggae=reggae-2b-base.safetensors:1.0|2b-base|reggae;"
+    "⟦!stili_musica.genere⟧ · Rock=roti-rock-2b:1.0|2b|roti-r0kkk;"
+    "⟦!stili_musica.genere⟧ · Rock=roti-rock-xl:1.0|xl|roti-r0kkk;"
+    "⟦!stili_musica.genere⟧ · Shoegaze=roti-shoegaze-2b:1.0|2b|roti-sh0gz;"
+    "⟦!stili_musica.genere⟧ · Shoegaze=roti-shoegaze-xl:1.0|xl|roti-sh0gz;"
+    "⟦!stili_musica.genere⟧ · Synth pop=roti-synth-pop-2b:0.3|2b|roti-s1nthp0p;"
+    "⟦!stili_musica.genere⟧ · Synth pop=roti-synth-pop-xl:1.0|xl|roti-s1nthp0p;"
+    "⟦!stili_musica.genere⟧ · Synthwave=roti-synthwave-2b:1.0|2b|roti-s1nthwv;"
+    "⟦!stili_musica.genere⟧ · Synthwave=roti-synthwave-xl:1.0|xl|roti-s1nthwv;"
+    "⟦!stili_musica.genere⟧ · Techno=roti-techno-2b:1.0|2b|roti-t3kn0;"
+    "⟦!stili_musica.genere⟧ · Techno=roti-techno-xl:1.0|xl|roti-t3kn0;"
+    "⟦!stili_musica.genere⟧ · Trap=roti-trap-2b:1.0|2b|roti-tr4ph0p;"
+    "⟦!stili_musica.genere⟧ · Trap=roti-trap-xl:1.0|xl|roti-tr4ph0p;"
+    "⟦!stili_musica.genere⟧ · Eurobeat=eurobeat-2b:1.0|2b|Eurobeats;"
+    "⟦!stili_musica.genere⟧ · Eurobeat=eurobeat-xl.safetensors:0.8|xl|in1tial_dl0r4;"
+    "⟦!stili_musica.genere⟧ · Minimal techno=minimal-techno-xl:0.85|xl|;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.naija_afrobeat⟧=naija-2b:1.0|2b-base|afroNaijaOldaStyle;"
+    "⟦!stili_musica.genere⟧ · ⟦!stili_musica.capodanno_cinese⟧=capodanno-cinese-2b:1.0|2b|;"
 )
 # nome dell'adapter qui sopra -> nome della sua cartella su questa macchina, se è diverso
 _ADATTATORI = @@ADATTATORI@@
 _STILI_PREDEFINITI = re.sub(r"=([^:|;]+):", lambda m: f"={_ADATTATORI.get(m[1], m[1])}:", _STILI_PREDEFINITI)
-_NESSUNO_STILE = "nessuno · il suono di base di ACE-Step"
+_NESSUNO_STILE = "⟦musica.nessuno_il_suono_di_base⟧"
 
 
 def _opzioni_stile(valore: str) -> list:
@@ -705,26 +713,26 @@ _VERSO_2B = {"alta": "veloce", "alta-plus": "veloce-plus", "massima": "finale"}
 _VERSO_XL = {"veloce": "alta", "veloce-plus": "alta-plus", "finale": "massima", "lampo": "alta", "bozza": "alta"}
 _ESTENSIONI_AUDIO = (".mp3", ".wav", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".aac", ".webm")
 _MODI_RIFAI = {
-    "remix": "remix: stessa canzone (struttura, melodia, timbro) con lo stile nuovo",
-    "cover": "cover: reinterpretazione libera nello stile nuovo",
-    "repaint": "repaint: rifà solo i secondi indicati",
-    "extend": "extend: aggiunge musica in fondo",
-    "lego": "aggiungi: uno strumento nuovo sopra la base (DiT base)",
-    "extract": "estrai: una traccia sola dal brano (DiT base)",
-    "complete": "completa: arrangiamento intorno a una traccia isolata (DiT base)",
+    "remix": "⟦musica.remix_stessa_canzone_struttura_melodia⟧",
+    "cover": "⟦musica.cover_reinterpretazione_libera_nello_sti⟧",
+    "repaint": "⟦musica.repaint_rifa_solo_i_secondi⟧",
+    "extend": "⟦musica.extend_aggiunge_musica_in_fondo⟧",
+    "lego": "⟦musica.aggiungi_uno_strumento_nuovo_sopra⟧",
+    "extract": "⟦musica.estrai_una_traccia_sola_dal⟧",
+    "complete": "⟦musica.completa_arrangiamento_intorno_a_una⟧",
 }
 _TRACCE_ACE = ("vocals", "backing_vocals", "drums", "bass", "guitar", "keyboard", "percussion", "strings", "synth", "fx", "brass", "woodwinds")
 _SINONIMI_ACE = {"voce": "vocals", "cori": "backing_vocals", "batteria": "drums", "basso": "bass", "chitarra": "guitar", "tastiere": "keyboard",
                  "piano": "keyboard", "pianoforte": "keyboard", "percussioni": "percussion", "archi": "strings", "synth": "synth",
                  "sintetizzatore": "synth", "effetti": "fx", "ottoni": "brass", "fiati": "woodwinds", "legni": "woodwinds"}
 _TRACCE = {  # parametro -> (modello Demucs, two_stems, descrizione)
-    "voice": ("htdemucs", "vocals", "voce e base strumentale"),
-    "4": ("htdemucs", "", "voce, batteria, basso, altro"),
-    "6": ("htdemucs_6s", "", "voce, batteria, basso, chitarra, piano, altro"),
-    "best": ("htdemucs_ft", "", "4 tracce, qualità migliore (circa 4 volte più lenta)"),
+    "voice": ("htdemucs", "vocals", "⟦musica.voce_e_base_strumentale⟧"),
+    "4": ("htdemucs", "", "⟦musica.voce_batteria_basso_altro⟧"),
+    "6": ("htdemucs_6s", "", "⟦musica.voce_batteria_basso_chitarra_piano⟧"),
+    "best": ("htdemucs_ft", "", "⟦musica.4_tracce_qualita_migliore_circa⟧"),
 }
-_NOMI_TRACCE = {"vocals": "Voce", "no_vocals": "Base (senza voce)", "drums": "Batteria", "bass": "Basso",
-                "other": "Altro", "guitar": "Chitarra", "piano": "Piano"}
+_NOMI_TRACCE = {"vocals": "⟦musica.voce⟧", "no_vocals": "⟦musica.base_senza_voce⟧", "drums": "⟦musica.batteria⟧", "bass": "⟦musica.basso⟧",
+                "other": "⟦musica.altro_strumento⟧", "guitar": "⟦musica.chitarra⟧", "piano": "Piano"}
 _SINONIMI_TRACCE = {"voce": "voice", "karaoke": "voice", "vocals": "voice", "2": "voice", "quattro": "4", "sei": "6",
                     "migliore": "best", "ft": "best", "fine": "best"}
 
@@ -746,7 +754,7 @@ async def _durata_audio(dati: bytes) -> float:
 
 
 _PAGINA_TRACCE = """<!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="⟦!musica.codice_lingua⟧"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root { color-scheme: light dark; --sfondo: #f6f4f1; --bordo: #dcd7cf; --testo: #1f1d1a; --tenue: #6b655c; --accento: #8a4b2f; }
   @media (prefers-color-scheme: dark) { :root { --sfondo: #23211f; --bordo: #3d3935; --testo: #f1ede7; --tenue: #a9a197; --accento: #e5a47f; } }
@@ -782,10 +790,8 @@ def _pagina_tracce(titolo: str, meta: str, tracce: list, piede: str) -> str:
     for n, (nome, file, mime, contenuto) in enumerate(tracce):
         segnaposto = f"__AUDIO{n}__"
         dati[segnaposto] = f"data:{mime};base64," + base64.b64encode(contenuto).decode("ascii")
-        peso = f"{len(contenuto) / 1048576:.1f} MB".replace(".", ",")
-        blocchi.append(f'<div class="traccia"><div class="nome">{html.escape(nome)}<a id="d-t{n}" href="#" '
-                       f'download="{html.escape(file, quote=True)}">Scarica ({peso})</a></div>'
-                       f'<audio id="t{n}" controls preload="metadata" data-tipo="{mime}" src="{segnaposto}"></audio></div>')
+        peso = f"{len(contenuto) / 1048576:.1f} MB".replace(".", "⟦comuni.decimale⟧")
+        blocchi.append(f"<div class=\"traccia\"><div class=\"nome\">{html.escape(nome)}<a id=\"d-t{n}\" href=\"#\" download=\"{html.escape(file, quote=True)}\">⟦!musica.scarica⟧ ({peso})</a></div><audio id=\"t{n}\" controls preload=\"metadata\" data-tipo=\"{mime}\" src=\"{segnaposto}\"></audio></div>")
     pagina = (_PAGINA_TRACCE.replace("__TITOLO__", html.escape(titolo)).replace("__META__", html.escape(meta))
               .replace("__PIEDE__", html.escape(piede)).replace("__TRACCE__", "".join(blocchi)))
     for segnaposto, valore in dati.items():
@@ -795,139 +801,139 @@ def _pagina_tracce(titolo: str, meta: str, tracce: list, piede: str) -> str:
 
 class Tools:
     class Valves(BaseModel):
-        ace_server_url: str = Field(title="🔌 Indirizzo di ace-server", 
+        ace_server_url: str = Field(title="⟦musica.indirizzo_di_ace_server⟧", 
             default="http://@@LLAMA_IP@@:8085",
-            description="Indirizzo di ace-server (acestep.cpp), come lo vede il container di Open WebUI.",
+            description="⟦musica.indirizzo_di_ace_server_acestep⟧",
         )
-        lm_model: str = Field(title="🧠 Modello linguistico", 
+        lm_model: str = Field(title="⟦musica.modello_linguistico⟧", 
             default="acestep-5Hz-lm-4B-Q6_K.gguf",
-            description="File del modello linguistico (LM) di ACE-Step per tutte le varianti tranne bozza e lampo. Sul server ci sono solo acestep-5Hz-lm-4B-Q6_K.gguf e acestep-5Hz-lm-1.7B-Q8_0.gguf. Vuoto = lo sceglie ace-server (il primo LM in ordine alfabetico nella sua cartella dei modelli).",
+            description="⟦musica.file_del_modello_linguistico_lm⟧",
         )
-        lm_costo: float = Field(title="🧮 Stima: costo del modello linguistico", 
+        lm_costo: float = Field(title="⟦musica.stima_costo_del_modello_linguistico⟧", 
             default=0.8,
-            description="Per la stima dei tempi: durata della composizione con lm_model rispetto al 4B Q8_0 (misurati: Q6_K 0,8, 1.7B 0,48). Da ritoccare quando si cambia lm_model.",
+            description="⟦musica.per_la_stima_dei_tempi⟧",
         )
         # 1.7B: 31-38 s contro i 51-59 s del 4B su 30 s di musica
-        lm_model_bozza: str = Field(title="📝 Modello linguistico della bozza", 
+        lm_model_bozza: str = Field(title="⟦musica.modello_linguistico_della_bozza⟧", 
             default="acestep-5Hz-lm-1.7B-Q8_0.gguf",
-            description="File del modello linguistico della variante bozza. Vuoto = lo stesso delle altre varianti (lm_model e lm_costo).",
+            description="⟦musica.file_del_modello_linguistico_della⟧",
         )
-        lm_costo_bozza: float = Field(title="🧮 Stima: costo del modello della bozza", 
+        lm_costo_bozza: float = Field(title="⟦musica.stima_costo_del_modello_della⟧", 
             default=0.5,
-            description="Per la stima dei tempi: durata della composizione con lm_model_bozza rispetto al 4B Q8_0 (misurati: 1.7B Q8_0 = 0,48, 0.6B Q8_0 = 0,24). Da ritoccare quando si cambia lm_model_bozza.",
+            description="⟦musica.per_la_stima_dei_tempi_2⟧",
         )
-        passi_finale: int = Field(title="👣 Passi di finale e massima", 
+        passi_finale: int = Field(title="⟦musica.passi_di_finale_e_massima⟧", 
             default=32,
-            description="Passi della DiT per le varianti finale e massima (modelli SFT), da 1 a 100. 32 scelto dopo l'ascolto (50 è il riferimento, circa il 30% più lento). La stima dei tempi segue questo valore.",
+            description="⟦musica.passi_della_dit_per_le⟧",
         )
-        variante_predefinita: str = Field(title="🎼 Variante predefinita", 
+        variante_predefinita: str = Field(title="⟦musica.variante_predefinita⟧", 
             default="alta",
-            description="Variante usata quando né la chat né l'utente ne indicano una. In ordine di qualità: lampo (senza modello linguistico), bozza, veloce, veloce-plus, alta, alta-plus, finale, massima.",
+            description="⟦musica.variante_usata_quando_ne_la⟧",
         )
-        variante_rifai: str = Field(title="🔁 Variante di rifai_canzone",
+        variante_rifai: str = Field(title="⟦musica.variante_di_rifai_canzone⟧",
             default="veloce",
-            description="Variante di remix, cover, allungamento e tracce quando né la chat né l'utente ne indicano una (veloce, 2–4 min; alta raddoppia i tempi).",
+            description="⟦musica.variante_di_remix_cover_allungamento⟧",
         )
-        guidance_scale: float = Field(title="🧭 Guidance scale", default=1.0, description="Guidance scale della sintesi (1.0 = CFG spento, il più veloce).")
-        default_duration: int = Field(title="🕒 Durata predefinita", 
+        guidance_scale: float = Field(title="🧭 Guidance scale", default=1.0, description="⟦musica.guidance_scale_della_sintesi_1⟧")
+        default_duration: int = Field(title="⟦musica.durata_predefinita⟧", 
             default=60,
-            description="Durata in secondi quando il modello della chat non la indica.",
+            description="⟦musica.durata_in_secondi_quando_il⟧",
         )
-        max_duration: int = Field(title="🕒 Durata massima", 
+        max_duration: int = Field(title="⟦musica.durata_massima⟧", 
             default=600,
-            description="Durata massima in secondi (fino a 600, il limite dei motori): le richieste più lunghe vengono accorciate.",
+            description="⟦musica.durata_massima_in_secondi_fino⟧",
         )
-        mp3_bitrate: int = Field(title="💾 Bitrate dell'MP3", 
+        mp3_bitrate: int = Field(title="⟦musica.bitrate_dell_mp3⟧", 
             default=128,
-            description="Bitrate dell'MP3 in kbps. L'audio resta salvato dentro la chat: 128 kbps sono circa 1 MB al minuto.",
+            description="⟦musica.bitrate_dell_mp3_in_kbps⟧",
         )
-        poll_interval: float = Field(title="🔁 Intervallo di controllo", 
+        poll_interval: float = Field(title="⟦musica.intervallo_di_controllo⟧", 
             default=2.0,
-            description="Ogni quanti secondi chiedere ad ace-server lo stato del job.",
+            description="⟦musica.ogni_quanti_secondi_chiedere_ad⟧",
         )
-        status_interval: float = Field(title="📣 Intervallo della riga di stato", 
+        status_interval: float = Field(title="⟦musica.intervallo_della_riga_di_stato⟧", 
             default=5.0,
-            description="Ogni quanti secondi aggiornare la riga di stato nella chat.",
+            description="⟦musica.ogni_quanti_secondi_aggiornare_la⟧",
         )
-        timeout: int = Field(title="⏳ Tempo massimo", 
+        timeout: int = Field(title="⟦musica.tempo_massimo⟧", 
             default=1800,
-            description="Tempo massimo in secondi per una generazione; oltre, il job viene annullato. È il minimo: vale il più alto fra questo e margine_tempo × la stima.",
+            description="⟦musica.tempo_massimo_in_secondi_per⟧",
         )
-        margine_tempo: float = Field(title="⏳ Margine sulla stima",
+        margine_tempo: float = Field(title="⟦musica.margine_sulla_stima⟧",
             default=1.5,
-            description="Il tempo massimo di una generazione è almeno questo multiplo della stima (0 = solo la valvola timeout). Con 1,5 una canzone ACE-Music di 150 s (stima ≈ 55 min) si ferma dopo ≈ 83 min.",
+            description="⟦musica.il_tempo_massimo_di_una⟧",
         )
-        http_timeout: int = Field(title="⏳ Tempo massimo di una richiesta", 
+        http_timeout: int = Field(title="⟦musica.tempo_massimo_di_una_richiesta⟧", 
             default=30,
-            description="Tempo massimo in secondi per una singola richiesta HTTP ad ace-server.",
+            description="⟦musica.tempo_massimo_in_secondi_per_2⟧",
         )
-        llama_swap_url: str = Field(title="🔌 Indirizzo di llama-swap",
+        llama_swap_url: str = Field(title="⟦musica.indirizzo_di_llama_swap⟧",
             default="@@LLAMA_OWUI@@",
-            description="Indirizzo di llama-swap (senza /v1), per separa_tracce (servizio utilità).",
+            description="⟦musica.indirizzo_di_llama_swap_senza⟧",
         )
-        llama_swap_api_key: str = Field(title="🔑 Chiave di llama-swap",
+        llama_swap_api_key: str = Field(title="⟦musica.chiave_di_llama_swap⟧",
             default="",
-            description="Chiave API di llama-swap. Vuoto = quella della connessione OpenAI di Open WebUI con lo stesso indirizzo.",
+            description="⟦musica.chiave_api_di_llama_swap⟧",
         )
-        modello_ace_music: str = Field(title="🎤 Voce di ACE-Music",
+        modello_ace_music: str = Field(title="⟦musica.voce_di_ace_music⟧",
             default="audio-ace-music",
-            description="Voce di llama-swap con audiocpp_server e ACE-Music V1 Flash (id «ace-music»), per la variante ace-music.",
+            description="⟦musica.voce_di_llama_swap_con⟧",
         )
-        ace_music_secondi: float = Field(title="🧮 Stima: ACE-Music, secondi di calcolo per secondo",
+        ace_music_secondi: float = Field(title="⟦musica.stima_ace_music_secondi_di⟧",
             default=@@ACE_SECONDI@@,
-            description="Per la stima dei tempi della variante ace-music: secondi di calcolo per secondo di canzone, parte fissa (12,5 su 30 s, 14,9 su 60 s, 10 thread).",
+            description="⟦musica.per_la_stima_dei_tempi_3⟧",
         )
-        ace_music_crescita: float = Field(title="🧮 Stima: ACE-Music, crescita con la durata",
+        ace_music_crescita: float = Field(title="⟦musica.stima_ace_music_crescita_con⟧",
             default=@@ACE_CRESCITA@@,
-            description="Quanto cresce il costo per secondo a ogni secondo di durata: stima = durata × (secondi + crescita × durata). 10,1 e 0,08 danno 12,5 su 30 s e 14,9 su 60 s.",
+            description="⟦musica.quanto_cresce_il_costo_per⟧",
         )
-        modello_tracce: str = Field(title="🎚 Voce che separa le tracce",
+        modello_tracce: str = Field(title="⟦musica.voce_che_separa_le_tracce⟧",
             default="audio-tracce",
-            description="Voce di llama-swap del servizio utilità in modo tracce (Demucs).",
+            description="⟦musica.voce_di_llama_swap_del⟧",
         )
-        forza_remix: float = Field(title="🔁 Forza del remix",
+        forza_remix: float = Field(title="⟦musica.forza_del_remix⟧",
             default=0.3,
-            description="audio_cover_strength del remix (cover-nofsq): quota dei passi che vedono l'originale. 0.2-0.5; più alto = più vicino all'originale.",
+            description="⟦musica.audio_cover_strength_del_remix⟧",
         )
-        forza_cover: float = Field(title="🔁 Forza della cover",
+        forza_cover: float = Field(title="⟦musica.forza_della_cover⟧",
             default=0.5,
-            description="audio_cover_strength della cover (con la compressione FSQ, reinterpretazione libera): 0.5 = metà dei passi vedono l'originale.",
+            description="⟦musica.audio_cover_strength_della_cover⟧",
         )
-        stili: str = Field(title="🎸 Stili",
+        stili: str = Field(title="⟦musica.stili⟧",
             default=_STILI_PREDEFINITI,
-            description="Stili come LoRA di ACE-Step: 'Nome=file dell'adapter:forza|2b o xl|parole in testa allo stile', separati da punto e virgola. Senza file ('Nome=||parole') mette solo le parole, per tutte le varianti. I file stanno nella cartella --adapters di ace-server. Uno stile 2b fa passare le varianti XL all'equivalente 2B (alta → veloce, massima → finale) e viceversa.",
+            description="⟦musica.stili_come_lora_di_ace⟧",
         )
-        correzione_stima: float = Field(title="🧮 Correzione della stima", 
+        correzione_stima: float = Field(title="⟦musica.correzione_della_stima⟧", 
             default=@@STIMA_MUSICA@@,
-            description="Moltiplica la stima dei tempi mostrata nello stato (1.0 = i tempi misurati; 0 = nessuna stima). Dopo la composizione la stima della sintesi si corregge da sola in base a quanto è durata.",
+            description="⟦musica.moltiplica_la_stima_dei_tempi⟧",
         )
 
     class UserValves(BaseModel):
         # str con "enum" nello schema (non Literal): Open WebUI mostra il menu a tendina, e un valore
         # salvato con un'etichetta vecchia non fa fallire la validazione (si ricade sul predefinito).
-        variante: str = Field(title="🎼 Variante", 
+        variante: str = Field(title="⟦musica.variante_2⟧", 
             default=_PREDEFINITA,
-            description="La tua variante, in ordine di qualità (⭐ = consigliate). Se la scegli qui vale sempre, anche se nel messaggio ne chiedi un'altra.",
+            description="⟦musica.la_tua_variante_in_ordine⟧",
             json_schema_extra={"enum": _OPZIONI_VARIANTE},
         )
-        modello_linguistico: str = Field(title="🧠 Modello linguistico", 
+        modello_linguistico: str = Field(title="⟦musica.modello_linguistico⟧", 
             default=_PREDEFINITO,
-            description="Modello linguistico che compone la canzone (tutte le varianti tranne bozza e lampo). Pesa poco sul tempo totale (⭐ = consigliati).",
+            description="⟦musica.modello_linguistico_che_compone_la⟧",
             json_schema_extra={"enum": _OPZIONI_LM},
         )
-        modello_linguistico_bozza: str = Field(title="📝 Modello linguistico della bozza", 
+        modello_linguistico_bozza: str = Field(title="⟦musica.modello_linguistico_della_bozza⟧", 
             default=_PREDEFINITO,
-            description="Modello linguistico della variante bozza (⭐ = consigliati).",
+            description="⟦musica.modello_linguistico_della_variante_bozza⟧",
             json_schema_extra={"enum": _OPZIONI_LM_BOZZA},
         )
-        passi_finale: str = Field(title="👣 Passi di finale e massima", 
+        passi_finale: str = Field(title="⟦musica.passi_di_finale_e_massima⟧", 
             default=_PREDEFINITI,
-            description="Passi della sintesi per le varianti finale e massima: meno passi = più rapida (⭐ = consigliati).",
+            description="⟦musica.passi_della_sintesi_per_le⟧",
             json_schema_extra={"enum": _OPZIONI_PASSI},
         )
-        stile: str = Field(title="🎸 Stile",
+        stile: str = Field(title="⟦musica.stile_2⟧",
             default=_NESSUNO_STILE,
-            description="Stile delle canzoni (LoRA di ACE-Step). Se lo scegli qui vale sempre, anche se nel messaggio ne chiedi un altro.",
+            description="⟦musica.stile_delle_canzoni_lora_di⟧",
             json_schema_extra={"enum": _opzioni_stile(_STILI_PREDEFINITI)},
         )
 
@@ -968,7 +974,7 @@ class Tools:
         :param duration: Seconds 10-600 (0 = from the lyrics).
         :param bpm: Always: 30-300.
         :param title: Short title.
-        :param variante: Only if asked for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima; ace-music (slow) only if named.
+        :param variante: Only if asked for speed or quality, fastest to best: ⟦!musica.varianti⟧; ace-music (slow) only if named.
         :param keyscale: Always, e.g. "F# minor".
         :param timesignature: Always: "2", "3", "4" or "6".
         :param style: Only if the user names a music style.
@@ -990,11 +996,11 @@ class Tools:
             stile = " ".join((caption or "").split())
             if not stile:
                 raise ErroreMusica(
-                    "Manca la descrizione dello stile (caption): serve una frase in inglese con genere, strumenti e voce."
+                    "⟦musica.manca_la_descrizione_dello_stile⟧"
                 )
             testo = _pulisci_testo(lyrics)
             lingua = _codice_lingua(language)
-            titolo = " ".join((title or "").split())[:120] or "Canzone"
+            titolo = " ".join((title or "").split())[:120] or "⟦musica.canzone⟧"
 
             try:
                 durata = int(float(duration or 0))
@@ -1007,8 +1013,7 @@ class Tools:
                 durata = nel_messaggio
             elif durata <= 0:
                 durata = _durata_dal_testo(testo) or int(v.default_duration)
-            nota_durata = (f"Chiesti {_mmss(durata)} minuti, ma i modelli arrivano al massimo a {_mmss(massimo)}: "
-                           "canzone accorciata. Dillo all'utente." if durata > massimo else "")
+            nota_durata = (f"⟦musica.chiesti_minuti_ma_i_modelli|mmss=_mmss(durata)|mmss2=_mmss(massimo)⟧" if durata > massimo else "")
             durata = max(10, min(durata, massimo))
 
             try:
@@ -1034,7 +1039,7 @@ class Tools:
             if stile_lora:
                 nuova, nota_stile = self._variante_per_stile(scelta, stile_lora)
                 if fissa and nuova != scelta and not stile_valvola:   # la variante della valvola non si cambia per uno stile del messaggio
-                    tolto = f"stile {stile_lora['nome']} non usato: vuole la variante {nuova}, ma nelle valvole c'è {scelta}"
+                    tolto = f"⟦musica.stile_non_usato_vuole_la|stile=stile_lora['nome']|nuova=_nel_menu(nuova)|scelta=_nel_menu(scelta)⟧"
                     stile_lora, nota_stile = None, ""
                 else:
                     scelta = nuova
@@ -1062,7 +1067,7 @@ class Tools:
                 # Senza modello linguistico nessuno scrive il testo: "[Instrumental]" è la condizione
                 # "senza voce" con cui la DiT è stata addestrata.
                 testo = "[Instrumental]"
-                avvisi.append("testo assente: brano strumentale")
+                avvisi.append("⟦musica.testo_assente_brano_strumentale⟧")
             if testo == "[Instrumental]":
                 lingua = "unknown"  # ace-server lo impone comunque per i brani strumentali
 
@@ -1081,7 +1086,7 @@ class Tools:
             if stile_lora:
                 if stile_lora["file"]:
                     richiesta["adapter"], richiesta["adapter_scale"] = stile_lora["file"], stile_lora["forza"]
-                avvisi.append(f"stile {stile_lora['nome']}" + (f" ({nota_stile})" if nota_stile else ""))
+                avvisi.append(f"⟦musica.stile_3|stile=stile_lora['nome']⟧" + (f" ({nota_stile})" if nota_stile else ""))
             if battiti:
                 richiesta["bpm"] = battiti
             if tonalita_chiesta:
@@ -1095,11 +1100,11 @@ class Tools:
                 # (pipeline-synth-ops.cpp), quindi non si inventano valori: lo si dice e basta.
                 mancanti = [
                     nome
-                    for nome, valore in (("BPM", battiti), ("tonalità", tonalita_chiesta), ("tempo", tempo_chiesto))
+                    for nome, valore in (("BPM", battiti), ("⟦musica.tonalita⟧", tonalita_chiesta), ("tempo", tempo_chiesto))
                     if not valore
                 ]
                 if mancanti:
-                    avvisi.append(f"senza {', '.join(mancanti)}: li decide la sintesi")
+                    avvisi.append(f"⟦musica.senza_li_decide_la_sintesi|join=', '.join(mancanti)⟧")
             else:
                 file_lm, costo_lm = str(v.lm_model or "").strip(), v.lm_costo
                 if scelta in _LM_BOZZA and str(v.lm_model_bozza or "").strip():
@@ -1125,12 +1130,12 @@ class Tools:
             stime = _stima(durata, scelta, max(0.0, float(v.correzione_stima)), int(passi), costo_lm, completi)
 
             if _CODA.locked():
-                await stato("Canzone in coda: un'altra generazione è in corso, attendo che finisca…")
+                await stato("⟦musica.canzone_in_coda_un_altra⟧")
             await _CODA.acquire()   # si aspetta il turno senza limite
             try:
-                async with self._turno_ace(stato, "Canzone"):
+                async with self._turno_ace(stato, "⟦musica.canzone⟧"):
                     inizio = time.monotonic()
-                    await stato(f"Variante: {scelta} ({descrizione})" + "".join(f" · {avviso}" for avviso in avvisi))
+                    await stato(f"⟦musica.variante|scelta=_nel_menu(scelta)|descrizione=descrizione⟧" + "".join(f" · {avviso}" for avviso in avvisi))
                     composto, mp3, tempi_fasi = await self._genera(richiesta, inizio, stato, stime, senza_lm)
             finally:
                 _CODA.release()
@@ -1156,31 +1161,28 @@ class Tools:
             if tonalita:
                 meta.append(tonalita)
             if lingua_reale and lingua_reale != "unknown" and not strumentale:
-                meta.append(f"lingua {lingua_reale}")
+                meta.append(f"⟦musica.lingua|lingua=lingua_reale⟧")
 
-            nome_variante = scelta + (f" a {passi} passi" if scelta in _PASSI_DA_VALVOLA else "")
+            nome_variante = _nel_menu(scelta) + (f"⟦musica.a_passi|passi=passi⟧" if scelta in _PASSI_DA_VALVOLA else "")
             if senza_lm:
                 # Una sola fase: il tempo totale è quello della sintesi.
                 piede = (
-                    f"Generata con ACE-Step 1.5 (variante {nome_variante}) in {_mmss(trascorso)} min: "
-                    "solo sintesi, senza la fase di composizione."
+                    f"⟦musica.generata_con_ace_step_1|nome=nome_variante|mmss=_mmss(trascorso)⟧"
                 )
-                pronta = f"Canzone pronta in {_mmss(trascorso)} min · una sola fase (sintesi, senza composizione)"
+                pronta = f"⟦musica.canzone_pronta_in_min_una|mmss=_mmss(trascorso)⟧"
             else:
                 piede = (
-                    f"Generata con ACE-Step 1.5 (variante {nome_variante}) in {_mmss(trascorso)} min: "
-                    f"composizione {_mmss(tempi_fasi['composizione'])}, sintesi {_mmss(tempi_fasi['sintesi'])}."
+                    f"⟦musica.generata_con_ace_step_1_2|nome=nome_variante|mmss=_mmss(trascorso)|mmss2=_mmss(tempi_fasi['composizione'])|mmss3=_mmss(tempi_fasi['sintesi'])⟧"
                 )
                 pronta = (
-                    f"Canzone pronta in {_mmss(trascorso)} min · composizione {_mmss(tempi_fasi['composizione'])}"
-                    f" · sintesi {_mmss(tempi_fasi['sintesi'])}"
+                    f"⟦musica.canzone_pronta_in_min_composizione|mmss=_mmss(trascorso)|mmss2=_mmss(tempi_fasi['composizione'])|mmss3=_mmss(tempi_fasi['sintesi'])⟧"
                 )
 
             pagina = _pagina_html(
                 titolo=titolo,
                 meta=" · ".join(meta),
                 stile=stile,
-                testo="Brano strumentale, senza testo." if strumentale else testo_reale,
+                testo="⟦musica.brano_strumentale_senza_testo⟧" if strumentale else testo_reale,
                 piede=piede,
                 mp3=mp3,
             )
@@ -1192,8 +1194,8 @@ class Tools:
             contesto = {
                 "stato": "ok",
                 "messaggio": (
-                    "Canzone generata. Il player audio con il pulsante di download è già visibile all'utente "
-                    "sopra questa risposta. Rispondi con una frase breve: non ripetere il testo e non creare link."
+                    "Song generated. The audio player with its download button is already visible to the user above this reply. "
+                    "Reply with one short sentence in the user\'s language: do not repeat the lyrics and do not create links."
                 ),
                 "titolo": titolo,
                 "durata_secondi": round(durata_reale),
@@ -1203,11 +1205,11 @@ class Tools:
                 "tempo_di_generazione_secondi": round(trascorso),
                 "tempo_composizione_secondi": None if senza_lm else round(tempi_fasi["composizione"]),
                 "tempo_sintesi_secondi": round(tempi_fasi["sintesi"]),
-                "variante": scelta,
+                "variante": _nel_menu(scelta),
                 "passi_sintesi": int(passi),
                 **({"stile": stile_lora["nome"]} if stile_lora else {}),
                 **({"nota_durata": nota_durata} if nota_durata else {}),
-                **({"valvole": f"{valvole or 'variante dalle valvole'}: scelte dell'utente, valgono al posto di quelle nel messaggio" + (f"; {tolto}" if tolto else "")} if valvole or tolto else {}),
+                **({"valvole": f"⟦musica.scelte_dell_utente_valgono_al|valvole=valvole or "⟦musica.variante_dalle_valvole⟧"⟧" + (f"; {tolto}" if tolto else "")} if valvole or tolto else {}),
                 **({"audio_url": indirizzo} if indirizzo else {}),
             }
             return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
@@ -1215,16 +1217,16 @@ class Tools:
         except ErroreMusica as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato("Generazione della canzone interrotta", finito=True)
+            await stato("⟦musica.generazione_della_canzone_interrotta⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto durante la generazione della canzone ({type(errore).__name__}: {errore})."
+            messaggio = f"⟦musica.errore_imprevisto_durante_la_generazione|type=type(errore).__name__|errore=errore⟧"
 
-        await stato(f"Canzone non generata: {messaggio}", finito=True)
+        await stato(f"⟦musica.canzone_non_generata|messaggio=messaggio⟧", finito=True)
         # La chiave "error" fa segnare la chiamata come fallita a Open WebUI.
         return {
             "error": messaggio,
-            "istruzioni": "Riferisci questo messaggio all'utente in italiano e non richiamare lo strumento da solo.",
+            "istruzioni": "Tell the user this message in their language; do not call the tool again on your own.",
         }
 
 #[[se remix]]
@@ -1263,7 +1265,7 @@ class Tools:
         :param seconds: extend: 5-120.
         :param title: Short title.
 #[[se remix]]
-        :param variante: Only if asked for speed or quality, fastest to best: lampo, bozza, veloce, veloce-plus, alta, alta-plus, finale, massima; ace-music (slow) only if named.
+        :param variante: Only if asked for speed or quality, fastest to best: ⟦!musica.varianti⟧; ace-music (slow) only if named.
         :param style: Only if the user names a music style.
 #[[altrimenti]]
         :param variante: As in genera_canzone.
@@ -1280,26 +1282,26 @@ class Tools:
                     "continua": "extend", "outpaint": "extend", "inpaint": "repaint", "aggiungi": "lego", "estrai": "extract",
                     "isola": "extract", "completa": "complete", "arrangia": "complete"}.get(modo, modo)
             if modo not in _MODI_RIFAI:
-                raise ErroreMusica(f"Modo sconosciuto «{mode}»: usa remix, cover, repaint, extend, lego, extract o complete.")
+                raise ErroreMusica(f"⟦musica.modo_sconosciuto_usa_remix_cover|mode=mode⟧")
             tracce_ace = ""
             if modo in ("lego", "extract", "complete"):
                 parti = [_SINONIMI_ACE.get(t.strip().lower(), t.strip().lower()) for t in str(track or "").replace(",", "|").split("|") if t.strip()]
                 if not parti or (modo != "complete" and len(parti) > 1):
-                    raise ErroreMusica(f"Per {modo} serve una traccia (track): {', '.join(_TRACCE_ACE)}.")
+                    raise ErroreMusica(f"⟦musica.per_serve_una_traccia_track|modo=modo|join=', '.join(_TRACCE_ACE)⟧")
                 tracce_ace = " | ".join(p.upper() for p in parti) if modo == "complete" and len(parti) > 1 else parti[0]
             stile = " ".join((caption or "").split())
             if not stile:
-                raise ErroreMusica("Manca lo stile (caption) in inglese.")
+                raise ErroreMusica("⟦musica.manca_lo_stile_caption_in⟧")
             dati, nome, nota_audio = await self._audio_di_partenza(audio_url, __request__, __user__, __chat_id__, __message_id__, __metadata__)
             durata = await _durata_audio(dati)
             massimo = max(10, int(v.max_duration))
             if durata and durata > massimo + 1 and modo != "repaint":
-                raise ErroreMusica(f"L'audio dura {_mmss(durata)} min: oltre la durata massima di {_mmss(massimo)} min (valvola max_duration).")
+                raise ErroreMusica(f"⟦musica.l_audio_dura_min_oltre|mmss=_mmss(durata)|mmss2=_mmss(massimo)⟧")
             utente = _chiave_opzione(_valvola_utente(__user__, "variante"))
             fissa = _variante(utente)   # la valvola prima del messaggio
             tolto = ""
             if fissa in _ACPP:
-                tolto, fissa = f"variante {fissa} delle valvole non usata: per remix e cover serve ACE-Step", ""
+                tolto, fissa = f"⟦musica.variante_delle_valvole_non_usata|fissa=_nel_menu(fissa)⟧", ""
             scelta = fissa or _variante(variante) or _variante(v.variante_rifai) or "veloce"
             if scelta in _ACPP:  # remix e cover solo con ACE-Step
                 scelta = _variante(v.variante_rifai) or "veloce"
@@ -1310,7 +1312,7 @@ class Tools:
             if stile_lora:
                 nuova, nota_stile = self._variante_per_stile(scelta, stile_lora)
                 if fissa and nuova != scelta and not stile_valvola:
-                    tolto = f"stile {stile_lora['nome']} non usato: vuole la variante {nuova}, ma nelle valvole c'è {scelta}"
+                    tolto = f"⟦musica.stile_non_usato_vuole_la|stile=stile_lora['nome']|nuova=_nel_menu(nuova)|scelta=_nel_menu(scelta)⟧"
                     stile_lora, nota_stile = None, ""
                 else:
                     scelta = nuova
@@ -1320,7 +1322,7 @@ class Tools:
             if modo in ("lego", "extract", "complete") and scelta not in ("base", "base-xl"):
                 xl = "-xl" in _VARIANTI[scelta][0]
                 if stile_lora and stile_lora["famiglia"] in ("2b", "xl"):
-                    stile_lora, nota_stile = None, "stile tolto: aggiungi/estrai/completa usano la DiT base"
+                    stile_lora, nota_stile = None, "⟦musica.stile_tolto_aggiungi_estrai_completa⟧"
                 scelta = "base-xl" if xl else "base"
             valvole = self._dalle_valvole(fissa, stile_valvola, variante, style, scelta)
             file_dit, passi, shift, _, _ = _VARIANTI[scelta]
@@ -1349,7 +1351,7 @@ class Tools:
             elif modo == "repaint":
                 a, b = float(start or 0), float(end or 0)
                 if b <= a:
-                    raise ErroreMusica("Per repaint servono start ed end (secondi), con end maggiore di start.")
+                    raise ErroreMusica("⟦musica.per_repaint_servono_start_ed⟧")
                 richiesta.update(task_type="repaint", repainting_start=max(0.0, a), repainting_end=b)
                 durata_nuova = max(durata, b)
             elif modo in ("lego", "extract", "complete"):
@@ -1359,56 +1361,56 @@ class Tools:
                 durata_nuova = durata
             else:
                 if not durata:
-                    raise ErroreMusica("Non riesco a leggere la durata dell'audio, quindi non so dove prolungarlo.")
+                    raise ErroreMusica("⟦musica.non_riesco_a_leggere_la⟧")
                 aggiunta = max(5, min(120, int(float(seconds or 0) or 30)))
                 if durata + aggiunta > massimo + 60:
                     aggiunta = max(5, int(massimo + 60 - durata))
                 richiesta.update(task_type="repaint", repainting_start=round(durata, 2), repainting_end=round(durata + aggiunta, 2))
                 durata_nuova = durata + aggiunta
-            titolo = " ".join((title or "").split())[:120] or f"{modo.capitalize()} di {os.path.splitext(nome)[0] or 'canzone'}"
+            titolo = " ".join((title or "").split())[:120] or f"⟦musica.titolo_rifatto|modo=modo.capitalize()|nome=os.path.splitext(nome)[0] or "⟦musica.canzone_senza_nome⟧"⟧"
             stima = _stima(int(durata_nuova or 60), scelta, max(0.0, float(v.correzione_stima)), int(passi), 0.0, True)[1]
 
             if _CODA.locked():
-                await stato("In coda: un'altra generazione è in corso, attendo che finisca…")
+                await stato("⟦musica.in_coda_un_altra_generazione⟧")
             await _CODA.acquire()   # si aspetta il turno senza limite
             try:
-                async with self._turno_ace(stato, "Canzone"):
+                async with self._turno_ace(stato, "⟦musica.canzone⟧"):
                     inizio = time.monotonic()
-                    await stato(f"{_MODI_RIFAI[modo]} · variante {scelta}" + (f" · stile {stile_lora['nome']}" if stile_lora else "")
+                    await stato(f"⟦musica.modo_variante|modo=_MODI_RIFAI[modo]|scelta=_nel_menu(scelta)⟧" + (f"⟦musica.stile_4|stile=stile_lora['nome']⟧" if stile_lora else "")
                                 + (f" ({nota_stile})" if nota_stile else "") + (f" · {tolto}" if tolto else ""))
                     mp3 = await self._sintesi_con_audio(richiesta, dati, nome, riferimento, inizio, stima, stato)
             finally:
                 _CODA.release()
             trascorso = time.monotonic() - inizio
             durata_reale = await _durata_audio(mp3) or durata_nuova
-            dettaglio = {"repaint": f" (secondi {richiesta.get('repainting_start', 0):g}-{richiesta.get('repainting_end', 0):g})",
+            dettaglio = {"repaint": f"⟦musica.secondi|richiesta=richiesta.get('repainting_start', 0):g|richiesta2=richiesta.get('repainting_end', 0):g⟧",
                          "extend": f" (+{durata_nuova - durata:.0f} s)"}.get(modo, "")
-            piede = f"{_MODI_RIFAI[modo]}{dettaglio}, ACE-Step 1.5 variante {scelta}, in {_mmss(trascorso)} min. Partenza: {nome}."
+            piede = f"⟦musica.ace_step_1_5_variante|modi=_MODI_RIFAI[modo]|dettaglio=dettaglio|scelta=_nel_menu(scelta)|mmss=_mmss(trascorso)|nome=nome⟧"
             pagina = _pagina_html(titolo=titolo, meta=f"{_mmss(durata_reale)} min · {modo}", stile=stile,
-                                  testo=testo or "Testo non indicato.", piede=piede, mp3=mp3)
-            await stato(f"{modo.capitalize()} pronto in {_mmss(trascorso)} min" + (f" · {valvole}" if valvole else "")
+                                  testo=testo or "⟦musica.testo_non_indicato⟧", piede=piede, mp3=mp3)
+            await stato(f"⟦musica.pronto_in_min|modo=modo.capitalize()|mmss=_mmss(trascorso)⟧" + (f" · {valvole}" if valvole else "")
                         + (f" · {tolto}" if tolto else ""), finito=True)
             indirizzo = await self._salva_audio(__request__, __user__, mp3, "audio/mpeg", _nome_file(titolo), __chat_id__, __message_id__)
             contesto = {
                 "stato": "ok",
-                "messaggio": "Il player è già visibile all'utente sopra questa risposta. Rispondi con una frase breve, senza link.",
-                "modo": modo, "titolo": titolo, "durata_secondi": round(durata_reale), "variante": scelta,
+                "messaggio": "The player is already visible to the user above this reply. Reply with one short sentence in the user's language, without links.",
+                "modo": modo, "titolo": titolo, "durata_secondi": round(durata_reale), "variante": _nel_menu(scelta),
                 "tempo_di_generazione_secondi": round(trascorso),
                 **({"nota_audio": nota_audio} if nota_audio else {}),
                 **({"stile": stile_lora["nome"]} if stile_lora else {}),
-                **({"valvole": f"{valvole or 'variante dalle valvole'}: scelte dell'utente, valgono al posto di quelle nel messaggio" + (f"; {tolto}" if tolto else "")} if valvole or tolto else {}),
+                **({"valvole": f"⟦musica.scelte_dell_utente_valgono_al|valvole=valvole or "⟦musica.variante_dalle_valvole⟧"⟧" + (f"; {tolto}" if tolto else "")} if valvole or tolto else {}),
                 **({"audio_url": indirizzo} if indirizzo else {}),
             }
             return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
         except ErroreMusica as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato("Lavoro sulla canzone interrotto", finito=True)
+            await stato("⟦musica.lavoro_sulla_canzone_interrotto⟧", finito=True)
             raise
         except Exception as errore:
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})."
-        await stato(f"Canzone non rifatta: {messaggio}", finito=True)
-        return {"error": messaggio, "istruzioni": "Riferisci questo messaggio all'utente in italiano e non richiamare lo strumento da solo."}
+            messaggio = f"⟦musica.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦musica.canzone_non_rifatta|messaggio=messaggio⟧", finito=True)
+        return {"error": messaggio, "istruzioni": "Tell the user this message in their language; do not call the tool again on your own."}
 
 #[[se remix]]
     async def separa_tracce(
@@ -1449,7 +1451,7 @@ class Tools:
             scadenza = inizio + max(60, int(v.timeout))
             tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.http_timeout)))
             async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
-                attesa = await segnaposto.turno(stato, f"Separazione ({descrizione})")
+                attesa = await segnaposto.turno(stato, f"⟦musica.separazione|descrizione=descrizione⟧")
                 inizio += attesa
                 scadenza += attesa
                 async def richiedi(metodo, percorso, corpo=None, lettura=None):
@@ -1461,20 +1463,20 @@ class Tools:
                                 raise ErroreMusica(f"servizio tracce: HTTP {risposta.status} {testo[:200]}")
                             return json.loads(testo or "{}")
                     except (aiohttp.ClientError, asyncio.TimeoutError) as errore:
-                        raise ErroreMusica(f"llama-swap non raggiungibile ({type(errore).__name__})", definitivo=False) from None
+                        raise ErroreMusica(f"⟦musica.llama_swap_non_raggiungibile|type=type(errore).__name__⟧", definitivo=False) from None
 
-                await stato(f"Separazione ({descrizione}) · avvio del servizio")
+                await stato(f"⟦musica.separazione_avvio_del_servizio|descrizione=descrizione⟧")
                 await richiedi("GET", "/health", lettura=600)
                 lavoro = await richiedi("POST", "/jobs", {"audio": base64.b64encode(dati).decode("ascii"), "nome": nome, "model": modello,
                                                          "two_stems": due, "format": "mp3", "bitrate": int(v.mp3_bitrate)}, lettura=300)
                 id_lavoro, errori = str(lavoro.get("id") or ""), 0
                 if not id_lavoro:
-                    raise ErroreMusica("il servizio tracce non ha accettato il lavoro")
+                    raise ErroreMusica("⟦musica.il_servizio_tracce_non_ha⟧")
                 avvio = time.monotonic()
                 try:
                     while True:
                         if time.monotonic() >= scadenza:
-                            raise ErroreMusica("tempo massimo superato durante la separazione")
+                            raise ErroreMusica("⟦musica.tempo_massimo_superato_durante_la⟧")
                         await asyncio.sleep(max(0.5, float(v.poll_interval)))
                         try:
                             s = await richiedi("GET", f"/jobs/{id_lavoro}", lettura=300)
@@ -1487,8 +1489,8 @@ class Tools:
                         if s.get("status") == "completed":
                             break
                         if s.get("status") in ("failed", "cancelled"):
-                            raise ErroreMusica(f"separazione non riuscita: {(s.get('error') or {}).get('message', s.get('status'))}")
-                        await stato(f"Separazione ({descrizione}) · {'in coda' if s.get('status') == 'queued' else 'calcolo'} · {_mmss(time.monotonic() - inizio)} min")
+                            raise ErroreMusica(f"⟦musica.separazione_non_riuscita|s=(s.get('error') or {}).get('message', s.get('status'))⟧")
+                        await stato(f"⟦musica.separazione_in_corso|cosa=descrizione|fase="⟦musica.in_coda⟧" if s.get('status') == 'queued' else "⟦musica.calcolo⟧"|tempo=_mmss(time.monotonic() - inizio)⟧")
                 except (ErroreMusica, asyncio.CancelledError):
                     try:
                         await asyncio.shield(richiedi("POST", f"/jobs/{id_lavoro}/cancel", {}, lettura=5))
@@ -1507,24 +1509,24 @@ class Tools:
                 if indirizzo:
                     indirizzi[traccia["name"]] = indirizzo
             if not tracce:
-                raise ErroreMusica("il servizio ha finito ma non ha restituito tracce")
+                raise ErroreMusica("⟦musica.il_servizio_ha_finito_ma⟧")
             totale = time.monotonic() - inizio
-            pagina = _pagina_tracce(f"Tracce di {radice_nome}", f"{descrizione} · {_mmss(durata)} min" if durata else descrizione, tracce,
-                                    f"Separate con Demucs ({modello}) in {_mmss(secondi)} min (totale {_mmss(totale)}).")
-            await stato(f"Tracce separate in {_mmss(totale)} min · {len(tracce)} tracce", finito=True)
-            contesto = {"stato": "ok", "messaggio": "Le tracce sono già visibili all'utente con i pulsanti di download. Rispondi con una frase breve, senza link.",
+            pagina = _pagina_tracce(f"⟦musica.tracce_di|radice=radice_nome⟧", f"{descrizione} · {_mmss(durata)} min" if durata else descrizione, tracce,
+                                    f"⟦musica.separate_con_demucs_in_min|modello=modello|mmss=_mmss(secondi)|mmss2=_mmss(totale)⟧")
+            await stato(f"⟦musica.tracce_separate_in_min_tracce|mmss=_mmss(totale)|tracce=len(tracce)⟧", finito=True)
+            contesto = {"stato": "ok", "messaggio": "The tracks are already visible to the user with their download buttons. Reply with one short sentence in the user's language, without links.",
                         "tracce": list(indirizzi) or [t[0] for t in tracce], "audio_url_per_traccia": indirizzi,
                         "tempo_secondi": round(totale), **({"nota_audio": nota_audio} if nota_audio else {})}
             return HTMLResponse(content=pagina, headers={"Content-Disposition": "inline"}), contesto
         except ErroreMusica as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato("Separazione interrotta", finito=True)
+            await stato("⟦musica.separazione_interrotta⟧", finito=True)
             raise
         except Exception as errore:
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})."
-        await stato(f"Tracce non separate: {messaggio}", finito=True)
-        return {"error": messaggio, "istruzioni": "Riferisci questo messaggio all'utente in italiano e non richiamare lo strumento da solo."}
+            messaggio = f"⟦musica.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦musica.tracce_non_separate|messaggio=messaggio⟧", finito=True)
+        return {"error": messaggio, "istruzioni": "Tell the user this message in their language; do not call the tool again on your own."}
 
     # ------------------------------------------------------------------
     # Stili, audio della conversazione, file di Open WebUI
@@ -1576,7 +1578,7 @@ class Tools:
         stile, testo = self._stile(style, scelta), _ultimo_messaggio(messaggi).lower()
         if not stile or not testo:
             return stile
-        parole = lambda x: {p for p in re.findall(r"[a-zà-ù0-9]{3,}", x.lower()) if p not in ("genere", "stile", "music", "musica", "style")}
+        parole = lambda x: {p for p in re.findall(r"[a-zà-ù0-9]{3,}", x.lower()) if p not in "⟦musica.parole_vuote⟧".split()}
         nome = stile["nome"].split("·")[-1]
         return stile if (parole(style) | parole(nome)) & parole(testo) else None
 
@@ -1585,11 +1587,11 @@ class Tools:
         cose = []
         if fissa:
             altra = _variante(variante)
-            cose.append(f"variante {fissa}" + (f" (non {altra})" if altra and altra != fissa else "") + (f", qui {scelta}" if scelta != fissa else ""))
+            cose.append(f"⟦musica.variante_fissa|fissa=_nel_menu(fissa)⟧" + (f"⟦musica.non|altra=_nel_menu(altra)⟧" if altra and altra != fissa else "") + (f"⟦musica.qui|scelta=_nel_menu(scelta)⟧" if scelta != fissa else ""))
         if stile_valvola:
             altro = self._stile(style, scelta)
-            cose.append(f"stile {stile_valvola['nome']}" + (f" (non {altro['nome']})" if altro and altro["nome"] != stile_valvola["nome"] else ""))
-        return "dalle valvole: " + ", ".join(cose) if cose else ""
+            cose.append(f"⟦musica.stile_3|stile=stile_valvola['nome']⟧" + (f"⟦musica.non_2|altro=altro['nome']⟧" if altro and altro["nome"] != stile_valvola["nome"] else ""))
+        return "⟦musica.dalle_valvole⟧" + ", ".join(cose) if cose else ""
 
     @staticmethod
     def _variante_per_stile(scelta: str, stile: dict):
@@ -1599,14 +1601,14 @@ class Tools:
             nuova = "base" if stile["famiglia"] == "2b-base" else "base-xl"
             if nuova == scelta:
                 return scelta, ""
-            return nuova, f"variante {nuova} invece di {scelta}: lo stile è addestrato sulla DiT base"
+            return nuova, f"⟦musica.variante_invece_di_lo_stile|nuova=_nel_menu(nuova)|scelta=_nel_menu(scelta)⟧"
         if stile["famiglia"] == "xl" and not xl:
             nuova = _VERSO_XL.get(scelta, "alta")
         elif stile["famiglia"] == "2b" and xl:
             nuova = _VERSO_2B.get(scelta, "veloce")
         else:
             return scelta, ""
-        return nuova, f"variante {nuova} invece di {scelta}: lo stile è per ACE-Step {stile['famiglia'].upper()}"
+        return nuova, f"⟦musica.variante_invece_di_lo_stile_2|nuova=_nel_menu(nuova)|scelta=_nel_menu(scelta)|stile=stile['famiglia'].upper()⟧"
 
     async def _canzone_acpp(self, stile, testo, lingua, durata, titolo, stile_chiesto, stato, request, user, chat_id, message_id):
         """una canzone con ACE-Music V1 Flash (audiocpp_server attraverso llama-swap). Risposta sincrona: la riga
@@ -1625,9 +1627,9 @@ class Tools:
                 opzioni["language"] = lingua
         corpo = {"model": "ace-music", "request": {"text": stile, "options": opzioni}}
         stima = (max(0.0, float(v.ace_music_secondi)) + max(0.0, float(v.ace_music_crescita)) * durata) * durata * max(0.0, float(v.correzione_stima))
-        avvisi = " · niente stili: valgono solo per ACE-Step" if stile_chiesto else ""
+        avvisi = "⟦musica.niente_stili_valgono_solo_per⟧" if stile_chiesto else ""
         if _CODA.locked():
-            await stato("Canzone in coda: un'altra generazione è in corso, attendo che finisca…")
+            await stato("⟦musica.canzone_in_coda_un_altra⟧")
         await _CODA.acquire()   # si aspetta il turno senza limite
         try:
             inizio = time.monotonic()
@@ -1635,7 +1637,7 @@ class Tools:
             ogni = max(2.0, float(v.status_interval))
             tempi = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(60, int(v.http_timeout)))
             async with aiohttp.ClientSession(timeout=tempi, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
-                attesa = await segnaposto.turno(stato, "Canzone con ACE-Music")
+                attesa = await segnaposto.turno(stato, "⟦musica.canzone_con_ace_music⟧")
                 inizio += attesa
                 scadenza += attesa
                 async def richiedi(metodo, percorso, dati=None, lettura=None):
@@ -1646,10 +1648,10 @@ class Tools:
                             if r.status >= 400:
                                 raise ErroreMusica(f"ACE-Music ({modello}): HTTP {r.status} {grezzo[:200].decode('utf-8', 'replace')}")
                     except (aiohttp.ClientError, asyncio.TimeoutError) as errore:
-                        raise ErroreMusica(f"llama-swap non raggiungibile per {modello} ({type(errore).__name__})") from None
+                        raise ErroreMusica(f"⟦musica.llama_swap_non_raggiungibile_per|modello=modello|type=type(errore).__name__⟧") from None
                     return await asyncio.to_thread(json.loads, grezzo) if len(grezzo) > 1_000_000 else json.loads(grezzo or b"{}")
 
-                await stato(f"Variante: ace-music (ACE-Music V1 Flash){avvisi} · avvio di audio.cpp")
+                await stato(f"⟦musica.variante_ace_music_ace_music|avvisi=avvisi⟧")
                 await richiedi("GET", "/health", lettura=600)
                 fine_avvio = time.monotonic()
                 compito = asyncio.ensure_future(richiedi("POST", "/v1/tasks/run", corpo, lettura=max(120, int(scadenza - time.monotonic()) + 30)))
@@ -1661,9 +1663,9 @@ class Tools:
                             break
                         adesso = time.monotonic()
                         if adesso >= scadenza:
-                            raise ErroreMusica(f"La generazione ha superato il tempo massimo di {_mmss(scadenza - inizio)} min.")
-                        nota = f" (stima ≈ {_mmss(max(stima, adesso - fine_avvio))} min)" if stima > 0 else ""
-                        await stato(f"Canzone con ACE-Music · {_mmss(adesso - inizio)} min trascorsi{nota}")
+                            raise ErroreMusica(f"⟦musica.la_generazione_ha_superato_il|mmss=_mmss(scadenza - inizio)⟧")
+                        nota = f"⟦musica.stima_min|mmss=_mmss(max(stima, adesso - fine_avvio))⟧" if stima > 0 else ""
+                        await stato(f"⟦musica.canzone_con_ace_music_min|mmss=_mmss(adesso - inizio)|nota=nota⟧")
                 except (ErroreMusica, asyncio.CancelledError) as errore:
                     compito.cancel()
                     async def chiudi():
@@ -1674,7 +1676,7 @@ class Tools:
                     except Exception:
                         pass
                     if isinstance(errore, ErroreMusica):
-                        raise ErroreMusica(f"{errore} Ho fatto chiudere audio.cpp a llama-swap.") from None
+                        raise ErroreMusica(f"⟦musica.ho_fatto_chiudere_audio_cpp|errore=errore⟧") from None
                     raise
             fine = time.monotonic()
         finally:
@@ -1697,22 +1699,21 @@ class Tools:
                 break
         if not wav:
             chiavi = sorted(risposta)[:8] if isinstance(risposta, dict) else type(risposta).__name__
-            raise ErroreMusica(f"audio.cpp ha finito ma non trovo l'audio nella risposta (chiavi: {chiavi}).")
-        await stato("Canzone con ACE-Music · conversione in MP3")
+            raise ErroreMusica(f"⟦musica.audio_cpp_ha_finito_ma|chiavi=chiavi⟧")
+        await stato("⟦musica.canzone_con_ace_music_conversione⟧")
         mp3 = await self._mp3_da_wav(wav, int(v.mp3_bitrate))
         durata_reale = await _durata_audio(mp3) or float(durata)
         trascorso = time.monotonic() - inizio
-        meta = [f"{_mmss(durata_reale)} min"] + ([] if strumentale else [f"lingua {lingua}"])
-        piede = (f"Generata con ACE-Music V1 Flash (audio.cpp) in {_mmss(trascorso)} min: avvio "
-                 f"{_mmss(fine_avvio - inizio)}, generazione {_mmss(fine - fine_avvio)}, seed {opzioni['seed']}.")
+        meta = [f"{_mmss(durata_reale)} min"] + ([] if strumentale else [f"⟦musica.lingua|lingua=lingua⟧"])
+        piede = (f"⟦musica.generata_con_ace_music_v1|mmss=_mmss(trascorso)|mmss2=_mmss(fine_avvio - inizio)|mmss3=_mmss(fine - fine_avvio)|opzioni=opzioni['seed']⟧")
         pagina = _pagina_html(titolo=titolo, meta=" · ".join(meta), stile=stile,
-                              testo="Brano strumentale, senza testo." if strumentale else testo, piede=piede, mp3=mp3)
-        await stato(f"Canzone pronta in {_mmss(trascorso)} min · ACE-Music V1 Flash", finito=True)
+                              testo="⟦musica.brano_strumentale_senza_testo⟧" if strumentale else testo, piede=piede, mp3=mp3)
+        await stato(f"⟦musica.canzone_pronta_in_min_ace|mmss=_mmss(trascorso)⟧", finito=True)
         indirizzo = await self._salva_audio(request, user, mp3, "audio/mpeg", _nome_file(titolo), chat_id, message_id)
         contesto = {
             "stato": "ok",
-            "messaggio": ("Canzone generata. Il player audio con il pulsante di download è già visibile all'utente "
-                          "sopra questa risposta. Rispondi con una frase breve: non ripetere il testo e non creare link."),
+            "messaggio": ("Song generated. The audio player with its download button is already visible to the user above this reply. "
+                          "Reply with one short sentence in the user\'s language: do not repeat the lyrics and do not create links."),
             "titolo": titolo, "durata_secondi": round(durata_reale), "lingua": None if strumentale else lingua,
             "tempo_di_generazione_secondi": round(trascorso), "variante": "ace-music",
             **({"audio_url": indirizzo} if indirizzo else {}),
@@ -1723,7 +1724,7 @@ class Tools:
         """WAV -> MP3 con ffmpeg (c'è nell'immagine di Open WebUI), su file temporanei per avere la durata esatta."""
         ffmpeg = shutil.which("ffmpeg")
         if not ffmpeg:
-            raise ErroreMusica("ffmpeg non è installato nel container di Open WebUI: non posso convertire il WAV.")
+            raise ErroreMusica("⟦musica.ffmpeg_non_e_installato_nel⟧")
         with tempfile.TemporaryDirectory(prefix="musica-acpp-") as cartella:
             ingresso, uscita = os.path.join(cartella, "in.wav"), os.path.join(cartella, "out.mp3")
             await asyncio.to_thread(lambda: open(ingresso, "wb").write(wav))
@@ -1733,7 +1734,7 @@ class Tools:
                 stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
             _, errori = await asyncio.wait_for(processo.communicate(), timeout=300)
             if processo.returncode != 0:
-                raise ErroreMusica(f"Conversione in MP3 non riuscita: {errori.decode('utf-8', 'replace')[:200]}")
+                raise ErroreMusica(f"⟦musica.conversione_in_mp3_non_riuscita|errori=errori.decode('utf-8', 'replace')[:200]⟧")
             return await asyncio.to_thread(lambda: open(uscita, "rb").read())
 
     async def _chiave_da_open_webui(self, base: str) -> str:
@@ -1754,7 +1755,7 @@ class Tools:
         from open_webui.models.users import UserModel
 
         if not __user__:
-            raise ErroreMusica("Utente di Open WebUI non disponibile.")
+            raise ErroreMusica("⟦musica.utente_di_open_webui_non⟧")
         return UserModel(**{k: val for k, val in dict(__user__).items() if k != "valves"})  # come lo strumento Images
 
     async def _salva_audio(self, request, __user__, dati: bytes, mime: str, nome: str, chat_id, message_id) -> str:
@@ -1833,7 +1834,7 @@ class Tools:
             raise
         except Exception:
             pass
-        raise ErroreMusica("Non trovo nessun audio nella conversazione: genera una canzone o allega un file audio (mp3, wav...).")
+        raise ErroreMusica("⟦musica.non_trovo_nessun_audio_nella⟧")
 
     @contextlib.asynccontextmanager
     async def _turno_ace(self, stato, titolo: str):
@@ -1867,13 +1868,13 @@ class Tools:
                             dettaglio = str(json.loads(corpo).get("error") or "")
                         except Exception:
                             dettaglio = corpo[:200].decode("utf-8", "replace")
-                        raise ErroreMusica(f"ace-server ha rifiutato la richiesta /synth (HTTP {risposta.status}: {dettaglio}).")
+                        raise ErroreMusica(f"⟦musica.ace_server_ha_rifiutato_la|risposta=risposta.status|dettaglio=dettaglio⟧")
                     id_synth = str(json.loads(corpo)["id"])
             except ErroreMusica:
                 raise
             except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, KeyError) as errore:
-                raise ErroreMusica(f"Non riesco a mandare l'audio ad ace-server ({type(errore).__name__}).", definitivo=False) from None
-            await self._attendi(sessione, id_synth, "Sintesi dell'audio", stima, inizio, scadenza, stato)
+                raise ErroreMusica(f"⟦musica.non_riesco_a_mandare_l|type=type(errore).__name__⟧", definitivo=False) from None
+            await self._attendi(sessione, id_synth, "⟦musica.sintesi_dell_audio⟧", stima, inizio, scadenza, stato)
             tipo, corpo = await self._chiedi(sessione, "GET", "/job", parametri={"id": id_synth, "result": "1"}, lettura=120)
             return _estrai_audio(corpo, tipo)
 
@@ -1912,7 +1913,7 @@ class Tools:
                 composto["mp3_bitrate"] = int(v.mp3_bitrate)
                 id_synth = await self._avvia(sessione, "/synth", composto)
                 await self._attendi(
-                    sessione, id_synth, "Canzone, fase unica: sintesi dell'audio", stima_synth, inizio, scadenza, stato
+                    sessione, id_synth, "⟦musica.canzone_fase_unica_sintesi_dell⟧", stima_synth, inizio, scadenza, stato
                 )
                 tipo, corpo = await self._chiedi(
                     sessione, "GET", "/job", parametri={"id": id_synth, "result": "1"}, lettura=120
@@ -1923,7 +1924,7 @@ class Tools:
             # Fase 1: il modello linguistico compone metadati e codici audio.
             id_lm = await self._avvia(sessione, "/lm", richiesta)
             await self._attendi(
-                sessione, id_lm, "Canzone, fase 1 di 2: composizione", stima_lm + stima_synth, inizio, scadenza, stato
+                sessione, id_lm, "⟦musica.canzone_fase_1_di_2⟧", stima_lm + stima_synth, inizio, scadenza, stato
             )
             _, corpo = await self._chiedi(sessione, "GET", "/job", parametri={"id": id_lm, "result": "1"})
             try:
@@ -1931,9 +1932,9 @@ class Tools:
                 if not isinstance(composto, dict):
                     raise ValueError
             except (ValueError, IndexError, KeyError, TypeError):
-                raise ErroreMusica("ace-server ha restituito una composizione che non riesco a leggere.") from None
+                raise ErroreMusica("⟦musica.ace_server_ha_restituito_una⟧") from None
             if not composto.get("audio_codes"):
-                raise ErroreMusica("ace-server non ha prodotto i codici audio della canzone: riprova.")
+                raise ErroreMusica("⟦musica.ace_server_non_ha_prodotto⟧")
 
             fine_lm = time.monotonic()
             durata_lm = fine_lm - inizio
@@ -1952,7 +1953,7 @@ class Tools:
             composto["mp3_bitrate"] = int(v.mp3_bitrate)
             id_synth = await self._avvia(sessione, "/synth", composto)
             await self._attendi(
-                sessione, id_synth, "Canzone, fase 2 di 2: sintesi dell'audio", durata_lm + stima_synth, inizio, scadenza, stato
+                sessione, id_synth, "⟦musica.canzone_fase_2_di_2⟧", durata_lm + stima_synth, inizio, scadenza, stato
             )
             tipo, corpo = await self._chiedi(
                 sessione, "GET", "/job", parametri={"id": id_synth, "result": "1"}, lettura=120
@@ -1978,14 +1979,13 @@ class Tools:
         if not isinstance(modelli, dict):
             return
         for chiave, file, cosa in (
-            ("lm", file_lm, "il modello linguistico (valvole lm_model e lm_model_bozza)"),
-            ("dit", file_dit, "il modello della variante scelta"),
+            ("lm", file_lm, "⟦musica.il_modello_linguistico_valvole_lm⟧"),
+            ("dit", file_dit, "⟦musica.il_modello_della_variante_scelta⟧"),
         ):
             presenti = modelli.get(chiave)
             if file and isinstance(presenti, list) and presenti and file not in presenti:
                 raise ErroreMusica(
-                    f"ace-server non ha il file {file}, {cosa}. "
-                    f"File presenti: {', '.join(str(nome) for nome in presenti)}."
+                    f"⟦musica.ace_server_non_ha_il|file=file|cosa=cosa|join=', '.join(str(nome) for nome in presenti)⟧"
                 )
 
     async def _chiedi(self, sessione, metodo: str, percorso: str, parametri=None, dati=None, lettura=None):
@@ -2004,15 +2004,14 @@ class Tools:
                         dettaglio = ""
                     dettaglio = dettaglio or corpo[:200].decode("utf-8", "replace").strip()
                     raise ErroreMusica(
-                        f"ace-server ha rifiutato la richiesta {percorso} (HTTP {risposta.status}: {dettaglio})."
+                        f"⟦musica.ace_server_ha_rifiutato_la_2|percorso=percorso|risposta=risposta.status|dettaglio=dettaglio⟧"
                     )
                 return risposta.headers.get("Content-Type", ""), corpo
         except ErroreMusica:
             raise
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError) as errore:
             raise ErroreMusica(
-                f"Non riesco a raggiungere ace-server all'indirizzo {base} ({type(errore).__name__}). "
-                "Controlla che il servizio sia acceso e l'indirizzo nelle Valves del tool.",
+                f"⟦musica.non_riesco_a_raggiungere_ace|base=base|type=type(errore).__name__⟧",
                 definitivo=False,
             ) from None
 
@@ -2021,7 +2020,7 @@ class Tools:
         try:
             id_job = str(json.loads(corpo)["id"])
         except Exception:
-            raise ErroreMusica(f"ace-server non ha avviato il job {percorso}: risposta inattesa.") from None
+            raise ErroreMusica(f"⟦musica.ace_server_non_ha_avviato|percorso=percorso⟧") from None
         return id_job
 
     async def _annulla(self, sessione, id_job: str):
@@ -2043,19 +2042,18 @@ class Tools:
                 adesso = time.monotonic()
                 if adesso >= scadenza:
                     raise ErroreMusica(
-                        f"La generazione ha superato il tempo massimo di {_mmss(scadenza - inizio)} min "
-                        f"ed è stata annullata ({fase.split(': ')[-1]} non conclusa)."
+                        f"⟦musica.la_generazione_ha_superato_il_2|mmss=_mmss(scadenza - inizio)|fase=fase.split(': ')[-1]⟧"
                     )
                 if adesso >= prossimo_stato:
                     trascorso = adesso - inizio
                     if stima <= 0:
                         nota = ""
                     elif trascorso <= stima:
-                        nota = f" (stima totale ≈ {_mmss(stima)})"
+                        nota = f"⟦musica.stima_totale|mmss=_mmss(stima)⟧"
                     else:
                         # Oltre la stima: CPU occupata da altro (chat, immagini) o variante più lenta del previsto.
-                        nota = f" (più lunga della stima di {_mmss(stima)})"
-                    await stato(f"{fase} · {_mmss(trascorso)} min trascorsi{nota}")
+                        nota = f"⟦musica.piu_lunga_della_stima_di|mmss=_mmss(stima)⟧"
+                    await stato(f"⟦musica.min_trascorsi|fase=fase|mmss=_mmss(trascorso)|nota=nota⟧")
                     prossimo_stato = adesso + ogni
                 try:
                     _, corpo = await self._chiedi(sessione, "GET", "/job", parametri={"id": id_job})
@@ -2073,11 +2071,10 @@ class Tools:
                     return
                 if condizione == "failed":
                     raise ErroreMusica(
-                        f"ace-server ha segnalato un errore nella {fase.split(', ')[-1]} "
-                        "(i dettagli sono nel log di ace-server)."
+                        f"⟦musica.ace_server_ha_segnalato_un|fase=fase.split(', ')[-1]⟧"
                     )
                 if condizione == "cancelled":
-                    raise ErroreMusica("La generazione è stata annullata su ace-server.")
+                    raise ErroreMusica("⟦musica.la_generazione_e_stata_annullata⟧")
                 await asyncio.sleep(pausa)
         except (ErroreMusica, asyncio.CancelledError):
             # Tempo scaduto, errore o "Stop" nella chat: non lasciare il job a consumare CPU.

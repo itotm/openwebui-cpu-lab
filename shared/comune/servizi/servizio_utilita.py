@@ -29,7 +29,7 @@ A.add_argument("--modo", choices=("tracce",), default="tracce")
 A.add_argument("--port", type=int, required=True)
 A.add_argument("--host", default="127.0.0.1")
 A.add_argument("--threads", type=int, default=10)
-A.add_argument("--max-mb", type=int, default=200, help="dimensione massima della richiesta")
+A.add_argument("--max-mb", type=int, default=200, help="⟦messaggi.dimensione_massima_della_richiesta⟧")
 ARGS = A.parse_args()
 os.environ.setdefault("OMP_NUM_THREADS", str(ARGS.threads))
 
@@ -62,7 +62,7 @@ def leggi_audio(dati: bytes, nome: str, sr: int):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f.name, "-f", "f32le", "-ac", "2", "-ar", str(sr), "-"],
                            capture_output=True)
     if r.returncode or not r.stdout:
-        raise ValueError(f"audio non leggibile: {r.stderr.decode(errors='replace')[-300:]}")
+        raise ValueError(f"⟦utilita.audio_non_leggibile|r=r.stderr.decode(errors='replace')[-300:]⟧")
     a = np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, 2).T.copy()
     return torch.from_numpy(a)
 
@@ -84,7 +84,7 @@ def lavoro_tracce(lav, richiesta):
     from demucs.pretrained import get_model
     nome = richiesta.get("model") or "htdemucs"
     if nome not in MODELLI:
-        raise ValueError(f"modello sconosciuto {nome}; ci sono {sorted(MODELLI)}")
+        raise ValueError(f"⟦utilita.modello_sconosciuto_ci_sono|nome=nome|sorted=sorted(MODELLI)⟧")
     if MODELLI[nome] is None:
         MODELLI[nome] = get_model(nome); MODELLI[nome].eval()
     modello = MODELLI[nome]
@@ -105,7 +105,7 @@ def lavoro_tracce(lav, richiesta):
     uscite = []
     if due:
         if due not in modello.sources:
-            raise ValueError(f"traccia {due} sconosciuta; ci sono {modello.sources}")
+            raise ValueError(f"⟦utilita.traccia_sconosciuta_ci_sono|due=due|modello=modello.sources⟧")
         i = modello.sources.index(due)
         resto = sum(tracce[j] for j in range(len(modello.sources)) if j != i)
         uscite = [(due, tracce[i]), (f"no_{due}", resto)]
@@ -128,10 +128,10 @@ def esecutore():
             risultato = lavoro_tracce(lav, richiesta)
             if lav["status"] != "cancelled":
                 lav.update(status="completed", progress=100, result=risultato)
-            log(f"lavoro {lid}: {lav['status']} in {time.time() - lav['started']:.1f} s")
+            log(f"⟦messaggi.lavoro_in_s|lid=lid|lav=lav['status']|time=time.time() - lav['started']:.1f⟧")
         except Exception as e:
             lav.update(status="failed", error={"message": f"{type(e).__name__}: {e}"})
-            log(f"lavoro {lid}: errore {e}")
+            log(f"⟦messaggi.lavoro_errore|lid=lid|e=e⟧")
         finally:
             richiesta.clear()
             vecchi = [k for k, v in LAVORI.items() if v["status"] in ("completed", "failed", "cancelled") and time.time() - v["created"] > 3600]
@@ -161,21 +161,21 @@ class Gestore(BaseHTTPRequestHandler):
         if self.path.startswith("/jobs/"):
             lav = LAVORI.get(self.path.split("/")[2])
             if not lav:
-                return self.rispondi(404, {"error": {"message": "lavoro sconosciuto"}})
+                return self.rispondi(404, {"error": {"message": "⟦messaggi.lavoro_sconosciuto⟧"}})
             return self.rispondi(200, {k: v for k, v in lav.items() if k != "created"})
-        self.rispondi(404, {"error": {"message": "percorso sconosciuto"}})
+        self.rispondi(404, {"error": {"message": "⟦messaggi.percorso_sconosciuto⟧"}})
 
     def do_POST(self):
         lunghezza = int(self.headers.get("Content-Length") or 0)
         if lunghezza > ARGS.max_mb * 1024 * 1024:
-            return self.rispondi(413, {"error": {"message": f"richiesta oltre {ARGS.max_mb} MB"}})
+            return self.rispondi(413, {"error": {"message": f"⟦messaggi.richiesta_oltre_mb|args=ARGS.max_mb⟧"}})
         if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():   # la coda unica può mandare il corpo a pezzi
             pezzi, letti = [], 0
             while (m := int(self.rfile.readline(100).split(b";")[0].strip() or b"0", 16)):
                 letti += m
                 if letti > ARGS.max_mb * 1024 * 1024:
                     self.close_connection = True
-                    return self.rispondi(413, {"error": {"message": f"richiesta oltre {ARGS.max_mb} MB"}})
+                    return self.rispondi(413, {"error": {"message": f"⟦messaggi.richiesta_oltre_mb|args=ARGS.max_mb⟧"}})
                 pezzi.append(self.rfile.read(m)); self.rfile.readline(3)
             self.rfile.readline(3)
             corpo = b"".join(pezzi)
@@ -183,12 +183,12 @@ class Gestore(BaseHTTPRequestHandler):
             corpo = self.rfile.read(lunghezza) if lunghezza else b""
         if self.path == "/jobs":
             if not PRONTO.is_set():
-                return self.rispondi(503, {"error": {"message": "modello in caricamento"}})
+                return self.rispondi(503, {"error": {"message": "⟦messaggi.modello_in_caricamento⟧"}})
             try:
                 richiesta = json.loads(corpo or b"{}")
-                assert richiesta.get("audio"), "manca il file"
+                assert richiesta.get("audio"), "⟦messaggi.manca_il_file⟧"
             except Exception as e:
-                return self.rispondi(400, {"error": {"message": f"richiesta non valida: {e}"}})
+                return self.rispondi(400, {"error": {"message": f"⟦messaggi.richiesta_non_valida|e=e⟧"}})
             lid = uuid.uuid4().hex[:12]
             LAVORI[lid] = {"id": lid, "status": "queued", "progress": 0, "created": time.time()}
             CODA.put((lid, richiesta))
@@ -198,16 +198,16 @@ class Gestore(BaseHTTPRequestHandler):
             if lav and lav["status"] in ("queued", "running"):
                 lav["status"] = "cancelled"
             return self.rispondi(200, {"status": (lav or {}).get("status", "unknown")})
-        self.rispondi(404, {"error": {"message": "percorso sconosciuto"}})
+        self.rispondi(404, {"error": {"message": "⟦messaggi.percorso_sconosciuto⟧"}})
 
 
 def main():
     server = ThreadingHTTPServer((ARGS.host, ARGS.port), Gestore)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    log(f"in ascolto su {ARGS.host}:{ARGS.port}, modo {ARGS.modo}; carico il modello")
+    log(f"⟦messaggi.in_ascolto_su_modo_carico|args=ARGS.host|args2=ARGS.port|args3=ARGS.modo⟧")
     carica_tracce()
     PRONTO.set()
-    log(f"pronto: {sorted(MODELLI)}")
+    log(f"⟦messaggi.pronto|sorted=sorted(MODELLI)⟧")
     esecutore()
 
 

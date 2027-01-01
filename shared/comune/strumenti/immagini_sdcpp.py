@@ -1,7 +1,7 @@
 """
 title: Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool).
-version: 1.9.10
+version: 1.9.11
 """
 
 # Tool per Open WebUI (chiamata degli strumenti "Native")
@@ -24,25 +24,25 @@ from pydantic import BaseModel, Field
 
 # Nomi italiani delle fasi di sd-server (progress.stage)
 _FASI = {
-    "queued": "in coda",
-    "waiting": "in attesa che finisca un'altra immagine",
-    "preparing": "preparazione",
-    "conditioning": "lettura del prompt",
-    "sampling": "disegno",
-    "vae_encode": "codifica",
-    "vae_decode": "decodifica dell'immagine",
-    "upscaling": "ingrandimento",
-    "loading": "caricamento del modello",
-    "tiling": "tasselli",
-    "adetailer": "ritocco",
-    "encoding": "salvataggio del PNG",
+    "queued": "⟦immagini.in_coda⟧",
+    "waiting": "⟦immagini.in_attesa_che_finisca_un⟧",
+    "preparing": "⟦immagini.preparazione⟧",
+    "conditioning": "⟦immagini.lettura_del_prompt⟧",
+    "sampling": "⟦immagini.disegno⟧",
+    "vae_encode": "⟦immagini.codifica⟧",
+    "vae_decode": "⟦immagini.decodifica_dell_immagine⟧",
+    "upscaling": "⟦immagini.ingrandimento⟧",
+    "loading": "⟦immagini.caricamento_del_modello⟧",
+    "tiling": "⟦immagini.tasselli⟧",
+    "adetailer": "⟦immagini.ritocco⟧",
+    "encoding": "⟦immagini.salvataggio_del_png⟧",
 }
 # Fasi riportate nel riepilogo finale, in quest'ordine (le altre finiscono in "altro")
 _RIEPILOGO = [
     ("conditioning", "prompt"),
-    ("vae_encode", "codifica delle immagini di partenza"),
-    ("sampling", "disegno"),
-    ("vae_decode", "decodifica"),
+    ("vae_encode", "⟦immagini.codifica_delle_immagini_di_partenza⟧"),
+    ("sampling", "⟦immagini.disegno⟧"),
+    ("vae_decode", "⟦immagini.decodifica⟧"),
     ("encoding", "PNG"),
 ]
 _TERMINALI = ("completed", "failed", "cancelled")
@@ -62,7 +62,7 @@ def _ricordi(chat_id) -> dict:
 # (stessa forma per i tasselli dell'ingrandimento: "|=====>    | 3/25 - 1.20s/it")
 _BARRA = re.compile(r"\|[#=> .-]*\|\s*(\d+)/(\d+)")
 _MAX_ERRORI_POLLING = 5
-_NESSUNO_STILE = "nessuno · lo stile del modello scelto"
+_NESSUNO_STILE = "⟦immagini.nessuno_lo_stile_del_modello⟧"
 _OPZIONI_STILE = [_NESSUNO_STILE]
 # Ingrandimento x4: programma DGL per i modelli ESRGAN e MoSR (dgl-templates/esrgan). L'immagine arriva in "upload".
 _DGL_INGRANDIMENTO = """# version: 0.0.0
@@ -261,12 +261,12 @@ _PAROLE_FINE = ("kandinsky", "fine", "detail", "detailed", "high", "best", "ai",
 # Testi che cambiano fra generazione e modifica
 _TESTI = {
     False: {
-        "titolo": "Immagine",
-        "manca": "Manca la descrizione dell'immagine (prompt).",
-        "non_inglese": "Prompt non in inglese: il modello della chat lo riscrive",
-        "pronta": "Immagine pronta",
-        "interrotta": "Immagine interrotta",
-        "fallita": "Immagine non generata",
+        "titolo": "⟦immagini.immagine⟧",
+        "manca": "⟦immagini.manca_la_descrizione_dell_immagine⟧",
+        "non_inglese": "⟦immagini.prompt_non_in_inglese_il⟧",
+        "pronta": "⟦immagini.immagine_pronta⟧",
+        "interrotta": "⟦immagini.immagine_interrotta⟧",
+        "fallita": "⟦immagini.immagine_non_generata⟧",
         "messaggio": (
             "The image is already visible in chat, with the generation times in the status line above it. "
             "Request complete: do not call again unless the user asked for several images. "
@@ -274,12 +274,12 @@ _TESTI = {
         ),
     },
     True: {
-        "titolo": "Modifica",
-        "manca": "Manca la descrizione della modifica (prompt).",
-        "non_inglese": "Prompt non in inglese: il modello della chat lo riscrive",
-        "pronta": "Modifica pronta",
-        "interrotta": "Modifica interrotta",
-        "fallita": "Immagine non modificata",
+        "titolo": "⟦immagini.modifica_titolo⟧",
+        "manca": "⟦immagini.manca_la_descrizione_della_modifica⟧",
+        "non_inglese": "⟦immagini.prompt_non_in_inglese_il⟧",
+        "pronta": "⟦immagini.modifica_pronta⟧",
+        "interrotta": "⟦immagini.modifica_interrotta⟧",
+        "fallita": "⟦immagini.immagine_non_modificata⟧",
         "messaggio": (
             "The edited image is already visible in chat, with the editing times in the status line above it. "
             "Request complete: do not call again unless the user asked for several images. "
@@ -292,21 +292,11 @@ _TESTI = {
 
 # parole che in un prompt dicono «italiano» o «inglese». Si contano le occorrenze fuori dalle virgolette
 # (le scritte da mettere nell'immagine restano nella loro lingua); niente «a», «in», «come», «dove», ambigue.
-_PAROLE_ITALIANE = frozenset("""il lo la le gli un una uno e ed di da del dello della dei degli delle al allo alla ai agli
-    alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col coi per tra fra
-    che chi cui con senza sopra sotto dentro fuori davanti dietro accanto vicino lontano intorno attorno mentre durante
-    dopo anche molto poco tanto tutto tutti tutte questo questa questi queste quello quella quelli quelle suo sua
-    suoi sue loro non ma oppure però si ci mi ti ne è sono ha hanno fa fanno essere stato stata mangia beve vola corre
-    cammina guarda tiene indossa porta seduto seduta sdraiato sdraiata stile foto fotografia immagine disegno dipinto
-    ritratto colori colore sfondo piccolo piccola piccoli grande grandi vecchio vecchia nuovo nuova bello bella brutto
-    bianco bianca nero nera rosso rossa verde azzurro azzurra giallo gialla blu scuro scura chiaro chiara bambino bambina
-    bambini ragazzo ragazza donna uomo persone gatto cane cavallo uccello drago casa castello cielo spiaggia montagna
-    bosco foresta albero alberi fiori prato città strada notte giorno sera tramonto alba luna stelle pioggia neve
-    nuvole acqua fuoco luce ombra""".split())
+_PAROLE_ITALIANE = frozenset("⟦parole.italiano_nei_prompt⟧".split())
 _PAROLE_INGLESI = frozenset("""the an of with and on at to from by for into onto over under behind near between while
     is are was its his her their this that these those wearing holding sitting standing very""".split())
 # elisioni italiane: dell'albero, l'acqua, un'isola, c'è, quest'uomo
-_ELISIONE = re.compile(r"(?<![^\W\d_])(?:l|un|dell|dall|nell|sull|all|coll|quest|quell|c|d|anch|dov|com)['’](?=[^\W\d_])", re.I)
+_ELISIONE = re.compile("⟦parole.elisione⟧", re.I)
 # testo tra virgolette: "…", “…”, «…», ‘…’ e '…' (non gli apostrofi: prima e dopo non ci sono lettere)
 _CITAZIONI = re.compile(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|‘[^’\n]*’|(?<![^\W\d_])\'[^\'\n]{1,120}\'(?![^\W\d_])')
 
@@ -415,7 +405,7 @@ class _Segnaposto:
                 continue
             assente = 0
             secondi = int(time.monotonic() - inizio)
-            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await stato(f"⟦immagini.in_coda_davanti_ora_lavora|titolo=titolo|davanti=davanti|lavora=lavora.get('modello', '?')|secondi=secondi // 60|secondi2=secondi % 60:02d⟧")
             await asyncio.sleep(2)
 
     async def in_coda(self) -> bool:
@@ -462,27 +452,27 @@ def _dimensioni(testo: str):
 # Proporzioni e dimensione senza scrivere i pixel. Il modello della chat può
 # passare aspect_ratio ("16:9", "verticale"...) e resolution ("small"/"medium"/"large"); in più due menu a
 # tendina personali (UserValves, Chat Controls → Valves) valgono quando la richiesta non dice niente.
-_PREDEFINITO = "predefinito · dimensione della connessione (Admin → Images)"
+_PREDEFINITO = "⟦immagini.predefinito_dimensione_della_connessione⟧"
 _OPZIONI_FORMATO = [
     _PREDEFINITO,
-    "quadrato · 1:1",
-    "verticale · 2:3, ritratto",
-    "verticale · 3:4",
-    "verticale · 9:16, schermo del telefono",
-    "orizzontale · 3:2, foto",
-    "orizzontale · 4:3",
-    "orizzontale · 16:9, schermo",
-    "panoramico · 21:9",
+    "⟦immagini.quadrato⟧",
+    "⟦immagini.verticale_2_3⟧",
+    "⟦immagini.verticale_3_4⟧",
+    "⟦immagini.verticale_9_16_schermo_del⟧",
+    "⟦immagini.orizzontale_3_2⟧",
+    "⟦immagini.orizzontale_4_3⟧",
+    "⟦immagini.orizzontale_16_9⟧",
+    "⟦immagini.panoramico⟧",
 ]
 _OPZIONI_DIMENSIONE = [
     _PREDEFINITO,
-    "bozza · meno curata e più rapida: misura normale con FLUX.3 e Fibo, circa 256×256 con gli altri",
-    "piccola · circa 512×512, la più rapida",
-    "media · circa 768×768, circa 2 volte il tempo",
-    "grande · circa 1024×1024, circa 4 volte il tempo",
+    "⟦immagini.bozza_meno_curata_e_piu⟧",
+    "⟦immagini.piccola_circa_512_512_la⟧",
+    "⟦immagini.media_circa_768_768_circa⟧",
+    "⟦immagini.grande_circa_1024_1024_circa⟧",
 ]
-_OPZIONI_MODELLO_STILI = ["il migliore per ogni stile · predefinito", "Fibo 2.0 · scene più ricche"]
-_OPZIONI_PASSI = [_PREDEFINITO, "2 · solo per provare, grossolano", "4 · rapido", "6 · via di mezzo", "8 · più curato", "12 · lento"]
+_OPZIONI_MODELLO_STILI = ["⟦immagini.il_migliore_per_ogni_stile⟧", "⟦immagini.fibo_2_0_scene_piu⟧"]
+_OPZIONI_PASSI = [_PREDEFINITO, "⟦immagini.2_solo_per_provare_grossolano⟧", "⟦immagini.passi_4⟧", "⟦immagini.6_via_di_mezzo⟧", "⟦immagini.8_piu_curato⟧", "⟦immagini.passi_12⟧"]
 _AREE = {"bozza": 256 * 256, "piccola": 512 * 512, "media": 768 * 768, "grande": 1024 * 1024}
 _PAROLE_DIMENSIONE = {
     "bozza": "bozza", "draft": "bozza",
@@ -500,12 +490,27 @@ _PAROLE_FORMATO = {
 }  # fmt: skip
 
 
+# parola di un menu nella lingua scelta -> parola del codice; vuota se sono le stesse
+_VOCI_MENU = dict(v.split("=") for v in "⟦immagini.voci_menu⟧".split(";") if v)
+
+
+def _in_codice(voce: str) -> str:
+    """La voce di un menu con la prima parola come la conosce il codice: «draft · 448×256» -> «bozza · 448×256»."""
+    m = re.match(r"\W*([\w-]+)(?= ·| \(|$)", voce)
+    return voce[:m.start(1)] + _VOCI_MENU[m.group(1)] + voce[m.end(1):] if m and m.group(1) in _VOCI_MENU else voce
+
+
+def _nel_menu(parola: str) -> str:
+    """Il contrario: la parola del codice come si legge nel menu."""
+    return next((a for a, b in _VOCI_MENU.items() if b == parola), parola)
+
+
 def _valvola_utente(__user__, nome: str) -> str:
     """Una preferenza dell'utente: Open WebUI passa le UserValves come oggetto o come dizionario."""
     valvole = (__user__ or {}).get("valves") if isinstance(__user__, dict) else None
     if isinstance(valvole, dict):
-        return str(valvole.get(nome) or "")
-    return str(getattr(valvole, nome, "") or "")
+        return _in_codice(str(valvole.get(nome) or ""))
+    return _in_codice(str(getattr(valvole, nome, "") or ""))
 
 
 def _proporzione(testo: str):
@@ -542,10 +547,9 @@ def _livello_dimensione(testo: str):
 _BOZZA = contextvars.ContextVar("bozza", default=False)
 _DECISO = contextvars.ContextVar("deciso", default="")   # formato e dimensione decisi dalle valvole, da dire al modello di chat
 _PASSI = contextvars.ContextVar("passi", default=0)   # passi chiesti nel messaggio o nella preferenza 👣 Passi (0 = quelli di norma)
-_PASSI_DETTI = re.compile(r"(?i)\b(?:a|in|con|usa|at|with|using)\s+(\d{1,2})\s*(?:passi|steps?)\b(?!\s+(?:da|dal|dalla|dallo|dai|di|from|away))")
-_VUOLE_BOZZA = re.compile(r"(?<![a-z])(?:(?:in|come|modalita|modo|versione|qualita)(?: (?:di|una|modalita|modo))? (?:bozza|draft)|(?:bozza|draft) (?:veloce|rapida|mode|version|quality)|"
-                          r"(?:fai|fa|fammi|fammene|dammi|disegna|disegnami|crea|creami|genera|voglio|vorrei) (?:prima )?(?:una |la )?bozza(?! (?:di|del|della|dell) (?:contratto|legge|accordo|lettera|testo|libro|manoscritto|romanzo))|(?:quick|rough|a) draft|as draft|(?:modalita|modo|versione) (?:veloce|rapida|rapido)|(?:fast|quick) mode)(?![a-z])|^(?:bozza|draft)(?: di| of|$)")
-_NON_BOZZA = re.compile(r"(?<![a-z])(?:(?:non|senza|niente|not|no)(?: \w+){0,2} (?:bozza|draft|modalita|modo|fast|quick)|(?:versione |qualita )?(?:definitiv[ao]|final[ei]|normale)|final version|alta qualita|full quality)(?![a-z])")
+_PASSI_DETTI = re.compile("⟦parole.passi⟧")
+_VUOLE_BOZZA = re.compile("⟦parole.bozza⟧")
+_NON_BOZZA = re.compile("⟦parole.bozza_no⟧")
 
 _CODA_STILE = "Subject, shown alone and in full:"
 _NOTA_BOZZA = "quick low-quality test image, as asked; say in a few words that it is a draft"
@@ -565,7 +569,7 @@ def _lato_bozza(alias: str) -> int:
 def _decidi_bozza(size, __user__, messaggio: str) -> bool:
     """il menu Dimensione se è scelto, poi le parole dell'utente o la dimensione passata dal modello di chat."""
     scelta = _livello_dimensione(_valvola_utente(__user__, "dimensione"))
-    messaggio = re.sub(r"(?i)^\s*(?:bozza|draft)\s*[:,.\-–—]", "in bozza ", str(messaggio or ""))
+    messaggio = re.sub("⟦immagini.i_s_bozza_draft_s⟧", "⟦immagini.in_bozza⟧", str(messaggio or ""))
     piatto = " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", messaggio.lower()).encode("ascii", "ignore").decode()).split())
     detta = bool(_VUOLE_BOZZA.search(piatto) and not _NON_BOZZA.search(piatto))
     si = scelta == "bozza" if scelta else detta or _livello_dimensione(size) == "bozza"
@@ -578,21 +582,21 @@ def _decidi_bozza(size, __user__, messaggio: str) -> bool:
 def _nota_valvole() -> dict:
     d = _DECISO.get()
     return {"saved_preferences": f"{d}: chosen in the user's Valves, they win over the message. The status line already says so. Do not call the image a "
-            "draft (bozza), vertical or horizontal, and do not repeat the requested format."} if d else {}
+            "draft⟦!immagini.bozza_fra_parentesi⟧, vertical or horizontal, and do not repeat the requested format."} if d else {}
 
 
 def _riga_valvole() -> str:
     """« · dalle valvole: 1:1, grande» per la riga finale: il modello di chat può sbagliare, questa riga no."""
     d = _DECISO.get()
     for a, b in (("format ", ""), ("draft", "bozza"), ("small", "piccola"), ("medium", "media"), ("large", "grande")):
-        d = d.replace(a, b)
-    return f" · dalle valvole: {d}" if d else ""
+        d = d.replace(a, _nel_menu(b))
+    return f"⟦immagini.dalle_valvole|d=d⟧" if d else ""
 
 
 def _misura_valvole(size, __user__, modifica: bool = False):
     """size con le preferenze Formato e Dimensione al posto di quello che dice il messaggio («16:9 grande»); senza preferenze, size com'è."""
     if _BOZZA.get():   # la misura della bozza la decide il modello: qui resta quella piena
-        size = " ".join(re.sub(r"(?i)\b(?:draft|bozza|fast|veloce|small|piccola|low)\b", " ", str(size or "")).split())
+        size = " ".join(re.sub("⟦immagini.i_b_draft_bozza_fast⟧", " ", str(size or "")).split())
     formato = None if modifica else _proporzione(_valvola_utente(__user__, "formato"))
     livello = _livello_dimensione(_valvola_utente(__user__, "dimensione"))
     _DECISO.set(", ".join(x for x in (f"format {formato[0]:g}:{formato[1]:g}" if formato else "", {"bozza": "draft", "piccola": "small", "media": "medium", "grande": "large"}[livello] if livello else "") if x))
@@ -642,15 +646,15 @@ def _tela_allargata(immagine, lati: str, proporzione, megapixel: float):
         immagine = immagine.resize((round(immagine.width * k), round(immagine.height * k)), Image.LANCZOS)
     w, h = immagine.size
     t = lati.lower()
-    chiesti = [bool(re.search(p, t)) for p in (r"left|sinistr|horizontal|orizzontal|all\b|tutti|around", r"top|above|\bup\b|alto|sopra|vertical|all\b|tutti|around",
-                                               r"right|destr|horizontal|orizzontal|all\b|tutti|around", r"bottom|below|down|basso|sotto|vertical|all\b|tutti|around")]
+    chiesti = [bool(re.search(p, t)) for p in ("⟦parole.lato_sinistra⟧", "⟦parole.lato_alto⟧",
+                                               "⟦parole.lato_destra⟧", "⟦parole.lato_basso⟧")]
     bordi = [0, 0, 0, 0]
     if proporzione:
         voluto = proporzione[0] / proporzione[1]
         largo = voluto > w / h
         manca = h * voluto - w if largo else w / voluto - h
         if manca < 0.04 * (w if largo else h):
-            raise ErroreImmagine("l'immagine ha già queste proporzioni")
+            raise ErroreImmagine("⟦immagini.l_immagine_ha_gia_queste⟧")
         coppia = (0, 2) if largo else (1, 3)
         usati = [i for i in coppia if chiesti[i]] or list(coppia)
         for i in usati:
@@ -661,7 +665,7 @@ def _tela_allargata(immagine, lati: str, proporzione, megapixel: float):
         bordi = [round(0.3 * (h if i % 2 else w)) if si else 0 for i, si in enumerate(chiesti)]
     W, H = w + bordi[0] + bordi[2], h + bordi[1] + bordi[3]
     if W * H > 3.3 * w * h:
-        raise ErroreImmagine("la parte da inventare sarebbe più del doppio dell'immagine: meglio allargarla in due volte")
+        raise ErroreImmagine("⟦immagini.la_parte_da_inventare_sarebbe⟧")
     k = min(1.0, math.sqrt(megapixel * 1_000_000 / (W * H)))
     Wk, Hk = _arrotonda(W * k, 32), _arrotonda(H * k, 32)
     tela = Image.new("RGB", (Wk, Hk), (128, 128, 128))
@@ -811,13 +815,13 @@ def _svg_pulito(testo: str, larghezza: int, altezza: int):
 
     inizio = testo.find("<svg")
     if inizio < 0:
-        raise ErroreImmagine("il modello non ha scritto codice SVG per questa immagine.")
+        raise ErroreImmagine("⟦immagini.il_modello_non_ha_scritto⟧")
     fine = testo.rfind("</svg>")
     completo = fine > inizio
     codice = testo[inizio : fine + 6] if completo else testo[inizio : testo.rfind(">") + 1]
     codice = re.sub(r"&(?!#?\w+;)", "&amp;", codice)
     if re.search(r"<!(DOCTYPE|ENTITY)", codice, re.I):
-        raise ErroreImmagine("il codice SVG contiene dichiarazioni non ammesse.")
+        raise ErroreImmagine("⟦immagini.il_codice_svg_contiene_dichiarazioni⟧")
     apertura = codice[: codice.find(">") + 1]
     if "xmlns=" not in apertura:
         codice = codice.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
@@ -835,7 +839,7 @@ def _svg_pulito(testo: str, larghezza: int, altezza: int):
     try:
         radice = ET.fromstring(_attributi_unici(codice))
     except ET.ParseError as errore:
-        raise ErroreImmagine(f"il codice SVG scritto dal modello non è valido ({errore}).") from None
+        raise ErroreImmagine(f"⟦immagini.il_codice_svg_scritto_dal|errore=errore⟧") from None
     vietati = {"script", "foreignObject", "iframe", "object", "embed"}
     for padre in list(radice.iter()):
         for figlio in list(padre):
@@ -861,7 +865,7 @@ def _svg_pulito(testo: str, larghezza: int, altezza: int):
     ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
     elementi = sum(1 for _ in radice.iter()) - 1
     if elementi < 1:
-        raise ErroreImmagine("il modello ha scritto un SVG vuoto.")
+        raise ErroreImmagine("⟦immagini.il_modello_ha_scritto_un⟧")
     return ET.tostring(radice, encoding="unicode"), completo, elementi
 
 
@@ -883,11 +887,11 @@ addEventListener("load",m);new ResizeObserver(m).observe(document.body)</script>
 
 # ---- scritte (image_with_text, solo nello strumento 🔤 Lettering) ----
 _POSIZIONI = (
-    ("top", ("top", "upper", "above", "header", "sky", "alto", "sopra", "cima", "testa")),
-    ("bottom", ("bottom", "lower", "below", "footer", "basso", "sotto", "fondo", "piede")),
-    ("center", ("center", "centre", "middle", "centro", "mezzo", "centrale")),
-    ("left", ("left", "sinistra")),
-    ("right", ("right", "destra")),
+    ("top", "⟦parole.posizione_top⟧".split()),
+    ("bottom", "⟦parole.posizione_bottom⟧".split()),
+    ("center", "⟦parole.posizione_center⟧".split()),
+    ("left", "⟦parole.posizione_left⟧".split()),
+    ("right", "⟦parole.posizione_right⟧".split()),
 )
 _FRASI_POSIZIONE = {
     "top": "at the top of the image", "bottom": "at the bottom of the image", "center": "in the center of the image",
@@ -918,10 +922,10 @@ def _posizione_semplice(posizione: str):
     return chiave if chiave and len([x for x in parole if x not in semplici]) <= 1 else None
 
 
-_SCRIVERE = r"\b(?:scri(?:v|tt)\w*|titol\w*|test[oi]|parol[ae]|fras[ei]|writ\w*|text|words?|title|caption|says?|saying)\b"
+_SCRIVERE = "⟦parole.scrivere⟧"
 _POSTI_DETTI = (
-    ("bottom", r"in basso|in fondo|at the bottom"), ("top", r"in alto|in cima|at the top"), ("center", r"al centro|in the (?:center|middle)"),
-    ("left", r"a sinistra|on the left"), ("right", r"a destra|on the right"),
+    ("bottom", "⟦parole.posto_basso⟧"), ("top", "⟦parole.posto_alto⟧"), ("center", "⟦parole.posto_centro⟧"),
+    ("left", "⟦parole.posto_sinistra⟧"), ("right", "⟦parole.posto_destra⟧"),
 )
 
 
@@ -929,11 +933,10 @@ def _posto_dal_messaggio(messaggio: str) -> str:
     """il posto della scritta detto dall'utente («scrivici sotto CIAO», «con la scritta CIAO in basso»), quando il modello della
     chat non lo passa (Qwen4 a volte perde i parametri); "" se non è detto o se riguarda altro («scrivi CIAO sotto il gatto»)."""
     m = str(messaggio or "")
-    if re.search(_SCRIVERE + r"\s+(?:(?:la|il|una?|this|anche|pure)\s+)?(?:(?:scritta|testo|text)\s+)?(?:sotto|below|underneath)\b"
-                 r"(?!\s+(?:a|al|allo|alla|ai|agli|alle|il|lo|la|i|gli|le|l['’]|un|una|uno|the|an)\b)", m, re.I):
+    if re.search(_SCRIVERE + "⟦parole.scritta_sotto⟧", m, re.I):
         return "bottom"
     for posto, modi in _POSTI_DETTI:
-        if re.search(_SCRIVERE + r"[^.;\n]{0,90}?\b(?:" + modi + r")\b(?!\s+(?:al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|of|nel|nella|sul|sulla)\b)", m, re.I):
+        if re.search(_SCRIVERE + r"[^.;\n]{0,90}?\b(?:" + modi + "⟦parole.posto_di⟧", m, re.I):
             return posto
     return ""
 
@@ -983,6 +986,14 @@ def _scritta_giusta(attesa: str, letta: str):
         for i in range(0, len(l) - len(a) + 1):
             migliore = max(migliore, difflib.SequenceMatcher(None, a, l[i:i + len(a)]).ratio())
     return False, round(migliore, 3)
+
+
+def _riga_piccola_giusta(attesa: str, letta: str) -> bool:
+    """La riga piccola è riletta quasi uguale. Le parole corte (i titoli: «rag.», «prof.») devono esserci tutte così come sono: fra due
+    titoli diversi cambiano poche lettere, e la somiglianza da sola li scambia."""
+    parole = lambda x: [_normale_scritta(p) for p in re.findall(r"[^\W_]+", str(x or ""))]
+    lette = set(parole(letta))
+    return _scritta_giusta(attesa, letta)[1] >= 0.85 and all(p in lette for p in parole(attesa) if len(p) <= 5)
 
 
 def _ricuci(base, modificata, zona, soglia: float):
@@ -1183,7 +1194,7 @@ def _config_lettering(cartella: str) -> dict:
             _CONFIG_LETTERING[percorso] = (data, {"peso": peso, "epoche": set(d["tag"].get("epoca", [])), "caratteri": car, "stili": d["stili"], "titoli": d.get("titoli") or {}, "forme": d.get("forme") or {}})
         return _CONFIG_LETTERING[percorso][1]
     except Exception as errore:
-        print(f"Lettering: {percorso} non letto ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+        print(f"⟦immagini.lettering_non_letto|percorso=percorso|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
         return {}
 
 
@@ -1539,134 +1550,134 @@ def _json_risposta(testo: str) -> dict:
 
 _NESSUNA_SCRITTA = (" Wide empty background of the same paper all around it. No text, letters, numbers, labels, arrows or callout lines "
                     "anywhere in the image.")
-# chiave: nome nel menu; parole con cui si riconosce nel messaggio (senza accenti); scena; caratteri di titolo, etichette e
+# chiave: nome nel menu; parole con cui si riconosce nel messaggio (senza accenti, separate da « ; »); scena; caratteri di titolo, etichette e
 # spiegazioni (file[:peso]); colori di testo, etichette e frecce; tipo di freccia; riquadro della nota; carta
 _PROGETTI = {
-    'blueprint': {"tag": ['tecnico', 'macchina', 'modernista', 'pulito', 'incisione'], "nome": 'Blueprint', "parole": ['blueprint', 'cianografi', 'cianotip', 'cyanotype'],
+    'blueprint': {"tag": ['tecnico', 'macchina', 'modernista', 'pulito', 'incisione'], "nome": "⟦progetti.blueprint⟧", "parole": "⟦progetti.blueprint_parole⟧",
         "scena": 'Classic cyanotype blueprint: crisp white and pale blue technical line drawing only, no other colors, no shading, even line weight, deep Prussian blue paper with a faint fine grid and slight fold marks, orthographic engineering view.',
         "caratteri": ('routed-gothic', 'routed-gothic', 'routed-gothic'), "colori": ((238, 244, 255), (238, 244, 255), (238, 244, 255)),
         "freccia": 'tecnica', "riquadro": 'doppio', "carta": (24, 62, 130), "carta_tipo": 'griglia', "griglia": 14},
-    'tavola': {"tag": ['tecnico', 'penna', 'pulito', 'contemporaneo'], "nome": 'Tavola tecnica a colori', "parole": ['tavola tecnica'],
+    'tavola': {"tag": ['tecnico', 'penna', 'pulito', 'contemporaneo'], "nome": "⟦progetti.tavola⟧", "parole": "⟦progetti.tavola_parole⟧",
         "scena": 'Colored technical presentation plate: precise thin dark ink outlines, flat clean watercolor tints in warm yellow, teal, brick red and steel grey, subtle shading, three-quarter view, smooth cream drawing paper with a very faint pencil construction grid, professional industrial illustration.',
         "caratteri": ('ArchitectsDaughter-Regular', 'ArchitectsDaughter-Regular', 'ArchitectsDaughter-Regular'), "colori": ((45, 45, 50), (150, 50, 35), (150, 50, 35)),
         "freccia": 'tecnica', "riquadro": 'sottile', "carta": (250, 243, 226), "carta_tipo": 'griglia', "griglia": 10},
-    'inventore': {"tag": ['rinascimento', 'penna', 'rustico', 'elegante'], "nome": "Taccuino dell'inventore", "parole": ['taccuino', '(?:stile|alla|da) leonardo', 'leonardo da vinci', 'rinasciment'],
+    'inventore': {"tag": ['rinascimento', 'penna', 'rustico', 'elegante'], "nome": "⟦progetti.inventore⟧", "parole": "⟦progetti.inventore_parole⟧",
         "scena": "Page from a Renaissance inventor's notebook: sepia iron-gall ink pen drawing with fine cross-hatching, light brown and ochre washes, touches of faded red chalk, aged yellowed parchment with stains and worn edges, small construction sketches of gears fading in the background.",
         "caratteri": ('EagleLake-Regular', 'LaBelleAurore', 'IMFeENrm28P'), "colori": ((74, 44, 20), (120, 40, 20), (110, 62, 28)),
         "freccia": 'penna', "riquadro": 'nessuno', "carta": (226, 199, 150), "carta_tipo": 'grana'},
-    'brevetto': {"tag": ['ottocento', 'incisione', 'stampa', 'tecnico', 'elegante'], "nome": "Brevetto dell'Ottocento", "parole": ['brevett', 'patent(?![a-z])', 'ottocent'],
+    'brevetto': {"tag": ['ottocento', 'incisione', 'stampa', 'tecnico', 'elegante'], "nome": "⟦progetti.brevetto⟧", "parole": "⟦progetti.brevetto_parole⟧",
         "scena": 'Hand-colored nineteenth-century patent engraving: dense parallel engraved lines and stippling in black ink, delicate hand-applied tints of ochre, sage green and dusty rose, slightly yellowed heavy paper, formal frontal view, antique encyclopedia plate.',
         "caratteri": ('PlayfairDisplay-VF:700', 'PlayfairDisplay-VF:700', 'IMFeENrm28P'), "colori": ((35, 30, 26), (35, 30, 26), (60, 50, 42)),
         "freccia": 'tecnica', "riquadro": 'doppio', "carta": (238, 222, 188), "carta_tipo": 'grana'},
-    'steampunk': {"tag": ['ottocento', 'materico', 'tecnico', 'solenne', 'fiabesco'], "nome": 'Steampunk', "parole": ['steampunk', 'vittorian', 'victorian'],
+    'steampunk': {"tag": ['ottocento', 'materico', 'tecnico', 'solenne', 'fiabesco'], "nome": "⟦progetti.steampunk⟧", "parole": "⟦progetti.steampunk_parole⟧",
         "scena": 'Steampunk engineering plate: polished brass and copper machinery, riveted iron, steam pipes and valves, rich painterly shading in amber, copper and dark teal, small puffs of steam, warm parchment paper background with soft vignette, ornate Victorian craftsmanship.',
         "caratteri": ('Metamorphous-Regular', 'Metamorphous-Regular', 'IMFeENrm28P'), "colori": ((62, 36, 16), (120, 62, 18), (150, 92, 30)),
         "freccia": 'ottone', "riquadro": 'ottone', "carta": (226, 200, 154), "carta_tipo": 'grana'},
-    'fumetto': {"tag": ['fumetto', 'buffo', 'energico', 'penna', 'infantile'], "nome": 'Macchina strampalata a fumetti', "parole": ['fumett', 'cartoon', 'cartone animato', 'comics?(?![a-z])'],
+    'fumetto': {"tag": ['fumetto', 'buffo', 'energico', 'penna', 'infantile'], "nome": "⟦progetti.fumetto⟧", "parole": "⟦progetti.fumetto_parole⟧",
         "scena": 'Hilarious cartoon contraption in the spirit of chain-reaction machines: lively wobbly ink outlines, bright cheerful watercolor colors, exaggerated bulging shapes, bolts and springs popping out, little puffs and drops, plain off-white paper background, humorous newspaper cartoon illustration.',
         "caratteri": ('RockSalt-Regular', 'PermanentMarker-Regular', 'GochiHand-Regular'), "colori": ((30, 30, 36), (205, 50, 40), (30, 30, 36)),
         "freccia": 'pennarello', "riquadro": 'nuvola', "carta": (250, 247, 238), "carta_tipo": ''},
-    'spaccato': {"tag": ['anni70', 'tecnico', 'infantile', 'pulito'], "nome": 'Spaccato da enciclopedia', "parole": ['spaccato', 'cutaway', 'enciclopedi'],
+    'spaccato': {"tag": ['anni70', 'tecnico', 'infantile', 'pulito'], "nome": "⟦progetti.spaccato⟧", "parole": "⟦progetti.spaccato_parole⟧",
         "scena": "Vintage 1970s children's encyclopedia cutaway illustration: gouache painting with crisp edges, the outer casing cut open to reveal the colorful inner mechanism, saturated orange, blue and yellow, clean white background, didactic and detailed.",
         "caratteri": ('BebasNeue-Regular', 'Montserrat-VF:700', 'Montserrat-VF:500'), "colori": ((30, 40, 60), (200, 80, 20), (30, 40, 60)),
         "freccia": 'gomito', "riquadro": 'pieno', "carta": (252, 252, 250), "carta_tipo": ''},
-    'cinquanta': {"tag": ['anni50', 'popolare', 'spettacolo', 'pulito', 'buffo'], "nome": "Elettrodomestico anni '50", "parole": ['anni 50', 'anni cinquanta', 'fifties', '1950'],
+    'cinquanta': {"tag": ['anni50', 'popolare', 'spettacolo', 'pulito', 'buffo'], "nome": "⟦progetti.cinquanta⟧", "parole": "⟦progetti.cinquanta_parole⟧",
         "scena": 'Mid-century 1950s home appliance advertisement illustration: glossy enamel in mint green, cream and cherry red, chrome trim, rounded streamlined shapes, soft airbrush highlights, pale pastel background with simple atomic-age shapes, optimistic mood.',
         "caratteri": ('Lobster-Regular', 'Lobster-Regular', 'Montserrat-VF:500'), "colori": ((60, 50, 50), (190, 40, 45), (60, 150, 140)),
         "freccia": 'nastro', "riquadro": 'tondo', "carta": (214, 236, 228), "carta_tipo": ''},
-    'isometrico': {"tag": ['contemporaneo', 'geometrico', 'pulito', 'tecnico'], "nome": 'Isometrico moderno', "parole": ['isometric', 'infografic', 'infographic'],
+    'isometrico': {"tag": ['contemporaneo', 'geometrico', 'pulito', 'tecnico'], "nome": "⟦progetti.isometrico⟧", "parole": "⟦progetti.isometrico_parole⟧",
         "scena": 'Modern isometric vector infographic illustration: clean geometric shapes, flat colors with two-tone shading, precise 30-degree isometric view, teal, coral, mustard and navy palette, crisp edges, very light grey plain background, contemporary editorial design.',
         "caratteri": ('Montserrat-VF:800', 'Montserrat-VF:700', 'Montserrat-VF:500'), "colori": ((30, 42, 74), (0, 120, 125), (0, 120, 125)),
         "freccia": 'gomito', "riquadro": 'pieno', "carta": (242, 244, 246), "carta_tipo": ''},
-    'designer': {"tag": ['contemporaneo', 'pennarello', 'energico', 'rustico'], "nome": 'Schizzo da designer', "parole": ['schizzo(?! a (?:china|penna))', 'da designer', 'concept art'],
+    'designer': {"tag": ['contemporaneo', 'pennarello', 'energico', 'rustico'], "nome": "⟦progetti.designer⟧", "parole": "⟦progetti.designer_parole⟧",
         "scena": "Industrial designer's concept sketch: confident loose ballpoint construction lines, alcohol marker rendering with visible strokes in grey, orange and yellow, strong highlights, dynamic three-quarter perspective, bright white sketch paper.",
         "caratteri": ('PermanentMarker-Regular', 'PermanentMarker-Regular', 'CoveredByYourGrace'), "colori": ((40, 40, 44), (225, 95, 20), (225, 95, 20)),
         "freccia": 'pennarello', "riquadro": 'sottile', "carta": (252, 252, 252), "carta_tipo": ''},
-    'futuro': {"tag": ['futuro', 'neon', 'tecnico', 'geometrico'], "nome": 'Ologramma del futuro', "parole": ['ologramma', 'hologram', 'olografic', 'futuristic', 'fantascien', 'sci fi'],
+    'futuro': {"tag": ['futuro', 'neon', 'tecnico', 'geometrico'], "nome": "⟦progetti.futuro⟧", "parole": "⟦progetti.futuro_parole⟧",
         "scena": 'Futuristic holographic schematic: glowing translucent cyan and orange wireframe surfaces with luminous edges, semi-transparent volumes, fine light particles, very dark navy background with a barely visible hexagonal grid, high-tech laboratory display.',
         "caratteri": ('Oxanium-VF:700', 'Oxanium-VF:600', 'ChakraPetch-Medium'), "colori": ((190, 240, 255), (80, 225, 255), (255, 160, 60)),
         "freccia": 'neon', "riquadro": 'neon', "carta": (10, 18, 40), "carta_tipo": ''},
-    'botanica': {"tag": ['ottocento', 'elegante', 'romantico', 'penna'], "nome": 'Tavola da museo naturale', "parole": ['botanic', 'museo naturale', 'storia naturale', 'natural history'],
+    'botanica': {"tag": ['ottocento', 'elegante', 'romantico', 'penna'], "nome": "⟦progetti.botanica⟧", "parole": "⟦progetti.botanica_parole⟧",
         "scena": 'Antique natural history museum plate: the machine drawn like a rare botanical specimen, fine lithograph lines, delicate hand-painted watercolor in greens, golden yellow and brown, sprigs of lentil plant and pineapple leaves intertwined with the mechanism, ivory paper.',
         "caratteri": ('GreatVibes-Regular', 'PlayfairDisplay-VF:700', 'IMFeENrm28P'), "colori": ((58, 48, 34), (60, 95, 45), (95, 115, 70)),
         "freccia": 'ornata', "riquadro": 'doppio', "carta": (246, 238, 218), "carta_tipo": 'grana'},
-    'fiamminga': {"tag": ['rinascimento', 'dipinto', 'popolare', 'rustico'], "nome": 'Villaggio fiammingo', "parole": ['villaggio fiammingo', 'fiera fiamminga'],
+    'fiamminga': {"tag": ['rinascimento', 'dipinto', 'popolare', 'rustico'], "nome": "⟦progetti.fiamminga⟧", "parole": "⟦progetti.fiamminga_parole⟧",
         "scena": 'Flemish Renaissance painting on an old oak panel, 1560s: the subject stands in the square of a village with thatched brick houses, bare trees and a pale winter sky, many small busy peasants in plain wool clothes work and gape around it, flat patches of brick red, ochre, moss green and off-white, thin oil paint with warm ground showing through, small everyday episodes, the painted scene fades on all four sides into bare pale parchment-colored snow and sky, fine craquelure.',
         "caratteri": ('Almendra-Bold', 'Almendra-Bold', 'EBGaramond-VF:500'), "colori": ((52, 38, 26), (140, 46, 28), (122, 74, 34)),
         "freccia": 'penna', "riquadro": 'sottile', "carta": (232, 214, 176), "carta_tipo": 'grana'},
-    'miniatura': {"tag": ['medievale', 'penna', 'solenne', 'fiabesco'], "nome": 'Codice miniato', "parole": ['codice miniato', 'manoscritto miniato', 'amanuens'],
+    'miniatura': {"tag": ['medievale', 'penna', 'solenne', 'fiabesco'], "nome": "⟦progetti.miniatura⟧", "parole": "⟦progetti.miniatura_parole⟧",
         "scena": 'Page of a medieval illuminated manuscript, about 1400: flat figures with fine dark ink outlines, tempera in lapis blue, vermilion red and leaf green, burnished gold leaf details, naive perspective, thin ivy tendrils with small gold leaves near the subject, cream vellum with slight wrinkles.',
         "caratteri": ('UncialAntiqua-Regular', 'Almendra-Bold', 'IMFeENrm28P'), "colori": ((48, 32, 24), (160, 34, 28), (40, 66, 130)),
         "freccia": 'ornata', "riquadro": 'doppio', "carta": (240, 226, 192), "carta_tipo": 'grana'},
-    'metal': {"tag": ['cupo', 'energico', 'medievale', 'spettacolo'], "nome": 'Heavy metal', "parole": ['heavy metal', '(?:stile|in) metal(?![a-z])', 'metallaro', 'thrash metal', 'death metal'],
+    'metal': {"tag": ['cupo', 'energico', 'medievale', 'spettacolo'], "nome": "⟦progetti.metal⟧", "parole": "⟦progetti.metal_parole⟧",
         "scena": 'Heavy metal fantasy painting of the 1980s in airbrush and acrylic: the subject as a menacing relic of black iron and scratched chrome with spikes, chains and rivets, blue lightning and molten orange fire behind it, skulls and smoking ruins low in the distance, detailed metal reflections, low heroic viewpoint, theatrical contrast, plain near-black background toward the edges.',
         "caratteri": ('NewRocker-Regular', 'Metamorphous-Regular', 'ChakraPetch-Medium'), "colori": ((240, 236, 230), (255, 140, 60), (130, 190, 255)),
         "freccia": 'gomito', "riquadro": 'doppio', "carta": (16, 14, 18), "carta_tipo": ''},
-    'deco': {"tag": ['deco', 'elegante', 'geometrico', 'spettacolo'], "nome": 'Manifesto Art Déco', "parole": ['art deco', 'anni 20(?![0-9])', 'anni venti'],
+    'deco': {"tag": ['deco', 'elegante', 'geometrico', 'spettacolo'], "nome": "⟦progetti.deco⟧", "parole": "⟦progetti.deco_parole⟧",
         "scena": 'Art Deco travel poster illustration, about 1928: bold simplified geometry, stepped shapes and sunburst rays, smooth airbrushed gradients, black, gold, deep teal and cream palette, long elegant shadows, monumental low viewpoint, plain cream background.',
         "caratteri": ('Limelight-Regular', 'JosefinSans-VF:700', 'JosefinSans-VF:600'), "colori": ((28, 30, 36), (12, 92, 98), (168, 124, 40)),
         "freccia": 'gomito', "riquadro": 'doppio', "carta": (244, 234, 208), "carta_tipo": ''},
-    'costruttivista': {"tag": ['modernista', 'geometrico', 'stampa', 'energico'], "nome": 'Manifesto costruttivista', "parole": ['costruttivis', 'constructivis'],
+    'costruttivista': {"tag": ['modernista', 'geometrico', 'stampa', 'energico'], "nome": "⟦progetti.costruttivista⟧", "parole": "⟦progetti.costruttivista_parole⟧",
         "scena": 'Constructivist poster illustration, 1920s: strong diagonals, circles and wedges, flat red, black and warm grey on off-white paper, subject simplified into bold geometric blocks with halftone shading, the same off-white paper continues evenly on all four sides with no coloured panel or frame behind the subject, rough letterpress texture, dynamic industrial energy.',
         "caratteri": ('RussoOne-Regular', 'Oswald-VF:700', 'Oswald-VF:500'), "colori": ((26, 24, 24), (196, 32, 24), (196, 32, 24)),
         "freccia": 'gomito', "riquadro": 'pieno', "carta": (240, 230, 210), "carta_tipo": 'grana'},
-    'circo': {"tag": ['western', 'spettacolo', 'stampa', 'popolare'], "nome": 'Manifesto da circo', "parole": ['manifesto (?:da|del|di) circo', 'stile (?:circo|western|far west)', 'vecchio west'],
+    'circo': {"tag": ['western', 'spettacolo', 'stampa', 'popolare'], "nome": "⟦progetti.circo⟧", "parole": "⟦progetti.circo_parole⟧",
         "scena": 'Nineteenth-century circus and wild west show poster: colored wood-engraving look, bold black outlines, cherry red, mustard yellow and faded blue inks slightly out of register, theatrical pose of the subject, small stars and pennants, aged off-white poster paper.',
         "caratteri": ('Rye-Regular', 'Sancreek-Regular', 'IMFeENrm28P'), "colori": ((44, 30, 24), (178, 34, 28), (178, 34, 28)),
         "freccia": 'nastro', "riquadro": 'doppio', "carta": (238, 222, 184), "carta_tipo": 'grana'},
-    'lavagna': {"tag": ['gesso', 'infantile', 'rustico', 'tecnico'], "nome": 'Lavagna di scuola', "parole": ['(?:sulla|alla|stile|su una|come una) lavagna', 'lavagna di scuola', 'gessett', 'chalkboard', 'blackboard'],
+    'lavagna': {"tag": ['gesso', 'infantile', 'rustico', 'tecnico'], "nome": "⟦progetti.lavagna⟧", "parole": "⟦progetti.lavagna_parole⟧",
         "scena": "Chalk drawing on a dark green school blackboard: white chalk outlines with a few strokes of yellow, pink and light blue chalk, soft smudges, visible dusty strokes, simple shading with the side of the chalk, clear hand-drawn teacher's sketch.",
         "caratteri": ('CabinSketch-Bold', 'PatrickHand-Regular', 'PatrickHand-Regular'), "colori": ((240, 240, 232), (250, 214, 110), (244, 170, 180)),
         "freccia": 'gesso', "riquadro": 'gesso', "carta": (38, 66, 56), "carta_tipo": ''},
-    'pixel': {"tag": ['pixel', 'anni80', 'energico', 'geometrico'], "nome": 'Videogioco a 8 bit', "parole": ['(?:8|16) bit', 'pixel art'],
+    'pixel': {"tag": ['pixel', 'anni80', 'energico', 'geometrico'], "nome": "⟦progetti.pixel⟧", "parole": "⟦progetti.pixel_parole⟧",
         "scena": 'Classic 16-bit video game pixel art: crisp square pixels, limited palette of bright cyan, magenta, orange and violet with dark outlines, dithered shading, side view like a game level, small floating platforms and coins near the subject, plain very dark blue background.',
         "caratteri": ('PressStart2P-Regular', 'VT323-Regular', 'VT323-Regular'), "colori": ((236, 240, 255), (255, 206, 72), (98, 224, 255)),
         "freccia": 'gomito', "riquadro": 'neon', "carta": (18, 20, 52), "carta_tipo": ''},
-    'plastilina': {"tag": ['infantile', 'materico', 'buffo', 'pulito'], "nome": 'Modellino di plastilina', "parole": ['(?:in|di|stile|come) plastilina', 'claymation'],
+    'plastilina': {"tag": ['infantile', 'materico', 'buffo', 'pulito'], "nome": "⟦progetti.plastilina⟧", "parole": "⟦progetti.plastilina_parole⟧",
         "scena": 'Stop-motion clay model photographed on a plain pastel tabletop: soft rounded handmade shapes with visible fingerprints, bright matte modelling clay in red, yellow, turquoise and lime, tiny clay bolts, soft studio light and gentle shadows, seamless pale cream background.',
         "caratteri": ('Fredoka-VF:600', 'Fredoka-VF:600', 'Fredoka-VF:500'), "colori": ((60, 48, 52), (206, 60, 50), (26, 134, 140)),
         "freccia": 'pennarello', "riquadro": 'tondo', "carta": (246, 236, 216), "carta_tipo": ''},
-    'istruzioni': {"tag": ['contemporaneo', 'tecnico', 'pulito', 'buffo'], "nome": 'Foglio di montaggio', "parole": ['istruzioni di montaggio', 'foglio di montaggio', 'foglietto (?:di|delle) istruzioni', 'ikea'],
+    'istruzioni': {"tag": ['contemporaneo', 'tecnico', 'pulito', 'buffo'], "nome": "⟦progetti.istruzioni⟧", "parole": "⟦progetti.istruzioni_parole⟧",
         "scena": 'Wordless furniture assembly manual illustration: uniform thin black outlines, no color except small light grey areas, clean isometric exploded view with dashed guide lines, simple smiling round-headed figure showing how it works, screws and dowels drawn large, pure white paper.',
         "caratteri": ('Montserrat-VF:800', 'Montserrat-VF:700', 'Montserrat-VF:500'), "colori": ((24, 24, 26), (24, 24, 26), (90, 90, 96)),
         "freccia": 'tecnica', "riquadro": 'tondo', "carta": (255, 255, 255), "carta_tipo": ''},
-    'settanta': {"tag": ['anni70', 'energico', 'popolare', 'geometrico'], "nome": "Psichedelico anni '70", "parole": ['anni 70', 'anni settanta', 'psichedelic', 'psychedelic', 'seventies'],
+    'settanta': {"tag": ['anni70', 'energico', 'popolare', 'geometrico'], "nome": "⟦progetti.settanta⟧", "parole": "⟦progetti.settanta_parole⟧",
         "scena": 'Psychedelic poster illustration of the early 1970s: swelling liquid shapes, concentric rainbow bands in orange, hot pink, purple, mustard and turquoise, thick smooth outlines, flowers and rays bursting from the subject, flat silkscreen color, plain warm cream background.',
         "caratteri": ('Shrikhand-Regular', 'Righteous-Regular', 'Fredoka-VF:500'), "colori": ((64, 34, 60), (206, 66, 24), (150, 40, 120)),
         "freccia": 'nastro', "riquadro": 'tondo', "carta": (250, 236, 206), "carta_tipo": ''},
-    'cubista': {"tag": ['modernista', 'geometrico', 'dipinto', 'energico'], "nome": 'Dipinto cubista', "parole": ['cubis[mt]', 'picasso'],
+    'cubista': {"tag": ['modernista', 'geometrico', 'dipinto', 'energico'], "nome": "⟦progetti.cubista⟧", "parole": "⟦progetti.cubista_parole⟧",
         "scena": 'Analytic Cubist oil painting, Paris about 1911: the subject broken into faceted overlapping planes and geometric shards, several viewpoints at once but every part still recognizable, muted browns, ochre, olive and warm grey with a few cream facets, small grid-like brushstrokes, plain pale ochre canvas background.',
         "caratteri": ('RussoOne-Regular', 'JosefinSans-VF:700', 'JosefinSans-VF:500'), "colori": ((44, 36, 26), (122, 70, 22), (96, 82, 40)),
         "freccia": 'gomito', "riquadro": 'pieno', "carta": (236, 222, 190), "carta_tipo": 'grana'},
-    'synthwave': {"tag": ['anni80', 'neon', 'elegante', 'futuro'], "nome": "Synthwave anni '80", "parole": ['synthwave', 'outrun', 'retrowave', 'vaporwave'],
+    'synthwave': {"tag": ['anni80', 'neon', 'elegante', 'futuro'], "nome": "⟦progetti.synthwave⟧", "parole": "⟦progetti.synthwave_parole⟧",
         "scena": 'Synthwave retro 1980s digital artwork: the subject in polished chrome with magenta and cyan rim lights, glowing neon wireframe grid on the floor, a striped orange and hot pink sun low behind it, airbrushed gradients, soft bloom, plain very dark midnight purple background with a few stars.',
         "caratteri": ('Audiowide-Regular', 'ChakraPetch-Medium', 'ChakraPetch-Medium'), "colori": ((240, 236, 250), (255, 110, 200), (90, 220, 255)),
         "freccia": 'neon', "riquadro": 'neon', "carta": (20, 12, 40), "carta_tipo": ''},
-    'linoleum': {"tag": ['stampa', 'incisione', 'rustico', 'modernista'], "nome": 'Linoleografia', "parole": ['linoleografi', 'linoleum', 'linocut'],
+    'linoleum': {"tag": ['stampa', 'incisione', 'rustico', 'modernista'], "nome": "⟦progetti.linoleum⟧", "parole": "⟦progetti.linoleum_parole⟧",
         "scena": 'Linocut relief print in black ink with one flat brick red second color on cream rice paper: bold carved shapes, chunky gouge marks and parallel cutting lines that follow the forms, large areas of solid black, simplified shapes, uneven ink coverage, plain cream paper background.',
         "caratteri": ('StardosStencil-Regular', 'PlayfairDisplay-VF:700', 'EBGaramond-VF:500'), "colori": ((24, 22, 20), (158, 42, 28), (158, 42, 28)),
         "freccia": 'pennarello', "riquadro": 'doppio', "carta": (242, 234, 214), "carta_tipo": 'grana'},
-    'tecnico': {"tag": ['tecnico', 'macchina', 'pulito', 'penna'], "nome": 'Disegno tecnico a china', "parole": ['disegno (?:tecnico|meccanico|ingegneristico)', 'technical drawing'],
+    'tecnico': {"tag": ['tecnico', 'macchina', 'pulito', 'penna'], "nome": "⟦progetti.tecnico⟧", "parole": "⟦progetti.tecnico_parole⟧",
         "scena": 'Mid-twentieth-century mechanical engineering drawing in monochrome black ink on off-white vellum: precise lines of varied weights, one large three-quarter view of the subject with a cutaway part showing the inside, hatching on cut surfaces, thin centre lines, drafting office precision, plain off-white background.',
         "caratteri": ('routed-gothic', 'routed-gothic', 'routed-gothic'), "colori": ((30, 34, 40), (30, 34, 40), (150, 52, 36)),
         "freccia": 'tecnica', "riquadro": 'doppio', "carta": (244, 241, 230), "carta_tipo": 'griglia'},
-    'fiaba': {"tag": ['infantile', 'penna', 'fiabesco', 'buffo'], "nome": 'Libro illustrato per bambini', "parole": ['libro (?:illustrato|per bambini)', 'albo illustrato', 'illustrazione per bambini', 'storybook'],
+    'fiaba': {"tag": ['infantile', 'penna', 'fiabesco', 'buffo'], "nome": "⟦progetti.fiaba⟧", "parole": "⟦progetti.fiaba_parole⟧",
         "scena": "Children's storybook illustration in ink and watercolor: gentle rounded shapes, soft warm greens, yellow and orange, friendly expressive details, small curious animals peeking from behind the subject, light textured paper, plain pale cream background.",
         "caratteri": ('Macondo-Regular', 'Almendra-Bold', 'PatrickHand-Regular'), "colori": ((58, 44, 32), (164, 72, 28), (70, 110, 50)),
         "freccia": 'penna', "riquadro": 'tondo', "carta": (250, 242, 220), "carta_tipo": 'grana'},
-    'cyberpunk': {"tag": ['futuro', 'neon', 'cupo', 'tecnico'], "nome": 'Cyberpunk al neon', "parole": ['cyberpunk', 'cyber punk'],
+    'cyberpunk': {"tag": ['futuro', 'neon', 'cupo', 'tecnico'], "nome": "⟦progetti.cyberpunk⟧", "parole": "⟦progetti.cyberpunk_parole⟧",
         "scena": 'Cyberpunk digital painting: the subject as gritty worn high-tech equipment with tangled cables, vents and small glowing screens without writing, electric magenta, cyan and acid green neon light, wet reflections on the floor, thin steam, plain blue-black dark background.',
         "caratteri": ('Oxanium-VF:700', 'ChakraPetch-Medium', 'ChakraPetch-Medium'), "colori": ((232, 240, 244), (255, 90, 190), (80, 230, 220)),
         "freccia": 'neon', "riquadro": 'neon', "carta": (12, 14, 24), "carta_tipo": ''},
-    'china': {"tag": ['penna', 'rustico', 'contemporaneo'], "nome": 'Schizzo a china', "parole": ['schizzo a (?:china|penna)', 'disegno a (?:china|penna)', 'ink sketch', 'pen sketch'],
+    'china': {"tag": ['penna', 'rustico', 'contemporaneo'], "nome": "⟦progetti.china⟧", "parole": "⟦progetti.china_parole⟧",
         "scena": 'Loose urban-sketcher drawing in black ink: quick confident pen lines of varied thickness, some lines drawn twice, light cross-hatching in the shadows, a thin transparent grey wash, small ink splashes, plain warm white paper background.',
         "caratteri": ('CoveredByYourGrace', 'ArchitectsDaughter-Regular', 'PatrickHand-Regular'), "colori": ((32, 32, 34), (32, 32, 34), (96, 84, 76)),
         "freccia": 'penna', "riquadro": 'sottile', "carta": (244, 240, 232), "carta_tipo": 'grana'},
-    'greco': {"tag": ['antico', 'elegante', 'solenne', 'pennello'], "nome": 'Vaso greco', "parole": ['(?:stile|come un|su un|da) vaso greco', '(?:pittura|ceramica) greca', 'figure nere', 'antica grecia', 'greco antico'],
+    'greco': {"tag": ['antico', 'elegante', 'solenne', 'pennello'], "nome": "⟦progetti.greco⟧", "parole": "⟦progetti.greco_parole⟧",
         "scena": 'Archaic Greek black-figure vase painting unrolled as a flat frieze: glossy black silhouettes on orange terracotta clay with fine incised details, touches of purple-red and white, stiff stylized figures in profile working around the subject, meander border above and below, small chips and wear, plain light terracotta background.',
         "caratteri": ('CinzelDecorative-Bold', 'Cinzel-VF:700', 'EBGaramond-VF:500'), "colori": ((38, 24, 18), (120, 40, 20), (120, 40, 20)),
         "freccia": 'penna', "riquadro": 'doppio', "carta": (240, 204, 160), "carta_tipo": ''},
-    'ghiaccio': {"tag": ['elegante', 'materico', 'romantico', 'pulito'], "nome": 'Scultura di ghiaccio', "parole": ['(?:(?:tutt[oa]|fatt[oa]) di|scultura di|statua di|stile) ghiaccio', 'ice sculpture'],
+    'ghiaccio': {"tag": ['elegante', 'materico', 'romantico', 'pulito'], "nome": "⟦progetti.ghiaccio⟧", "parole": "⟦progetti.ghiaccio_parole⟧",
         "scena": 'Carved ice sculpture photographed at night: the subject made entirely of clear crystal ice with crisp chisel facets, trapped air bubbles and white frost veins, lit from below by cold blue and cyan light with a few violet accents, bright glints, frosted base on packed snow, plain very dark blue background.',
         "caratteri": ('Cormorant-VF:700', 'Cormorant-VF:700', 'Montserrat-VF:500'), "colori": ((236, 244, 250), (140, 214, 250), (190, 190, 250)),
         "freccia": 'tecnica', "riquadro": 'tondo', "carta": (10, 18, 34), "carta_tipo": ''},
@@ -1759,19 +1770,18 @@ _TITOLI = {
 }
 _ULTIMA_DECORAZIONE = {}   # chiave dello stile -> ultima decorazione usata: la prossima è un'altra
 _TITOLO_SEMPLICE = re.compile(
-    r"(?i)\b(?:titol\w*|intestazion\w*)\s+(?:\w+\s+){0,2}?(?:semplic\w+|normal\w+|sobri\w*|pulit\w+|senza\s+(?:decorazion\w+|fronzoli|ornament\w+)|non\s+decorat\w+)"
-    r"|\b(?:semplice|normale)\s+titolo\b|\b(?:simple|plain)\s+title\b|\btitle\s+(?:\w+\s+)?(?:simple|plain|without\s+decorations?)\b|\bsenza\s+ideogram\b")
+    "⟦parole.titolo_semplice⟧")
 
 
 def _vuole_titolo_semplice(messaggi: list, chiesto) -> bool:
     """«titolo semplice» nell'ultimo messaggio, oppure simple_title dal modello di chat se l'utente parla davvero del titolo."""
-    negato = re.compile(r"(?i)\b(?:non|niente|no|not)\b[^.,;:!?]{0,25}$")
+    negato = re.compile("⟦parole.negato_prima⟧")
     semplice = [any(not negato.search(t[: m.start()]) for m in _TITOLO_SEMPLICE.finditer(t)) for t in messaggi]
     if semplice and semplice[-1]:
         return True
     if str(chiesto or "").strip().lower() not in ("yes", "true", "si", "sì", "1"):
         return False
-    return any(semplice) or bool(messaggi and re.search(r"(?i)\btitol|\btitle", messaggi[-1]))
+    return any(semplice) or bool(messaggi and re.search("⟦parole.titolo_inizio⟧", messaggi[-1]))
 
 
 _MANIERE_TITOLO = ("idea", "oggetti", "decorazione")
@@ -1862,6 +1872,38 @@ def _ritaglia_titolo(immagine):
     return im.crop((max(0, int(colonne[0]) - 4), max(0, int(righe[0]) - 4), min(w, int(colonne[-1]) + 5), min(h, int(righe[-1]) + 5)))
 
 
+def _con_autore(titolo, autore: str, percorso: str, peso, scura: bool):
+    """Il titolo disegnato (RGBA) con sotto l'autore scritto dal programma: nel colore più scuro delle lettere, o nel più chiaro su carta scura."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    a = np.asarray(titolo.convert("RGBA")).astype(float)
+    pieni = a[a[..., 3] > 200][:, :3]
+    colore = (242, 242, 236) if scura else (35, 30, 28)
+    if len(pieni):
+        luce = pieni @ np.array([0.299, 0.587, 0.114])
+        estremi = pieni[luce >= np.percentile(luce, 92)] if scura else pieni[luce <= np.percentile(luce, 8)]
+        medio = tuple(int(x) for x in np.median(estremi, axis=0))
+        colore = medio if (_luce(medio) > 165 if scura else _luce(medio) < 90) else colore
+    w, h = titolo.size
+    parole = autore.split()
+    tagli = [[autore]] + [[" ".join(parole[:i]), " ".join(parole[i:])] for i in range(1, len(parole))]
+    misura = lambda righe, q: max(_carattere_file(percorso, peso, q).getlength(r) for r in righe)
+    grande = lambda righe: min(h * 0.24, 100.0 * w * 0.86 / max(1.0, misura(righe, 100)))
+    righe, q = tagli[0], grande(tagli[0])
+    if q < h * 0.15 and len(tagli) > 1:   # un autore lungo va su due righe
+        righe = max(tagli[1:], key=grande)
+        q = min(grande(righe), h * 0.2)
+    f = _carattere_file(percorso, peso, q)
+    passo, spazio = round(q * 1.22), round(q * 0.3)
+    im = Image.new("RGBA", (w, h + spazio + passo * len(righe) + round(q * 0.1)), (*colore, 0))
+    im.paste(titolo.convert("RGBA"), (0, 0))
+    d = ImageDraw.Draw(im)
+    for i, r in enumerate(righe):
+        d.text((w / 2, h + spazio + passo * (i + 0.5)), r, font=f, fill=(*colore, 255), anchor="mm")
+    return im
+
+
 def _targa_titolo(immagine) -> tuple:
     """(titolo che riempie tutto il disegno, ha una cornice sui quattro lati?): una targa o una miniatura senza fondo da togliere si usa così
     com'è, senza il filo bianco sui bordi e con gli angoli appena tondi. Prima si scartava e restava il carattere semplice (icona bizantina)."""
@@ -1884,22 +1926,20 @@ def _targa_titolo(immagine) -> tuple:
     return im.crop((x0, y0, x1, y1)), lati == 4
 
 
-_PROGETTO_AUTO = "automatico · quello scritto nel messaggio, se no te lo chiedo"
-_PROGETTO_INVENTA = "✨ Custom · una descrizione nuova ogni volta"
+_PROGETTO_AUTO = "⟦immagini.automatico_quello_scritto_nel_messaggio⟧"
+_PROGETTO_INVENTA = "⟦immagini.custom_una_descrizione_nuova_ogni⟧"
 _FINESTRA_MASSIMO = 1800   # secondi al massimo di una finestra di scelta (riaperta ogni 4 minuti)
 _USI_PROGETTO = {   # riga grigia della finestra
-    "tavola": "china e acquerello su carta crema", "inventore": "seppia su pergamena, alla Leonardo", "brevetto": "incisione antica colorata a mano",
-    "steampunk": "ottone, rame e vapore", "fumetto": "cartoon buffo a colori vivaci", "spaccato": "enciclopedia per ragazzi anni '70",
-    "cinquanta": "pubblicità smaltata menta e ciliegia", "isometrico": "infografica vettoriale pulita", "designer": "penna e pennarelli, schizzo veloce",
-    "futuro": "linee luminose su fondo scuro", "botanica": "litografia con foglie e fiori", "blueprint": "linee bianche su carta blu", 'fiamminga': 'olio su tavola, folla di paesani', 'miniatura': 'oro, blu e rosso su pergamena', 'metal': 'cromo, catene, fulmini e fiamme', 'deco': 'geometrie nere, oro e petrolio', 'costruttivista': "diagonali rosse e nere, anni '20", 'circo': 'caratteri di legno, rosso e senape', 'lavagna': 'gessetti colorati su verde scuro', 'pixel': 'pixel colorati su blu notte', 'plastilina': 'pongo colorato con le impronte', 'istruzioni': 'omino e viti, bianco e nero', 'settanta': 'bande arcobaleno e fiori', 'cubista': 'piani spezzati, ocra e grigio', 'synthwave': 'cromo, griglia al neon e tramonto a strisce', 'linoleum': 'nero e mattone, segni di sgorbia', 'tecnico': 'china nera di precisione, sezioni e tratteggi', 'fiaba': 'acquerello caldo e animaletti curiosi', 'cyberpunk': 'cavi, vapore e neon magenta e ciano', 'china': 'penna veloce, tratteggi e un velo di grigio', 'greco': 'figure nere su terracotta, greche', 'ghiaccio': 'cristallo trasparente, luce blu nella notte'}
+    "tavola": "⟦immagini.china_e_acquerello_su_carta⟧", "inventore": "⟦immagini.seppia_su_pergamena_alla_leonardo⟧", "brevetto": "⟦immagini.incisione_antica_colorata_a_mano⟧",
+    "steampunk": "⟦immagini.ottone_rame_e_vapore⟧", "fumetto": "⟦immagini.cartoon_buffo_a_colori_vivaci⟧", "spaccato": "⟦immagini.enciclopedia_per_ragazzi_anni_70⟧",
+    "cinquanta": "⟦immagini.pubblicita_smaltata_menta_e_ciliegia⟧", "isometrico": "⟦immagini.infografica_vettoriale_pulita⟧", "designer": "⟦immagini.penna_e_pennarelli_schizzo_veloce⟧",
+    "futuro": "⟦immagini.linee_luminose_su_fondo_scuro⟧", "botanica": "⟦immagini.litografia_con_foglie_e_fiori⟧", "blueprint": "⟦immagini.linee_bianche_su_carta_blu⟧", 'fiamminga': "⟦immagini.olio_su_tavola_folla_di⟧", 'miniatura': "⟦immagini.oro_blu_e_rosso_su⟧", 'metal': "⟦immagini.cromo_catene_fulmini_e_fiamme⟧", 'deco': "⟦immagini.geometrie_nere_oro_e_petrolio⟧", 'costruttivista': "⟦immagini.diagonali_rosse_e_nere_anni⟧", 'circo': "⟦immagini.caratteri_di_legno_rosso_e⟧", 'lavagna': "⟦immagini.uso_lavagna⟧", 'pixel': "⟦immagini.uso_pixel⟧", 'plastilina': "⟦immagini.pongo_colorato_con_le_impronte⟧", 'istruzioni': "⟦immagini.omino_e_viti_bianco_e⟧", 'settanta': "⟦immagini.bande_arcobaleno_e_fiori⟧", 'cubista': "⟦immagini.piani_spezzati_ocra_e_grigio⟧", 'synthwave': "⟦immagini.cromo_griglia_al_neon_e⟧", 'linoleum': "⟦immagini.nero_e_mattone_segni_di⟧", 'tecnico': "⟦immagini.china_nera_di_precisione_sezioni⟧", 'fiaba': "⟦immagini.acquerello_caldo_e_animaletti_curiosi⟧", 'cyberpunk': "⟦immagini.cavi_vapore_e_neon_magenta⟧", 'china': "⟦immagini.penna_veloce_tratteggi_e_un⟧", 'greco': "⟦immagini.uso_greco⟧", 'ghiaccio': "⟦immagini.cristallo_trasparente_luce_blu_nella⟧"}
 _INVENTATI_SPUNTI = []   # tecniche usate da poco
 _INVENTATI = []    # chiavi in _PROGETTI degli stili inventati (gli ultimi 20)
 _STILI_CHAT = {}   # chat_id -> (message_id, chiave dell'ultimo stile di progetto usato)
-_INVENTA = re.compile(r"(?<![a-z])(?:invent\w*|crea\w*|immagina\w*) (?:tu |pure )?(?:un |uno |lo |il )?(?:tuo |nuovo )?stile(?![a-z])|(?<![a-z])stile (?:tutto )?(?:inventat\w+|"
-                      r"nuovo|originale|a sorpresa|a caso|a piacere|a tua scelta|che vuoi)(?![a-z])|(?<![a-z])invent (?:a|your own|a new) style|(?<![a-z])surprise style")
-_RIFARE = re.compile(r"(?<![a-z])(?:rifa\w*|di nuovo|stesso stile|come prima|piu (?:grand|piccol|chiar|scur|larg|alt)\w*|corregg\w+|cambia\w*|aggiung\w+|togli\w*|"
-                     r"sposta\w*|redo|again|same style|bigger|larger)(?![a-z])")
-_ALTRO_STILE = re.compile(r"(?<![a-z])(?:altro|altri|cambia\w*|divers\w+|nuovo|other|another|different)(?: (?:lo|uno|un|di))* (?:stile|stili|style)(?![a-z])|(?<![a-z])stile divers")
+_INVENTA = re.compile("⟦parole.inventa_stile⟧")
+_RIFARE = re.compile("⟦parole.rifare⟧")
+_ALTRO_STILE = re.compile("⟦parole.altro_stile⟧")
 _SPUNTI = ["stained glass with lead lines", "layered cut paper", "linocut print", "wool felt and stitches", "cross-stitch embroidery", "mosaic tiles",
            "chalk on slate", "woodblock print", "risograph print in two inks", "screen-printed poster", "clay stop-motion models", "toy building bricks",
            "origami folds", "enamel pin badges", "inlaid wood marquetry", "copper etching", "matchbox label art", "playing card illustration",
@@ -2018,25 +2058,20 @@ def _righe_didascalie(testo) -> list:
     return voci[:20]
 
 
-_CHIEDE_PROGETTO = re.compile(r"(?i)\b(?:progett\w*|macchin\w*|invenzion\w*|marchingegn\w*|congegn\w*|aggegg\w*|apparecch\w*|"
-                              r"dispositiv\w*|blueprint|brevett\w*|project|machine|invention|contraption|gadget|device)\b")
-_PAROLE_VUOTE = {"il", "lo", "la", "i", "gli", "le", "l", "un", "uno", "una", "the", "a", "an", "di", "del", "della", "dello", "dei", "delle",
-                 "degli", "da", "dal", "dalla", "per", "e", "ed", "con", "of", "for", "and", "by", "with", "n", "no", "nr"}
-_PAROLE_INVENTORE = {"inventore", "inventrice", "inventori", "progettista", "progettisti", "progettato", "progettata", "ideatore", "ideatrice",
-                     "ideato", "ideata", "inventato", "inventata", "disegnato", "disegnata", "creato", "creata", "realizzato", "realizzata",
-                     "designed", "invented", "created", "inventor", "designer", "progetto", "invenzione"}
+_CHIEDE_PROGETTO = re.compile("⟦parole.chiede_progetto⟧")
+_PAROLE_VUOTE = set("⟦parole.vuote_titolo⟧".split())
 
 
 # «ha inventato il motore a gatto imburrato» (articolo determinativo dopo il verbo), «si chiama…» o il titolo fra virgolette
-_HA_INVENTATO = r"(?:inventat|creat|costruit|progettat|realizzat|brevettat|ideat)[oa](?: \w+)? (?:il|lo|la|l|gli|i|le) |(?:invented|created|built|designed|patented) the "
-_SI_CHIAMA = r"(?:si chiama|chiamat[oa]|battezzat[oa]|di nome|intitolat[oa]|called|named)(?: (?:il|lo|la|l|the))? "
+_HA_INVENTATO = "⟦parole.ha_inventato⟧"
+_SI_CHIAMA = "⟦parole.si_chiama⟧"
 
 
 def _nome_dato(titolo: str, testo_utente: str) -> bool:
     """True se l'utente ha presentato quelle parole, di fila, come nome della macchina anche senza maiuscole. «La macchina per
     sbucciare…» dice a che cosa serve: resta generico, e il nome si inventa."""
     piatto = lambda s: " ".join(re.findall(r"[^\W_]+", str(s or "").lower()))
-    nome = re.sub(r"^(?:il|lo|la|l|i|gli|le|un|uno|una|the|a|an) ", "", piatto(titolo))
+    nome = re.sub("⟦parole.articolo⟧", "", piatto(titolo))
     testo = piatto(testo_utente)
     if not nome or not re.search(r"\b" + re.escape(nome) + r"\b", testo):
         return False
@@ -2044,7 +2079,7 @@ def _nome_dato(titolo: str, testo_utente: str) -> bool:
             or any(piatto(x) in (nome, piatto(titolo)) for x in re.findall(r"[«“\"]([^«»“”\"]{3,80})[»”\"]", str(testo_utente or ""))):
         return True
     vere = [w for w in nome.split() if w not in _PAROLE_VUOTE and len(w) > 2]
-    return len(vere) > 1 and not re.search(r"\b(?:per|che|for|to|that)\b", nome) \
+    return len(vere) > 1 and not re.search("⟦parole.scopo⟧", nome) \
         and bool(re.search(r"\b(?:" + _HA_INVENTATO + r")" + re.escape(nome) + r"\b", testo))
 
 
@@ -2054,7 +2089,7 @@ def _titolo_generico(titolo: str, testo_utente: str) -> bool:
     testo = str(testo_utente or "")
     if not t:
         return True
-    if (re.match(r"(?i)^(?:(?:il|lo|la|l['’]|the)\s*)?(?:progett\w*|project|schema|disegno|tavola|blueprint|brevetto)\b", t)
+    if (re.match("⟦parole.inizio_progetto⟧", t)
             and _normale_scritta(t) not in _normale_scritta(testo)):
         return True
     if _nome_dato(t, testo):
@@ -2063,16 +2098,9 @@ def _titolo_generico(titolo: str, testo_utente: str) -> bool:
     sotto = str(titolo or "").partition("|")[2].lower()
     if parole and sotto.strip() and all(re.search(r"\b" + re.escape(w.lower()) + r"\b", sotto) for w in parole):
         return True   # «Bianchi | prof. Bianchi»: è l'inventore, non la macchina
-    if re.match(r"(?i)^(?:(?:il|lo|la|the)\s+)?(?:progett\w*|project)\b", t) and t not in testo:
+    if re.match("⟦parole.inizio_progetto_solo⟧", t) and t not in testo:
         return True   # «Progetto di una moka» per «fammi il progetto di una moka»: non è un nome
     return False   # il nome scritto dal modello di chat resta, anche se ripete l'oggetto («Tostapane Supersonico»)
-
-
-def _sottotitolo_detto(sottotitolo: str, testo_utente: str) -> bool:
-    """il sottotitolo dei progetti è il nome dell'inventore: resta solo se le sue parole le ha scritte l'utente."""
-    testo = _normale_scritta(testo_utente)
-    parole = [w for w in re.findall(r"[^\W\d_]+", str(sottotitolo or "")) if w.lower() not in _PAROLE_VUOTE | _PAROLE_INVENTORE and len(w) > 1]
-    return bool(parole) and all(_normale_scritta(w) in testo for w in parole)
 
 
 _RIMANDATE = []   # chiamate già rimandate una volta al modello di chat (id del messaggio): la seconda volta si va avanti comunque
@@ -2131,23 +2159,8 @@ def _difetti_didascalie(voci, prompt: str = "") -> str:
     return ""
 
 
-_TITOLO_PERSONA = (r"(?:\b(?:prof|dott|dr|ing|arch|avv|geom|rag|cav|comm|gen|col|cap|mons|don|sir|lord|conte|barone|duca)(?:\.?(?:ssa|ssore?|"
-                   r"essore?|essoressa|tore?|toressa)|egnere|itetto)?\.?\s+)")
-
-
-def _titoli_interi(testo, messaggio) -> str:
-    """Il nome di una persona con tutti i titoli scritti dall'utente: «Prof. Bianchi» torna «prof. dott. ing. arch. … Bianchi» (Gemma 4 li accorcia)."""
-    testo = str(testo or "")
-    for m in re.finditer(r"(?i:\b(" + _TITOLO_PERSONA + r"{2,}))((?:[A-ZÀ-Ý][\w'’-]+\s?){1,4})", str(messaggio or "")):
-        titoli, nome = " ".join(m.group(1).split()), m.group(2).strip()
-        testo = re.sub(r"(?i:(?<!\w)" + _TITOLO_PERSONA + r"*)" + re.escape(nome), lambda x: (titoli[0].upper() + titoli[1:] if x.group(0)[:1].isupper() else titoli)
-                       + f" {nome}", testo) if nome else testo
-    return testo
-
-
 # parole tipiche dei nomi di parti in italiano senza articoli («Tamburo stirante», «Bracci prensili»)
-_PARTE_ITALIANA = re.compile(r"(?i)\b(?:di|del|della|dei|delle|degli|per|con|dell['’]\w+|\w{3,}(?:zione|zioni|tore|tori|trice|mento|menti|aggio|ante|ente|ili|oio|ino|etto|etta|"
-                             r"bile|ello|ella|ale|ico|ica|oso|osa|ato|ata))\b")
+_PARTE_ITALIANA = re.compile("⟦parole.parte_italiana⟧")
 
 
 _VUOLE_SCRITTE = re.compile(
@@ -2530,64 +2543,85 @@ _CARTA_LIBERA = (" Plain empty paper where the composition leaves room. No text,
                  "anywhere in the image.")
 
 
-# conta il nome detto dall'utente («inventata dal prof. Ettore Girandola»), o la richiesta di disegnare l'inventore
-_CHI_INVENTA = r"(?:inventor[ei]|inventrice|progettist[ai]|ideator[ei]|ideatrice|autor[ei]|autrice|inventors?)"
-_TITOLO_PERSONA = (r"(?:(?i:prof|dott|ing|arch|sig|cav|comm|avv|geom|rag|dr|mr|mrs|ms)(?:\.?(?i:ssa|ra))?\.?|(?i:professor(?:e|essa)?|dottor(?:e|essa)?|"
-                   r"ingegner(?:e|a)?|architett[oa]|signor(?:e|a|ina)?|maestr[oa]|mastro|nonn[oa]|zi[oa]|cont(?:e|essa)|baron(?:e|essa)|capitan[oa]))(?![\w])")
-_NOME_PERSONA = (r"((?:" + _TITOLO_PERSONA + r"\s*)*[A-ZÀ-ÖØ-ÞČŘŠŽĎŤŇŮĚ][\w'’-]+(?:\s+(?:(?i:d[aei]|del|della|von|van)\s+)?[A-ZÀ-ÖØ-ÞČŘŠŽĎŤŇŮĚ][\w'’-]*\.?)*)")
-_DICE_INVENTORE = re.compile(
-    r"(?:(?i:\b(?:inventat|progettat|ideat|creat|costruit|realizzat|brevettat)[aoie]\s+da(?:l|lla|llo|ll['’]|i|gli|lle)?\s*)|"
-    r"(?i:\b(?:designed|invented|created|built|patented) by\s+(?:the\s+)?)|"
-    r"(?i:\b" + _CHI_INVENTA + r"\s*(?:è|e'|:|,|si chiama|sarà|is)?\s*(?:il|la|lo|l['’]|the)?\s*))" + _NOME_PERSONA)
-_VUOLE_INVENTORE = re.compile(
-    r"(?i)\b(?:con|mett\w*|aggiung\w*|inserisc\w*|disegna\w*|ritra\w*|anche|with|add|draw)\b[^.;!?\n]{0,40}\b" + _CHI_INVENTA + r"\b")
-_VUOLE_MEDAGLIONE = re.compile(r"(?i)\b(?:medaglion[ei]|came[oi]|medallion)\b")
-_SENZA_INVENTORE = re.compile(r"(?i)\b(?:senza|nessun\w*|niente|non (?:\w+ ){0,2}?|no|without)\s*(?:\w+ ){0,2}?(?:il |la |l['’]|the |un['’]?\s?)?" + _CHI_INVENTA + r"\b")
-_DONNA = re.compile(r"(?i)\b(?:inventrice|ideatrice|autrice|(?:prof|dott|ing)\.?ssa|professoressa|dottoressa|ingegnera|architetta|signora|signorina|"
-                    r"sig\.?ra|maestra|nonna|zia|contessa|baronessa|capitana|mrs|ms)\b")
+# chi è l'autore lo capisce l'aiutante, con qualunque titolo vero o inventato; un messaggio per volta, dall'ultimo
+_DOMANDA_AUTORE = """A user asks for an illustrated project plate of a machine or invention. You read one message and find the author of the machine.
+
+The author is the person who, in the message, invented, designed, built, signed or had the idea of the machine, in any wording, even with spelling mistakes.
+- "quote": the whole mention of the author, copied word for word with the article and every title, "" if there is no author.
+- "before": everything written in front of the proper name that says who the person is: degree, profession, abbreviation, noble rank, family word, made-up or joking title. Copy it exactly, never add, complete, translate or change it. Only the article (""" + "⟦autore.articoli⟧" + """) stays out.
+- "name": the proper name, as written.
+- "after": a title written after the name, if any (not a comment or an opinion).
+- "role": what the named person is in the message: "author", "style" (the drawing should look like their works), "recipient", "user" or "other"; "" if nobody is named.
+- "woman": true only if the author is a woman.
+- "figure": "medallion" if the user asks for a portrait in a medallion or cameo, "scene" if the user asks to draw the author in any other way, otherwise "".
+- "without": what the user asks to remove or to leave out, in one or two English words: "author" for the inventor or their name or picture, otherwise the thing itself ("words", "labels", "background"...); "" if nothing.
+- "same": true if the message changes, redoes or comments the machine of the earlier messages, false if it asks for another machine or there are no earlier messages.
+
+Not authors: who receives the machine, uses it, is its target or admires it; an artist or inventor of the past named only for the drawing style.
+No author in the message: quote, before, name and after are empty, role says what the person is. Never take the author from the earlier messages.
+
+Examples
+""" + "⟦autore.esempi⟧" + """
+
+Reply with the JSON only.
+
+"""
 
 
-def _senza_stile_inventore(testo: str) -> str:
-    """Il testo senza lo stile «Taccuino dell'inventore», che non parla di una persona."""
-    return re.sub(r"(?i)\b(?:taccuin\w*|quadern\w*|notebook|stile|style)\s+(?:d(?:i|el|ell['’]|a|al|all['’])\s*|of an? )?(?:un\s+)?inventor\w*(?:['’]s\s+notebook)?", " ", str(testo or ""))
+def _domanda_autore(messaggi: list) -> str:
+    """la domanda sull'ultimo messaggio; quelli prima servono solo a capire se la macchina è la stessa."""
+    corto = lambda x, n: " ".join(str(x).split())[:n]
+    return _DOMANDA_AUTORE + "Earlier: " + (" ".join(f"«{corto(x, 300)}»" for x in messaggi[-4:-1]) or "none") + f"\nMessage: «{corto(messaggi[-1], 1500)}»"
 
 
-def _nome_inventore(messaggi: list) -> str:
-    """il nome dell'inventore detto dall'utente, com'è scritto; "" se non c'è. Dall'ultima richiesta di un progetto in poi:
-    l'inventore di un progetto di prima, nella stessa chat, non passa a quello nuovo."""
-    testi = [_senza_stile_inventore(x) for x in messaggi]
-    inizio = max([i for i, x in enumerate(testi) if _CHIEDE_PROGETTO.search(x)] or [0])
-    for x in reversed(testi[inizio:]):
-        m = _DICE_INVENTORE.search(x)
-        if m:
-            return " ".join(m.group(1).split()).strip(" .,;:")[:80]
-    return ""
+_NON_TITOLI = set("⟦parole.non_titoli⟧".split())   # davanti all'autore: articoli e preposizioni
 
 
-def _figura_inventore(messaggi: list, nome: str, prompt: str) -> str:
+def _autore_detto(d: dict, messaggio: str) -> str:
+    """L'autore ritagliato dal messaggio, dal primo titolo all'ultima parola: l'aiutante dice dov'è, le parole restano quelle dell'utente.
+    "" se il nome nel messaggio non c'è."""
+    parole = [(m.group(0).casefold(), m.start(), m.end()) for m in re.finditer(r"[^\W_]+", messaggio)]
+
+    def posto(testo, vicino=None):
+        cerca = [x.casefold() for x in re.findall(r"[^\W_]+", str(testo or ""))]
+        posti = [i for i in range(len(parole) - len(cerca) + 1) if cerca and [p[0] for p in parole[i:i + len(cerca)]] == cerca]
+        return (min(posti, key=lambda i: abs(i - vicino)) if vicino is not None else posti[0], len(cerca)) if posti else None
+
+    nome = posto(d.get("name"))
+    if not nome:
+        return ""
+    inizio, fine = nome[0], nome[0] + nome[1]
+    for campo in ("quote", "before", "after"):   # l'unione: se un titolo manca in un campo c'è in un altro
+        x = posto(d.get(campo), nome[0])
+        if x and x[0] <= fine + 2 and x[0] + x[1] >= inizio - 2:
+            inizio, fine = min(inizio, x[0]), max(fine, x[0] + x[1])
+    while fine - inizio > 1 and parole[inizio][0] in _NON_TITOLI:
+        inizio += 1
+    maiuscola = lambda i: messaggio[parole[i][1]].isupper()
+    if inizio and parole[inizio - 1][0] in "⟦parole.sua⟧".split() and maiuscola(inizio - 1) and maiuscola(inizio):
+        inizio -= 1   # «Sua Eccellenza»
+    return " ".join(messaggio[parole[inizio][1]:parole[fine - 1][2]].split())
+
+
+def _figura_inventore(autore: str, figura: str, donna: bool, prompt: str) -> str:
     """la frase per FLUX con l'inventore dentro la scena, o "" se l'utente non ne parla o se la scena scritta
     dal modello di chat ce l'ha già. Il nome non va nel prompt: FLUX lo scriverebbe nel disegno."""
-    testi = [_senza_stile_inventore(x) for x in messaggi]
-    ultimo = testi[-1] if testi else ""
-    if _SENZA_INVENTORE.search(ultimo) or not (nome or _VUOLE_INVENTORE.search(ultimo)):
+    if not (autore or figura in ("scene", "medallion")) or re.search(r"(?i)\binventor\b", str(prompt or "")):
         return ""
-    if re.search(r"(?i)\binventor\b", str(prompt or "")):
-        return ""
-    frase = _MEDAGLIONE if _VUOLE_MEDAGLIONE.search(ultimo) else _diverso("inventore", _INVENTORE_SCENA)
-    chi = "the inventor, a woman" if _DONNA.search(nome or ultimo) else "the inventor"
-    return frase.replace("{chi}", chi)
+    frase = _MEDAGLIONE if figura == "medallion" else _diverso("inventore", _INVENTORE_SCENA)
+    return frase.replace("{chi}", "the inventor, a woman" if donna else "the inventor")
 
 
 # il posto del titolo detto in chat (il più preciso prima) e le composizioni che lasciano carta vuota lì
 _POSTI_TITOLO = (
-    ("top-left", r"in alto (?:a|sulla) sinistra|(?:top|upper)[ -]left"),
-    ("top-right", r"in alto (?:a|sulla) destra|(?:top|upper)[ -]right"),
-    ("bottom-left", r"in basso (?:a|sulla) sinistra|(?:bottom|lower)[ -]left"),
-    ("bottom-right", r"in basso (?:a|sulla) destra|(?:bottom|lower)[ -]right"),
-    ("bottom", r"in basso|in fondo|in calce|sotto|at the bottom|below|underneath"),
-    ("top", r"in alto|in cima|in testa|sopra|at the top|above|al centro|centrat[oa]|cent(?:er|re)d?|in the middle"),
-    ("left", r"a sinistra|sulla sinistra|on the left|left side"),
-    ("right", r"a destra|sulla destra|on the right|right side"),
+    ("top-left", "⟦parole.titolo_alto_sinistra⟧"),
+    ("top-right", "⟦parole.titolo_alto_destra⟧"),
+    ("bottom-left", "⟦parole.titolo_basso_sinistra⟧"),
+    ("bottom-right", "⟦parole.titolo_basso_destra⟧"),
+    ("bottom", "⟦parole.titolo_basso⟧"),
+    ("top", "⟦parole.titolo_alto⟧"),
+    ("left", "⟦parole.titolo_sinistra⟧"),
+    ("right", "⟦parole.titolo_destra⟧"),
 )
 _COMPOSIZIONI_PER_POSTO = {
     "top-left": ("top-left",), "top": ("top",), "top-right": ("top-right",), "bottom": ("bottom", "bottom-right"),
@@ -2600,7 +2634,7 @@ def _posto_titolo(messaggi: list) -> str:
     bottom»), dal messaggio più recente che lo dice; "" se nessuno lo dice. Il testo del titolo fra virgolette non conta."""
     for testo in reversed([str(t or "") for t in messaggi]):
         testo = re.sub(r"«[^»]*»|“[^”]*”|\"[^\"]*\"", "«»", testo)
-        for m in re.finditer(r"(?i)\b(?:titol\w*|title)\b", testo):
+        for m in re.finditer("⟦parole.titolo_parola⟧", testo):
             dopo = re.split(r"[.;,\n]", testo[m.end(): m.end() + 60])[0]
             prima = re.split(r"[.;,\n]", testo[max(0, m.start() - 40): m.start()])[-1]
             for pezzo in (dopo, prima):
@@ -2620,10 +2654,7 @@ _FRASE_STILE = re.compile(r"(?i),?\s*\b(?:(?:rendered|drawn|painted|depicted|cap
 _PEZZO_STILE = re.compile(r"(?i)\b(?:styles?|aesthetics?|photo-?realis\w+|hyper-?realis\w+|ultra-?realistic|realistic|cinematic|masterpiece|[48]k|highly detailed|high detail|intricate details?|brush ?strokes?|impasto|"
                           r"colou?r palette|palette|line ?work|line art|rendering|render|artwork|digital art|concept art|photography|engraving|etching|watercolou?r|oil painting|cross-?hatching|"
                           r"line drawing|technical drawing|blueprint|parchment|sepia tones?|grid lines|high resolution|sharp focus|bokeh|depth of field|vintage look|chiaroscuro)\b")
-_TECNICA_UTENTE = re.compile(r"(?i)\b(?:stile|style|foto\w*|photo\w*|realistic\w*|dipint\w+|painting|pittur\w+|quadro|olio|oil|tempera|acquerell\w+|watercolou?r|acrilic\w+|matit\w+|pencil|carboncin\w+|charcoal|"
-                             r"pastell\w+|gessett\w+|china|inchiostr\w+|ink|incision\w+|engraving|acquaforte|etching|xilografi\w+|litografi\w+|stamp[ae]|fumett\w+|comics?|manga|anime|cartoon\w*|cartone|"
-                             r"schizz\w+|sketch|pixel|3d|render\w*|vettorial\w*|vector|cinematograf\w+|cinematic|film|vintage|retr[oò]|anni \d\d|bianco e nero|black and white|seppia|sepia|mosaic\w+|affresc\w+|"
-                             r"vetrat\w+|poster|manifest\w+|locandin\w+|icon[ae]|logo|adesiv\w+|sticker|blueprint|cianografi\w+|disegno (?:a|in|tecnico)|colori|palette|alla)\b")
+_TECNICA_UTENTE = re.compile("⟦parole.parole_di_stile⟧")
 
 
 def _solo_scena(prompt: str, messaggio: str, con_stile: bool) -> str:
@@ -2651,11 +2682,9 @@ def _solo_scena(prompt: str, messaggio: str, con_stile: bool) -> str:
     return nuovo[:1].upper() + nuovo[1:]
 
 
-_TONO_NIENTE = re.compile(r"(?i)\b(?:tono neutro|senza (?:ironia|scherzi|battute|umorismo|spirito)|(?:niente|nessun\w*) (?:ironia|scherz\w*|battut\w*|umorismo)|"
-                          r"non (?:\w+ ){0,3}(?:ironic\w*|divertent\w*|buff\w*|scherz\w*|spiritos\w*)|neutral tone|no jokes|not funny)\b")
-_TONO_GIOCOSO = re.compile(r"(?i)\b(?:ironi\w*|autoironi\w*|divertent\w*|buff[oaie]|buffissim\w*|scherz\w*|spiritos\w*|spassos\w*|comic[oai]|comicità|umoris\w*|assurd\w*|demenzial\w*|ridicol\w*|strampalat\w*|"
-                           r"sarcas\w*|satiric\w*|giocos\w*|battut[ae]|per bambini|infantil\w*|funny|humou?r\w*|ironic|witty|jok(?:e|es|ing)|silly|playful|absurd|for (?:kids|children))\b")
-_TONO_CHIESTO = re.compile(r"(?i)\b(?:tono|tone|seri[oa]|serios\w*|serious|poetic\w*|solenn\w*|epic[oa]|drammatic\w*|romantic[oa]|malinconic\w*|nostalgic\w*|inquietant\w*|aulic\w*|pompos\w*)\b")
+_TONO_NIENTE = re.compile("⟦parole.tono_niente⟧")
+_TONO_GIOCOSO = re.compile("⟦parole.tono_giocoso⟧")
+_TONO_CHIESTO = re.compile("⟦parole.tono_chiesto⟧")
 _TONO_NEUTRO = "Tone: neutral. Natural, clear, everyday wording that says what each thing is and does: neither solemn nor jokey."
 
 
@@ -2674,9 +2703,9 @@ def _tono(messaggi) -> tuple:
     return _TONO_NEUTRO, False
 
 
-_RIQUADRO = r"(?:riquadr\w*|avvis[oi]|avvertenz\w*|avvertiment\w*|warning|note box|(?:una|la) nota|(?:scritta|cartello|dicitura) (?:di )?\W?attenzione)"
-_SENZA_RIQUADRO = re.compile(r"(?i)\b(?:senza|niente|togli\w*|nessun\w*|no|without)\s+(?:\w+\s+){0,2}" + _RIQUADRO + r"\b")
-_CON_RIQUADRO = re.compile(r"(?i)\b" + _RIQUADRO + r"\b|\battenzione\s*:|[\x22«'‘’“]\s*attenzione\b")
+_RIQUADRO = "⟦parole.riquadro⟧"
+_SENZA_RIQUADRO = re.compile("⟦parole.riquadro_senza⟧" + _RIQUADRO + r"\b")
+_CON_RIQUADRO = re.compile(r"(?i)\b" + _RIQUADRO + "⟦parole.riquadro_attenzione⟧")
 
 
 def _vuole_riquadro(messaggio) -> bool:
@@ -2722,10 +2751,9 @@ def _dettaglio_chiesto(messaggio: str, voci) -> object:
     """la parte da ingrandire se il messaggio chiede un dettaglio («con un dettaglio della leva», «ingrandisci
     la ruota»), True se la parte non è detta, False se il dettaglio non è voluto, None se non se ne parla."""
     t = str(messaggio or "").lower()
-    if re.search(r"\b(?:senza|niente|togli\w*|nessun\w*|non (?:voglio|mettere|fare)|no)\s+(?:\w+\s+){0,2}(?:dettagli\w*|ingrandiment\w*|zoom|cerchi\w*)", t):
+    if re.search("⟦parole.dettaglio_no⟧", t):
         return False
-    m = re.search(r"\b(?:(?:un|il|dei|qualche|due|anche)\s+dettagli\w*(?!\s+(?:realistic|tecnic|curat))|dettaglio (?:ingrandito|del|della|dello|dei|delle|di)|ingrandiment\w*|ingrandisci|ingrandit\w+|"
-                  r"primo piano de\w*|(?:sotto la|con una) lente|zoom su|magnified|close-?up|inset circle|detail of)\b", t)
+    m = re.search("⟦parole.dettaglio_si⟧", t)
     if not m:
         return None
     dopo = set(re.findall(r"[a-zà-ù]{4,}", t[m.start():m.start() + 90]))
@@ -3021,7 +3049,7 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
             for bw, bh, q, qs, righe, grande in prove_titolo if ultimo or a_lato else titoli_grandi:
                 c = cerca(bw, bh, zona=zona, tolleranza=0.006)
                 if os.environ.get("LETTERING_DEBUG"):
-                    print("  titolo", round(bw), round(bh), q, len(righe[0]) if righe else 0, bool(c))
+                    print("⟦immagini.prova_titolo⟧", round(bw), round(bh), q, len(righe[0]) if righe else 0, bool(c))
                 if c:
                     x, y, costo = c[0]
                     punti = grande * 3 - costo
@@ -3204,14 +3232,14 @@ def _componi_libero(scena, voci, riquadri, chiave, titolo, nota, cartella, piano
             valore = len(mancanti) * 1000 + len(lunghe) * 300 + totale(scelti)
             if os.environ.get("LETTERING_DEBUG"):
                 sc = np.array(scelti, dtype=int)
-                print("   ordine", len(mancanti), "mancanti", len(lunghe), "lunghe", int(np.triu(X[np.ix_(sc, sc)], 1).sum() / 60), "incroci", round(totale(scelti)))
+                print("⟦immagini.prova_ordine⟧", len(mancanti), "⟦immagini.prova_mancanti⟧", len(lunghe), "⟦immagini.prova_lunghe⟧", int(np.triu(X[np.ix_(sc, sc)], 1).sum() / 60), "⟦immagini.prova_incroci⟧", round(totale(scelti)))
             if migliore is None or valore < migliore[0]:
                 migliore = (valore, scelti, mancanti)
         _, scelti, mancanti = migliore
         if os.environ.get("LETTERING_DEBUG"):
             sc = np.array(scelti, dtype=int)
-            print("   SCELTA incroci", int((np.triu(X[np.ix_(sc, sc)], 1) > 0).sum()), "lunghezza media",
-                  round(float(np.mean([C[k].get("lung", 0) for k in scelti])), 1) if scelti else 0, "mancanti", mancanti)
+            print("⟦immagini.prova_scelta⟧", int((np.triu(X[np.ix_(sc, sc)], 1) > 0).sum()), "⟦immagini.prova_lunghezza⟧",
+                  round(float(np.mean([C[k].get("lung", 0) for k in scelti])), 1) if scelti else 0, "⟦immagini.prova_mancanti⟧", mancanti)
         if mancanti:
             lati = {}
             for i in mancanti:
@@ -3656,250 +3684,250 @@ class Tools:
     class Valves(BaseModel):
         anteprima: str = Field(
             default="proj",
-            description="Anteprima durante il disegno: 'proj' (quasi gratis, sfocata) o 'none' (nessuna).",
+            description="⟦immagini.anteprima_durante_il_disegno_proj⟧",
         )
         larghezza_anteprima: int = Field(
             default=512,
-            description="Larghezza in pixel a cui ingrandire l'anteprima mostrata nella chat (0 = come arriva da sd-server).",
+            description="⟦immagini.larghezza_in_pixel_a_cui⟧",
         )
         formato_predefinito: str = Field(
             default="4:3, Pixel art=1:1",
-            description="proporzioni delle immagini nuove quando né il messaggio né il menu 📐 Formato dell'utente le dicono: una generale ('4:3', '1:1'...) e, dopo una virgola, eccezioni 'parte del nome dello stile o del modello=proporzioni'. L'area resta quella del modello.",
+            description="⟦immagini.proporzioni_delle_immagini_nuove_quando⟧",
         )
         dimensioni_fisse: str = Field(
             default="LUSTIFY=768x768, RealVisXL=768x768, Iris=1024x1024",
-            description="Modelli con area fissa (gli SDXL rendono male sotto i 768 px, Iris è distillato intorno a 1 megapixel): 'parte del nome=LARGxALT', separati da virgole. Senza proporzioni chieste si usa quella dimensione; con proporzioni chieste si tiene la sua area.",
+            description="⟦immagini.modelli_con_area_fissa_gli⟧",
         )
         avviso_megapixel: float = Field(
             default=1.0,
-            description="Oltre questa dimensione (in megapixel) la riga di stato avvisa che l'immagine richiederà molto tempo; la dimensione non viene toccata (0 = nessun avviso).",
+            description="⟦immagini.oltre_questa_dimensione_in_megapixel⟧",
         )
         # Modelli che sanno modificare un'immagine in sd.cpp (docs/guides/edit.md): la famiglia FLUX.2 (klein 4B e 9B, dev) con la stessa riga di
         # avvio della generazione, senza opzioni in più
         modelli_modifica: str = Field(
             default="img-fibo2, Fibo 2.0, img-flux2-klein-4b, FLUX.2 klein 4B, Mage-Flow Edit, img-mage-flow-edit, MiniMax-H3-Image, img-minimax-h3-image, MiniMax-H3 2-step, img-minimax-h3-2passi",
-            description="Modelli di llama-swap (ID o alias) che sanno modificare un'immagine, separati da virgole. Di norma si usa il primo; se il nome del modello di immagini scelto nella chat contiene una delle voci, si usa quello. Vuoto = sempre il modello scelto nella chat.",
+            description="⟦immagini.modelli_di_llama_swap_id⟧",
         )
         # sd-server applica una LoRA solo se la richiesta la nomina (campo "lora"): non c'è un'opzione di avvio.
         # Il file va nella cartella data alla voce con --lora-model-dir (qui /srv/modelli/immagini/lora).
         lora_modelli: str = Field(
             default="",
-            description="LoRA da applicare a certi modelli: 'parte del nome=file[:forza]', più LoRA dello stesso modello unite da '+', voci separate da virgole. Vale anche per le modifiche.",
+            description="⟦immagini.lora_da_applicare_a_certi⟧",
         )
         passi_fissi: str = Field(
             default="Ideogram 4.6, MOSS-Image, MiniMax-H3 2-step",
-            description="Modelli che tengono sempre i loro passi, perché usano una LoRA fatta per quelli: parti del nome (anche il simbolo del modello, così valgono per i suoi stili), separate da virgole.",
+            description="⟦immagini.modelli_che_tengono_sempre_i⟧",
         )
         modelli_veloci: str = Field(
             default="flux3-klein, fibo2",
-            description="Modelli che fanno la bozza a misura piena (disegno a metà dei lati, ingrandimento e un passo pieno): parti del percorso del file, separate da virgole. Gli altri fanno la bozza piccola.",
+            description="⟦immagini.modelli_che_fanno_la_bozza⟧",
         )
         modello_allarga: str = Field(
             default="FLUX.3 klein",
-            description="Modello che allarga le immagini oltre i bordi (nome del menu Image senza icona), con la LoRA di lora_allarga.",
+            description="⟦immagini.modello_che_allarga_le_immagini⟧",
         )
         lora_allarga: str = Field(
             default="flux3_klein_outpaint.safetensors:1.5",
-            description="LoRA per allargare: file:forza (1.5).",
+            description="⟦immagini.lora_per_allargare_file_forza⟧",
         )
         megapixel_allarga: float = Field(
             default=0.66,
-            description="Area di lavoro (megapixel) di un'immagine allargata: circa 9 minuti a 0.66. L'originale si rimette poi sopra alla sua misura.",
+            description="⟦immagini.area_di_lavoro_megapixel_di⟧",
         )
         # Parole chiave delle LoRA di stile (trigger word): le aggiunge lo strumento, il modello di chat non le conosce.
         prompt_modelli: str = Field(
             default="",
-            description="Testo da mettere in testa al prompt per certi modelli (per esempio le parole chiave di una LoRA di stile): 'parte del nome=testo', voci separate da punto e virgola. Vale la prima voce che corrisponde. Vale anche per le modifiche.",
+            description="⟦immagini.testo_da_mettere_in_testa⟧",
         )
         megapixel_modifica: float = Field(
             default=0.27,
-            description="Area massima (in megapixel) del risultato di una modifica quando non viene chiesta una dimensione: si tengono le proporzioni dell'immagine di partenza, riducendola se è più grande. 0.27 = circa 512x512; il tempo cresce con l'area (1.0 = circa 4 volte). 0 = l'area della dimensione predefinita.",
+            description="⟦immagini.area_massima_in_megapixel_del⟧",
         )
         max_immagini_modifica: int = Field(
             default=3,
-            description="Numero massimo di immagini di partenza per una modifica (ognuna allunga il lavoro all'incirca quanto un'immagine in più da disegnare); quelle in eccesso vengono ignorate.",
+            description="⟦immagini.numero_massimo_di_immagini_di⟧",
         )
         max_immagini_per_modello: str = Field(
             default="MiniMax-H3-Image=16, img-minimax-h3-image=16",
-            description="Eccezioni a max_immagini_modifica per modello: parte del nome (alias o ID)=numero, separate da virgole. MiniMax-H3-Image accetta fino a 16 riferimenti.",
+            description="⟦immagini.eccezioni_a_max_immagini_modifica⟧",
         )
         modello_ingrandimento: str = Field(
             default="img-upscale",
-            description="Modello di llama-swap (ID o alias) a cui chiedere gli ingrandimenti: un sd-server avviato con --hires-upscalers-dir, anche senza modello di immagini. Vuoto = il modello di immagini scelto nella chat (allora tutti gli sd-server devono avere --hires-upscalers-dir).",
+            description="⟦immagini.modello_di_llama_swap_id⟧",
         )
         upscaler: str = Field(
             default="",
-            description="Nome del modello di ingrandimento (il file ESRGAN o MoSR senza estensione, es. 4xNomos2_hq_mosr). Vuoto = il primo che sd-server trova nella cartella.",
+            description="⟦immagini.nome_del_modello_di_ingrandimento⟧",
         )
         megapixel_ingrandimento: float = Field(
             default=1.1,
-            description="Oltre questa dimensione (in megapixel) un'immagine non viene ingrandita: il lavoro cresce con l'area (1.1 lascia passare 1024x1024, che a x4 diventa 4096x4096). 0 = nessun limite.",
+            description="⟦immagini.oltre_questa_dimensione_in_megapixel_2⟧",
         )
         stili: str = Field(
             default="",
-            description="Stili LoRA che si possono chiedere per nome (menu «🖌 Stile» o «stile Nome» nel messaggio): 'Nome=alias della voce|file:forza+file:forza|parole in testa al prompt|famiglia', voci separate da punto e virgola. Famiglia = parti del nome dei modelli su cui lo stile funziona, separate da virgole: se il modello scelto nella chat ne fa parte lo stile si applica lì, altrimenti si usa l'alias dello stile. Un quinto campo facoltativo: sinonimi separati da virgole (altri nomi con cui il modello di chat può chiedere lo stile, anche in inglese).",
+            description="⟦immagini.stili_lora_che_si_possono⟧",
         )
         generi: str = Field(
             default="",
-            description="Scelta dell'utente quando lo stile chiesto è generico, JSON: {\"parole\": {parola: genere}, \"generi\": {genere: [{\"alias\": nome del menu, \"nome\", \"esempio\", \"tempo\"}, ...]}} (il primo è il consigliato). Vuoto = nessuna domanda.",
+            description="⟦immagini.scelta_dell_utente_quando_lo⟧",
         )
         nomi: str = Field(
             default="",
-            description="Nomi in più con cui l'utente può chiedere un modello nel messaggio (parametro model): 'nome=nome del menu o alias', separati da punto e virgola. Senza voce si cerca il nome fra i nomi del menu Image.",
+            description="⟦immagini.nomi_in_piu_con_cui⟧",
         )
         modello_sfondo: str = Field(
             default="img-sfondo",
-            description="Voce di llama-swap che toglie lo sfondo (BiRefNet: POST /rimuovi con i pixel RGB 1024×1024, risponde la maschera).",
+            description="⟦immagini.voce_di_llama_swap_che⟧",
         )
         modello_fine: str = Field(
             default="img-seedvr2",
-            description="Voce di llama-swap per l'ingrandimento fine (quality=\"fine\"): un sd-server con i lavori DGL (build master-1187 o successivo).",
+            description="⟦immagini.voce_di_llama_swap_per⟧",
         )
         motore_fine: str = Field(
             default="kandinsky",
-            description="Motore dell'ingrandimento fine: kandinsky (x2 e x4) o seedvr2 (solo x2).",
+            description="⟦immagini.motore_dell_ingrandimento_fine_kandinsky⟧",
         )
         file_kandinsky: str = Field(
             default="/srv/modelli/immagini/kandinsky-imagesr-flash/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors, /srv/modelli/immagini/z-image-turbo/ae.safetensors",
-            description="DiT e VAE (FLUX.1) di Kandinsky ImageSR 2.0 Flash, separati da una virgola.",
+            description="⟦immagini.dit_e_vae_flux_1⟧",
         )
         file_seedvr2: str = Field(
             default="/srv/modelli/immagini/seedvr2/seedvr2_3b_int8_convrot.safetensors, /srv/modelli/immagini/seedvr2/seedvr2_ema_vae_fp16.safetensors",
-            description="DiT e VAE di SeedVR2 3B come li vede sd-server (dentro una sua --model-dir), separati da una virgola.",
+            description="⟦immagini.dit_e_vae_di_seedvr2⟧",
         )
         megapixel_seedvr2: float = Field(
             default=0.6,
-            description="Area massima (in megapixel) dell'immagine da ingrandire con SeedVR2: oltre, prima la si riduce. SeedVR2 lavora all'area d'uscita (×2 per lato, 4 volte i pixel): 0.6 ≈ 775×775 → 1550×1550. 0 = nessun limite.",
+            description="⟦immagini.area_massima_in_megapixel_dell⟧",
         )
         modello_ritocco: str = Field(
             default="img-ritocco",
-            description="Voce di llama-swap per fix_faces: un sd-server senza modello con --model-dir (build con i lavori DGL); carica il checkpoint di ritocco_foto nel lavoro.",
+            description="⟦immagini.voce_di_llama_swap_per_2⟧",
         )
         ritocco_foto: str = Field(
             default="/srv/modelli/immagini/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors",
-            description="Checkpoint SDXL (percorso visto dallo sd-server del ritocco) per fix_faces.",
+            description="⟦immagini.checkpoint_sdxl_percorso_visto_dallo⟧",
         )
         ritocco_vae_foto: str = Field(
             default="/srv/modelli/immagini/realvisxl-v5-lightning/realvisxl-vae.safetensors",
-            description="VAE SDXL a parte per il ritocco (lo stesso della voce RealVisXL). Vuoto = quello del checkpoint.",
+            description="⟦immagini.vae_sdxl_a_parte_per⟧",
         )
         ritocco_rilevatori: str = Field(
             default="/srv/modelli/immagini/detectors",
-            description="Cartella con face_yolov8n.safetensors e hand_yolov8n.safetensors (YOLOv8 convertiti per sd.cpp).",
+            description="⟦immagini.cartella_dei_rilevatori⟧",
         )
         ritocco_lato: int = Field(
             default=512,
-            description="Ogni viso o mano trovato viene ridisegnato a questo lato (pixel) e rimesso al suo posto: 768 è due o tre volte più lento e nelle prove non è migliore.",
+            description="⟦immagini.ogni_viso_o_mano_trovato⟧",
         )
         ritocco_megapixel: float = Field(
             default=2.5,
-            description="Oltre questa dimensione (in megapixel) un'immagine non viene ritoccata. 0 = nessun limite.",
+            description="⟦immagini.oltre_questa_dimensione_in_megapixel_3⟧",
         )
         modello_svg: str = Field(
             default="svg-unlimited",
-            description="Voce di llama-swap che trasforma un'immagine in SVG (Unlimited-SVG: llama-server, immagine e testo ' SVG:').",
+            description="⟦immagini.voce_di_llama_swap_che_2⟧",
         )
         token_svg: int = Field(
             default=12000,
-            description="Lunghezza massima del codice SVG in token (al massimo circa 30000): oltre, il disegno si chiude all'ultimo elemento finito. I disegni complessi ne usano molti e il tempo cresce con i token.",
+            description="⟦immagini.lunghezza_massima_del_codice_svg⟧",
         )
         # scritte (image_with_text, strumento 🔤 Lettering)
         modelli_scritte: str = Field(
             default="Ideogram 4.6, FLUX.3 klein",
-            description="Modelli che aggiungono la scritta alla scena (modifica con l'immagine come riferimento), col nome del menu Image senza icona (così valgono le loro LoRA, per esempio TurboTime di Ideogram) o l'ID di llama-swap, separati da virgole: il primo al primo tentativo, il secondo al secondo, e così via.",
+            description="⟦immagini.modelli_che_aggiungono_la_scritta⟧",
         )
         modello_verifica: str = Field(
             default="gemma-4-e4b",
-            description="Modello che legge le immagini e rilegge la scritta per controllarla (llama-swap, /v1/chat/completions). Vuoto = nessuna verifica.",
+            description="⟦immagini.modello_che_legge_le_immagini⟧",
         )
         modello_scelta: str = Field(
             default="gemma-4-e4b",
-            description="Aiutante che sceglie le voci del menu Image da proporre quando nel messaggio non è nominato niente o il nome vale per più voci (voce di llama-swap del gruppo «aiutanti», che non chiude chat e immagini). Vuoto = i consigliati dei gruppi.",
+            description="⟦immagini.aiutante_che_sceglie_le_voci⟧",
         )
         tempo_scelta: int = Field(
             default=90,
-            description="Secondi al massimo per la risposta dell'aiutante della scelta (caricamento e prima lettura del catalogo compresi, circa un minuto; poi 5-15 s); oltre, i consigliati dei gruppi.",
+            description="⟦immagini.secondi_al_massimo_per_la⟧",
         )
         modello_vista: str = Field(
             default="qwen3-vl-4b",
-            description="Aiutante che guarda l'immagine e trova il punto di ogni parte da etichettare nel Lettering a didascalie (image_with_text con labels).",
+            description="⟦immagini.aiutante_che_guarda_l_immagine⟧",
         )
         modello_progetti: str = Field(
             default="FLUX.3 klein",
-            description="Modello che disegna i progetti con le etichette (nome del menu Image senza icona) quando nel messaggio e nel menu non ce n'è un altro.",
+            description="⟦immagini.modello_che_disegna_i_progetti⟧",
         )
         modello_titolo: str = Field(
             default="MOSS-Image",
-            description="Modelli che disegnano il titolo decorato dei progetti (nomi del menu Image senza icona, separati da virgola): il primo al primo tentativo, il secondo (se c'è) quando il titolo è sbagliato e si rifà. Con «titolo semplice» nel messaggio, o vuoto qui, il titolo è scritto con il carattere dello stile.",
+            description="⟦immagini.modelli_che_disegnano_il_titolo⟧",
         )
         margine_didascalie: float = Field(
             default=0.375,
-            description="Larghezza dei margini a sinistra e a destra per etichette e spiegazioni, come frazione della larghezza della scena.",
+            description="⟦immagini.larghezza_dei_margini_a_sinistra⟧",
         )
         impaginazione: str = Field(
             default="libera",
-            description="Impaginazione dei progetti: «libera» = scena composta ogni volta in modo diverso, titolo, etichette, sezioni e note dove resta carta vuota (la tavola si allarga solo se serve); «margini» = scena al centro, etichette nei margini a lato e titolo sopra.",
+            description="⟦immagini.impaginazione_dei_progetti_libera_scena⟧",
         )
         tentativi_scritta: int = Field(
             default=2,
-            description="Quante volte un modello prova a scrivere prima di passare al carattere tipografico (ogni tentativo è una modifica in più).",
+            description="⟦immagini.quante_volte_un_modello_prova⟧",
         )
         max_caratteri_scritta: int = Field(
             default=80,
-            description="Oltre questa lunghezza la scritta si compone subito con il carattere tipografico: i modelli sbagliano i testi lunghi.",
+            description="⟦immagini.oltre_questa_lunghezza_la_scritta⟧",
         )
         megapixel_scritta: float = Field(
             default=1.0,
-            description="Area massima (megapixel) a cui il modello aggiunge la scritta; un'immagine più grande si scrive ridotta e la scritta si rimette sull'originale.",
+            description="⟦immagini.area_massima_megapixel_a_cui⟧",
         )
         soglia_ricucitura: float = Field(
             default=24,
-            description="Differenza minima (0-255) fra scena e modifica perché un punto venga preso dalla modifica: sotto, resta la scena di partenza. 0 = si prende tutta la modifica.",
+            description="⟦immagini.differenza_minima_0_255_fra⟧",
         )
         cartella_caratteri: str = Field(
             default="/app/backend/data/caratteri",
-            description="Cartella dei caratteri tipografici (TTF) vista da Open WebUI. Senza file si usa DejaVu Sans Bold.",
+            description="⟦immagini.cartella_dei_caratteri_tipografici_ttf⟧",
         )
         caratteri: str = Field(
             default="",
-            description="Eccezioni ai caratteri di lettering.json (nella cartella dei caratteri): 'parole,dell,aspetto=file.ttf[:peso]', voci separate da punto e virgola. Vuota = solo lettering.json.",
+            description="⟦immagini.eccezioni_ai_caratteri_di_lettering⟧",
         )
-        poll_interval: float = Field(default=1.0, description="Ogni quanti secondi chiedere a sd-server lo stato del lavoro.")
-        status_interval: float = Field(default=5.0, description="Ogni quanti secondi aggiornare la riga di stato anche se la fase non cambia.")
-        timeout: int = Field(default=3600, description="Tempo massimo in secondi per un'immagine (caricamento compreso); oltre, il lavoro viene annullato.")
-        timeout_caricamento: int = Field(default=900, description="Tempo massimo in secondi per il caricamento del modello di immagini.")
+        poll_interval: float = Field(default=1.0, description="⟦immagini.ogni_quanti_secondi_chiedere_a⟧")
+        status_interval: float = Field(default=5.0, description="⟦immagini.ogni_quanti_secondi_aggiornare_la⟧")
+        timeout: int = Field(default=3600, description="⟦immagini.tempo_massimo_in_secondi_per⟧")
+        timeout_caricamento: int = Field(default=900, description="⟦immagini.tempo_massimo_in_secondi_per_2⟧")
 
     class UserValves(BaseModel):
         # str con "enum" nello schema (non Literal): Open WebUI mostra il menu a tendina, e un valore
         # salvato che non è fra le scelte non fa fallire la validazione (si ricade sul predefinito).
         progetto: str = Field(
             default=_PROGETTO_AUTO,
-            description="Per i progetti e i disegni con etichette: lo stile scelto qui vince sempre, anche su quello scritto nel messaggio. Su «automatico» vale il menu 🖌 Stile qui sotto; se anche quello è su «nessuno», vale lo stile del messaggio, e se non c'è ti propongo i più adatti.",
+            description="⟦immagini.per_i_progetti_e_i⟧",
             json_schema_extra={"enum": _OPZIONI_PROGETTO},
         )
         formato: str = Field(
             default=_PREDEFINITO,
-            description="Proporzioni delle immagini nuove: quelle scelte qui vincono anche sul messaggio (le modifiche tengono quelle dell'immagine di partenza).",
+            description="⟦immagini.proporzioni_delle_immagini_nuove_quelle⟧",
             json_schema_extra={"enum": _OPZIONI_FORMATO},
         )
         dimensione: str = Field(
             default=_PREDEFINITO,
-            description="Dimensione delle immagini: quella scelta qui vince anche sul messaggio. Più è grande, più tempo serve. La bozza si può chiedere anche nel messaggio. Alcuni modelli hanno un'area fissa (SDXL 768×768, Iris 1024×1024).",
+            description="⟦immagini.dimensione_delle_immagini_quella_scelta⟧",
             json_schema_extra={"enum": _OPZIONI_DIMENSIONE},
         )
         stile: str = Field(
             default=_NESSUNO_STILE,
-            description="Stile delle immagini nuove: quello scelto qui vince sempre, anche su quello scritto nel messaggio. Su «nessuno» vale lo stile del messaggio, e se non c'è ti propongo le voci più adatte. Con un modello scelto nel menu Image si applica solo se lo stile ci funziona.",
+            description="⟦immagini.stile_delle_immagini_nuove_quello⟧",
             json_schema_extra={"enum": _OPZIONI_STILE},
         )
         modello_stili: str = Field(
             default=_OPZIONI_MODELLO_STILI[0],
-            description="Il modello degli stili nati per FLUX.3 e delle immagini nuove che userebbero FLUX.3. Se scegli Fibo vale anche quando nel messaggio scrivi «con FLUX»; un modello scelto nel menu Image vince su questa preferenza. I pochi stili con una LoRA di FLUX.3 restano su FLUX.3; le modifiche non cambiano.",
+            description="⟦immagini.il_modello_degli_stili_nati⟧",
             json_schema_extra={"enum": _OPZIONI_MODELLO_STILI},
         )
         passi: str = Field(
             default=_PREDEFINITO,
-            description="Passi di calcolo: di norma quelli del modello. Più passi = più tempo, in proporzione. Quelli scelti qui vincono anche sul messaggio («con 8 passi»). I modelli con una LoRA per pochi passi (Ideogram, MOSS, SDXL…) tengono i loro.",
+            description="⟦immagini.passi_di_calcolo_di_norma⟧",
             json_schema_extra={"enum": _OPZIONI_PASSI},
         )
 
@@ -3926,7 +3954,7 @@ class Tools:
     ) -> str:
         """Create an image (one to a few minutes; call once per image). Model and style come from the chat's Image menu or the tool asks the user: never choose or guess them, call at once.
 
-        :param prompt: ENGLISH ONLY, also when the user writes Italian: translate it yourself, other languages are rejected. Describe what is seen, 40-80 words: the main subject with its look, pose or action; the other elements and where they stand; the place, time of day and weather; the framing. Keep every detail the user gave and add only plausible ones, never another main subject. Only the scene, never how it is made: no \"painting of\", \"photo of\", \"in the style of\", palette, artist or model names; the tool adds the look. A technique goes in only if the user wrote it.
+        :param prompt: ENGLISH ONLY, ⟦!immagini.prompt_tradotto⟧: translate it yourself, other languages are rejected. Describe what is seen, 40-80 words: the main subject with its look, pose or action; the other elements and where they stand; the place, time of day and weather; the framing. Keep every detail the user gave and add only plausible ones, never another main subject. Only the scene, never how it is made: no \"painting of\", \"photo of\", \"in the style of\", palette, artist or model names; the tool adds the look. A technique goes in only if the user wrote it.
         :param size: Only if asked: "16:9", "portrait", "large", "1536x1024", "draft" (bozza: quick test)...
         :param style: Only a style, painter or art movement the user wrote, copied ("stile Van Gogh" -> "Van Gogh"); never infer one; else empty.
         :param model: Only an image model the user wrote, copied; never infer one; else empty.
@@ -3941,7 +3969,7 @@ class Tools:
                                                    __chat_id__, __message_id__, __metadata__, __request__)
         except _Annullata as errore:
             stato, _ = self._emettitori(__event_emitter__)
-            await stato(f"Immagine non creata: {errore}", finito=True)
+            await stato(f"⟦immagini.immagine_non_creata|errore=errore⟧", finito=True)
             return json.dumps({"status": "cancelled", "message": f"No image was made: {errore}. Tell the user in one short "
                                "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
         prompt = self._scena(prompt, __messages__, stile)   # senza la tecnica aggiunta dal modello di chat
@@ -3992,7 +4020,7 @@ class Tools:
         menu = self._modello_chiesto(__metadata__)
         nominati = [] if menu and self._sa_modificare(menu) else (await self._nominati("", self._ultimo_messaggio(__messages__)))[0]
         scelta = min((m for m in nominati if self._sa_modificare(m)), key=self._posto_modifica, default="")
-        nota_scelta = f"modello chiesto nel messaggio: {self._etichetta(scelta)}" if scelta else ""
+        nota_scelta = f"⟦immagini.modello_chiesto_nel_messaggio|etichetta=self._etichetta(scelta)⟧" if scelta else ""
         if menu and not scelta and not self._sa_modificare(menu):
             # il modello del menu non sa modificare: si chiede quale usare
             voci = sorted((m for m in await self._nomi_del_menu() if not _e_stile(m) and self._sa_modificare(m)),
@@ -4002,7 +4030,7 @@ class Tools:
                                                     "menu) can't edit images. Which model should make this edit?", voci, "✏️ Edit model")
             except _Annullata as errore:
                 stato, _ = self._emettitori(__event_emitter__)
-                await stato(f"Modifica non fatta: {errore}", finito=True)
+                await stato(f"⟦immagini.modifica_non_fatta|errore=errore⟧", finito=True)
                 return json.dumps({"status": "cancelled", "message": f"No edit was made: {errore}. Tell the user in one short "
                                    "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
         return await self._crea(
@@ -4034,7 +4062,7 @@ class Tools:
             )
         v = self.valves
         inizio = time.monotonic()
-        nome_modello = "ingrandimento"
+        nome_modello = "⟦immagini.ingrandimento⟧"
         stato, mostra_file = self._emettitori(__event_emitter__)
 
         try:
@@ -4047,15 +4075,14 @@ class Tools:
             radice = f"{base}/upstream/{quote(alias, safe='')}"
 
             sorgenti, nota_immagini = await self._immagini_di_partenza(
-                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "ingrandire"
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "⟦immagini.verbo_ingrandire⟧"
             )
             sorgente = sorgenti[0]
             larghezza0, altezza0 = sorgente.size
             limite = float(v.megapixel_ingrandimento or 0) * 1_000_000
             if limite > 0 and larghezza0 * altezza0 > limite:
                 raise ErroreImmagine(
-                    f"l'immagine è già {larghezza0}×{altezza0}: ingrandirla ancora richiederebbe troppo tempo su questo server "
-                    f"(limite {v.megapixel_ingrandimento:g} megapixel, valvola megapixel_ingrandimento)"
+                    f"⟦immagini.l_immagine_e_gia_ingrandirla|larghezza0=larghezza0|altezza0=altezza0|v=v.megapixel_ingrandimento:g⟧"
                 )
             # sd-server ingrandisce in RGB e scarta la trasparenza: meglio uno sfondo bianco che uno casuale
             png_partenza, _, _ = await asyncio.to_thread(_png, sorgente, None, True)
@@ -4072,7 +4099,7 @@ class Tools:
                 except ErroreImmagine as errore:
                     if dalla_valvola:
                         raise ErroreImmagine(
-                            f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_ingrandimento)"
+                            f"⟦immagini.in_llama_swap_c_e|errore=errore|alias=alias⟧"
                         ) from None
                     raise
                 upscaler, percorso = self._scegli_upscaler(await self._json(sessione, "GET", f"{radice}/sdapi/v1/upscalers"), alias)
@@ -4103,7 +4130,7 @@ class Tools:
                 nota_fattore = f"the upscaler works at x{fattore:g}; x{voluto:g} is not available"
 
             # 4. Salvataggio come lo strumento di serie
-            descrizione = f"ingrandimento ×{fattore:g} di un'immagine {larghezza0}×{altezza0}" + (f" ({upscaler})" if upscaler else "")
+            descrizione = f"⟦immagini.ingrandimento_di_un_immagine|fattore=fattore:g|larghezza0=larghezza0|altezza0=altezza0⟧" + (f" ({upscaler})" if upscaler else "")
             immagini, files = await self._salva(
                 __request__, utente, png, {"prompt": descrizione, "width": larghezza, "height": altezza}, alias, __chat_id__, __message_id__
             )
@@ -4111,11 +4138,11 @@ class Tools:
 
             totale = time.monotonic() - inizio
             parti = [
-                f"da {larghezza0}×{altezza0} a {larghezza}×{altezza} (×{fattore:g}" + (f", {upscaler})" if upscaler else ")"),
-                "sd-server già avviato" if caricamento is None else f"avvio di sd-server {_durata(caricamento)}",
-                f"calcolo {_durata(secondi)}",
+                f"⟦immagini.da_a|larghezza0=larghezza0|altezza0=altezza0|larghezza=larghezza|altezza=altezza|fattore=fattore:g⟧" + (f", {upscaler})" if upscaler else ")"),
+                "⟦immagini.sd_server_gia_avviato⟧" if caricamento is None else f"⟦immagini.avvio_di_sd_server|durata=_durata(caricamento)⟧",
+                f"⟦immagini.calcolo|durata=_durata(secondi)⟧",
             ]
-            await stato(f"Immagine ingrandita in {_durata(totale)} · " + " · ".join(parti), finito=True)
+            await stato(f"⟦immagini.immagine_ingrandita_in|durata=_durata(totale)⟧" + " · ".join(parti), finito=True)
 
             note = [nota for nota in (nota_immagini, nota_fattore) if nota]
             return json.dumps(
@@ -4144,12 +4171,12 @@ class Tools:
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"Ingrandimento interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.ingrandimento_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
 
-        await stato(f"Immagine non ingrandita ({nome_modello}): {messaggio}", finito=True)
+        await stato(f"⟦immagini.immagine_non_ingrandita|nome=nome_modello|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     async def expand_image(
@@ -4180,7 +4207,7 @@ class Tools:
         try:
             utente = self._utente(__user__)
             sorgenti, nota_immagini = await self._immagini_di_partenza(
-                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "allargare"
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "⟦immagini.verbo_allargare⟧"
             )
             tela, originale, bordi = await asyncio.to_thread(_tela_allargata, sorgenti[0], str(sides or ""), _proporzione(aspect_ratio), float(v.megapixel_allarga or 0.66))
             alias, raccolta = await self._alias_scritte(v.modello_allarga), {}
@@ -4189,19 +4216,19 @@ class Tools:
             risposta = await self._crea(
                 True, _PROMPT_ALLARGA + (f" The new areas show: {str(scene).strip()}." if str(scene or "").strip() else ""), f"{tela.width}x{tela.height}", None,
                 __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__, scelta=alias, raccogli=raccolta,
-                sorgenti_dirette=[tela], titolo="Allargamento", lora_in_piu=self._lore(v.lora_allarga),
+                sorgenti_dirette=[tela], titolo="⟦immagini.allargamento_titolo⟧", lora_in_piu=self._lore(v.lora_allarga),
             )
             if "png" not in raccolta:
                 return risposta
             finale = await asyncio.to_thread(_ricuci_allargata, _apri_immagine(raccolta["png"]), originale, bordi)
             png, larghezza, altezza = await asyncio.to_thread(_png, finale)
             immagini, files = await self._salva(
-                __request__, utente, png, {"prompt": f"allargata da {originale.width}×{originale.height}", "width": larghezza, "height": altezza},
+                __request__, utente, png, {"prompt": f"⟦immagini.allargata_da|originale=originale.width|originale2=originale.height⟧", "width": larghezza, "height": altezza},
                 alias, __chat_id__, __message_id__,
             )
             await mostra_file(files)
             totale = time.monotonic() - inizio
-            await stato(f"Immagine allargata in {_durata(totale)} · da {originale.width}×{originale.height} a {larghezza}×{altezza}", finito=True)
+            await stato(f"⟦immagini.immagine_allargata_in_da_a|durata=_durata(totale)|originale=originale.width|originale2=originale.height|larghezza=larghezza|altezza=altezza⟧", finito=True)
             return json.dumps(
                 {
                     "status": "success",
@@ -4218,11 +4245,11 @@ class Tools:
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"Allargamento interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.allargamento_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
-        await stato(f"Immagine non allargata: {messaggio}", finito=True)
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦immagini.immagine_non_allargata|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     async def remove_background(
@@ -4249,7 +4276,7 @@ class Tools:
             intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
             radice = f"{base}/upstream/{quote(alias, safe='')}"
             sorgenti, nota_immagini = await self._immagini_di_partenza(
-                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "scontornare"
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "⟦immagini.verbo_scontornare⟧"
             )
             sorgente = sorgenti[0]
             larghezza, altezza = sorgente.size
@@ -4263,40 +4290,40 @@ class Tools:
                 caricamento = None
                 done, _ = await asyncio.wait({richiesta}, timeout=1.5)
                 while richiesta not in done:
-                    await stato(f"Sfondo ({alias}) · avvio del servizio · {_durata(time.monotonic() - avvio)}")
+                    await stato(f"⟦immagini.sfondo_avvio_del_servizio|alias=alias|durata=_durata(time.monotonic() - avvio)⟧")
                     done, _ = await asyncio.wait({richiesta}, timeout=2)
                     caricamento = time.monotonic() - avvio
                 try:
                     richiesta.result()
                 except ErroreImmagine as errore:
-                    raise ErroreImmagine(f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_sfondo)") from None
+                    raise ErroreImmagine(f"⟦immagini.in_llama_swap_c_e_2|errore=errore|alias=alias⟧") from None
                 # 2. Maschera (richiesta sincrona: llama-swap non chiude il servizio mentre risponde)
-                await stato(f"Sfondo ({alias}, {larghezza}×{altezza}) · calcolo della maschera · {_durata(time.monotonic() - inizio)}")
+                await stato(f"⟦immagini.sfondo_calcolo_della_maschera|alias=alias|larghezza=larghezza|altezza=altezza|durata=_durata(time.monotonic() - inizio)⟧")
                 calcolo = time.monotonic()
                 try:
                     async with sessione.post(f"{radice}/rimuovi", data=pixel, headers={"Content-Type": "application/octet-stream"}) as risposta:
                         maschera = await risposta.read()
                         if risposta.status >= 400:
-                            raise ErroreImmagine(f"il servizio ha risposto HTTP {risposta.status}: {maschera[:200].decode('utf-8', 'replace')}")
+                            raise ErroreImmagine(f"⟦immagini.il_servizio_ha_risposto_http|risposta=risposta.status|maschera=maschera[:200].decode('utf-8', 'replace')⟧")
                 except aiohttp.ClientError as errore:
-                    raise ErroreImmagine(f"llama-swap non raggiungibile ({type(errore).__name__}: {errore})") from None
+                    raise ErroreImmagine(f"⟦immagini.llama_swap_non_raggiungibile|type=type(errore).__name__|errore=errore⟧") from None
                 secondi = time.monotonic() - calcolo
             if len(maschera) != 1024 * 1024:
-                raise ErroreImmagine(f"maschera di {len(maschera)} byte invece di {1024 * 1024}")
+                raise ErroreImmagine(f"⟦immagini.maschera_di_byte_invece_di|maschera=len(maschera)|x=1024 * 1024⟧")
             png, quota = await asyncio.to_thread(_ritaglia, sorgente, maschera)
 
             immagini, files = await self._salva(
-                __request__, utente, png, {"prompt": "sfondo tolto (BiRefNet)", "width": larghezza, "height": altezza},
+                __request__, utente, png, {"prompt": "⟦immagini.sfondo_tolto_birefnet⟧", "width": larghezza, "height": altezza},
                 alias, __chat_id__, __message_id__,
             )
             await mostra_file(files)
             totale = time.monotonic() - inizio
             parti = [
-                f"{larghezza}×{altezza}, soggetto {quota:.0f}% dell'immagine",
-                "servizio già avviato" if caricamento is None else f"avvio {_durata(caricamento)}",
-                f"maschera {_durata(secondi)}",
+                f"⟦immagini.soggetto_dell_immagine|larghezza=larghezza|altezza=altezza|quota=quota:.0f⟧",
+                "⟦immagini.servizio_gia_avviato⟧" if caricamento is None else f"⟦immagini.avvio|durata=_durata(caricamento)⟧",
+                f"⟦immagini.maschera|durata=_durata(secondi)⟧",
             ]
-            await stato(f"Sfondo tolto in {_durata(totale)} · " + " · ".join(parti), finito=True)
+            await stato(f"⟦immagini.sfondo_tolto_in|durata=_durata(totale)⟧" + " · ".join(parti), finito=True)
             note = [nota_immagini] if nota_immagini else []
             if quota < 1:
                 note.append("almost nothing was kept: the model found no clear subject")
@@ -4316,11 +4343,11 @@ class Tools:
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"Sfondo: interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.sfondo_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
-        await stato(f"Sfondo non tolto ({alias}): {messaggio}", finito=True)
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦immagini.sfondo_non_tolto|alias=alias|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     async def image_to_svg(
@@ -4351,7 +4378,7 @@ class Tools:
             intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
             radice = f"{base}/upstream/{quote(alias, safe='')}"
             sorgenti, nota_immagini = await self._immagini_di_partenza(
-                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "trasformare in SVG"
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "⟦immagini.trasformare_in_svg⟧"
             )
             larghezza, altezza = sorgenti[0].size
             impronta = hashlib.sha256(sorgenti[0].tobytes()).hexdigest()
@@ -4378,28 +4405,28 @@ class Tools:
                 caricamento = None
                 done, _ = await asyncio.wait({richiesta}, timeout=1.5)
                 while richiesta not in done:
-                    await stato(f"SVG ({alias}) · caricamento del modello · {_durata(time.monotonic() - avvio)}")
+                    await stato(f"⟦immagini.svg_caricamento_del_modello|alias=alias|durata=_durata(time.monotonic() - avvio)⟧")
                     done, _ = await asyncio.wait({richiesta}, timeout=2)
                     caricamento = time.monotonic() - avvio
                 try:
                     richiesta.result()
                 except ErroreImmagine as errore:
-                    raise ErroreImmagine(f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_svg)") from None
+                    raise ErroreImmagine(f"⟦immagini.in_llama_swap_c_e_3|errore=errore|alias=alias⟧") from None
                 calcolo = time.monotonic()
 
                 async def attesa():
                     while True:
                         if not token:
-                            await stato(f"SVG ({larghezza}×{altezza}) · lettura dell'immagine · {_durata(time.monotonic() - calcolo)}")
+                            await stato(f"⟦immagini.svg_lettura_dell_immagine|larghezza=larghezza|altezza=altezza|durata=_durata(time.monotonic() - calcolo)⟧")
                         else:
-                            await stato(f"SVG ({larghezza}×{altezza}) · scrittura del codice · {token} token · {_durata(time.monotonic() - calcolo)}")
+                            await stato(f"⟦immagini.svg_scrittura_del_codice_token|larghezza=larghezza|altezza=altezza|token=token|durata=_durata(time.monotonic() - calcolo)⟧")
                         await asyncio.sleep(max(1.0, float(v.status_interval) / 2))
 
                 avviso = asyncio.ensure_future(attesa())
                 try:
                     async with sessione.post(f"{radice}/v1/chat/completions", json=corpo) as risposta:
                         if risposta.status >= 400:
-                            raise ErroreImmagine(f"llama-server ha risposto HTTP {risposta.status}: {(await risposta.text())[:200]}")
+                            raise ErroreImmagine(f"⟦immagini.llama_server_ha_risposto_http|risposta=risposta.status|await=(await risposta.text())[:200]⟧")
                         async for riga in risposta.content:
                             riga = riga.decode("utf-8", "replace").strip()
                             if not riga.startswith("data:") or riga == "data: [DONE]":
@@ -4423,22 +4450,22 @@ class Tools:
                                 fermato = "time limit reached, the drawing was closed there"
                                 break
                 except aiohttp.ClientError as errore:
-                    raise ErroreImmagine(f"llama-swap non raggiungibile ({type(errore).__name__}: {errore})") from None
+                    raise ErroreImmagine(f"⟦immagini.llama_swap_non_raggiungibile|type=type(errore).__name__|errore=errore⟧") from None
                 finally:
                     avviso.cancel()
                 secondi = time.monotonic() - calcolo
             svg, completo, elementi = await asyncio.to_thread(_svg_pulito, codice, larghezza, altezza)
             if not completo and not fermato:
                 fermato = f"the code reached the limit of {corpo['max_tokens']} tokens, the drawing was closed there"
-            nome = time.strftime("disegno-%Y%m%d-%H%M%S.svg")
+            nome = time.strftime("⟦immagini.disegno_file⟧")
             totale = time.monotonic() - inizio
             parti = [
-                f"{elementi} elementi, {token} token",
-                "modello già caricato" if caricamento is None else f"caricamento {_durata(caricamento)}",
-                f"lettura dell'immagine {_durata(lettura or 0)}",
-                f"scrittura {_durata(secondi - (lettura or 0))}",
+                f"⟦immagini.elementi_token|elementi=elementi|token=token⟧",
+                "⟦immagini.modello_gia_caricato⟧" if caricamento is None else f"⟦immagini.caricamento|durata=_durata(caricamento)⟧",
+                f"⟦immagini.lettura_dell_immagine|durata=_durata(lettura or 0)⟧",
+                f"⟦immagini.scrittura|durata=_durata(secondi - (lettura or 0))⟧",
             ]
-            await stato(f"SVG pronto in {_durata(totale)} · " + " · ".join(parti) + ("" if completo else " · ⚠ incompleto"), finito=True)
+            await stato(f"⟦immagini.svg_pronto_in|durata=_durata(totale)⟧" + " · ".join(parti) + ("" if completo else "⟦immagini.svg_incompleto⟧"), finito=True)
             fatte.add(impronta)
             while len(_SVG_FATTI) > 200:
                 _SVG_FATTI.pop(next(iter(_SVG_FATTI)))
@@ -4457,11 +4484,11 @@ class Tools:
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"SVG interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.svg_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
-        await stato(f"SVG non creato ({alias}): {messaggio}", finito=True)
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦immagini.svg_non_creato|alias=alias|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     async def fix_faces(
@@ -4516,46 +4543,45 @@ class Tools:
                 .replace("@PASSAGGI@", "\n".join(passaggi)).replace("@N@", str(len(passaggi)))
             for k, valore in impost.items():
                 programma = programma.replace(f"@{k}@", json.dumps(valore))
-            cosa = " e ".join(n for n, a in (("visi", visi), ("mani", mani)) if a)
+            cosa = "⟦immagini.e_fra_parole⟧".join(n for n, a in (("⟦immagini.parte_visi⟧", visi), ("⟦immagini.parte_mani⟧", mani)) if a)
 
             sorgenti, nota_immagini = await self._immagini_di_partenza(
-                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "ritoccare"
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "⟦immagini.verbo_ritoccare⟧"
             )
             sorgente = sorgenti[0]
             larghezza0, altezza0 = sorgente.size
             limite = float(v.ritocco_megapixel or 0) * 1_000_000
             if limite > 0 and larghezza0 * altezza0 > limite:
-                raise ErroreImmagine(f"l'immagine è {larghezza0}×{altezza0}: troppo grande per il ritocco "
-                                     f"(limite {v.ritocco_megapixel:g} megapixel, valvola ritocco_megapixel)")
+                raise ErroreImmagine(f"⟦immagini.l_immagine_e_troppo_grande|larghezza0=larghezza0|altezza0=altezza0|v=v.ritocco_megapixel:g⟧")
             png_partenza, _, _ = await asyncio.to_thread(_png, sorgente, None, True)
             corpo = {"source": programma, "inputs": {"upload": {"type": "bytes", "value": base64.b64encode(png_partenza).decode("ascii")}}}
 
             scadenza = inizio + max(60, int(v.timeout))
             tempi_http = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=60)
             async with aiohttp.ClientSession(timeout=tempi_http, headers=intestazioni) as sessione, _Segnaposto(sessione, base, radice) as segnaposto:
-                attesa = await segnaposto.turno(stato, f"Ritocco ({alias})")
+                attesa = await segnaposto.turno(stato, f"⟦immagini.ritocco_attesa|alias=alias⟧")
                 inizio += attesa
                 scadenza += attesa
                 try:
-                    _, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, "Ritocco", segnaposto)
+                    _, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, "⟦immagini.ritocco_fase⟧", segnaposto)
                 except ErroreImmagine as errore:
-                    raise ErroreImmagine(f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_ritocco)") from None
-                png, fasi = await self._lavoro_dgl(sessione, radice, corpo, alias, f"{larghezza0}×{altezza0}", inizio, scadenza, stato, f"Ritocco di {cosa}")
+                    raise ErroreImmagine(f"⟦immagini.in_llama_swap_c_e_4|errore=errore|alias=alias⟧") from None
+                png, fasi = await self._lavoro_dgl(sessione, radice, corpo, alias, f"{larghezza0}×{altezza0}", inizio, scadenza, stato, f"⟦immagini.ritocco_di|cosa=cosa⟧")
             # nessuna zona trovata: l'immagine torna identica, inutile mostrarla di nuovo
             if await asyncio.to_thread(lambda: _apri_immagine(png).convert("RGB").tobytes() == _apri_immagine(png_partenza).convert("RGB").tobytes()):
-                await stato(f"Ritocco: nessun viso o mano da ritoccare ({cosa}) · {_durata(time.monotonic() - inizio)}", finito=True)
+                await stato(f"⟦immagini.ritocco_nessun_viso_o_mano|cosa=cosa|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
                 return json.dumps({"status": "nothing_found", "message": f"No {'faces or hands' if visi and mani else 'faces' if visi else 'hands'} "
                                    "detected: image unchanged. Tell the user in one short sentence."}, ensure_ascii=False)
             immagini, files = await self._salva(
-                __request__, utente, png, {"prompt": f"ritocco di {cosa} di un'immagine {larghezza0}×{altezza0}",
+                __request__, utente, png, {"prompt": f"⟦immagini.ritocco_di_di_un_immagine|cosa=cosa|larghezza0=larghezza0|altezza0=altezza0⟧",
                                            "width": larghezza0, "height": altezza0}, alias, __chat_id__, __message_id__
             )
             await mostra_file(files)
             totale = time.monotonic() - inizio
             calcolo = sum(fasi.values())
-            parti = [cosa, "sd-server già avviato" if caricamento is None else f"avvio di sd-server {_durata(caricamento)}",
-                     f"calcolo {_durata(calcolo)}"]
-            await stato(f"Immagine ritoccata in {_durata(totale)} · " + " · ".join(parti), finito=True)
+            parti = [cosa, "⟦immagini.sd_server_gia_avviato⟧" if caricamento is None else f"⟦immagini.avvio_di_sd_server|durata=_durata(caricamento)⟧",
+                     f"⟦immagini.calcolo|durata=_durata(calcolo)⟧"]
+            await stato(f"⟦immagini.immagine_ritoccata_in|durata=_durata(totale)⟧" + " · ".join(parti), finito=True)
             return json.dumps(
                 {
                     "status": "success",
@@ -4570,11 +4596,11 @@ class Tools:
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"Ritocco interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.ritocco_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
-        await stato(f"Immagine non ritoccata ({alias}): {messaggio}", finito=True)
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦immagini.immagine_non_ritoccata|alias=alias|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     async def image_with_text(
@@ -4602,9 +4628,9 @@ class Tools:
     ) -> str:
         """Image with exact words: labelled projects and drawings (machines, inventions, diagrams, maps) or a title, caption or sign. Use it instead of generate_image only when the user asks for words, labels, a project or a blueprint. Never add a title or slogan nobody asked for.
 
-        :param text: Title or main words: exactly as the user wrote them (never translate); write them yourself only if the user asks for words without saying which. With labels for a project or machine: "name | inventor": the big title is the machine's name, the one the user gave or else a short proper name you invent (never "Progetto di..." or just the object); after | only an inventor the user named, as written, with ALL the titles the user gave (e.g. "prof. dott. ing. arch."), otherwise nothing. The tool draws a named inventor by itself: put them in prompt only if the user says what they do.
+        :param text: Title or main words: exactly as the user wrote them (never translate); write them yourself only if the user asks for words without saying which. With labels for a project or machine: "name | inventor": the big title is the machine's name, the one the user gave or else a short proper name you invent (never "⟦!immagini.progetto_di⟧..." or just the object); after | only an inventor the user named, as written, with ALL the titles the user gave (e.g. "prof. dott. ing. arch."), otherwise nothing. The tool draws a named inventor by itself: put them in prompt only if the user says what they do.
         :param prompt: ENGLISH ONLY: the scene without any words: what the object is, then every labelled part with its place, shape and colour; no art style or paper. Empty = write on the latest chat image.
-        :param labels: For labelled drawings: 2-20 lines, as many as the automatic note in the message says (about 7 if there is none), each "english part | name | explanation", or "english part | name |" for a short label with no explanation, e.g. "hand crank | Manovella di avvio | Si gira a mano e mette in moto gli ingranaggi." The part is a real object anyone recognizes, IN ENGLISH (funnel, gear, piston, glass bottle), never an invented device; name (2-5 words) and explanation (10-20 words) in the user's language. Names, explanations and note are neutral, in natural clear wording, unless the user asks for a tone (serious, ironic, poetic, for children...): then that one, as strong as they ask. Empty for a title or sign only.
+        :param labels: For labelled drawings: 2-20 lines, as many as the automatic note in the message says (about 7 if there is none), each "english part | name | explanation", or "english part | name |" for a short label with no explanation, e.g. "hand crank | ⟦!immagini.esempio_manovella⟧." The part is a real object anyone recognizes, IN ENGLISH (funnel, gear, piston, glass bottle), never an invented device; name (2-5 words) and explanation (10-20 words) in the user's language. Names, explanations and note are neutral, in natural clear wording, unless the user asks for a tone (serious, ironic, poetic, for children...): then that one, as strong as they ask. Empty for a title or sign only.
         :param note: With labels: one warning or tip, "heading | text".
         :param simple_title: "yes" only if the user asks for a simple title ("titolo semplice"). Otherwise leave it empty: the title is decorated automatically.
         :param placement: Where, in English: top, bottom, center, or e.g. "on the shop sign". Empty = top.
@@ -4631,7 +4657,7 @@ class Tools:
             return await self._didascalie(scritta, prompt, labels, note, image_url, size, style, model, __request__, __user__,
                                           __event_emitter__, __event_call__, __chat_id__, __message_id__, __metadata__, __messages__, semplice, lettering)
         if not scritta:
-            await stato("Immagine con scritta non fatta: manca il testo da scrivere", finito=True)
+            await stato("⟦immagini.immagine_con_scritta_non_fatta⟧", finito=True)
             return json.dumps({"error": "text is empty: nothing was made.", "instructions": "Ask the user which words to write."})
         if str(prompt or "").strip() and _non_inglese(prompt):
             await stato(_TESTI[False]["non_inglese"], finito=True)
@@ -4689,7 +4715,7 @@ class Tools:
                     alias, stile, nota = await self._scegli(model, style, ultimo, __user__, __event_call__, __event_emitter__,
                                                            __chat_id__, __message_id__, __metadata__, __request__)
                 except _Annullata as errore:
-                    await stato(f"Immagine non creata: {errore}", finito=True)
+                    await stato(f"⟦immagini.immagine_non_creata|errore=errore⟧", finito=True)
                     return json.dumps({"status": "cancelled", "message": f"No image was made: {errore}. Tell the user in one short "
                                        "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
                 raccolta = {}
@@ -4698,12 +4724,12 @@ class Tools:
                     risposta = await self._crea(
                         False, prompt_scena, size, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__,
                         __metadata__, size, size, stile or "", ultimo if self._stile_preferito(__user__) else None,
-                        raccogli=raccolta, titolo="Scena",
+                        raccogli=raccolta, titolo="⟦immagini.scena_titolo⟧",
                     )
                 else:
                     risposta = await self._crea(
                         False, prompt_scena, size, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__,
-                        __metadata__, size, size, "", None, alias, nota, stile, raccogli=raccolta, titolo="Scena",
+                        __metadata__, size, size, "", None, alias, nota, stile, raccogli=raccolta, titolo="⟦immagini.scena_titolo⟧",
                     )
                 if "png" not in raccolta:
                     return risposta   # errore o annullamento, già detto nella riga di stato
@@ -4711,15 +4737,15 @@ class Tools:
                 alias_scena = raccolta["alias"]
                 if raccolta.get("nota"):
                     note.append(raccolta["nota"])
-                await mostra_intermedia(base, "scena")
+                await mostra_intermedia(base, "⟦immagini.scena_file⟧")
             else:
                 try:
                     sorgenti, nota_immagini = await self._immagini_di_partenza(
                         [image_url] if str(image_url or "").strip() else [], __request__, utente, __metadata__, __chat_id__,
-                        __message_id__, 1, "scriverci sopra",
+                        __message_id__, 1, "⟦immagini.scriverci_sopra⟧",
                     )
                 except ErroreImmagine as errore:
-                    if "non trovo nessuna immagine" not in str(errore):
+                    if "⟦immagini.non_trovo_nessuna_immagine⟧" not in str(errore):
                         raise
                     # chat senza immagini e chiamata senza scena: la scrive il modello della chat e si fa tutto in una volta
                     return json.dumps({"error": "prompt is empty and the chat has no image yet: nothing was made.",
@@ -4754,7 +4780,7 @@ class Tools:
                     risposta = await self._crea(
                         True, prompt_scritta, dimensione, None, __request__, __user__, __event_emitter__, __chat_id__, __message_id__,
                         __metadata__, "", "", scelta=alias_s, raccogli=raccolta, sorgenti_dirette=[base.convert("RGB")],
-                        titolo=f"Scritta, tentativo {i + 1}",
+                        titolo=f"⟦immagini.scritta_tentativo|i=i + 1⟧",
                     )
                     if "png" not in raccolta:
                         try:
@@ -4767,13 +4793,13 @@ class Tools:
                     modificata = await asyncio.to_thread(_apri_immagine, raccolta["png"])
                     cucita, _ = await asyncio.to_thread(_ricuci, base, modificata, zona, float(v.soglia_ricucitura or 0))
                     ultima = (cucita, alias_s)
-                    await mostra_intermedia(cucita, f"scritta {i + 1}")
+                    await mostra_intermedia(cucita, f"⟦immagini.scritta|i=i + 1⟧")
                     verificata, letta = await self._verifica_scritta(cucita, scritta, __request__, utente, __metadata__, stato)
                     if verificata is None or verificata:
                         finale, come, modello_scritta = cucita, "model", alias_s
                         break
-                    dopo = "riprovo" if i + 1 < n_tentativi else ("tengo questa" if metodo == "ai" else "passo al carattere tipografico")
-                    await stato(f"Scritta sbagliata ({self._etichetta(alias_s)}): letto «{letta[:60]}» · {dopo}")
+                    dopo = "⟦immagini.riprovo⟧" if i + 1 < n_tentativi else ("⟦immagini.tengo_questa⟧" if metodo == "ai" else "⟦immagini.passo_al_carattere_tipografico⟧")
+                    await stato(f"⟦immagini.scritta_sbagliata_letto|etichetta=self._etichetta(alias_s)|letta=letta[:60]|dopo=dopo⟧")
                 if finale is None and metodo == "ai" and ultima:
                     finale, modello_scritta = ultima
                     come = "model"
@@ -4781,7 +4807,7 @@ class Tools:
 
             # 3. La strada sicura: carattere tipografico sulla scena senza parole
             if finale is None:
-                await stato("Scritta con il carattere tipografico…")
+                await stato("⟦immagini.scritta_con_il_carattere_tipografico⟧")
                 finale, carattere = await asyncio.to_thread(
                     _sovrapponi_scritta, base, scritta, placement, lettering, v.cartella_caratteri, v.caratteri, self._tag_stile(None, alias_scena)[2] if alias_scena else ()
                 )
@@ -4800,16 +4826,16 @@ class Tools:
             anteprima = False
             await mostra_file(files)
             totale = time.monotonic() - inizio
-            parti = [f"Immagine con scritta pronta in {_durata(totale)}"]
+            parti = [f"⟦immagini.immagine_con_scritta_pronta_in|durata=_durata(totale)⟧"]
             if alias_scena:
-                parti.append(f"scena {self._etichetta(alias_scena)}")
+                parti.append(f"⟦immagini.scena|etichetta=self._etichetta(alias_scena)⟧")
             if come == "model":
-                parti.append(f"scritta {self._etichetta(modello_scritta)}"
-                             + (" ✔ riletta giusta" if verificata else " (non verificata)" if verificata is None else " ⚠ non giusta")
-                             + (f" al tentativo {tentativi}" if tentativi > 1 else ""))
+                parti.append(f"⟦immagini.scritta_2|etichetta=self._etichetta(modello_scritta)⟧"
+                             + ("⟦immagini.riletta_giusta⟧" if verificata else "⟦immagini.non_verificata⟧" if verificata is None else "⟦immagini.non_giusta⟧")
+                             + (f"⟦immagini.al_tentativo|tentativi=tentativi⟧" if tentativi > 1 else ""))
             else:
-                parti.append(f"scritta con il carattere {carattere}"
-                             + (f" dopo {tentativi} {'tentativo sbagliato' if tentativi == 1 else 'tentativi sbagliati'}" if tentativi else ""))
+                parti.append(f"⟦immagini.scritta_con_il_carattere|carattere=carattere⟧"
+                             + (f"⟦immagini.dopo|tentativi=tentativi|tentativo="⟦immagini.tentativo_sbagliato⟧" if tentativi == 1 else "⟦immagini.tentativi_sbagliati⟧"⟧" if tentativi else ""))
             await stato(" · ".join(parti) + _riga_valvole(), finito=True)
             return json.dumps({
                 "status": "success",
@@ -4834,13 +4860,13 @@ class Tools:
         except asyncio.CancelledError:
             if anteprima:
                 await mostra_file(file_esistenti)
-            await stato(f"Scritta interrotta dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.scritta_interrotta_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
         if anteprima:
             await mostra_file(file_esistenti)
-        await stato(f"Immagine con scritta non fatta: {messaggio}", finito=True)
+        await stato(f"⟦immagini.immagine_con_scritta_non_fatta_2|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     # ---- aiutanti piccoli (scelta delle voci, vista del Lettering) ----
@@ -4912,7 +4938,7 @@ class Tools:
             catalogo, mappa = await self._catalogo_scelta()
             if len(mappa) < 3:
                 return None, []
-            await stato(f"Scelta delle voci adatte ({modello})…")
+            await stato(f"⟦immagini.scelta_delle_voci_adatte|modello=modello⟧")
             fra = ""
             if tra:
                 fra = ("\nThe user's words match these entries: " + "; ".join(self._etichetta(x) for x in tra)
@@ -4920,7 +4946,7 @@ class Tools:
             contenuto = (
                 "You pick image generation models and styles from this catalogue (one per line: exact name | what it is):\n"
                 f"{catalogo}\n\n"
-                "Read the user's request (often in Italian) and choose the entries that fit it best: subject, look, technique, "
+                "Read the user's request⟦!immagini.spesso_in_italiano⟧ and choose the entries that fit it best: subject, look, technique, "
                 "period, mood. Rules:\n"
                 "- \"options\": the 6 to 8 best entries, best first, names copied exactly from the catalogue; at least four "
                 "must be styles that suit the subject, the use or the mood, varied among them, and at most three may be models.\n"
@@ -4934,7 +4960,7 @@ class Tools:
             testo = await self._chiedi_aiutante(modello, contenuto, request, self._utente(user), metadata, 400,
                                                 float(self.valves.tempo_scelta or 90))
         except Exception as errore:
-            await stato(f"Scelta delle voci: l'aiutante non ha risposto ({type(errore).__name__}), le voci di sempre")
+            await stato(f"⟦immagini.scelta_delle_voci_l_aiutante|type=type(errore).__name__⟧")
             return None, []
         dati = _json_risposta(testo)
 
@@ -4956,8 +4982,8 @@ class Tools:
             chiara = None
         if tra and chiara and self._nome_piatto(chiara) not in {self._nome_piatto(x) for x in tra}:
             chiara = None   # fra più nomi trovati nel messaggio vale solo uno di quelli
-        await stato(f"Voci scelte da {modello} in {_durata(time.monotonic() - avvio)}"
-                    + (f": {self._etichetta(chiara)}" if chiara else f", {len(proposte)} da proporre"))
+        await stato(f"⟦immagini.voci_scelte_da_in|modello=modello|durata=_durata(time.monotonic() - avvio)⟧"
+                    + (f": {self._etichetta(chiara)}" if chiara else f"⟦immagini.da_proporre|proposte=len(proposte)⟧"))
         if len(proposte) < 2 and not chiara:
             return None, []
         return chiara, proposte[:8]
@@ -4988,45 +5014,70 @@ class Tools:
                 'y2]}, {"n": 2, "label": "part", "bbox_2d": null}]')},
         ]
         avvio = time.monotonic()
-        await stato(f"Ricerca delle {len(voci)} parti da etichettare ({modello})…")
+        await stato(f"⟦immagini.ricerca_delle_parti_da_etichettare|voci=len(voci)|modello=modello⟧")
         try:
             testo = await self._chiedi_aiutante(modello, contenuto, request, utente, metadata, 150 + 80 * n,
                                                 max(120, float(self.valves.timeout_caricamento or 900)))
         except Exception as errore:
-            await stato(f"Ricerca delle parti non riuscita ({type(errore).__name__})")
+            await stato(f"⟦immagini.ricerca_delle_parti_non_riuscita|type=type(errore).__name__⟧")
             return {}
         letti = _punti_dal_testo(testo, n, riquadri=True)
         if not letti:   # nemmeno una parte: di solito è la risposta scritta male, si chiede ancora una volta
-            print(f"Lettering: nessuna parte letta da {modello}: {str(testo)[:300]!r}", flush=True)
+            print(f"⟦immagini.lettering_nessuna_parte_letta_da|modello=modello|testo=str(testo)[:300]!r⟧", flush=True)
             try:
                 letti = _punti_dal_testo(await self._chiedi_aiutante(modello, contenuto, request, utente, metadata, 150 + 80 * n, 180, 0.4),
                                          n, riquadri=True)
             except Exception as errore:
-                print(f"Lettering: seconda ricerca delle parti saltata ({type(errore).__name__})", flush=True)
+                print(f"⟦immagini.lettering_seconda_ricerca_delle_parti|type=type(errore).__name__⟧", flush=True)
         punti, centri = {}, {}
         for i, r in sorted(letti.items()):   # stesso posto di un'altra parte: vale la prima
             c = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
             if all(abs(c[0] - q[0]) + abs(c[1] - q[1]) > 0.02 for q in centri.values()):
                 punti[i], centri[i] = r, c
         trovate = sum(1 for i in punti if i <= len(voci))
-        await stato(f"Parti trovate da {modello} in {_durata(time.monotonic() - avvio)}: {trovate} su {len(voci)}"
-                    + (f", disegnini in più {len(punti) - trovate} su {len(extra)}" if extra else ""))
+        await stato(f"⟦immagini.parti_trovate_da_in_su|modello=modello|durata=_durata(time.monotonic() - avvio)|trovate=trovate|voci=len(voci)⟧"
+                    + (f"⟦immagini.disegnini_in_piu_su|punti=len(punti) - trovate|extra=len(extra)⟧" if extra else ""))
         return punti
+
+    async def _autore_progetto(self, messaggi, detto, request, utente, metadata, stato) -> tuple:
+        """(autore con i suoi titoli, "scene" | "medallion" | "", donna) come l'ha scritto l'utente, dall'ultimo messaggio indietro finché si
+        parla della stessa macchina. Se l'aiutante non risponde vale l'autore del modello di chat, con le sole parole che sono nel messaggio."""
+        messaggi = [str(m) for m in messaggi if str(m or "").strip()]
+        modello, figura = str(self.valves.modello_scelta or "").strip(), ""
+        try:
+            if not modello:
+                raise ValueError("⟦immagini.nessun_aiutante⟧")
+            await stato(f"⟦immagini.autore_della_macchina|modello=modello⟧")
+            for n in range(len(messaggi), max(0, len(messaggi) - 6), -1):
+                d = _json_risposta(await self._chiedi_aiutante(modello, _domanda_autore(messaggi[:n]), request, utente, metadata, 160, 60, 0))
+                if not d:
+                    raise ValueError("⟦immagini.risposta_senza_json⟧")
+                figura = figura or str(d.get("figure") or "")
+                if re.search(r"(?i)author|inventor|designer|maker", str(d.get("without") or "")):
+                    return "", "", False
+                autore = _autore_detto(d, messaggi[n - 1]) if str(d.get("role") or "author").startswith("author") else ""
+                if autore or d.get("same") is not True:
+                    return autore, figura, d.get("woman") is True
+            return "", figura, False
+        except Exception as errore:
+            print(f"⟦immagini.lettering_autore_dal_modello_di|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
+            parole, testo = str(detto or "").split(), " ".join(messaggi)
+            return next((x for x in (_autore_detto({"name": " ".join(parole[i:])}, testo) for i in range(len(parole))) if x), ""), figura, False
 
     async def _nome_macchina(self, titolo, voci, testo_utente, request, utente, metadata, stato, tono=None) -> str:
         """il titolo col nome della macchina inventato dall'aiutante (modello_scelta); se non riesce, il titolo com'era."""
         modello, (vecchio, _, sotto) = str(self.valves.modello_scelta or "").strip(), str(titolo or "").partition("|")
         if not modello:
             return titolo
-        await stato(f"Nome della macchina ({modello})…")
+        await stato(f"⟦immagini.nome_della_macchina|modello=modello⟧")
         domanda = (f"Request of the user: {testo_utente[-600:]}\nParts of the machine: {', '.join(v[1] for v in voci[:12])}\n\n"
                    f"{(tono or _tono([]))[0]}\nInvent a short proper name for this machine, as on its brand plate: 2-5 words, in the language of the parts, like "
-                   f"«{'La Sbucciatrice Fulminante 3000' if tono and tono[1] else 'Sbucciatrice Aurora 3000'}». "
-                   "Never «Progetto di...», never just the object. Answer with the name only.")
+                   f"«{"⟦immagini.la_sbucciatrice_fulminante_3000⟧" if tono and tono[1] else "⟦immagini.sbucciatrice_aurora_3000⟧"}». "
+                   "Never «⟦!immagini.progetto_di⟧...», never just the object. Answer with the name only.")
         try:
             risposta = await self._chiedi_aiutante(modello, domanda, request, utente, metadata, 40, 60, 0.9)
         except Exception as errore:
-            print(f"Lettering: nome della macchina saltato ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            print(f"⟦immagini.lettering_nome_della_macchina_saltato|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
             return titolo
         nome = " ".join(re.sub(r"[\"“”«»|*#]", "", (risposta.strip().splitlines() or [""])[0]).split()).strip(" .:")
         if not nome or len(nome) > 60 or len(nome.split()) > 7 or _titolo_generico(nome, testo_utente):
@@ -5040,16 +5091,16 @@ class Tools:
         if not modello:
             return {}
         avvio = time.monotonic()
-        await stato(f"Sezioni e appunti del progetto ({modello})…")
+        await stato(f"⟦immagini.sezioni_e_appunti_del_progetto|modello=modello⟧")
         extra = [x["cosa"] for x in (piano or {}).get("extras") or [] if x["cosa"]]
         testo, altra = _domanda_note(titolo, voci, extra, tono)
         try:
             risposta = await self._chiedi_aiutante(modello, testo, request, utente, metadata, 300, 90, 0.8)
         except Exception as errore:
-            print(f"Lettering: note del progetto saltate ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
-            await stato("Sezioni e appunti saltati: l'aiutante non ha risposto")
+            print(f"⟦immagini.lettering_note_del_progetto_saltate|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
+            await stato("⟦immagini.sezioni_e_appunti_saltati_l⟧")
             return {}
-        await stato(f"Sezioni e appunti pronti in {_durata(time.monotonic() - avvio)}")
+        await stato(f"⟦immagini.sezioni_e_appunti_pronti_in|durata=_durata(time.monotonic() - avvio)⟧")
         d = _json_risposta(risposta)
         pulito = lambda x, n: " ".join(re.sub(r"[\"“”«»|*]", "", str(x)).split())[:n].strip()
         # con etichette non inglesi, una nota che E4B ha scritto comunque in inglese si scarta (meglio senza che in un'altra lingua)
@@ -5075,7 +5126,7 @@ class Tools:
             t = self._piatto(testo)
             stile_menu, forma = self._esplicito(testo)   # «stile fumetto francese» è lo stile del menu Image, non il nostro fumetto
             for chiave, p in _PROGETTI.items():
-                for parola in p["parole"]:
+                for parola in filter(None, p["parole"].split(" ; ")):
                     for m in re.finditer(r"(?<![a-z0-9])" + parola, t):
                         intera = (m.group(0) + t[m.end():].split(" ")[0]).strip()
                         if stile_menu and f" {intera} " in f" {forma} " and len(forma.split()) > len(intera.split()):
@@ -5141,15 +5192,15 @@ class Tools:
         modello = str(self.valves.modello_scelta or "").strip()
         if not modello:
             return []
-        await stato(f"Scelta degli stili adatti ({modello})…")
-        domanda = ("Pick the drawing styles that suit this labelled project best: its subject, its period, its mood. Styles (key | name: look, in Italian):\n"
+        await stato(f"⟦immagini.scelta_degli_stili_adatti|modello=modello⟧")
+        domanda = ("Pick the drawing styles that suit this labelled project best: its subject, its period, its mood. Styles (key | name: look, in ⟦!comuni.lingua_in_inglese⟧):\n"
                    + "\n".join(f"{k} | {_PROGETTI[k]['nome']}: {uso}" for k, uso in _USI_PROGETTO.items())
                    + f"\n\nUser's request: «{str(messaggio or '').strip()[:800]}»\nTitle: {str(titolo).replace('|', ',')[:120]}\nParts: {', '.join(v[1] for v in voci[:10])}\n\n"
                    'Seven different keys, best first, varied among them. Reply with JSON only: {"keys": ["...", "..."]}')
         try:
             d = _json_risposta(await self._chiedi_aiutante(modello, domanda, request, self._utente(user), metadata, 160, float(self.valves.tempo_scelta or 90)))
         except Exception as errore:
-            print(f"Lettering: stili adatti non scelti ({type(errore).__name__})", flush=True)
+            print(f"⟦immagini.lettering_stili_adatti_non_scelti|type=type(errore).__name__⟧", flush=True)
             return []
         chiavi = [str(k).split("|")[0].strip().lower() for k in (d.get("keys") if isinstance(d.get("keys"), list) else [])]
         chiavi = [k for k in dict.fromkeys(chiavi) if k in _USI_PROGETTO][:7]
@@ -5163,22 +5214,21 @@ class Tools:
         adatti = await self._progetti_adatti(titolo, voci, messaggio, request, user, metadata, stato)   # le voci più adatte, non tutte e 32
         altri = [k for k in (adatti or [_PROGETTO_NORMALE] + list(_USI_PROGETTO)) if k != prima]
         chiavi = list(dict.fromkeys(([prima] if prima else []) + altri + [_PROGETTO_NORMALE])) + ["inventa"]
-        opzioni = [{"label": "✨ Custom", "description": "una descrizione nuova, inventata sul momento (per dettarla tu: riga qui sotto)"} if k == "inventa" else
-                   {"label": _PROGETTI[k]["nome"], "description": _USI_PROGETTO.get(k, "inventato prima in questa chat")} for k in chiavi]
-        await stato("Scegli lo stile del progetto nella finestra (resta aperta finché la pagina è aperta, al massimo 30 minuti; "
-                    "poi Tavola tecnica a colori)")
+        opzioni = [{"label": "✨ Custom", "description": "⟦immagini.una_descrizione_nuova_inventata_sul⟧"} if k == "inventa" else
+                   {"label": _PROGETTI[k]["nome"], "description": _USI_PROGETTO.get(k, "⟦immagini.inventato_prima⟧")} for k in chiavi]
+        await stato("⟦immagini.scegli_lo_stile_del_progetto⟧")
         try:
             risposta = await self._finestra(event_call, [{
                 "id": "stile", "header": "✍️ Project style", "question": "Which style should I draw it in? Custom invents a new "
                 "one; under «Other» you can name another style or describe it in your own words. (To skip this question, name a style in your message.)",
                 "options": opzioni, "allow_other": True}])
         except Exception as errore:   # nessuna risposta: il disegno si fa lo stesso
-            print(f"Lettering: finestra dello stile senza risposta ({type(errore).__name__})", flush=True)
+            print(f"⟦immagini.lettering_finestra_dello_stile_senza|type=type(errore).__name__⟧", flush=True)
             return _PROGETTO_NORMALE
         if not isinstance(risposta, dict) or risposta.get("error"):
             return _PROGETTO_NORMALE
         if risposta.get("status") == "cancelled":   # la finestra scaduta la riapre _finestra, qui è solo Annulla
-            raise _Annullata("scelta dello stile annullata")
+            raise _Annullata("⟦immagini.scelta_dello_stile_annullata⟧")
         a = (risposta.get("answers") or {}).get("stile") or {}
         scelta = ""
         if a.get("type") == "option":
@@ -5193,7 +5243,7 @@ class Tools:
                 chiave, detto = self._progetto([{"role": "user", "content": parole}], "", None)
                 scelta = chiave if detto and chiave in _PROGETTI and len(t.split()) <= 4 else ""
         if not scelta and not parole:
-            raise _Annullata("nessuno stile scelto")
+            raise _Annullata("⟦immagini.nessuno_stile_scelto⟧")
         return scelta if scelta and scelta != "inventa" else await self._inventa_stile(parole, titolo, voci, request, user, metadata, event_emitter)
 
     def _tag_stile(self, stile, alias) -> tuple:
@@ -5236,14 +5286,14 @@ class Tools:
             if "oriente" in tag:   # nessuno stile dei progetti è orientale: frecce e riquadri a pennino, come le stampe
                 vestito.update(freccia="penna", riquadro="sottile")
         lettere, ornamenti, fondo = _TITOLI.get(vicino) or _TITOLI[""]
-        idee = _modi_titolo(conf, tag, _PROGETTI[vicino]["nome"] if chiave else "") or [(lettere, o) for o in ornamenti]
+        idee = _modi_titolo(conf, tag, vicino if chiave else "") or [(lettere, o) for o in ornamenti]
         usi = (("title_font", "titolo", propri[0]), ("label_font", "etichette", propri[1]), ("text_font", "testo", propri[2]))
         candidati = {campo: _candidati(conf, tag, uso, proprio) for campo, uso, proprio in usi}
         forma = _forma_titolo(conf, tag) if chiave != "blueprint" else ""
         vestito.update(tag=tag, lettere=(lettere if chiave else idee[0][0]) + (f", {forma}" if forma else ""), decorazioni=[random.choice(idee)[1]])
         modello, d, avvio = str(self.valves.modello_scelta or "").strip(), {}, time.monotonic()
         if modello:
-            await stato(f"Caratteri e titolo per lo stile {nome or 'della scena'} ({modello})…")
+            await stato(f"⟦immagini.caratteri_e_titolo_per_lo|nome=nome or "⟦immagini.della_scena⟧"|modello=modello⟧")
             elenco = lambda campo: "; ".join(f"{f} ({', '.join(conf['caratteri'][f]['tag'])})" for f in candidati[campo])
             scuro = "dark" in fondo or "deep" in fondo
             try:
@@ -5262,7 +5312,7 @@ class Tools:
                     'scene or ornament around the title that belongs to this style and period"}\nNo artist names, no quoted words, do not repeat the title.',
                     request, self._utente(user), metadata, 220, 60, 0.9))
             except Exception as errore:
-                print(f"Lettering: caratteri estratti fra quelli affini ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+                print(f"⟦immagini.lettering_caratteri_estratti_fra_quelli|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
         if _carattere_chiesto(conf, aspetto):
             vestito["caratteri"] = _tre_caratteri(conf, tag, aspetto)
         else:
@@ -5272,7 +5322,7 @@ class Tools:
             vestito["lettere"] = pulito("letters")
         if 4 <= len(pulito("ornament").split()) <= 30 and not _non_inglese(pulito("ornament")):
             vestito["decorazioni"] = [_con_ornamento(re.sub(r"(?i)^(?:with |(?:framed |the )?composition (?:(?:incorporating|featuring|with) )?|(?:the )?title (?:is )?\w+ (?=on|in|with|by|between|within|under|above|inside)|set (?=in|within|on))+", "", pulito("ornament")))]
-        await stato(f"Caratteri in {_durata(time.monotonic() - avvio)}: " + ", ".join(dict.fromkeys(x.partition(':')[0].replace('-Regular', '').replace('-VF', '') for x in vestito["caratteri"])))
+        await stato(f"⟦immagini.caratteri_in|durata=_durata(time.monotonic() - avvio)⟧" + ", ".join(dict.fromkeys(x.partition(':')[0].replace('-Regular', '').replace('-VF', '') for x in vestito["caratteri"])))
         return vestito
 
     async def _inventa_stile(self, parole, titolo, voci, request, user, metadata, event_emitter) -> str:
@@ -5281,7 +5331,7 @@ class Tools:
         import random
 
         stato, _ = self._emettitori(event_emitter)
-        await stato("Invento uno stile…")
+        await stato("⟦immagini.invento_uno_stile⟧")
         basi, conf = [k for k in _USI_PROGETTO], _config_lettering(self.valves.cartella_caratteri)
         for _ in range(2):
             spunti = random.sample([x for x in _SPUNTI if x not in _INVENTATI_SPUNTI], 2)
@@ -5291,14 +5341,14 @@ class Tools:
                 testo = await self._chiedi_aiutante(
                     str(self.valves.modello_scelta or self.valves.modello_verifica or ""),
                     f"Invent an original illustration style for a picture of a machine or project. {via}\nReply with JSON only:\n"
-                    '{"name": "2 to 4 words in Italian, catchy", "look": "30 to 45 words IN ENGLISH: technique, materials, outlines, shading and '
+                    '{"name": "2 to 4 words in ⟦!comuni.lingua_in_inglese⟧, catchy", "look": "30 to 45 words IN ENGLISH: technique, materials, outlines, shading and '
                     'three or four named colors", "letters": "8 to 14 words IN ENGLISH: how big title letters look in the same technique and colors", '
                     '"tags": ["4 or 5 words copied from the tag list, for period, technique and mood"], "closest": "one key from the list"}\n'
                     "Describe only the look: no objects, no subject, no text or labels, no background.\nTag list (Italian): " + ", ".join(conf.get("peso") or []) + "\nKeys for closest:\n"
                     + "\n".join(f"{k}: {_PROGETTI[k]['scena'].split(':')[0]}" for k in basi)
                     + f"\n\nSubject, only to fit the mood: {str(titolo).replace('|', ',')[:160]}", request, self._utente(user), metadata, 300, 120, 0.9)
             except Exception as errore:
-                print(f"Lettering: stile non inventato ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+                print(f"⟦immagini.lettering_stile_non_inventato|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
                 continue
             d = _json_risposta(testo)
             pulito = lambda x: " ".join(re.sub(r"[\"“”«»|]", "", str(d.get(x) or "")).split())
@@ -5308,7 +5358,7 @@ class Tools:
             base = d.get("closest") if d.get("closest") in basi else _PROGETTO_NORMALE
             fondo, chiave = _TITOLI[base][2], "inventato " + self._piatto(nome)
             _PROGETTI[chiave] = {**_PROGETTI[base], "nome": nome, "scena": f"{look}. Background: {fondo}.",
-                                 "parole": [re.escape(self._piatto(nome))] if len(self._piatto(nome).split()) > 1 else []}
+                                 "parole": re.escape(self._piatto(nome)) if len(self._piatto(nome).split()) > 1 else ""}
             _TITOLI[chiave] = (lettere if 4 <= len(lettere.split()) <= 30 and not _non_inglese(lettere) else _TITOLI[base][0], _TITOLI[""][1], fondo)
             tag = [x for x in dict.fromkeys(str(y).strip().lower() for y in (d.get("tags") if isinstance(d.get("tags"), list) else [])) if x in (conf.get("peso") or {})][:5]
             if len(tag) >= 2:   # caratteri per tag, non più quelli dello stile più vicino
@@ -5322,9 +5372,9 @@ class Tools:
             if not parole:
                 _INVENTATI_SPUNTI.extend(spunti)
                 del _INVENTATI_SPUNTI[:-24]
-            await stato(f"Stile inventato «{nome}»: {look}")
+            await stato(f"⟦immagini.stile_inventato|nome=nome|look=look⟧")
             return chiave
-        await stato("Stile non inventato: uso Tavola tecnica a colori")
+        await stato("⟦immagini.stile_non_inventato_uso_tavola⟧")
         return _PROGETTO_NORMALE
 
     async def _modello_progetto(self, model, style, messaggi, __user__, event_call, event_emitter, chat_id, message_id, metadata, request):
@@ -5341,7 +5391,7 @@ class Tools:
         altro = _PROGETTI[scritta]["nome"] if detta and scritta in _PROGETTI else (del_menu or [""])[0]
         if valvola and altro and (chiesto or detta) and self._piatto(valvola) != self._piatto(altro):   # se no lo dice _scegli_modello
             stato, _ = self._emettitori(event_emitter)
-            await stato(f"Vale lo stile scelto nelle valvole, «{valvola}», non «{altro}» del messaggio (per usarlo rimetti la valvola su automatico o nessuno)")
+            await stato(f"⟦immagini.vale_lo_stile_scelto_nelle|valvola=valvola|altro=altro⟧")
         if menu and (chiesto or not (del_menu or self._stile_preferito(__user__))):
             return menu, None, "", "" if _e_stile(menu) else chiave
         nominati, _ = await self._nominati(model, ultimo)
@@ -5349,7 +5399,7 @@ class Tools:
             alias = nominati[0] if len(nominati) == 1 else await self._chiedi_modello(
                 event_call, event_emitter, "Your message fits more than one image model. Which one?", nominati, "🎨 Image model")
             alias = await self._flux_o_fibo(__user__, alias)   # la preferenza 🎀 su Fibo vince su «con FLUX»
-            return alias, None, f"modello chiesto nel messaggio: {self._etichetta(alias)}", "" if _e_stile(alias) else chiave
+            return alias, None, f"⟦immagini.modello_chiesto_nel_messaggio|etichetta=self._etichetta(alias)⟧", "" if _e_stile(alias) else chiave
         if not chiesto and (menu or nominati or del_menu or self._esplicito(ultimo)[1] or self._stile_preferito(__user__)):
             alias, stile, nota = await self._scegli(model, style, ultimo, __user__, event_call, event_emitter, chat_id, message_id,
                                                     metadata, request)
@@ -5370,7 +5420,6 @@ class Tools:
         doppie = _doppioni(voci)   # le etichette ripetute si tolgono qui, senza richiamare il modello di chat
         if doppie and len(voci) - len(doppie) >= 2:
             voci = [x for i, x in enumerate(voci) if i not in doppie]
-        titolo = _titoli_interi(titolo, self._ultimo_messaggio(__messages__))
         # tutti i difetti in un rimando solo: a uno a uno, al terzo giro il modello di chat ha
         # scritto la chiamata come testo in chat e il disegno non è partito, dopo 10 minuti
         messaggi_utente = [self._ultimo_messaggio([m]) for m in __messages__ or [] if (m or {}).get("role") == "user"]
@@ -5381,49 +5430,48 @@ class Tools:
         progetto = bool(_CHIEDE_PROGETTO.search(testo_utente))
         straniero = bool(str(prompt or "").strip() and _non_inglese(prompt))
         difetti = _difetti_didascalie(voci, "" if straniero else prompt)
-        detto = _nome_inventore(messaggi_utente)
-        senza_nome = progetto and _titolo_generico(titolo if "|" in str(titolo or "") or not detto else f"{titolo} | {detto}", testo_utente)
+        # nei progetti il titolo è il nome della macchina, il sottotitolo l'autore nominato dall'utente
+        nome, _, detto = (x.strip() for x in str(titolo or "").partition("|"))
+        autore, figura, donna = await self._autore_progetto(
+            messaggi_utente, detto, __request__, self._utente(__user__), __metadata__, stato) if progetto else ("", "", False)
+        if progetto:
+            titolo = f"{nome} | {autore}" if autore else nome
+            if autore and detto and detto != autore:   # lo stesso autore nelle etichette e nella nota
+                voci = [(x[0], *(str(y).replace(detto, autore) for y in x[1:])) for x in voci]
+                note_box = str(note_box or "").replace(detto, autore)
+        senza_nome = progetto and _titolo_generico(titolo, testo_utente)
         rimandata = bool(__message_id__) and str(__message_id__) in _RIMANDATE
         if (straniero or difetti) and not rimandata:   # il nome che manca lo inventa l'aiutante, più sotto
             if __message_id__:
                 _RIMANDATE[:] = _RIMANDATE[-50:] + [str(__message_id__)]
             errori, come, cosa = [], [], []
             if straniero:
-                cosa.append("scena in inglese"); errori.append("the prompt is not in English")
+                cosa.append("⟦immagini.scena_in_inglese⟧"); errori.append("the prompt is not in English")
                 come.append("prompt: translate it into English yourself (labels, note and text stay in the user's language).")
             if difetti:
-                cosa.append("etichette"); errori.append(f"labels are not in the right form ({difetti})")
+                cosa.append("⟦immagini.etichette_da_rivedere⟧"); errori.append(f"labels are not in the right form ({difetti})")
                 come.append("labels: the same number of lines as before (2-20), each one "
-                "'english part | name | explanation' (or 'english part | name |' for a short one), for example 'hand crank | Manovella di avvio | Si gira a mano "
-                "e mette in moto gli ingranaggi.' The part is a real object anyone recognizes, in English (funnel, gear, piston), never an "
+                "'english part | name | explanation' (or 'english part | name |' for a short one), for example 'hand crank | ⟦!immagini.esempio_manovella⟧.' The part is a real object anyone recognizes, in English (funnel, gear, piston), never an "
                 "invented device; name (2-5 words) and explanation (10-20 words) in the user's language. prompt describes those same parts in English, each with its place, shape and colour, without the words labels or text.")
             if senza_nome:
-                cosa.append("nome della macchina"); errori.append("text must be the machine's own name")
+                cosa.append("⟦immagini.nome_della_macchina_2⟧"); errori.append("text must be the machine's own name")
                 come.append("text: the user gave no name, so invent a short proper name for this machine (2-5 words, in the user's language and tone, "
-                "e.g. «Sbucciatrice Aurora 3000»), never «Progetto di...» nor just the object. After | only an inventor the "
+                "e.g. «⟦!immagini.sbucciatrice_aurora_3000⟧»), never «⟦!immagini.progetto_di⟧...» nor just the object. After | only an inventor the "
                 "user named, otherwise nothing.")
-            await stato(f"Da rivedere: {', '.join(cosa)}. Lo chiedo una volta al modello", finito=True)
+            await stato(f"⟦immagini.da_rivedere_lo_chiedo_una|join=', '.join(cosa)⟧", finito=True)
             return json.dumps({
                 "error": "; ".join(errori) + ": nothing was made.",
                 "instructions": "Call image_with_text again now with a real tool call, without asking or telling the user, with the other arguments unchanged. " + " ".join(come),
             }, ensure_ascii=False)
-        # nei progetti il titolo è il nome della macchina (inventato se l'utente non lo dà), il sottotitolo l'inventore detto
-        inventore = ""
-        if progetto:
-            if senza_nome:   # lo inventa l'aiutante, in pochi secondi
-                titolo = await self._nome_macchina(titolo, voci, testo_utente, __request__, self._utente(__user__), __metadata__, stato, tono)
-            nome, _, sotto = (x.strip() for x in str(titolo or "").partition("|"))
-            if sotto and (not _sottotitolo_detto(sotto, testo_utente) or _SENZA_INVENTORE.search(_senza_stile_inventore(messaggi_utente[-1]))):
-                sotto = ""   # inventore non detto dall'utente: niente sottotitolo
-            inventore = sotto or _nome_inventore(messaggi_utente)   # anche se il modello di chat se lo dimentica
-            titolo = f"{nome} | {inventore}" if inventore else nome
+        if senza_nome:   # il nome che manca lo inventa l'aiutante, in pochi secondi
+            titolo = await self._nome_macchina(titolo, voci, testo_utente, __request__, self._utente(__user__), __metadata__, stato, tono)
         note, alias_scena, aggiunte, vestito = [], "", {}, {}
         # impaginazione libera: composizione della scena scelta qui; le note dell'aiutante prima della scena, mai insieme
         # a un altro modello (solo CPU: due modelli insieme si rallentano a vicenda)
         libera = str(v.impaginazione or "libera").strip().lower() != "margini"
         if str(prompt or "").strip():   # lo stile lo mette lo strumento
             prompt = self._scena(str(prompt), __messages__, True)
-        piano = _piano_progetto(voci, _figura_inventore(messaggi_utente, inventore, prompt), _posto_titolo(messaggi_utente),
+        piano = _piano_progetto(voci, _figura_inventore(autore, figura, donna, prompt), _posto_titolo(messaggi_utente),
                                 _dettaglio_chiesto(messaggi_utente[-1] if messaggi_utente else "", voci)) if libera and str(prompt or "").strip() else {}
         try:
             utente = self._utente(__user__)
@@ -5435,18 +5483,18 @@ class Tools:
                     chiave = await self._stile_progetto(chiave, titolo, voci, style, __messages__, __request__, __user__, __metadata__,
                                                         __event_call__, __event_emitter__, __chat_id__, __message_id__)
                 except _Annullata as errore:
-                    await stato(f"Immagine non creata: {errore}", finito=True)
+                    await stato(f"⟦immagini.immagine_non_creata|errore=errore⟧", finito=True)
                     return json.dumps({"status": "cancelled", "message": f"No image was made: {errore}. Tell the user in one short "
                                        "sentence, in their language; do not call again unless they ask."}, ensure_ascii=False)
                 if chiave:
-                    await stato(f"Progetto in stile «{_PROGETTI[chiave]['nome']}» con {self._etichetta(alias)}")
+                    await stato(f"⟦immagini.progetto_in_stile_con|progetti=_PROGETTI[chiave]['nome']|etichetta=self._etichetta(alias)⟧")
                 vestito = await self._vesti(stile, alias, chiave, titolo, aspetto, __request__, __user__, __metadata__, stato)
                 if libera and voci:
                     aggiunte = await self._note_progetto(titolo, voci, piano, __request__, utente, __metadata__, stato, tono)
                 raccolta = {}
                 risposta = await self._crea(
                     False, _prompt_progetto(prompt, voci, chiave, piano), size, None, __request__, __user__, __event_emitter__, __chat_id__,
-                    __message_id__, __metadata__, size, size, "", None, alias, nota, stile, raccogli=raccolta, titolo="Scena",
+                    __message_id__, __metadata__, size, size, "", None, alias, nota, stile, raccogli=raccolta, titolo="⟦immagini.scena_titolo⟧",
                 )
                 if "png" not in raccolta:
                     return risposta
@@ -5461,7 +5509,7 @@ class Tools:
                                                         __event_call__, __event_emitter__, __chat_id__, __message_id__)
                 sorgenti, nota_immagini = await self._immagini_di_partenza(
                     [image_url] if str(image_url or "").strip() else [], __request__, utente, __metadata__, __chat_id__,
-                    __message_id__, 1, "etichettarla",
+                    __message_id__, 1, "⟦immagini.verbo_etichettarla⟧",
                 )
                 scena, vestito = sorgenti[0], await self._vesti(None, "", chiave, titolo, aspetto, __request__, __user__, __metadata__, stato)
                 if nota_immagini:
@@ -5487,7 +5535,7 @@ class Tools:
                     finale, indicate = await asyncio.to_thread(
                         _componi_libero, scena, tutte, box, chiave, titolo, str(note_box or ""), v.cartella_caratteri, piano_completo, disegnato, None, vestito)
                 except Exception as errore:
-                    print(f"Lettering: impaginazione libera non riuscita ({type(errore).__name__}: {str(errore)[:300]})", flush=True)
+                    print(f"⟦immagini.lettering_impaginazione_libera_non_riusc|type=type(errore).__name__|errore=str(errore)[:300]⟧", flush=True)
                     finale = None
                 if finale is None:
                     note.append("free layout found no room, labels in the side margins")
@@ -5503,12 +5551,12 @@ class Tools:
             immagini, files = await self._salva(__request__, utente, png, corpo, alias_scena or "lettering", __chat_id__, __message_id__)
             await mostra_file(files)
             totale = time.monotonic() - inizio
-            nome = _PROGETTI[chiave]["nome"] if chiave else "stile di Images"
+            nome = _PROGETTI[chiave]["nome"] if chiave else "⟦immagini.stile_di_images⟧"
             senza = len(voci) - sum(1 for i in riquadri if i <= len(voci))
-            await stato(f"Progetto pronto in {_durata(totale)} · "
-                        + (f"scena {self._etichetta(alias_scena)} · " if alias_scena else "") + (f"{come_titolo} · " if come_titolo else "")
-                        + f"{nome} · {'impaginazione libera' if libera else 'etichette nei margini'} · {len(voci)} etichette"
-                        + (f", {senza} senza freccia (parte non trovata nel disegno)" if senza else "") + _riga_valvole(), finito=True)
+            await stato(f"⟦immagini.progetto_pronto_in|durata=_durata(totale)⟧"
+                        + (f"⟦immagini.scena|etichetta=self._etichetta(alias_scena)⟧" + " · " if alias_scena else "") + (f"{come_titolo} · " if come_titolo else "")
+                        + f"{nome} · " + ("⟦immagini.impaginazione_libera⟧" if libera else "⟦immagini.etichette_nei_margini⟧") + " · " + f"⟦immagini.etichette|voci=len(voci)⟧"
+                        + (f"⟦immagini.senza_freccia_parte_non_trovata|senza=senza⟧" if senza else "") + _riga_valvole(), finito=True)
             return json.dumps({
                 "status": "success",
                 "message": "The labelled image is already visible in chat, with every label and explanation" + (" and the note" if note_box else "") + " written in it. Request "
@@ -5516,6 +5564,7 @@ class Tools:
                 "lists, no links or markdown images.",
                 "images": immagini,
                 **({"title": str(titolo).partition("|")[0].strip()} if str(titolo or "").strip() else {}),
+                **({"author": autore + " (write it exactly like this if you name them)"} if autore else {}),
                 "style": nome,
                 "size": f"{larghezza}x{altezza}",
                 **({"draft": _NOTA_BOZZA} if _BOZZA.get() else {}), **_nota_valvole(),
@@ -5525,11 +5574,11 @@ class Tools:
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"Progetto interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.progetto_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
-        await stato(f"Progetto non fatto: {messaggio}", finito=True)
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦immagini.progetto_non_fatto|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     async def _idea_titolo(self, titolo, messaggio, parti, request, user, metadata, tecnica: str = "", giocoso: bool = True) -> str:
@@ -5547,14 +5596,17 @@ class Tools:
                 f"Title: {titolo}\nUser's request: {str(messaggio or '').strip()[:600]}\nObjects in the picture: {', '.join(parti[:8])}",
                 request, self._utente(user), metadata, 90, 20, 0.9)
         except Exception as errore:
-            print(f"Lettering: idea del titolo saltata ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            print(f"⟦immagini.lettering_idea_del_titolo_saltata|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
             return ""
         return " ".join(testo.split())
 
     async def _titolo_disegnato(self, titolo, voci, chiave, messaggio, stato, __request__, __user__, __event_emitter__, __metadata__,
                                vestito=None, scura=False):
         """(titolo disegnato senza fondo o None, parole per la riga finale). L'aiutante (modello_verifica) lo rilegge: se è
-        sbagliato, o il disegno non riesce, si rifà una volta sola e vale la versione letta meglio; None = carattere."""
+        sbagliato, o il disegno non riesce, si rifà una volta sola e vale la versione letta meglio; None = carattere. L'autore è nel
+        disegno solo la prima volta e se è corto: nel rifacimento lo scrive il programma, e non può uscire storpiato."""
+        import os
+
         nome, _, sotto = (x.strip() for x in str(titolo).partition("|"))
         modelli = [x.strip() for x in str(self.valves.modello_titolo or "").split(",") if x.strip()]
         if not nome or not modelli:
@@ -5566,14 +5618,20 @@ class Tools:
             idea = await self._idea_titolo(nome, messaggio, parti, __request__, __user__, __metadata__,
                                            " · ".join(x for x in ((vestito or {}).get("tecnica"), (vestito or {}).get("lettere")) if x) or _TITOLI[chiave][0],
                                            _giocoso(tag) or (not tag and _tono([messaggio])[1]))   # senza tag è giocoso solo se lo chiede l'utente
-        attesa, versioni = f"{nome} {sotto}".strip(), []   # (somiglianza, ritaglio, immagine, alias)
+        versioni = []   # (somiglianza, ritaglio, immagine, alias)
+        file, _, peso = ((vestito or {}).get("caratteri") or _PROGETTI[chiave or _PROGETTO_NORMALE]["caratteri"])[2].partition(":")
+        percorso = os.path.join(str(self.valves.cartella_caratteri or ""), file + ".ttf")
+        if not os.path.isfile(percorso):
+            percorso, peso = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", ""
         for i in range(2):
+            disegnata = sotto if i == 0 and len(sotto) <= 40 else ""
+            attesa = f"{nome} {disegnata}".strip()
             alias = await self._alias_scritte(modelli[min(i, len(modelli) - 1)])
             raccolta = {}
             await self._crea(
-                False, _prompt_titolo(chiave, nome, sotto, parti, idea=idea, maniera=maniera, vestito=vestito, scura=scura), "1280x400" if len(nome) > 34 else "1280x320", None,
+                False, _prompt_titolo(chiave, nome, disegnata, parti, idea=idea, maniera=maniera, vestito=vestito, scura=scura), "1280x400" if len(nome) > 34 else "1280x320", None,
                 __request__, __user__, __event_emitter__, None, None, __metadata__, scelta=alias, raccogli=raccolta,
-                titolo="Titolo" if i == 0 else "Titolo, di nuovo")
+                titolo="⟦immagini.titolo⟧" if i == 0 else "⟦immagini.titolo_di_nuovo⟧")
             ritaglio = None
             if "png" in raccolta:
                 im = await asyncio.to_thread(_apri_immagine, raccolta["png"])
@@ -5582,23 +5640,26 @@ class Tools:
                     targa, cornice = await asyncio.to_thread(_targa_titolo, im)
                     ritaglio = targa if cornice or i else None
             if ritaglio is None:
-                await stato("Titolo non riuscito" + (" · lo rifaccio" if i == 0 else ""))
+                await stato("⟦immagini.titolo_non_riuscito⟧" + ("⟦immagini.lo_rifaccio⟧" if i == 0 else ""))
                 continue
             giusta, letta = await self._verifica_scritta(im, attesa, __request__, utente, __metadata__, stato)
-            if giusta is False and sotto and _scritta_giusta(nome, letta)[0] and _scritta_giusta(sotto, letta)[1] >= 0.85:
+            if giusta is False and disegnata and _scritta_giusta(nome, letta)[0] and _riga_piccola_giusta(disegnata, letta):
                 giusta = True   # il titolo è giusto; la riga piccola con l'inventore la rilegge male anche quando è giusta
-                await stato("Titolo giusto ✔ (la riga con il nome è piccola: letta quasi uguale)")
+                await stato("⟦immagini.titolo_giusto_la_riga_con⟧")
+            if sotto and not disegnata:
+                ritaglio = await asyncio.to_thread(_con_autore, ritaglio, sotto, percorso, int(peso) if peso.isdigit() else None, bool(scura))
             if giusta is None or giusta:   # giusto, o nessuno può controllare: va bene questo
-                return ritaglio, f"titolo {self._etichetta(alias)}" + (", rifatto" if i else "")
-            versioni.append((_scritta_giusta(attesa, letta)[1], ritaglio, im, alias))
+                return ritaglio, f"⟦immagini.titolo_2|etichetta=self._etichetta(alias)⟧" + ("⟦immagini.titolo_rifatto⟧" if i else "")
+            # un autore disegnato male pesa più di una lettera sbagliata nel titolo
+            versioni.append((_scritta_giusta(nome, letta)[1] - (0.5 if disegnata and not _riga_piccola_giusta(disegnata, letta) else 0), ritaglio, im, alias))
         if not versioni:
-            await stato("Titolo non riuscito · uso il carattere")
-            return None, "titolo con il carattere"
+            await stato("⟦immagini.titolo_non_riuscito_uso_il⟧")
+            return None, "⟦immagini.titolo_con_il_carattere⟧"
         scelta = 0
         if len(versioni) == 2:
             a, b = versioni[0][0], versioni[1][0]
-            scelta = (1 if b > a else 0) if a != b else await self._titolo_migliore(versioni, attesa, __request__, utente, __metadata__)
-        return versioni[scelta][1], f"titolo {self._etichetta(versioni[scelta][3])}, da controllare"
+            scelta = (1 if b > a else 0) if a != b else await self._titolo_migliore(versioni, nome, __request__, utente, __metadata__)
+        return versioni[scelta][1], f"⟦immagini.titolo_da_controllare|etichetta=self._etichetta(versioni[scelta][3])⟧"
 
     async def _aspetto_scritta(self, scena, chiara: bool, request, user, metadata) -> str:
         """come deve essere la scritta, deciso dall'aiutante che guarda la scena; "" se non risponde."""
@@ -5615,7 +5676,7 @@ class Tools:
                                           "One phrase IN ENGLISH, 10 to 20 words, only about the letters: no objects, no background, no quoted words."}],
                 request, self._utente(user), metadata, 70, 30)
         except Exception as errore:
-            print(f"Lettering: aspetto della scritta saltato ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            print(f"⟦immagini.lettering_aspetto_della_scritta_saltato|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
             return ""
         testo = re.sub(r"[“”«»\"']", "", " ".join(testo.split()))[:260].strip(" .")
         return "" if _non_inglese(testo) else testo
@@ -5646,13 +5707,13 @@ class Tools:
             alias = await self._alias_scritte(modelli[min(i, len(modelli) - 1)])
             raccolta = {}
             await self._crea(False, prompt, dimensione, None, __request__, __user__, __event_emitter__, None, None, __metadata__, scelta=alias,
-                             raccogli=raccolta, titolo="Scritta" if i == 0 else "Scritta, di nuovo")
+                             raccogli=raccolta, titolo="⟦immagini.scritta_3⟧" if i == 0 else "⟦immagini.scritta_di_nuovo⟧")
             ritaglio = None
             if "png" in raccolta:
                 im = await asyncio.to_thread(_apri_immagine, raccolta["png"])
                 ritaglio = await asyncio.to_thread(_ritaglia_titolo, im)
             if ritaglio is None:
-                await stato("Scritta non riuscita" + (" · la rifaccio" if i == 0 else ""))
+                await stato("⟦immagini.scritta_non_riuscita⟧" + ("⟦immagini.la_rifaccio⟧" if i == 0 else ""))
                 continue
             giusta, letta = await self._verifica_scritta(im, testo, __request__, utente, __metadata__, stato)
             if giusta is None or giusta:
@@ -5676,7 +5737,7 @@ class Tools:
                  {"type": "text", "text": f'Both images are meant to show exactly this title: "{attesa}". Which one spells it better and is more '
                                           "beautiful? Reply with the number only: 1 or 2."}], request, utente, metadata, 8, 60)
         except Exception as errore:
-            print(f"Lettering: scelta del titolo saltata ({type(errore).__name__}: {str(errore)[:200]})", flush=True)
+            print(f"⟦immagini.lettering_scelta_del_titolo_saltata|type=type(errore).__name__|errore=str(errore)[:200]⟧", flush=True)
             return 0
         return 1 if testo.strip()[:1] == "2" else 0
 
@@ -5697,7 +5758,7 @@ class Tools:
         """Il prompt della modifica che aggiunge le parole."""
         testo = " ".join(str(scritta).replace('"', "'").split())
         aspetto = str(aspetto or "").strip()
-        stile = f"in {aspetto} lettering" if aspetto else "in clear, bold, well-designed lettering that suits the image"
+        stile = f"⟦immagini.in_lettering|aspetto=aspetto⟧" if aspetto else "in clear, bold, well-designed lettering that suits the image"
         return (f'Add the text "{testo}" {_frase_posizione(posizione)}, {stile}. The text reads exactly "{testo}", every letter '
                 "and accent spelled correctly, and no other words. Keep everything else in the image exactly the same.")
 
@@ -5731,7 +5792,7 @@ class Tools:
             "chat_template_kwargs": {"enable_thinking": False},
         }
         avvio = time.monotonic()
-        await stato(f"Verifica della scritta ({modello})…")
+        await stato(f"⟦immagini.verifica_della_scritta|modello=modello⟧")
         try:
             async with aiohttp.ClientSession(
                 timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=max(120, int(self.valves.timeout_caricamento))),
@@ -5739,17 +5800,17 @@ class Tools:
             ) as sessione:
                 risposta = await self._json(sessione, "POST", f"{base}/v1/chat/completions", corpo)
         except ErroreImmagine as errore:
-            await stato(f"Verifica della scritta non riuscita: {errore}")
+            await stato(f"⟦immagini.verifica_della_scritta_non_riuscita|errore=errore⟧")
             return None, ""
         letta = str((((risposta.get("choices") or [{}])[0]).get("message") or {}).get("content") or "").strip()
         if not letta:   # nessuna risposta (per esempio solo ragionamento): non si sa, non è «sbagliata»
-            await stato("Verifica della scritta non riuscita: il modello non ha risposto")
+            await stato("⟦immagini.verifica_della_scritta_non_riuscita_2⟧")
             return None, ""
         if letta.upper().strip(" .") == "NONE":
             letta = ""
         giusta, somiglianza = _scritta_giusta(attesa, letta)
-        await stato(f"Verifica in {_durata(time.monotonic() - avvio)}: "
-                    + ("scritta giusta ✔" if giusta else f"letto «{letta[:60]}» (simile al {round(somiglianza * 100)}%)"))
+        await stato(f"⟦immagini.verifica_in|durata=_durata(time.monotonic() - avvio)⟧"
+                    + ("⟦immagini.scritta_giusta⟧" if giusta else f"⟦immagini.letto_simile_al|letta=letta[:60]|somiglianza=round(somiglianza * 100)⟧"))
         return giusta, letta
 
     async def _ingrandimento_fine(self, image_url, scale, __request__, __user__, __event_emitter__, __chat_id__, __message_id__, __metadata__) -> str:
@@ -5764,13 +5825,13 @@ class Tools:
             fattore = 4 if kandinsky and _numero(scale) > 3 else 2
             file_dgl = [f.strip() for f in str(getattr(v, valvola_file) or "").split(",") if f.strip()]
             if len(file_dgl) != 2:
-                raise ErroreImmagine(f"la valvola {valvola_file} deve avere due file (DiT e VAE) separati da una virgola")
+                raise ErroreImmagine(f"⟦immagini.la_valvola_deve_avere_due|valvola=valvola_file⟧")
             utente = self._utente(__user__)
             base, chiave, _, _ = await self._risolvi_modello(__request__, utente, __metadata__)
             intestazioni = {"Authorization": f"Bearer {chiave}"} if chiave else {}
             radice = f"{base}/upstream/{quote(alias, safe='')}"
             sorgenti, nota_immagini = await self._immagini_di_partenza(
-                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "ingrandire"
+                image_url, __request__, utente, __metadata__, __chat_id__, __message_id__, 1, "⟦immagini.verbo_ingrandire⟧"
             )
             sorgente = sorgenti[0]
             larghezza0, altezza0 = sorgente.size
@@ -5802,24 +5863,24 @@ class Tools:
                 try:
                     _, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, "Ingrandimento fine", segnaposto)
                 except ErroreImmagine as errore:
-                    raise ErroreImmagine(f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modello_fine)") from None
+                    raise ErroreImmagine(f"⟦immagini.in_llama_swap_c_e_5|errore=errore|alias=alias⟧") from None
                 png, fasi = await self._lavoro_dgl(sessione, radice, corpo, alias, etichetta, inizio, scadenza, stato, "Ingrandimento fine")
             ingrandita = await asyncio.to_thread(_apri_immagine, png)
             larghezza, altezza = ingrandita.size
             immagini, files = await self._salva(
                 __request__, utente, png,
-                {"prompt": f"ingrandimento fine ×{fattore} ({motore}) di un'immagine {larghezza1}×{altezza1}", "width": larghezza, "height": altezza},
+                {"prompt": f"⟦immagini.ingrandimento_fine_di_un_immagine|fattore=fattore|motore=motore|larghezza1=larghezza1|altezza1=altezza1⟧", "width": larghezza, "height": altezza},
                 alias, __chat_id__, __message_id__,
             )
             await mostra_file(files)
             totale = time.monotonic() - inizio
             calcolo = sum(fasi.values())
             parti = [
-                f"da {larghezza0}×{altezza0}" + (f" (ridotta a {larghezza1}×{altezza1})" if esatte else "") + f" a {larghezza}×{altezza} (×{fattore}, {motore})",
-                "sd-server già avviato" if caricamento is None else f"avvio di sd-server {_durata(caricamento)}",
-                f"calcolo {_durata(calcolo)}",
+                f"⟦immagini.da|larghezza0=larghezza0|altezza0=altezza0⟧" + (f"⟦immagini.ridotta_a|larghezza1=larghezza1|altezza1=altezza1⟧" if esatte else "") + f"⟦immagini.a|larghezza=larghezza|altezza=altezza|fattore=fattore|motore=motore⟧",
+                "⟦immagini.sd_server_gia_avviato⟧" if caricamento is None else f"⟦immagini.avvio_di_sd_server|durata=_durata(caricamento)⟧",
+                f"⟦immagini.calcolo|durata=_durata(calcolo)⟧",
             ]
-            await stato(f"Immagine ingrandita in {_durata(totale)} · " + " · ".join(parti), finito=True)
+            await stato(f"⟦immagini.immagine_ingrandita_in|durata=_durata(totale)⟧" + " · ".join(parti), finito=True)
             return json.dumps(
                 {
                     "status": "success",
@@ -5838,11 +5899,11 @@ class Tools:
         except ErroreImmagine as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"Ingrandimento fine interrotto dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.ingrandimento_fine_interrotto_dopo|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
-        await stato(f"Immagine non ingrandita ({alias}): {messaggio}", finito=True)
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦immagini.immagine_non_ingrandita_2|alias=alias|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     # ------------------------------------------------------------------
@@ -5860,7 +5921,7 @@ class Tools:
         if titolo:
             testi["titolo"] = titolo
         inizio = time.monotonic()
-        nome_modello = "immagine"
+        nome_modello = "⟦immagini.immagine_2⟧"
         file_esistenti = []
         anteprima_mostrata = False
         stato, mostra_file = self._emettitori(__event_emitter__)
@@ -5898,7 +5959,7 @@ class Tools:
                 # Prima di far caricare il modello: se l'immagine non c'è, inutile scomodare llama-swap
                 sorgenti, nota_immagini = await self._immagini_di_partenza(
                     image_urls, __request__, utente, __metadata__, __chat_id__, __message_id__,
-                    self._max_immagini(alias), "modificare",
+                    self._max_immagini(alias), "⟦immagini.verbo_modificare⟧",
                 )
 
             # Anteprime solo nelle chat salvate: in quelle temporanee l'interfaccia accoda i file invece di sostituirli.
@@ -5921,7 +5982,7 @@ class Tools:
                     capacita, caricamento = await self._carica(sessione, base, radice, alias, inizio, stato, testi["titolo"], segnaposto)
                 except ErroreImmagine as errore:
                     if alias != alias_chat:
-                        raise ErroreImmagine(f"{errore} — in llama-swap c'è la voce «{alias}»? (valvola modelli_modifica)") from None
+                        raise ErroreImmagine(f"⟦immagini.in_llama_swap_c_e_6|errore=errore|alias=alias⟧") from None
                     raise
 
                 # 2. Dimensioni
@@ -5940,10 +6001,10 @@ class Tools:
                         size, alias, dimensione_predefinita, capacita, proporzione, livello
                     )
                 piena, passi_bozza = (larghezza, altezza), 0
-                veloce = self._in_veloce(capacita, larghezza, altezza) if bozza and not modifica and not titolo.startswith(("Titolo", "Scritta")) else {}
+                veloce = self._in_veloce(capacita, larghezza, altezza) if bozza and not modifica and not titolo.startswith(("⟦immagini.titolo⟧", "⟦immagini.scritta_3⟧")) else {}
                 if bozza and not veloce:
                     fissa = any(p.split("=")[0].strip().lower() in alias.lower() for p in str(v.dimensioni_fisse or "").split(",") if p.split("=")[0].strip())
-                    k = 0.5 if titolo.startswith(("Titolo", "Scritta")) else min(1.0, max(512 if fissa else 0, _lato_bozza(alias)) / math.sqrt(larghezza * altezza))
+                    k = 0.5 if titolo.startswith(("⟦immagini.titolo⟧", "⟦immagini.scritta_3⟧")) else min(1.0, max(512 if fissa else 0, _lato_bozza(alias)) / math.sqrt(larghezza * altezza))
                     larghezza, altezza = max(128, _arrotonda(larghezza * k, 32)), max(128, _arrotonda(altezza * k, 32))
                     try:
                         di_norma = int(((capacita.get("defaults") or {}).get("sample_params") or {}).get("sample_steps") or 0)
@@ -5952,9 +6013,9 @@ class Tools:
                     if di_norma > 4 and not fissa:
                         passi_bozza = max(4, math.ceil(di_norma / 2))
                 passi_chiesti, nota_passi = self._passi_chiesti(alias, bozza)
-                etichetta = f"{'bozza ' if bozza else ''}{larghezza}×{altezza}{nota_passi}"
+                etichetta = f"{"⟦immagini.bozza⟧" if bozza else ''}{larghezza}×{altezza}{nota_passi}"
                 if stile:
-                    etichetta += f" · stile {stile[0]}"
+                    etichetta += f"⟦immagini.stile|stile=stile[0]⟧"
                 if nota_stile:
                     await stato(f"⚠ {nota_stile}")
                 elif scelta_auto:
@@ -5962,11 +6023,11 @@ class Tools:
                 if scelta_auto.startswith("⚠"):      # note di _scegli che il modello di chat deve riferire
                     nota_stile = scelta_auto.lstrip("⚠ ")
                 if modifica:
-                    etichetta += " · 1 immagine di partenza" if len(sorgenti) == 1 else f" · {len(sorgenti)} immagini di partenza"
+                    etichetta += "⟦immagini.1_immagine_di_partenza⟧" if len(sorgenti) == 1 else f"⟦immagini.immagini_di_partenza|sorgenti=len(sorgenti)⟧"
                 soglia = float(v.avviso_megapixel or 0)
                 if soglia > 0 and larghezza * altezza > soglia * 1_000_000:
                     volte = larghezza * altezza / (512 * 512)
-                    etichetta += f" ⚠ grande, circa {volte:.0f} volte il lavoro di 512×512"
+                    etichetta += f"⟦immagini.grande_circa_volte_il_lavoro|volte=volte:.0f⟧"
 
                 # 3. Lavoro asincrono
                 testo_prompt = str(prompt).strip()
@@ -6015,7 +6076,7 @@ class Tools:
                 lavoro = await self._json(sessione, "POST", f"{radice}/sdcpp/v1/img_gen", corpo)
                 id_lavoro = str(lavoro.get("id") or "")
                 if not id_lavoro:
-                    raise ErroreImmagine(f"sd-server non ha accettato il lavoro: {json.dumps(lavoro)[:300]}")
+                    raise ErroreImmagine(f"⟦immagini.sd_server_non_ha_accettato|json=json.dumps(lavoro)[:300]⟧")
 
                 async def nuova_anteprima(png_b64: str, passo: int, totale: int):
                     nonlocal anteprima_mostrata
@@ -6025,7 +6086,7 @@ class Tools:
                         await mostra_file(file_esistenti + [{
                             "type": "image",
                             "url": url,
-                            "name": f"anteprima {passo}/{totale}",
+                            "name": f"⟦immagini.anteprima|passo=passo|totale=totale⟧",
                             "content_type": "image/png",
                         }])
 
@@ -6036,7 +6097,7 @@ class Tools:
 
             png = base64.b64decode(((finale.get("result") or {}).get("images") or [{}])[0].get("b64_json") or "")
             if not png:
-                raise ErroreImmagine("sd-server ha finito il lavoro ma non ha restituito l'immagine.")
+                raise ErroreImmagine("⟦immagini.sd_server_ha_finito_il⟧")
 
             if raccogli is not None:   # un passo di image_with_text
                 totale = time.monotonic() - inizio
@@ -6049,7 +6110,7 @@ class Tools:
                                  "size": (larghezza, altezza), "nota": nota_stile})
                 if anteprima_mostrata:
                     await mostra_file(file_esistenti)
-                await stato(f"{testi['pronta']} in {_durata(totale)} · " + (f"stile {stile[0]} · " if stile else "") + riepilogo)
+                await stato(f"⟦immagini.in|testi=testi['pronta']|durata=_durata(totale)⟧" + (f"⟦immagini.stile_2|stile=stile[0]⟧" if stile else "") + riepilogo)
                 return ""
 
             # 4. Salvataggio come lo strumento di serie
@@ -6060,7 +6121,7 @@ class Tools:
             totale = time.monotonic() - inizio
             riepilogo, tempi = self._riepilogo(totale, caricamento, fasi, passi, finale)
             await stato(
-                f"{testi['pronta']} in {_durata(totale)} · " + (f"stile {stile[0]} · " if stile else "") + riepilogo
+                f"⟦immagini.in|testi=testi['pronta']|durata=_durata(totale)⟧" + (f"⟦immagini.stile_2|stile=stile[0]⟧" if stile else "") + riepilogo
                 + _riga_valvole() + (f" · ⚠ {nota_stile}" if nota_stile else ""),
                 finito=True,
             )
@@ -6089,10 +6150,10 @@ class Tools:
         except asyncio.CancelledError:
             if anteprima_mostrata:
                 await mostra_file(file_esistenti)
-            await stato(f"{testi['interrotta']} dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦immagini.dopo_2|testi=testi['interrotta']|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:  # imprevisto: all'utente un messaggio, non un traceback
-            messaggio = f"Errore imprevisto ({type(errore).__name__}: {errore})"
+            messaggio = f"⟦immagini.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
 
         if anteprima_mostrata:
             await mostra_file(file_esistenti)
@@ -6136,14 +6197,14 @@ class Tools:
     async def _risolvi_modello(self, request, utente, metadata):
         """(url base di llama-swap senza /v1, chiave, alias del modello, dimensione predefinita della connessione)."""
         if request is None or utente is None:
-            raise ErroreImmagine("Contesto di Open WebUI non disponibile.")
+            raise ErroreImmagine("⟦immagini.contesto_di_open_webui_non⟧")
         from open_webui.utils.images.connections import get_requested_image_model, resolve_image_model
 
         connessione, modello = await resolve_image_model(
             request, utente, "image_generation", get_requested_image_model(metadata)
         )
         if connessione.get("type") != "openai":
-            raise ErroreImmagine(f"La connessione immagini «{connessione.get('name')}» non è di tipo OpenAI (llama-swap).")
+            raise ErroreImmagine(f"⟦immagini.la_connessione_immagini_non_e|connessione=connessione.get('name')⟧")
         base = str(connessione.get("url") or "").rstrip("/")
         base = re.sub(r"/v1$", "", base)
         dimensione = str((connessione.get("config") or {}).get("size") or "512x512")
@@ -6203,7 +6264,7 @@ class Tools:
             # load_url_image (routers/images.py) restituisce un data URL, oppure il testo com'era se non trova nulla
             risolto = await load_url_image(url, utente)
             if not isinstance(risolto, str) or not risolto.startswith("data:") or "," not in risolto:
-                raise ValueError("nessuna immagine a questo indirizzo")
+                raise ValueError("⟦immagini.nessuna_immagine_a_questo_indirizzo⟧")
             dati = base64.b64decode(risolto.split(",", 1)[1])
         return await asyncio.to_thread(_apri_immagine, bytes(dati))
 
@@ -6261,10 +6322,9 @@ class Tools:
         if not immagini:
             if indicati:
                 raise ErroreImmagine(
-                    f"non riesco a leggere l'immagine da {verbo} ({', '.join(u[:80] for u in indicati[:3])}) "
-                    "e nella conversazione non ne trovo altre: allegane una o generane una prima."
+                    f"⟦immagini.non_riesco_a_leggere_l|verbo=verbo|join=', '.join(u[:80] for u in indicati[:3])⟧"
                 )
-            raise ErroreImmagine(f"in questa conversazione non trovo nessuna immagine da {verbo}: allegane una o generane una prima.")
+            raise ErroreImmagine(f"⟦immagini.in_questa_conversazione_non_trovo|verbo=verbo⟧")
         if len(immagini) > massimo:
             note.append(f"only the first {massimo} of {len(immagini)} source images were used")
             immagini = immagini[:massimo]
@@ -6287,12 +6347,12 @@ class Tools:
                             dettaglio = dettaglio.get("message")
                     except Exception:
                         dettaglio = testo[:200]
-                    raise ErroreImmagine(f"sd-server/llama-swap ha risposto HTTP {risposta.status}: {dettaglio}")
+                    raise ErroreImmagine(f"⟦immagini.sd_server_llama_swap_ha|risposta=risposta.status|dettaglio=dettaglio⟧")
                 return json.loads(testo) if testo.strip() else {}
         except aiohttp.ClientError as errore:
-            raise ErroreImmagine(f"llama-swap non raggiungibile ({type(errore).__name__}: {errore})") from None
+            raise ErroreImmagine(f"⟦immagini.llama_swap_non_raggiungibile|type=type(errore).__name__|errore=errore⟧") from None
         except asyncio.TimeoutError:
-            raise ErroreImmagine("llama-swap non ha risposto in tempo.") from None
+            raise ErroreImmagine("⟦immagini.llama_swap_non_ha_risposto⟧") from None
 
     @staticmethod
     async def _leggi_barre(sessione, base: str, percentuale: dict):
@@ -6313,7 +6373,7 @@ class Tools:
         except (asyncio.CancelledError, Exception):
             return
 
-    async def _carica(self, sessione, base: str, radice: str, alias: str, inizio: float, stato, titolo: str = "Immagine", segnaposto=None):
+    async def _carica(self, sessione, base: str, radice: str, alias: str, inizio: float, stato, titolo: str = "⟦immagini.immagine⟧", segnaposto=None):
         """Fa caricare il modello e mostra l'avanzamento. Restituisce (capabilities, secondi di caricamento o None se era già caricato)."""
         v = self.valves
         avvio = time.monotonic()
@@ -6332,9 +6392,9 @@ class Tools:
                 trascorso = time.monotonic() - avvio
                 quanto = f" {percentuale['valore']}%" if percentuale["valore"] is not None else ""
                 if segnaposto is not None and await segnaposto.in_coda():
-                    await stato(f"{titolo} ({alias}) · in coda, aspetto che finisca un'altra generazione · {_durata(trascorso)}")
+                    await stato(f"⟦immagini.in_coda_aspetto_che_finisca|titolo=titolo|alias=alias|durata=_durata(trascorso)⟧")
                 else:
-                    await stato(f"{titolo} ({alias}) · caricamento del modello{quanto} · {_durata(trascorso)}")
+                    await stato(f"⟦immagini.caricamento_del_modello_2|titolo=titolo|alias=alias|quanto=quanto|durata=_durata(trascorso)⟧")
                 done, _ = await asyncio.wait({richiesta}, timeout=max(1.0, float(v.status_interval) / 2))
                 if richiesta in done:
                     return richiesta.result(), time.monotonic() - avvio
@@ -6389,8 +6449,8 @@ class Tools:
         """. In bozza e per i modelli di passi_fissi valgono i loro."""
         chiesti = 0 if bozza else max(0, min(30, _PASSI.get()))
         if chiesti and any(x.strip().lower() in str(alias or "").lower() for x in str(self.valves.passi_fissi or "").split(",") if x.strip()):
-            return 0, " · passi fissi"
-        return chiesti, f" · {chiesti} passi" if chiesti else ""
+            return 0, "⟦immagini.passi_fissi⟧"
+        return chiesti, f"⟦immagini.passi|chiesti=chiesti⟧" if chiesti else ""
 
     def _stili(self) -> list:
         """[(nome, alias, [LoRA], parole, [famiglia]), ...] dalla valvola stili (sinonimi nel 5° campo, in _sinonimi)."""
@@ -6414,8 +6474,7 @@ class Tools:
         t = "".join(c for c in t if not unicodedata.combining(c))
         return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
 
-    _VUOTE = {"stile", "style", "di", "da", "del", "della", "in", "a", "al", "alla", "allo", "con", "e", "the", "of",
-              "like", "un", "uno", "una", "il", "lo", "la", "look", "tipo", "come", "image", "immagine"}
+    _VUOTE = set("⟦parole.vuote_stile⟧".split())
 
     def _stile_per_nome(self, nome: str):
         """Lo stile del parametro style: nome o sinonimo uguale; poi il nome o sinonimo più lungo contenuto
@@ -6449,27 +6508,14 @@ class Tools:
                 return next(s for s in stili if s[0] == primi[0])
         return None
 
-    _GENERICI = {
-        "fumetto", "comic", "comics", "comic book", "supereroi", "manga", "cartoon", "cartoni animati", "olio", "quadro",
-        "ritratto", "portrait", "pixel", "pellicola", "fotogramma", "cinematic", "concept art", "rinascimento",
-        "foto vera",
-    }
-    _SOGGETTI = {
-        "tintin", "herge", "corto maltese", "hugo pratt", "pratt", "asterix", "blueberry", "giubbe blu", "tuniques bleues",
-        "marvel", "sailor moon", "evangelion", "urasawa", "greg rutkowski", "rutkowski", "raffaello", "manara", "milo manara",
-    }
-    # nomi-soggetto (pittori, luoghi) e aggettivi comuni degli stili delle epoche (owui/stili_epoche.SOGGETTI):
-    # contano solo con «stile X» o «alla X» («un castello medievale» non è lo stile Pittura medievale)
-    _SOGGETTI |= {'aborigeno', 'aivazovsky', 'ajvazovskij', 'andre derain', 'andy warhol', 'anton pieck', 'apocalittico', 'arazzi', 'arazzo', 'azteco', 'barocco', 'bauhaus', 'beksinski', 'bilal', 'bizantino', 'bouguereau', 'braque', 'bridget riley', 'caravaggio', 'celtico', 'courbet', 'cubista', 'dai dunbang', 'dali', 'derain', 'diego rivera', 'distopico', 'druillet', 'dunhuang', 'durer', 'edvard munch', 'egiziano', 'egizio', 'egon schiele', 'espressionista', 'fiammingo', 'frank frazetta', 'frazetta', 'giger', 'giraud', 'gustav klimt', 'gustave courbet', 'h r giger', 'hasui', 'hayao miyazaki', 'impressionista', 'jackson pollock', 'jan van eyck', 'jean giraud', 'johannes vermeer', 'john martin', 'john william waterhouse', 'kawase hasui', 'kazimir malevich', 'kirchner', 'klimt', 'lempicka', 'leonardo', 'lichtenstein', 'magritte', 'malevic', 'malevich', 'marina', 'marine', 'matisse', 'medieval', 'medievale', 'medioevo', 'mesoamericano', 'millais', 'miniatura', 'miyazaki', 'moebius', 'mondrian', 'monet', 'munch', 'neoclassico', 'pablo picasso', 'pennellate', 'picasso', 'pieck', 'pollock', 'pompei', 'raffaello', 'realismo', 'rene magritte', 'renoir', 'ricamo', 'rinascimentale', 'rinascimento', 'rossetti', 'schiele', 'shishkin', 'simone martini', 'siskin', 'sublime', 'surrealista', 'tamara de lempicka', 'tamara lempicka', 'van eyck', 'van gogh', 'vasarely', 'vermeer', 'vetrata', 'vetrate', 'vincent van gogh', 'warhol', 'waterhouse'}
-    # persone nei sinonimi degli stili FLUX.3 descritti (owui/stili_flux3.PERSONE): contano solo con «stile X» o «alla X»
-    _SOGGETTI |= {'burri', 'de kooning', 'canaletto', 'ligabue', 'hopper', 'giotto', 'william turner', 'vuillard', 'turner', 'seurat', 'dubuffet', 'bonnard', 'tiziano', 'fontana', 'jacovitti', 'otto dix', 'lovecraft', 'della robbia', 'bonelli', 'william morris', 'rothko', 'cezanne', 'john bauer', 'audubon', 'claude lorrain', 'friedrich'}
-    _SOGGETTI |= {'mucha', 'alphonse mucha', 'alfons mucha', 'herbert bayer', 'joost schmidt'}
-    _SOGGETTI |= {'ascii', 'basquiat', 'cobra', 'crali', 'crepax', 'delaunay', 'depero', 'frida kahlo', 'glitch', 'hammersh i', 'hammershoi', 'hellboy', 'henri rousseau', 'hilma af klint', 'hundertwasser', 'ikat', 'kahlo', 'kintsugi', 'mignola', 'murakami', 'peluche', 'plush', 'popova', 'pupazzo di peluche', 'sin city', 'toile', 'toppi', 'whistler'}   # 30/12, stili_novita.SOGGETTI
-    _SOGGETTI |= {'achille beltrame', 'akira', 'amedeo modigliani', 'anaglifo', 'araldica', 'arcane', 'arcimboldi', 'arcimboldo', 'armando testa', 'astro boy', 'aubrey beardsley', 'babilonese', 'banconota', 'banconote', 'beardsley', 'beatrix potter', 'beltrame', 'berserk', 'biglietto di natale', 'blake', 'blasone', 'blueberry', 'bosch', 'botero', 'breccia', 'bruegel', 'bruegel il vecchio', 'brueghel', 'burattini di stoffa', 'calavera', 'caligari', 'cameo', 'cammei', 'cammeo', 'carosello', 'carretto siciliano', 'carro allegorico', 'carta moneta', 'cartapesta', 'cartolina di natale', 'cartone ondulato', 'cartone riciclato', 'casa delle bambole', 'casa di bambola', 'castello di sabbia', 'chagall', 'charles sheeler', 'charley harper', 'cilindro di o neill', 'clip art', 'colonia spaziale', 'danza macabra', 'david carson', 'delacroix', 'dia de muertos', 'diabolik', 'domenica del corriere', 'dore', 'el greco', 'erbario', 'ernst haeckel', 'escher', 'eugene delacroix', 'ex libris', 'eyvind earle', 'faberge', 'feng zikai', 'fernando botero', 'fil di ferro', 'filigrana', 'fiori pressati', 'fiori secchi', 'francisco goya', 'francobolli', 'francobollo', 'frattale', 'frattali', 'gauguin', 'gericault', 'gerome', 'giada', 'gigante', 'gillray', 'giocattolo di latta', 'gioielli vichinghi', 'giorgio morandi', 'giovanni battista piranesi', 'giuseppe arcimboldo', 'godzilla', 'goldrake', 'goya', 'grant wood', 'grottesca', 'grottesche', 'gustave dore', 'haeckel', 'haida', 'hanna e barbera', 'haring', 'heavy metal', 'henri de toulouse lautrec', 'hieronymus bosch', 'howard pyle', 'ilya repin', 'ingres', 'itinerants', 'jacques louis david', 'james gillray', 'jiri trnka', 'joan miro', 'kaiju', 'kandinskij', 'kandinsky', 'karel thole', 'keith haring', 'klee', 'kriminal', 'latta litografata', 'lautrec', 'lebedev', 'libro animato', 'linee di nazca', 'mafalda', 'makoto shinkai', 'mandala', 'manhua', 'manifesto del circo', 'maori', 'mappa della metro', 'mappa della metropolitana', 'mappa turistica', 'marc chagall', 'mario sironi', 'maschera africana', 'maschera tribale', 'max ernst', 'maya', 'mazinga', 'mazinger', 'mc escher', 'meccano', 'merletto', 'microscopio', 'microscopio elettronico', 'milton glaser', 'miro', 'modi', 'modigliani', 'moholy nagy', 'monile nordico', 'monili vichinghi', 'monkey island', 'morandi', 'muppet', 'muppets', 'navajo', 'nazca', 'nc wyeth', 'norman rockwell', 'norstein', 'nuragico', 'occhialini 3d', 'odilon redon', 'omino stilizzato', 'osamu tezuka', 'otomo', 'paleoarte', 'palloncini', 'palloncino', 'pasta di zucchero', 'patch', 'paul gauguin', 'paul klee', 'persepolis', 'peter rabbit', 'petrov', 'pieter bruegel', 'piranesi', 'pirografia', 'pizzo', 'pop up', 'posada', 'posillipo', 'presepe', 'presepe napoletano', 'presepio', 'pupazzi di stoffa', 'quino', 'raggi x', 'rangoli', 'ray tracing', 'redon', 'rembrandt', 'rembrandt van rijn', 'repin', 'robot di latta', 'rockwell', 'rodchenko', 'roger dean', 'satanik', 'scatola di fiammiferi', 'sciti', 'shinkai', 'siepe potata', 'sironi', 'soyuzmultfilm', 'stamp', 'stanford torus', 'stemma', 'stemma araldico', 'stenberg', 'tadanori yokoo', 'tappeto annodato', 'tappeto orientale', 'tappeto persiano', 'tarsila', 'tarsila do amaral', 'termocamera', 'tezuka', 'tiepolo', 'tiffany', 'topiaria', 'toppa', 'toppa ricamata', 'torta decorata', 'toulouse lautrec', 'tranquillo cremona', 'trina', 'trnka', 'umezu', 'uovo imperiale', 'urania', 'vasilij kandinskij', 'ver sacrum', 'vorticismo', 'wassily kandinsky', 'wes anderson', 'william blake', 'yokai', 'your name', 'zurbaran'}
+    _GENERICI = set("⟦parole.stili_generici⟧".split(";"))
+    # persone, luoghi e cose che sono anche nomi di stili: contano solo con «stile X» o «alla X» («un castello medievale» non è lo stile
+    # Pittura medievale)
+    _SOGGETTI = set("⟦parole.soggetti⟧".split(";"))
     # parole di famiglia che nominano più modelli («flux», «sdxl»); i valori sono i nomi del
     # menu senza icona, uso e tempo, nella forma di _piatto. Le parole comuni (_CON_SPIA) contano nel messaggio solo dopo
     # «con», «usa», «modello»… (_SPIE) o prima di un'altra parola del nome («anima turbo»).
-    _RIFALLO = re.compile(r"(?:^| )(?:ri)?(?:fallo|falla|fammel[oa]|fai|fare|prova\w*)(?: |$)|(?:^| )(?:stess[oa]|same|again|redo)(?: |$)")   # «fammelo con Fibo»
+    _RIFALLO = re.compile("⟦parole.rifallo⟧")   # «fammelo con Fibo»
     _FAMIGLIE = {
         "fibo": ["fibo 2 0"], "krea": ["krea 2"], "juggernaut": ["juggernaut"],
         "flux": ["flux 2 klein 9b", "flux 2 klein 4b", "flux 3 klein"], "flux 2": ["flux 2 klein 9b", "flux 2 klein 4b"],
@@ -6485,13 +6531,12 @@ class Tools:
         "sd 1 5": ["sd 1 5"], "stable diffusion": ["sd 1 5", "sdxl 1 0 base"], "zenith": ["zenith"],
     }
     _CON_SPIA = {"juggernaut", "anima", "iris", "ming", "moss", "wai", "qwen", "mage", "h3", "zenith"}
-    _SPIE = r"(?:con|usa|usando|usare|usi|prova|modello|model|with|using|use|via|tramite)"
-    _NIENTE = {"auto", "default", "predefinito", "automatic", "any", "none", "nessuno"}
+    _SPIE = "⟦parole.spie_modello⟧"
+    _NIENTE = set("⟦parole.nessun_modello⟧".split())
     # la fine di un testo (nella forma di _piatto) che nega lo stile scritto subito dopo: «non in», «senza», «niente», «not in»...
-    _NEGATO = re.compile(r"(?:^| )(?:non|senza|niente|nessuno|mai|no|not|without|never|don t)(?: (?:e|in|nel|nello|nella|a|ad|al|con|il|lo|la|l|un|uno|una|di|"
-                         r"stile|style|voglio|vorrei|usar\w*|far\w*|disegnar\w*|the|an|any|use|of))*$")
+    _NEGATO = re.compile("⟦parole.negato⟧")
     # parole che possono stare fra «stile» e il nome: «nello stile di un fumetto», «stile foto 35mm»
-    _TRA = {"di", "da", "del", "della", "dei", "un", "uno", "una", "il", "lo", "la", "the", "of", "a", "alla", "foto"}
+    _TRA = set("⟦parole.fra_stile_e_nome⟧".split())
 
     def _forme(self, stile) -> list:
         """Nome e sinonimi dello stile, nella forma di _piatto."""
@@ -6537,13 +6582,13 @@ class Tools:
             detto = " ".join(self._ultimo_messaggio([m]) for m in messaggi or [] if (m or {}).get("role") == "user")
             return _solo_scena(prompt, detto, bool(stile))
         except Exception as errore:
-            print(f"Images: scena non ripulita ({type(errore).__name__})", flush=True)
+            print(f"⟦immagini.images_scena_non_ripulita|type=type(errore).__name__⟧", flush=True)
             return prompt
 
     # parole che prima di un nome dicono che è una maniera («alla Bilal», «come lo dipingerebbe Dalí», «in pixel art»)
-    _MANIERA = re.compile(r"(?:^| )(?:alla|allo|all|come|(?:lo |la )?(?:farebbe|dipingerebbe|disegnerebbe)|(?:maniera|modo|mano|quadro|opera|dipinto|disegno|stampa|stile) di)$")
-    _TECNICA = re.compile(r"(?:dipinto|dipinta|disegno|disegnato|disegnata|foto|fotografia|pittura|quadro|schizzo|stampa|illustrazione) (?:a|ad|in|con)\b")   # «dipinto ad acquerello»
-    _IN_TECNICA = re.compile(r"(?:^| )(?:in|ad|a|da)$")
+    _MANIERA = re.compile("⟦parole.maniera⟧")
+    _TECNICA = re.compile("⟦parole.tecnica⟧")   # «dipinto ad acquerello»
+    _IN_TECNICA = re.compile("⟦parole.in_tecnica⟧")
 
     def _stile_del_messaggio(self, messaggio: str, style: str = ""):
         """Lo stile del menu Image scritto dall'utente, o None: «stile X»; quello del modello di chat, se è scritto nel messaggio; un nome dopo
@@ -6571,7 +6616,7 @@ class Tools:
 
         st = self._stile_della_voce(alias)
         forme = self._forme(st) if st else [self._piatto(self._etichetta(alias))]
-        comuni = {self._piatto(x) for x in self._GENERICI} | self._VUOTE | {"arte", "pittura", "foto", "fotografia", "disegno", "stampa", "libro", "libri", "illustrazione", "manifesto", "anni"}
+        comuni = {self._piatto(x) for x in self._GENERICI} | self._VUOTE | set("⟦parole.comuni_stili⟧".split())
         parole = [p for p in self._piatto(messaggio).split() if len(p) > 3 and p not in comuni]
         nomi = {p for f in forme for p in f.split() if len(p) > 3 and p not in comuni}
         return any(difflib.SequenceMatcher(None, a, b).ratio() >= (0.78 if len(b) > 5 else 0.72) for a in parole for b in nomi)
@@ -6585,7 +6630,7 @@ class Tools:
         for tabella in (forme, generiche):
             for parole in (f.split() for f in self._frasi(messaggio)):
                 for i, p in enumerate(parole):
-                    if p not in ("stile", "style", "alla") or self._NEGATO.search(" ".join(parole[:i])):
+                    if p not in "⟦parole.prima_dello_stile⟧".split() or self._NEGATO.search(" ".join(parole[:i])):
                         continue
                     dopo = parole[i + 1:]
                     while dopo:
@@ -6593,10 +6638,10 @@ class Tools:
                             k = " ".join(dopo[:n])
                             if k in tabella:
                                 return forme.get(k), k
-                        if p == "alla" or dopo[0] not in self._TRA:
+                        if p == "⟦parole.alla⟧" or dopo[0] not in self._TRA:
                             break
                         dopo = dopo[1:]
-                    if p == "style":  # «watercolor style»
+                    if p == "style":   # «watercolor style»
                         for n in range(min(6, i), 0, -1):
                             k = " ".join(parole[i - n:i])
                             if k in tabella and not self._NEGATO.search(" ".join(parole[: i - n])):
@@ -6647,7 +6692,7 @@ class Tools:
         voci = [v for v in (self._generi().get("generi") or {}).get(genere) or [] if v.get("alias")]
         ricordo = _SCELTE.get(str(chat_id), {}).get(genere) if chat_id else None
         if ricordo:
-            return ricordo, f"scelta già fatta in questa chat: {ricordo.split(' - ')[0].split(' · ')[0]}"
+            return ricordo, f"⟦immagini.scelta_gia_fatta_in_questa|ricordo=ricordo.split(' - ')[0].split(' · ')[0]⟧"
         if not chiedi or len(voci) < 2:
             return "", ""
         menu = self._modello_chiesto(metadata)
@@ -6655,11 +6700,10 @@ class Tools:
         stato, _ = self._emettitori(__event_emitter__)
         risposta = None
         if __event_call__ is not None:
-            await stato(f"Scegli lo stile per «{parola}» nella finestra (resta aperta finché la pagina è aperta, al massimo 30 minuti; "
-                        f"poi «{voci[0]['nome']}»)")
+            await stato(f"⟦immagini.scegli_lo_stile_per_nella|parola=parola|voci=voci[0]['nome']⟧")
             domanda = {
-                "id": "stile", "header": "Stile",
-                "question": f"Quale stile per «{parola}»?",
+                "id": "stile", "header": "⟦immagini.stile_intestazione⟧",
+                "question": f"⟦immagini.quale_stile_per|parola=parola⟧",
                 "options": [{"label": v["nome"][:80],
                              "description": (f"{v.get('esempio') or ''} · ~{v.get('tempo') or '?'}").strip(" ·")[:240]}
                             for v in voci],
@@ -6669,21 +6713,21 @@ class Tools:
                 risposta = await self._finestra(__event_call__, [domanda])
             except Exception:
                 risposta = None
-        alias, come = voci[0]["alias"], "nessuna risposta, la consigliata"
+        alias, come = voci[0]["alias"], "⟦immagini.nessuna_risposta_la_consigliata⟧"
         a = ((risposta or {}).get("answers") or {}).get("stile") if isinstance(risposta, dict) else None
         if isinstance(a, dict) and a.get("type") == "option":
             i = a.get("option_index")
             if isinstance(i, int) and 0 <= i < len(voci):
-                alias, come = voci[i]["alias"], "scelta dell'utente"
+                alias, come = voci[i]["alias"], "⟦immagini.scelta_dell_utente⟧"
         elif isinstance(a, dict) and a.get("type") == "other" and str(a.get("text") or "").strip():
             testo = str(a["text"]).strip()
             st = self._stile_per_nome(testo)
             altro = st[1] if st else next((m for m in await self._nomi_del_menu() if self._piatto(testo) and
                                            self._piatto(testo) in self._piatto(m.split(" - ")[0].split(" · ")[0])), "")
             if altro:
-                alias, come = altro, f"scritto dall'utente («{testo}»)"
+                alias, come = altro, f"⟦immagini.scritto_dall_utente|testo=testo⟧"
             else:
-                come = f"«{testo}» non trovato, la consigliata"
+                come = f"⟦immagini.non_trovato_la_consigliata|testo=testo⟧"
         if chat_id:
             _ricordi(chat_id)[genere] = alias
         return alias, f"{come}: {alias.split(' - ')[0].split(' · ')[0]}"
@@ -6692,7 +6736,7 @@ class Tools:
     def _nome_nella_scena(self, prompt: str, alias, nota, chat_id, message_id) -> str:
         """Il nome del modello chiesto nel messaggio («con Juggernaut») se il modello della chat l'ha messo nella scena (disegnava il
         personaggio dei fumetti); "" se non c'è. Una volta sola a messaggio: se lo riscrive, si disegna com'è."""
-        if not alias or not str(nota or "").startswith("modello chiesto nel messaggio") or not (chat_id and message_id):
+        if not alias or not str(nota or "").startswith("⟦immagini.modello_chiesto_nel_messaggio_2⟧") or not (chat_id and message_id):
             return ""
         parola = re.search(r"[A-Za-z]{4,}", self._etichetta(alias))
         senza_virgolette = re.sub(r"[\"“«][^\"”»]*[\"”»]", " ", str(prompt or ""))
@@ -6734,8 +6778,8 @@ class Tools:
         if not fibo or not st or "FLUX.3 klein" not in st[4]:
             return alias, stile, nota
         if self._compatibile(st, fibo):
-            return fibo, st, nota or "Fibo 2.0 dalla preferenza 🎀 FLUX.3 o Fibo"
-        return st[1], None, nota or f"«{st[0]}» ha una LoRA di FLUX.3: resta su FLUX.3"
+            return fibo, st, nota or "⟦immagini.fibo_2_0_dalla_preferenza⟧"
+        return st[1], None, nota or f"⟦immagini.ha_una_lora_di_flux|st=st[0]⟧"
 
     async def _scegli_modello(self, model, style, ultimo, user, event_call, event_emitter, chat_id, message_id, metadata, request):
         """(alias o None, stile, nota). alias None = lo stile lo applica _crea (stile = nome);
@@ -6763,33 +6807,30 @@ class Tools:
             # 1. il menu vince su tutto
             note = []
             if nominati and not any(self._etichetta(n) == self._etichetta(menu) for n in nominati):
-                note.append(f"vale il modello del menu, {self._etichetta(menu)}, non {self._etichetta(nominati[0])} nominato nel "
-                            "messaggio (per usarlo metti Auto nel menu Image)")
+                note.append(f"⟦immagini.vale_il_modello_del_menu|etichetta=self._etichetta(menu)|etichetta2=self._etichetta(nominati[0])⟧")
             if _e_stile(menu):
                 # stile scelto nel menu e «con Fibo» nel messaggio: lo stile resta, cambia il modello, se lo stile ci gira
                 chiesti = self._voci_nel_testo(self._piatto(ultimo), await self._voci_menu(), True)
                 st = self._stile_della_voce(menu)
                 if st and len(chiesti) == 1 and self._compatibile(st, chiesti[0]):
-                    return chiesti[0], st, f"modello chiesto nel messaggio: {self._etichetta(chiesti[0])}"
+                    return chiesti[0], st, f"⟦immagini.modello_chiesto_nel_messaggio|etichetta=self._etichetta(chiesti[0])⟧"
                 return menu, None, ("⚠ " + "; ".join(note)) if note else ""
             # la preferenza 🖌 Stile prima dello stile scritto nel messaggio
-            for st, dove in ((pref, "della preferenza 🖌 Stile"), (esplicito, "chiesto nel messaggio"), (scritto, "chiesto nel messaggio")):
+            for st, dove in ((pref, "⟦immagini.della_preferenza_stile⟧"), (esplicito, "⟦immagini.chiesto_nel_messaggio⟧"), (scritto, "⟦immagini.chiesto_nel_messaggio⟧")):
                 if not st:
                     continue
                 if self._compatibile(st, menu):
                     return menu, st, ("⚠ " + "; ".join(note)) if note else ""
                 if self._gemello(st, menu):   # lo stesso stile nella versione per il modello del menu
                     return menu, self._gemello(st, menu), ("⚠ " + "; ".join(note)) if note else ""
-                note.append(f"stile «{st[0]}» {dove} non usato: funziona solo con {', '.join(st[4]) or st[1]}, nel menu c'è "
-                            f"{self._etichetta(menu)} (per lo stile metti Auto nel menu Image)")
+                note.append(f"⟦immagini.stile_non_usato_funziona_solo|st=st[0]|dove=dove|join=', '.join(st[4]) or st[1]|etichetta=self._etichetta(menu)⟧")
                 break
             return menu, None, ("⚠ " + "; ".join(note)) if note else ""
 
         # 2. Auto: il modello nominato (domanda se vale per più modelli o non si trova)
         voce = ""
         if pref and nominati and not any(self._compatibile(pref, n) or self._gemello(pref, n) for n in nominati):
-            return pref[1], None, (f"⚠ vale lo stile «{pref[0]}» della preferenza 🖌 Stile, che non funziona con {self._etichetta(nominati[0])} "
-                                   "nominato nel messaggio (per usarlo rimetti la valvola su nessuno)")
+            return pref[1], None, (f"⟦immagini.vale_lo_stile_della_preferenza|pref=pref[0]|etichetta=self._etichetta(nominati[0])⟧")
         if len(nominati) > 1:   # «con FLUX» e uno stile di FLUX.3: è FLUX.3, senza chiedere
             st = pref or esplicito or scritto
             if not st and chat_id and self._RIFALLO.search(self._piatto(ultimo)):
@@ -6824,18 +6865,18 @@ class Tools:
                 ricordato = _SCELTE.get(str(chat_id), {}).get("ultimo_stile") if chat_id else None
                 prima = self._stile_per_nome(style if ricordato is None else ricordato)
                 st = prima if prima and self._compatibile(prima, voce) else None
-            return voce, st, f"modello chiesto nel messaggio: {self._etichetta(voce)}"
+            return voce, st, f"⟦immagini.modello_chiesto_nel_messaggio|etichetta=self._etichetta(voce)⟧"
 
         # 3. niente modello nominato: la preferenza 🖌 Stile, poi lo stile scritto nel messaggio, poi la finestra
         altro = esplicito or scritto
         if pref and altro and altro[0] != pref[0]:
             stato, _ = self._emettitori(event_emitter)
-            await stato(f"Vale lo stile scelto nelle valvole, «{pref[0]}», non «{altro[0]}» del messaggio (per usarlo rimetti la valvola su nessuno)")
+            await stato(f"⟦immagini.vale_lo_stile_scelto_nelle_2|pref=pref[0]|altro=altro[0]⟧")
         for st in (pref, esplicito, scritto):
             if st:
                 return None, st[0], ""
         if ricordo:
-            return ricordo, None, f"scelta già fatta in questo turno: {self._etichetta(ricordo)}"
+            return ricordo, None, f"⟦immagini.scelta_gia_fatta_in_questo|etichetta=self._etichetta(ricordo)⟧"
         auto = await self._flux_o_fibo(user, await self._predefinito(request, user, metadata))
         # le voci le sceglie l'aiutante; se una è chiaramente quella chiesta, senza domanda
         chiara, proposte = await self._aiutante_sceglie(ultimo, None, request, user, metadata, event_emitter)
@@ -6845,14 +6886,14 @@ class Tools:
             chiara = await self._flux_o_fibo(user, chiara)
             if turno and chat_id:
                 _ricordi(chat_id)[turno] = chiara
-            return chiara, None, f"scelta da {self.valves.modello_scelta}: {self._etichetta(chiara)}"
+            return chiara, None, f"⟦immagini.scelta_da|valves=self.valves.modello_scelta|etichetta=self._etichetta(chiara)⟧"
         voce = await self._chiedi_modello(event_call, event_emitter, "Which image model or style should I use? (To skip this "
                                           "question, pick one in the Image menu or name it in your message.)",
                                           ([auto] + [p for p in proposte if p != auto] if proposte and self._generica else proposte)
                                           or ([auto] + await self._consigliati_menu()), "🎨 Image model")
         if turno and chat_id:
             _ricordi(chat_id)[turno] = voce
-        return voce, None, f"scelta dell'utente: {self._etichetta(voce)}"
+        return voce, None, f"⟦immagini.scelta_dell_utente_2|etichetta=self._etichetta(voce)⟧"
 
     @staticmethod
     async def _finestra(event_call, domande: list) -> dict:
@@ -6873,7 +6914,7 @@ class Tools:
                                                       or (risposta.get("status") == "cancelled" and time.monotonic() - t0 > 239))
             if not scaduta:
                 return risposta
-            print(f"Images: finestra scaduta dopo {time.monotonic() - inizio:.0f} s con la pagina aperta, la riapro", flush=True)
+            print(f"⟦immagini.images_finestra_scaduta_dopo_s|time=time.monotonic() - inizio:.0f⟧", flush=True)
 
     async def _chiedi_modello(self, event_call, event_emitter, domanda: str, voci: list, intestazione: str) -> str:
         """Scelta multipla nella chat (la scheda di ask_user): restituisce il nome del menu scelto; la prima è la consigliata."""
@@ -6884,21 +6925,21 @@ class Tools:
                 uniche.append(v)
         voci = uniche[:9]
         if not voci:
-            raise ErroreImmagine("nessun modello da proporre")
+            raise ErroreImmagine("⟦immagini.nessun_modello_da_proporre⟧")
         if len(voci) == 1 or event_call is None:   # senza browser (chiamate dall'API): la consigliata
             return voci[0]
         stato, _ = self._emettitori(event_emitter)
-        await stato("Scegli il modello nella finestra (resta aperta finché la pagina è aperta, al massimo 30 minuti)")
+        await stato("⟦immagini.scegli_il_modello_nella_finestra⟧")
         opzioni = [{"label": self._etichetta(v)[:80], "description": self._uso(v)[:240]} for v in voci]
         try:
             risposta = await self._finestra(event_call, [{"id": "modello", "header": intestazione, "question": domanda,
                                                           "options": opzioni, "allow_other": True}])
         except Exception as errore:
-            raise _Annullata(f"nessuna risposta alla scelta del modello ({type(errore).__name__})") from None
+            raise _Annullata(f"⟦immagini.nessuna_risposta_alla_scelta_del|type=type(errore).__name__⟧") from None
         if not isinstance(risposta, dict) or risposta.get("error"):
-            raise _Annullata("nessuna risposta alla scelta del modello")
+            raise _Annullata("⟦immagini.nessuna_risposta_alla_scelta_del_2⟧")
         if risposta.get("status") == "cancelled":
-            raise _Annullata("scelta del modello annullata")
+            raise _Annullata("⟦immagini.scelta_del_modello_annullata⟧")
         a = (risposta.get("answers") or {}).get("modello") or {}
         if a.get("type") == "option":
             i = a.get("option_index")
@@ -6915,8 +6956,8 @@ class Tools:
             st = self._stile_per_nome(testo)
             if st:
                 return st[1]
-            raise ErroreImmagine(f"modello «{testo}» non trovato")
-        raise _Annullata("nessuna scelta")
+            raise ErroreImmagine(f"⟦immagini.modello_non_trovato|testo=testo⟧")
+        raise _Annullata("⟦immagini.nessuna_scelta⟧")
 
     @staticmethod
     def _etichetta(alias: str) -> str:
@@ -6931,7 +6972,7 @@ class Tools:
             return a.split(" - ", 1)[1].strip()
         if _e_stile(a):   # «stile 🌈💬 · 1m30»
             pezzi = [p.strip() for p in a.split(" · ")]
-            return "stile " + " · ".join(p for p in pezzi[1:] if p and p != "🖌")
+            return "⟦immagini.stile_3⟧" + " · ".join(p for p in pezzi[1:] if p and p != "🖌")
         return a.rsplit(" · ", 1)[-1].strip() if " · " in a else ""
 
     async def _voci_menu(self) -> dict:
@@ -6984,7 +7025,7 @@ class Tools:
         import difflib
         t = self._piatto(messaggio)
         parole = [p for p in m.split() if len(p) > 2 and p not in ("image", "model", "modello", "turbo", "base")] or m.split()
-        return bool(re.search(r"\b(?:stesso modello|same model)\b", t)) or any(difflib.get_close_matches(p, t.split(), 1, 0.8) for p in parole)
+        return bool(re.search("⟦parole.stesso_modello⟧", t)) or any(difflib.get_close_matches(p, t.split(), 1, 0.8) for p in parole)
 
     def _voci_nel_testo(self, t: str, voci: dict, messaggio: bool) -> list:
         if not t:
@@ -7003,7 +7044,7 @@ class Tools:
             p = re.escape(parola)
             if messaggio and parola in self._CON_SPIA:
                 altre = {w for n in nomi for w in self._piatto(self._etichetta(n).split(" ", 1)[-1]).split()} - {parola}
-                p = (self._SPIE + r" (?:il |lo |la |l |the |a )?(?:modello |model )?" + p
+                p = (self._SPIE + "⟦parole.articolo_modello⟧" + p
                      + (r"|" + p + r" (?:" + "|".join(re.escape(w) for w in sorted(altre)) + r")" if altre else ""))
             if re.search(bordi("(?:" + p + ")"), t):
                 candidate = [n for n in candidate if n in nomi] if candidate and set(nomi) & set(candidate) else \
@@ -7085,7 +7126,7 @@ class Tools:
             nome = stile[0]
             forme = [nome] + ([nome.split(" ", 1)[1]] if " " in nome else [])
             for forma in forme:
-                m = re.search(r"(?i)[,;]?\s*\b(?:in\s+)?(?:lo\s+|the\s+)?(?:stile|style)\s*[:«\"']?\s*" + re.escape(forma) + r"\b[»\"']?", testo)
+                m = re.search("⟦parole.stile_nel_prompt⟧" + re.escape(forma) + r"\b[»\"']?", testo)
                 if not m and forma == nome:
                     m = re.search(r"(?i)[,;]?\s*\b" + re.escape(nome) + r"\b", testo)
                 if m:
@@ -7107,7 +7148,7 @@ class Tools:
         if not scelto or della_famiglia:
             return alias_stile, ""
         dove = ", ".join(famiglia) if famiglia else alias_stile
-        return alias_stile, f"lo stile «{nome}» funziona solo con {dove}: immagine fatta con «{alias_stile}» invece di «{alias_chat}»"
+        return alias_stile, f"⟦immagini.lo_stile_funziona_solo_con|nome=nome|dove=dove|alias=alias_stile|alias2=alias_chat⟧"
 
     @staticmethod
     def _coppie(testo: str) -> dict:
@@ -7193,8 +7234,7 @@ class Tools:
                   if isinstance(u, dict) and u.get("name") and u.get("model_path")}
         if not adatti:
             raise ErroreImmagine(
-                f"lo sd-server di «{alias}» non ha modelli per ingrandire: va avviato con --hires-upscalers-dir "
-                "e nella cartella deve esserci un file ESRGAN o MoSR"
+                f"⟦immagini.lo_sd_server_di_non|alias=alias⟧"
             )
         voluto = re.sub(r"\.(pth|pt|safetensors|sft|gguf|ckpt|bin)$", "", str(self.valves.upscaler or "").strip(), flags=re.I)
         if not voluto:
@@ -7202,21 +7242,21 @@ class Tools:
         for nome, percorso in adatti.items():
             if nome.lower() == voluto.lower():
                 return nome, percorso
-        raise ErroreImmagine(f"il modello di ingrandimento «{voluto}» (valvola upscaler) non c'è su sd-server; ci sono: {', '.join(adatti)}")
+        raise ErroreImmagine(f"⟦immagini.il_modello_di_ingrandimento_valvola|voluto=voluto|join=', '.join(adatti)⟧")
 
     async def _lavoro_dgl(self, sessione, radice: str, corpo: dict, alias: str, etichetta: str, inizio: float, scadenza: float, stato, titolo: str):
         """Manda un programma DGL a sd-server e lo segue. Restituisce (PNG, {fase: secondi})."""
         async def stato_dgl(testo, *a, **k):   # durante il disegno DGL sd-server non dice a che punto è, e la fase restava «preparazione»
-            await stato(str(testo).replace("· preparazione ·", "· ridisegno dei dettagli ·"), *a, **k)
+            await stato(str(testo).replace("· ⟦!immagini.preparazione⟧ ·", "⟦immagini.ridisegno_dei_dettagli⟧"), *a, **k)
         lavoro = await self._json(sessione, "POST", f"{radice}/sdcpp/v1/dgl/jobs", corpo)
         id_lavoro = str(lavoro.get("id") or "")
         if not id_lavoro:
-            raise ErroreImmagine(f"sd-server non ha accettato il lavoro DGL: {json.dumps(lavoro)[:300]}")
+            raise ErroreImmagine(f"⟦immagini.sd_server_non_ha_accettato_2|json=json.dumps(lavoro)[:300]⟧")
         finale, fasi, _ = await self._segui(sessione, radice, id_lavoro, alias, etichetta, inizio, scadenza, stato_dgl, None, titolo)
         media = ((finale.get("result") or {}).get("media") or [{}])[0] or {}
         png = base64.b64decode(media.get("b64_json") or "")
         if not png:
-            raise ErroreImmagine("sd-server ha finito il lavoro DGL ma non ha restituito l'immagine.")
+            raise ErroreImmagine("⟦immagini.sd_server_ha_finito_il_2⟧")
         return png, fasi
 
     def _calcola_dimensioni(self, size: str, alias: str, predefinita: str, capacita: dict, proporzione=None, livello=None):
@@ -7286,7 +7326,7 @@ class Tools:
             nota += f" (the source image is {larghezza0}x{altezza0})"
         return larghezza, altezza, nota
 
-    async def _segui(self, sessione, radice, id_lavoro, nome, dimensione, inizio, scadenza, stato, nuova_anteprima, titolo: str = "Immagine"):
+    async def _segui(self, sessione, radice, id_lavoro, nome, dimensione, inizio, scadenza, stato, nuova_anteprima, titolo: str = "⟦immagini.immagine⟧"):
         """Segue il lavoro fino alla fine. Restituisce (job finale, {fase: secondi}, (passi, secondi di disegno))."""
         v = self.valves
         pausa = max(0.3, float(v.poll_interval))
@@ -7301,15 +7341,14 @@ class Tools:
         try:
             while True:
                 if time.monotonic() >= scadenza:
-                    raise ErroreImmagine(f"tempo massimo di {_durata(scadenza - inizio)} superato, lavoro annullato")
+                    raise ErroreImmagine(f"⟦immagini.tempo_massimo_di_superato_lavoro|durata=_durata(scadenza - inizio)⟧")
                 try:
                     lavoro = await self._json(sessione, "GET", f"{radice}/sdcpp/v1/jobs/{id_lavoro}")
                     errori = 0
                 except ErroreImmagine as errore:
                     if "HTTP 404" in str(errore) or "HTTP 410" in str(errore):
                         raise ErroreImmagine(
-                            "sd-server è stato chiuso a metà lavoro: il modello è stato scaricato da llama-swap "
-                            "(a mano o con un riavvio)"
+                            "⟦immagini.sd_server_e_stato_chiuso⟧"
                         ) from None
                     errori += 1
                     if errori >= _MAX_ERRORI_POLLING:
@@ -7338,9 +7377,9 @@ class Tools:
                         fasi[fase_attuale] = fasi.get(fase_attuale, 0.0) + max(0.0, trascorso_ms / 1000.0 - inizio_fase)
                     if condizione == "failed":
                         errore = lavoro.get("error") or {}
-                        raise ErroreImmagine(f"sd-server ha segnalato un errore: {errore.get('message') or errore}")
+                        raise ErroreImmagine(f"⟦immagini.sd_server_ha_segnalato_un|errore=errore.get('message') or errore⟧")
                     if condizione == "cancelled":
-                        raise ErroreImmagine("il lavoro è stato annullato su sd-server")
+                        raise ErroreImmagine("⟦immagini.il_lavoro_e_stato_annullato⟧")
                     return lavoro, fasi, (passi_totali, fasi.get("sampling", 0.0))
 
                 # Anteprima nuova
@@ -7352,17 +7391,17 @@ class Tools:
                         await nuova_anteprima(anteprima["b64_json"], int(anteprima.get("step") or 0), int(anteprima.get("total_steps") or 0))
 
                 # Riga di stato: subito quando cambia la fase o il passo, altrimenti ogni "ogni" secondi
-                descrizione = _FASI.get(fase, fase or "in corso")
+                descrizione = _FASI.get(fase, fase or "⟦immagini.in_corso⟧")
                 if fase == "sampling" and p.get("total"):
                     fatti = int(p.get("completed") or 0)
-                    descrizione += f" · passo {min(fatti + 1, int(p['total']))} di {p['total']}"
+                    descrizione += f"⟦immagini.passo_di|min=min(fatti + 1, int(p['total']))|p=p['total']⟧"
                     if fatti > 0 and fine_ultimo_passo is not None and fatti == passo_visto:
                         al_passo = (fine_ultimo_passo - inizio_questa) / fatti
-                        descrizione += f" ({_durata(al_passo)} a passo)"
+                        descrizione += f"⟦immagini.a_passo|durata=_durata(al_passo)⟧"
                 elif fase == "tiling" and p.get("total"):
-                    descrizione += f" · {int(p.get('completed') or 0)} di {p['total']}"
+                    descrizione += f"⟦immagini.di|p=int(p.get('completed') or 0)|p2=p['total']⟧"
                 elif fase == "queued" and lavoro.get("queue_position"):
-                    descrizione += f" (posizione {lavoro['queue_position']})"
+                    descrizione += f"⟦immagini.posizione_in_coda|n=lavoro['queue_position']⟧"
                 testo = f"{titolo} ({nome}, {dimensione}) · {descrizione} · {_durata(time.monotonic() - inizio)}"
                 adesso = time.monotonic()
                 if descrizione != ultimo_stato_testo or adesso >= prossimo_stato:
@@ -7396,11 +7435,11 @@ class Tools:
 
     @staticmethod
     def _riepilogo(totale: float, caricamento, fasi: dict, passi, finale: dict):
-        parti = ["modello già in memoria" if caricamento is None else f"caricamento modello {_durata(caricamento)}"]
+        parti = ["⟦immagini.modello_gia_in_memoria⟧" if caricamento is None else f"⟦immagini.caricamento_modello|durata=_durata(caricamento)⟧"]
         tempi = {"total": round(totale, 1), "model_load": round(caricamento, 1) if caricamento is not None else 0.0}
         attesa = fasi.get("queued", 0.0) + fasi.get("waiting", 0.0)
         if attesa >= 1:
-            parti.append(f"attesa {_durata(attesa)}")
+            parti.append(f"⟦immagini.attesa|durata=_durata(attesa)⟧")
             tempi["queue"] = round(attesa, 1)
         n_passi, sec_disegno = passi
         noti = set()
@@ -7410,12 +7449,12 @@ class Tools:
             noti.add(fase)
             secondi = fasi[fase]
             if fase == "sampling" and n_passi:
-                parti.append(f"{n_passi} passi {_durata(secondi)} ({_durata(secondi / n_passi)} a passo)")
+                parti.append(f"⟦immagini.passi_a_passo|n=n_passi|durata=_durata(secondi)|durata2=_durata(secondi / n_passi)⟧")
                 tempi["steps"] = n_passi
             elif secondi >= 0.5:
                 parti.append(f"{etichetta} {_durata(secondi)}")
             tempi[fase] = round(secondi, 1)
         altro = sum(s for f, s in fasi.items() if f not in noti and f not in ("queued", "waiting"))
         if altro >= 1:
-            parti.append(f"altro {_durata(altro)}")
+            parti.append(f"⟦immagini.altro|durata=_durata(altro)⟧")
         return " · ".join(parti), tempi

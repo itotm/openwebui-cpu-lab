@@ -10,5 +10,5 @@ The code is shared by the two servers: [shared/](../../../shared/README.md).
 
 | Name | Content |
 | --- | --- |
-| [guida.py](guida.py) | Writes two Open WebUI notes with the in-app guide, created or updated by title |
+| [guida.py](../../../shared/comune/guide/guida.py) | Writes two Open WebUI notes with the in-app guide, in the language of the machine, created or updated by title; run the built copy |
 | [icone_funzioni.json](icone_funzioni.json) | PNG icons (data URIs) of the filters and actions |

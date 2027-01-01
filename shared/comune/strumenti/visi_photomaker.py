@@ -17,44 +17,44 @@ from urllib.parse import quote
 import aiohttp
 from pydantic import BaseModel, Field
 
-_PREDEFINITO = "predefinito · decide l'amministratore"
+_PREDEFINITO = "⟦visi.predefinito_decide_l_amministratore⟧"
 _OPZIONI_VERSIONE = [
     _PREDEFINITO,
-    "⭐ v2 · più somigliante (usa InsightFace per riconoscere il volto)",
-    "v1 · senza InsightFace, somiglianza più vaga",
+    "⟦visi.v2_piu_somigliante_usa_insightface⟧",
+    "⟦visi.v1_senza_insightface_somiglianza_piu⟧",
 ]
 # style_strength di PhotoMaker: percentuale di passi disegnati SENZA il volto prima di inserirlo.
 # Più è alta, più conta lo stile del prompt e meno la somiglianza.
 _OPZIONI_IDENTITA = [
     _PREDEFINITO,
-    "forte · 10, il volto conta più del prompt",
-    "⭐ media · 20, equilibrio (valore di PhotoMaker)",
-    "leggera · 35, più spazio allo stile",
-    "minima · 50",
+    "⟦visi.forte_10_il_volto_conta⟧",
+    "⟦visi.media_20_equilibrio_valore_di⟧",
+    "⟦visi.leggera_35_piu_spazio_allo⟧",
+    "⟦visi.minima_50⟧",
 ]
-_OPZIONI_PASSI = [_PREDEFINITO, "⭐ 6 · RealVisXL Lightning, il più rapido", "8", "12 · più pulito, il doppio del tempo"]
+_OPZIONI_PASSI = [_PREDEFINITO, "⟦visi.6_realvisxl_lightning_il_piu⟧", "8", "⟦visi.12_piu_pulito_il_doppio⟧"]
 _OPZIONI_CFG = [
     _PREDEFINITO,
-    "1 · niente prompt negativo, il più rapido",
-    "⭐ 1.5 · usa il prompt negativo, circa il doppio del tempo per passo",
+    "⟦visi.1_niente_prompt_negativo_il⟧",
+    "⟦visi.1_5_usa_il_prompt⟧",
     "2",
-    "3 · rischio di colori bruciati con Lightning",
+    "⟦visi.3_rischio_di_colori_bruciati⟧",
 ]
-_OPZIONI_DIMENSIONE = [_PREDEFINITO, "512 · bozza, SDXL rende peggio", "⭐ 768", "1024 · nativa di SDXL, circa il doppio del tempo"]
-_OPZIONI_RITAGLIO = [_PREDEFINITO, "⭐ sì · ritaglia ogni foto sul volto", "no · usa le foto intere"]
+_OPZIONI_DIMENSIONE = [_PREDEFINITO, "⟦visi.512_bozza_sdxl_rende_peggio⟧", "⭐ 768", "⟦visi.1024_nativa_di_sdxl_circa⟧"]
+_OPZIONI_RITAGLIO = [_PREDEFINITO, "⟦visi.si_ritaglia_ogni_foto_sul⟧", "⟦visi.no_usa_le_foto_intere⟧"]
 
 _VALORI_IDENTITA = {"forte": 10.0, "media": 20.0, "leggera": 35.0, "minima": 50.0}
 _NEGATIVO = "(asymmetry, worst quality, low quality, illustration, 3d, 2d, painting, cartoons, sketch), open mouth, blurry, deformed, extra fingers, watermark, text"
 _SOGGETTI = ("woman", "man", "girl", "boy", "person", "child", "lady", "guy", "kid", "baby")
 
 _FASI = {
-    "queued": "in coda",
-    "waiting": "in attesa che finisca un altro lavoro",
-    "preparing": "preparazione",
-    "conditioning": "lettura del prompt e del volto",
-    "sampling": "disegno",
-    "vae_decode": "decodifica dell'immagine",
-    "encoding": "salvataggio del PNG",
+    "queued": "⟦visi.in_coda⟧",
+    "waiting": "⟦visi.in_attesa_che_finisca_un⟧",
+    "preparing": "⟦visi.preparazione⟧",
+    "conditioning": "⟦visi.lettura_del_prompt_e_del⟧",
+    "sampling": "⟦visi.disegno⟧",
+    "vae_decode": "⟦visi.decodifica_dell_immagine⟧",
+    "encoding": "⟦visi.salvataggio_del_png⟧",
 }
 _TERMINALI = ("completed", "failed", "cancelled")
 _BARRA = re.compile(r"\|[#=> .-]*\|\s*(\d+)/(\d+)")
@@ -147,7 +147,7 @@ class _Segnaposto:
                 continue
             assente = 0
             secondi = int(time.monotonic() - inizio)
-            await stato(f"{titolo} · in coda, {davanti} davanti · ora lavora {lavora.get('modello', '?')} · {secondi // 60}:{secondi % 60:02d}")
+            await stato(f"⟦visi.in_coda_davanti_ora_lavora|titolo=titolo|davanti=davanti|lavora=lavora.get('modello', '?')|secondi=secondi // 60|secondi2=secondi % 60:02d⟧")
             await asyncio.sleep(2)
 
     async def in_coda(self) -> bool:
@@ -176,11 +176,21 @@ def _chiave_opzione(valore) -> str:
     return "" if testo.lower().startswith("predefinit") else testo
 
 
+# parola di un menu nella lingua scelta -> parola del codice; vuota se sono le stesse
+_VOCI_MENU = dict(v.split("=") for v in "⟦visi.voci_menu⟧".split(";") if v)
+
+
+def _in_codice(voce: str) -> str:
+    """La voce di un menu con la prima parola come la conosce il codice: «draft · 448×256» -> «bozza · 448×256»."""
+    m = re.match(r"\W*([\w-]+)(?= ·| \(|$)", voce)
+    return voce[:m.start(1)] + _VOCI_MENU[m.group(1)] + voce[m.end(1):] if m and m.group(1) in _VOCI_MENU else voce
+
+
 def _valvola_utente(__user__, nome: str) -> str:
     valvole = (__user__ or {}).get("valves") if isinstance(__user__, dict) else None
     if isinstance(valvole, dict):
-        return str(valvole.get(nome) or "")
-    return str(getattr(valvole, nome, "") or "")
+        return _in_codice(str(valvole.get(nome) or ""))
+    return _in_codice(str(getattr(valvole, nome, "") or ""))
 
 
 def _lista_url(valore) -> list:
@@ -235,28 +245,28 @@ def _jpeg_b64(immagine, lato_max: int = 1536) -> str:
 
 class Tools:
     class Valves(BaseModel):
-        llama_swap_url: str = Field(title="🔌 Indirizzo di llama-swap", default="@@LLAMA_OWUI@@", description="Indirizzo di llama-swap come lo vede il container di Open WebUI (senza /v1).")
-        llama_swap_api_key: str = Field(title="🔑 Chiave di llama-swap", default="", description="Chiave API di llama-swap. Vuoto = quella della connessione OpenAI di Open WebUI con lo stesso indirizzo.")
-        voce: str = Field(title="🗂️ Voce di llama-swap", default="img-photomaker", description="Voce di llama-swap del servizio volti (servizio_volti.py).")
-        versione: str = Field(title="🧬 Versione predefinita", default="v2", description="v2 (InsightFace) o v1, quando l'utente non sceglie.")
-        identita: float = Field(title="🪪 Somiglianza predefinita", default=20.0, description="style_strength predefinito (10 = volto più fedele, 50 = più stile).")
-        passi: int = Field(title="👣 Passi predefiniti", default=6, description="Passi predefiniti (RealVisXL Lightning: 6).")
-        cfg: float = Field(title="🧭 CFG predefinito", default=1.5, description="CFG predefinito (1 = senza prompt negativo, il più rapido).")
-        dimensione: int = Field(title="📏 Dimensione predefinita", default=768, description="Lato predefinito in pixel dell'immagine quadrata; con size si possono chiedere altre proporzioni.")
-        negativo: str = Field(title="🚫 Prompt negativo", default=_NEGATIVO, description="Prompt negativo usato quando il CFG è sopra 1.")
-        max_foto: int = Field(title="🔢 Foto del volto, massimo", default=4, description="Foto del volto usate al massimo (le altre vengono ignorate).")
-        poll_interval: float = Field(title="🔁 Intervallo di controllo", default=1.0, description="Ogni quanti secondi chiedere lo stato del lavoro.")
-        status_interval: float = Field(title="📣 Intervallo della riga di stato", default=5.0, description="Ogni quanti secondi aggiornare la riga di stato.")
-        timeout: int = Field(title="⏳ Tempo massimo", default=3600, description="Tempo massimo in secondi per un'immagine (avvio compreso).")
-        timeout_caricamento: int = Field(title="⏳ Tempo massimo di caricamento", default=900, description="Tempo massimo in secondi per l'avvio del servizio.")
+        llama_swap_url: str = Field(title="⟦visi.indirizzo_di_llama_swap⟧", default="@@LLAMA_OWUI@@", description="⟦visi.indirizzo_di_llama_swap_come⟧")
+        llama_swap_api_key: str = Field(title="⟦visi.chiave_di_llama_swap⟧", default="", description="⟦visi.chiave_api_di_llama_swap⟧")
+        voce: str = Field(title="⟦visi.voce_di_llama_swap⟧", default="img-photomaker", description="⟦visi.voce_di_llama_swap_del⟧")
+        versione: str = Field(title="⟦visi.versione_predefinita⟧", default="v2", description="⟦visi.v2_insightface_o_v1_quando⟧")
+        identita: float = Field(title="⟦visi.somiglianza_predefinita⟧", default=20.0, description="⟦visi.style_strength_predefinito_10_volto⟧")
+        passi: int = Field(title="⟦visi.passi_predefiniti⟧", default=6, description="⟦visi.passi_predefiniti_realvisxl_lightning_6⟧")
+        cfg: float = Field(title="⟦visi.cfg_predefinito⟧", default=1.5, description="⟦visi.cfg_predefinito_1_senza_prompt⟧")
+        dimensione: int = Field(title="⟦visi.dimensione_predefinita⟧", default=768, description="⟦visi.lato_predefinito_in_pixel_dell⟧")
+        negativo: str = Field(title="⟦visi.prompt_negativo⟧", default=_NEGATIVO, description="⟦visi.prompt_negativo_usato_quando_il⟧")
+        max_foto: int = Field(title="⟦visi.foto_del_volto_massimo⟧", default=4, description="⟦visi.foto_del_volto_usate_al⟧")
+        poll_interval: float = Field(title="⟦visi.intervallo_di_controllo⟧", default=1.0, description="⟦visi.ogni_quanti_secondi_chiedere_lo⟧")
+        status_interval: float = Field(title="⟦visi.intervallo_della_riga_di_stato⟧", default=5.0, description="⟦visi.ogni_quanti_secondi_aggiornare_la⟧")
+        timeout: int = Field(title="⟦visi.tempo_massimo⟧", default=3600, description="⟦visi.tempo_massimo_in_secondi_per⟧")
+        timeout_caricamento: int = Field(title="⟦visi.tempo_massimo_di_caricamento⟧", default=900, description="⟦visi.tempo_massimo_in_secondi_per_2⟧")
 
     class UserValves(BaseModel):
-        versione: str = Field(title="🧬 Versione", default=_PREDEFINITO, description="Versione di PhotoMaker (⭐ = consigliata).", json_schema_extra={"enum": _OPZIONI_VERSIONE})
-        identita: str = Field(title="🪪 Somiglianza del volto", default=_PREDEFINITO, description="Quanto deve somigliare il volto rispetto allo stile chiesto.", json_schema_extra={"enum": _OPZIONI_IDENTITA})
-        passi: str = Field(title="👣 Passi", default=_PREDEFINITO, description="Passi di disegno.", json_schema_extra={"enum": _OPZIONI_PASSI})
-        cfg: str = Field(title="🧭 Forza del prompt (CFG)", default=_PREDEFINITO, description="Forza del prompt (CFG).", json_schema_extra={"enum": _OPZIONI_CFG})
-        dimensione: str = Field(title="📏 Dimensione", default=_PREDEFINITO, description="Lato dell'immagine quadrata in pixel.", json_schema_extra={"enum": _OPZIONI_DIMENSIONE})
-        ritaglio: str = Field(title="✂️ Ritaglio sul volto", default=_PREDEFINITO, description="Ritaglio delle foto sul volto prima di usarle.", json_schema_extra={"enum": _OPZIONI_RITAGLIO})
+        versione: str = Field(title="⟦visi.versione⟧", default=_PREDEFINITO, description="⟦visi.versione_di_photomaker_consigliata⟧", json_schema_extra={"enum": _OPZIONI_VERSIONE})
+        identita: str = Field(title="⟦visi.somiglianza_del_volto⟧", default=_PREDEFINITO, description="⟦visi.quanto_deve_somigliare_il_volto⟧", json_schema_extra={"enum": _OPZIONI_IDENTITA})
+        passi: str = Field(title="⟦visi.passi⟧", default=_PREDEFINITO, description="⟦visi.passi_di_disegno⟧", json_schema_extra={"enum": _OPZIONI_PASSI})
+        cfg: str = Field(title="⟦visi.forza_del_prompt_cfg⟧", default=_PREDEFINITO, description="⟦visi.forza_del_prompt_cfg_2⟧", json_schema_extra={"enum": _OPZIONI_CFG})
+        dimensione: str = Field(title="⟦visi.dimensione⟧", default=_PREDEFINITO, description="⟦visi.lato_dell_immagine_quadrata_in⟧", json_schema_extra={"enum": _OPZIONI_DIMENSIONE})
+        ritaglio: str = Field(title="⟦visi.ritaglio_sul_volto⟧", default=_PREDEFINITO, description="⟦visi.ritaglio_delle_foto_sul_volto⟧", json_schema_extra={"enum": _OPZIONI_RITAGLIO})
 
     def __init__(self):
         self.valves = self.Valves()
@@ -286,7 +296,7 @@ class Tools:
         stato, mostra_file = self._emettitori(__event_emitter__)
         try:
             if not str(prompt or "").strip():
-                raise ErroreVisi("manca la descrizione dell'immagine (prompt)")
+                raise ErroreVisi("⟦visi.manca_la_descrizione_dell_immagine⟧")
             utente = self._utente(__user__)
             foto, nota_foto = await self._foto(_lista_url(face_image_urls), __request__, utente, __metadata__, __chat_id__, __message_id__, max(1, int(v.max_foto)))
 
@@ -315,7 +325,7 @@ class Tools:
                 "seed": -1,
                 "ritaglio": ritaglio,
             }
-            etichetta = f"PhotoMaker {versione}, {larghezza}×{altezza}, {len(foto)} fot{'o' if len(foto) == 1 else 'o'}"
+            etichetta = f"PhotoMaker {versione}, {larghezza}×{altezza}, {len(foto)} " + ("⟦visi.foto_una⟧" if len(foto) == 1 else "⟦visi.foto_piu⟧")
 
             base, intestazioni = await self._llama_swap()
             radice = f"{base}/upstream/{quote(str(v.voce or 'img-photomaker'), safe='')}"
@@ -330,11 +340,11 @@ class Tools:
                         nota_foto = "; ".join(x for x in (nota_foto, "PhotoMaker v2 is not available on the server (InsightFace missing): v1 was used") if x)
                         corpo["versione"] = versione = "v1"
                     else:
-                        raise ErroreVisi(f"PhotoMaker {versione} non è disponibile sul server ({info.get('insightface_errore') or 'file mancante'})")
+                        raise ErroreVisi(f"⟦visi.photomaker_non_e_disponibile_sul|versione=versione|info=info.get('insightface_errore') or "⟦visi.file_mancante⟧"⟧")
                 lavoro = await self._json(sessione, "POST", f"{radice}/photomaker/jobs", corpo)
                 id_lavoro = str(lavoro.get("id") or "")
                 if not id_lavoro:
-                    raise ErroreVisi(f"il servizio volti non ha accettato il lavoro: {json.dumps(lavoro)[:200]}")
+                    raise ErroreVisi(f"⟦visi.il_servizio_volti_non_ha|json=json.dumps(lavoro)[:200]⟧")
                 note = [nota_foto] + list(lavoro.get("note") or [])
                 finale, tempi_fasi, n_passi = await self._segui(sessione, radice, id_lavoro, etichetta, inizio, scadenza, stato)
 
@@ -345,18 +355,18 @@ class Tools:
                     png = base64.b64decode(voce_media["b64_json"])
                     break
             if not png:
-                raise ErroreVisi("sd-server ha finito ma non ha restituito l'immagine")
+                raise ErroreVisi("⟦visi.sd_server_ha_finito_ma⟧")
 
             immagini, files = await self._salva(__request__, utente, png, testo, larghezza, altezza, __chat_id__, __message_id__)
             await mostra_file(files)
             totale = time.monotonic() - inizio
-            parti = ["servizio già avviato" if caricamento is None else f"avvio {_durata(caricamento)}"]
+            parti = ["⟦visi.servizio_gia_avviato⟧" if caricamento is None else f"⟦visi.avvio|durata=_durata(caricamento)⟧"]
             if "sampling" in tempi_fasi and n_passi:
-                parti.append(f"{n_passi} passi {_durata(tempi_fasi['sampling'])}")
+                parti.append(f"⟦visi.n_passi|n=n_passi|durata=_durata(tempi_fasi['sampling'])⟧")
             altro = sum(s for f, s in tempi_fasi.items() if f != "sampling")
             if altro >= 1:
-                parti.append(f"altro {_durata(altro)}")
-            await stato(f"Immagine con il volto pronta in {_durata(totale)} · {etichetta} · " + " · ".join(parti), finito=True)
+                parti.append(f"⟦visi.altro|durata=_durata(altro)⟧")
+            await stato(f"⟦visi.immagine_con_il_volto_pronta|durata=_durata(totale)|etichetta=etichetta⟧" + " · ".join(parti), finito=True)
             note = [n for n in note if n]
             return json.dumps(
                 {
@@ -375,11 +385,11 @@ class Tools:
         except ErroreVisi as errore:
             messaggio = str(errore)
         except asyncio.CancelledError:
-            await stato(f"Immagine con il volto interrotta dopo {_durata(time.monotonic() - inizio)}", finito=True)
+            await stato(f"⟦visi.immagine_con_il_volto_interrotta|durata=_durata(time.monotonic() - inizio)⟧", finito=True)
             raise
         except Exception as errore:
-            messaggio = f"errore imprevisto ({type(errore).__name__}: {errore})"
-        await stato(f"Immagine con il volto non generata: {messaggio}", finito=True)
+            messaggio = f"⟦visi.errore_imprevisto|type=type(errore).__name__|errore=errore⟧"
+        await stato(f"⟦visi.immagine_con_il_volto_non|messaggio=messaggio⟧", finito=True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user in their language; do not retry on your own."}, ensure_ascii=False)
 
     # ------------------------------------------------------------------
@@ -453,7 +463,7 @@ class Tools:
             url = f"/api/v1/files/{scritto_male.group(1)}/content"
         risolto = await load_url_image(url, utente)
         if not isinstance(risolto, str) or not risolto.startswith("data:") or "," not in risolto:
-            raise ValueError("nessuna immagine")
+            raise ValueError("⟦visi.nessuna_immagine⟧")
         return await asyncio.to_thread(_apri, base64.b64decode(risolto.split(",", 1)[1]))
 
     @staticmethod
@@ -496,7 +506,7 @@ class Tools:
             if foto and urls:
                 note.append("the given photo URLs could not be read: the photos of the most recent message with images were used")
         if not foto:
-            raise ErroreVisi("in questa conversazione non trovo foto della persona: allegane da 1 a 4 con il volto ben visibile")
+            raise ErroreVisi("⟦visi.in_questa_conversazione_non_trovo⟧")
         if len(foto) > massimo:
             note.append(f"only the first {massimo} of {len(foto)} photos were used")
             foto = foto[:massimo]
@@ -515,13 +525,13 @@ class Tools:
                     except Exception:
                         dettaglio = testo[:200]
                     if risposta.status == 401:
-                        dettaglio = "chiave API rifiutata (llama_swap_api_key nelle Valves)"
+                        dettaglio = "⟦visi.chiave_api_rifiutata_llama_swap⟧"
                     raise ErroreVisi(f"HTTP {risposta.status}: {dettaglio}")
                 return json.loads(testo) if testo.strip() else {}
         except aiohttp.ClientError as errore:
-            raise ErroreVisi(f"llama-swap non raggiungibile ({type(errore).__name__})") from None
+            raise ErroreVisi(f"⟦visi.llama_swap_non_raggiungibile|type=type(errore).__name__⟧") from None
         except asyncio.TimeoutError:
-            raise ErroreVisi("llama-swap non ha risposto in tempo") from None
+            raise ErroreVisi("⟦visi.llama_swap_non_ha_risposto⟧") from None
 
     async def _carica(self, sessione, base, radice, stato, etichetta, segnaposto=None):
         avvio = time.monotonic()
@@ -532,9 +542,9 @@ class Tools:
         try:
             while True:
                 if segnaposto is not None and await segnaposto.in_coda():
-                    await stato(f"Volto ({etichetta}) · in coda, aspetto che finisca un'altra generazione · {_durata(time.monotonic() - avvio)}")
+                    await stato(f"⟦visi.volto_in_coda_aspetto_che|etichetta=etichetta|durata=_durata(time.monotonic() - avvio)⟧")
                 else:
-                    await stato(f"Volto ({etichetta}) · avvio del servizio volti · {_durata(time.monotonic() - avvio)}")
+                    await stato(f"⟦visi.volto_avvio_del_servizio_volti|etichetta=etichetta|durata=_durata(time.monotonic() - avvio)⟧")
                 done, _ = await asyncio.wait({richiesta}, timeout=max(1.0, float(self.valves.status_interval) / 2))
                 if richiesta in done:
                     return richiesta.result(), time.monotonic() - avvio
@@ -549,13 +559,13 @@ class Tools:
         try:
             while True:
                 if time.monotonic() >= scadenza:
-                    raise ErroreVisi(f"tempo massimo di {_durata(scadenza - inizio)} superato, lavoro annullato")
+                    raise ErroreVisi(f"⟦visi.tempo_massimo_di_superato_lavoro|durata=_durata(scadenza - inizio)⟧")
                 try:
                     lavoro = await self._json(sessione, "GET", f"{radice}/photomaker/jobs/{id_lavoro}")
                     errori = 0
                 except ErroreVisi as errore:
                     if "HTTP 404" in str(errore):
-                        raise ErroreVisi("il servizio volti è stato chiuso a metà lavoro: llama-swap l'ha scaricato (a mano o con un riavvio)") from None
+                        raise ErroreVisi("⟦visi.il_servizio_volti_e_stato⟧") from None
                     errori += 1
                     if errori >= 5:
                         raise
@@ -579,14 +589,14 @@ class Tools:
                         e = lavoro.get("error") or {}
                         raise ErroreVisi(f"sd-server: {e.get('message') if isinstance(e, dict) else e}")
                     if condizione == "cancelled":
-                        raise ErroreVisi("il lavoro è stato annullato")
+                        raise ErroreVisi("⟦visi.il_lavoro_e_stato_annullato⟧")
                     return lavoro, {k: s for k, s in fasi.items() if k not in ("queued", "waiting")}, passi_totali
-                descrizione = _FASI.get(fase, fase or "in corso")
+                descrizione = _FASI.get(fase, fase or "⟦visi.in_corso⟧")
                 if fase == "sampling" and p.get("total"):
-                    descrizione += f" · passo {min(int(p.get('completed') or 0) + 1, int(p['total']))} di {p['total']}"
+                    descrizione += f"⟦visi.passo_di|min=min(int(p.get('completed') or 0) + 1, int(p['total']))|p=p['total']⟧"
                 adesso = time.monotonic()
                 if descrizione != ultimo or adesso >= prossimo:
-                    await stato(f"Volto ({etichetta}) · {descrizione} · {_durata(adesso - inizio)}")
+                    await stato(f"⟦visi.volto|etichetta=etichetta|descrizione=descrizione|durata=_durata(adesso - inizio)⟧")
                     ultimo, prossimo = descrizione, adesso + max(2.0, float(v.status_interval))
                 await asyncio.sleep(max(0.3, float(v.poll_interval)))
         except (ErroreVisi, asyncio.CancelledError):

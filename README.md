@@ -75,8 +75,11 @@ server1 adds video (stable-diffusion.cpp), faces (PhotoMaker) and stem separatio
 - **One code.** The scripts in [shared/](shared/README.md) are the same on every machine: paths, addresses, threads and missing tools are
   values of a configuration file, never a test on the machine in the code.
 - **Placeholders.** `<TIMEZONE>` and `<COUNTRY>` stand for local values in prompts and compose files.
-- **Language.** Documentation is in English. Code comments, tool valves, some UI strings and the in-app guide are in
-  Italian, as they run on the servers: they are kept unchanged.
+- **Language.** Documentation is in English. The two servers run in Italian, and the same code builds an English version: one value
+  (`"LINGUA": "en"`) changes menus, messages, style names, voices, in-app guides and the words recognised in a request
+  ([how](shared/README.md#language)). Code comments and internal names stay in
+  Italian, and so do, for now, the error messages of two separate services (the document converter and the face service), which the chat model reports
+  in the language of the user.
 
 ## License
 

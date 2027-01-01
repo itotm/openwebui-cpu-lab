@@ -23,13 +23,6 @@ def chiave(nome_menu):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def pulisci(testo):
-    """La descrizione dello stile senza la coda «; su <modello>[, solo prompt]» né «(gemello di …)»."""
-    t = re.sub(r";\s*su [^;]*$", "", testo)
-    t = re.sub(r"\s+su (?:FLUX|Z-Image|One|Anima|WAI|SDXL|Stable|Real|MOSS|klein|Nova|Dream)[^;]*$", "", t)
-    return t.strip().rstrip(";,").strip()
-
-
 def _mpx(pixel):
     return f"~{pixel / 1e6:.1f}".replace(".0", "") + " Mpx"
 
@@ -46,24 +39,11 @@ def voce_senza_misure(testo):
     return t.strip().rstrip(";,:").strip()
 
 
-STILI_PER_NOME = {s[2]: s for s in v.STILI}
 # area massima di ogni modello base, in megapixel (ricerca sulle schede dei modelli), voce -> «4», «1.5»…
 try:
     MASSIMI = json.load(open(os.path.join(D, "massimi.json"), encoding="utf-8"))
 except (OSError, ValueError):
     MASSIMI = {}
-
-
-def peculiarita(stile):
-    """Solo ciò che distingue lo stile; i gemelli «X FLUX.3» prendono la descrizione di X; "" se resta solo il nome."""
-    corto = stile[2]
-    t = pulisci(stile[7])
-    if t.lower() in (corto.lower(), corto.lower().replace(" flux.3", "")):
-        gemello = STILI_PER_NOME.get(corto.replace(" FLUX.3", ""))
-        t = pulisci(gemello[7]) if gemello and gemello is not stile else ""
-        if t.lower() == corto.lower().replace(" flux.3", ""):
-            t = ""
-    return t
 
 
 nomi_voce = {}          # chiave -> voce o stile
@@ -82,14 +62,14 @@ for _, titolo, alias in gruppi:
         tipo, x = nomi_voce.get(k, (None, None))
         if tipo == "voce":
             nome, testo, _ = v.IMMAGINI[x]
-            descr[k] = f"{nome}. {voce_senza_misure(testo)}." + (f"\nfino a {MASSIMI[x]} Mpx" if MASSIMI.get(x) else "")
+            descr[k] = f"{nome}. {voce_senza_misure(testo)}." + ("\n" + f"⟦loader.fino_a|n=MASSIMI[x]⟧" if MASSIMI.get(x) else "")
         elif tipo == "stile":
             # solo ciò che distingue lo stile: modello e LoRA/istruzioni li dicono i simboli del nome, col loro tooltip (SIMBOLI qui
             # sotto); in fondo, su una riga, il massimo in Mpx
             base, file = x[0], x[5]
-            riga = f"{chiave(v.menu_alias(base))} · {'🧬 LoRA' if file else '💬 istruzioni'}" + \
-                (f" · fino a {MASSIMI[base]} Mpx" if MASSIMI.get(base) else "")
-            testo = peculiarita(x)
+            riga = f"{chiave(v.menu_alias(base))} · " + (f"{v.SEGNO_LORA} LoRA" if file else v.SEGNO_PROMPT + " " + "⟦loader.istruzioni⟧") + \
+                (" · " + f"⟦loader.fino_a|n=MASSIMI[base]⟧" if MASSIMI.get(base) else "")
+            testo = "" if x[7].lower() == x[2].lower() else x[7]
             descr[k] = (testo + "\n" if testo else "") + riga
 doppi = {k: g for k, g in dove.items() if len(g) > 1}
 
@@ -118,9 +98,9 @@ js = open(os.path.join(D, "loader_modello.js"), encoding="utf-8").read()
 js = js.replace("/*DESCR*/{}", json.dumps(descr, ensure_ascii=False, indent=0)).replace("/*DOPPI*/{}", json.dumps(doppi, ensure_ascii=False))
 js = js.replace("/*ESEMPI*/{}", json.dumps(esempi, ensure_ascii=False, indent=0))
 # tooltip dei simboli negli stili, come nel mock
-segni = {simbolo: f"stile su {chiave(v.menu_alias(k))}" for k, simbolo in v.SIMBOLI.items() if k in v.IMMAGINI}
-segni[v.SEGNO_LORA] = "LoRA: stile addestrato su immagini"
-segni[v.SEGNO_PROMPT] = "solo istruzioni nel prompt, nessuna LoRA"
+segni = {simbolo: f"⟦loader.stile_su|nome=chiave(v.menu_alias(k))⟧" for k, simbolo in v.SIMBOLI.items() if k in v.IMMAGINI}
+segni[v.SEGNO_LORA] = "⟦loader.segno_lora⟧"
+segni[v.SEGNO_PROMPT] = "⟦loader.segno_prompt⟧"
 js = js.replace("/*SEGNI*/{}", json.dumps(segni, ensure_ascii=False))
 # la finestra «✍️ Project style» del Lettering ha i nomi degli stili dei progetti (_PROGETTI dello strumento), che non sono voci del menu: tabella a
 # parte con la scena in inglese e, se c'è, la miniatura prove/esempi-immagini/mini/progetto-<chiave>.webp (prove/progetti-miniature-1221.sh)
@@ -137,9 +117,8 @@ for k, p in valori.get("_PROGETTI", {}).items():
                            "m": f"/static/esempi/progetto-{k}.webp?v={int(os.path.getmtime(mini))}" if os.path.exists(mini) else ""}
 js = js.replace("/*PROGETTI*/{}", json.dumps(progetti, ensure_ascii=False, indent=0))
 open(os.path.join(D, "loader.js"), "w", encoding="utf-8").write(js)
-print(f"stili dei progetti: {len(progetti)} ({sum(1 for x in progetti.values() if x['m'])} con la miniatura)")
-print(f"loader.js: {len(descr)} descrizioni, {len(esempi)} esempi ({sum(1 for e in esempi.values() if e['m'])} con la miniatura), "
-      f"{len(doppi)} voci in più gruppi: {', '.join(doppi)}")
+print(f"⟦messaggi.stili_dei_progetti_con_la|progetti=len(progetti)|sum=sum(1 for x in progetti.values() if x['m'])⟧")
+print(f"⟦messaggi.loader_js_descrizioni_esempi_con|descr=len(descr)|esempi=len(esempi)|sum=sum(1 for e in esempi.values() if e['m'])|doppi=len(doppi)|join=', '.join(doppi)⟧")
 mancano = [k for k in dove if k not in descr]
 if mancano:
-    print("senza descrizione:", mancano)
+    print("⟦messaggi.senza_descrizione⟧", mancano)

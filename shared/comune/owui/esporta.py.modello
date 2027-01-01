@@ -20,12 +20,12 @@ from pydantic import BaseModel, Field
 
 class Action:
     class Valves(BaseModel):
-        terminal_url: str = Field("@@TERMINALE_URL@@", title="🔌 Indirizzo di Open Terminal")
-        terminal_key: str = Field("", title="🔑 Chiave di Open Terminal")
-        cartella: str = Field("/home/user/documenti", title="📁 Cartella dei lavori (nel container)")
-        pdf: bool = Field(True, title="📕 Anche il PDF del messaggio")
-        dove: str = Field("@@DOVE@@", title="🏷️ Etichetta della cartella nel pannello (vuoto = non mostrarla)")
-        home_host: str = Field("@@HOME_HOST@@", title="🏠 Dove si vede /home/user del terminale sul server")
+        terminal_url: str = Field("@@TERMINALE_URL@@", title="⟦esporta.indirizzo_di_open_terminal⟧")
+        terminal_key: str = Field("", title="⟦esporta.chiave_di_open_terminal⟧")
+        cartella: str = Field("/home/user/documenti", title="⟦esporta.cartella_dei_lavori_nel_container⟧")
+        pdf: bool = Field(True, title="⟦esporta.anche_il_pdf_del_messaggio⟧")
+        dove: str = Field("@@DOVE@@", title="⟦esporta.etichetta_della_cartella_nel_pannello⟧")
+        home_host: str = Field("@@HOME_HOST@@", title="⟦esporta.dove_si_vede_home_user⟧")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -44,7 +44,7 @@ class Action:
             testo = "\n".join(p.get("text", "") for p in testo if isinstance(p, dict))
         testo = re.sub(r"<details type=\"(reasoning|tool_calls)\".*?</details>\s*", "", testo, flags=re.S).strip()
         if not testo:
-            await stato("📥 Nessun testo da esportare", True)
+            await stato("⟦esporta.nessun_testo_da_esportare⟧", True)
             return
         titolo = "messaggio"
         try:
@@ -53,8 +53,8 @@ class Action:
             titolo = (chat.title if chat else "") or titolo
         except Exception:
             pass
-        cartella = f"{self.valves.cartella.rstrip('/')}/{time.strftime('%Y%m%d-%H%M%S')}-esporta-{_slug(titolo, 'messaggio')}"
-        await stato("📥 Esporto i file del messaggio…")
+        cartella = f"{self.valves.cartella.rstrip('/')}/{time.strftime('%Y%m%d-%H%M%S')}-⟦!documenti.cartella_esporta⟧-{_slug(titolo, '⟦!documenti.nome_messaggio⟧')}"
+        await stato("⟦esporta.esporto_i_file_del_messaggio⟧")
         try:
             intestazioni = {"Authorization": f"Bearer {self.valves.terminal_key}"}
             async with aiohttp.ClientSession(headers=intestazioni, timeout=aiohttp.ClientTimeout(total=300)) as s:
@@ -63,14 +63,14 @@ class Action:
                 async with s.post(f"{base}/files/write", json={"path": f"{cartella}/lavoro.json",
                                                                "content": json.dumps(lavoro, ensure_ascii=False)}) as r:
                     if r.status != 200:
-                        raise RuntimeError(f"scrittura non riuscita (HTTP {r.status})")
+                        raise RuntimeError(f"⟦esporta.scrittura_non_riuscita_http|r=r.status⟧")
                 async with s.post(f"{base}/execute", params={"wait": "240"},
                                   json={"command": f"python3 /opt/documenti/converti.py '{cartella}'"}) as r:
                     esito = await r.json()
                 uscita = "".join(e.get("data", "") for e in esito.get("output", []) if isinstance(e, dict))
                 righe = [x for x in uscita.splitlines() if x.startswith("RISULTATO ")]
                 if not righe:
-                    raise RuntimeError(f"conversione non terminata: {uscita[-200:]}")
+                    raise RuntimeError(f"⟦esporta.conversione_non_terminata|uscita=uscita[-200:]⟧")
                 risultato = json.loads(righe[-1][10:])
                 if risultato.get("error"):
                     raise RuntimeError(risultato["error"])
@@ -79,10 +79,10 @@ class Action:
                     async with s.get(f"{base}/files/view", params={"path": f["path"]}) as r:
                         file.append({**f, "data": await r.read() if f["size"] <= 3 * 1048576 else None})
         except Exception as e:
-            await stato(f"❌ Esportazione non riuscita: {str(e)[:150]}", True)
+            await stato(f"⟦esporta.esportazione_non_riuscita|e=str(e)[:150]⟧", True)
             return
         nota = "; ".join(risultato.get("warnings") or [])[:300]
-        pagina = pannello(f"📥 File del messaggio ({len(file)})", file, None, cartella, nota, self.valves.dove, self.valves.home_host)
+        pagina = pannello(f"⟦esporta.file_del_messaggio|file=len(file)⟧", file, None, cartella, nota, self.valves.dove, self.valves.home_host)
         if __event_emitter__:
             await __event_emitter__({"type": "embeds", "data": {"embeds": [pagina]}})
-        await stato(f"📥 {len(file)} file pronti", True)
+        await stato(f"⟦esporta.file_pronti|file=len(file)⟧", True)

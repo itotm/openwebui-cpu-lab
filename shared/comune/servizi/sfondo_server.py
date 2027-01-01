@@ -76,7 +76,7 @@ def main():
                 n = int(self.headers.get("Content-Length") or 0)
                 dati = self.rfile.read(n) if n > 0 else b""
             if len(dati) != LATO * LATO * 3:
-                return self._rispondi(400, json.dumps({"error": f"servono {LATO}x{LATO} pixel RGB ({LATO * LATO * 3} byte), arrivati {len(dati)}"}).encode())
+                return self._rispondi(400, json.dumps({"error": f"⟦messaggi.servono_pixel|lato=LATO|byte=LATO * LATO * 3|arrivati=len(dati)⟧"}).encode())
             inizio = time.monotonic()
             x = np.frombuffer(dati, dtype=np.uint8).reshape(1, LATO, LATO, 3).transpose(0, 3, 1, 2).astype(np.float32) / 255.0
             x = (x - MEDIA) / DEVIAZIONE

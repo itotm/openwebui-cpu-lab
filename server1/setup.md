@@ -98,10 +98,11 @@ described at the top of [models.md](models.md).
 ## 4. Python services
 
 The services come from [shared/](../shared/README.md): write the values of the machine in
-[server1.json](../shared/macchine/server1.json) (paths, addresses, threads, time zone), then build and check the files.
+[server1.json](../shared/macchine/server1.json) (paths, addresses, threads, time zone), then build and check the files. `"LINGUA"` is the language of everything the user reads and writes: `"it"` or `"en"`
+([details](../shared/README.md#language)).
 
 ```sh
-( cd ../shared && python3 costruisci.py server1 && python3 verifica.py server1 )    # verifica.py needs pydantic, aiohttp, fastapi, pillow
+( cd ../shared && python3 costruisci.py server1 && python3 prove/prova.py --macchina server1 )    # the tests need pydantic, aiohttp, fastapi, pillow, numpy, pyyaml
 
 python3 -m venv ~/venv-tts    && ~/venv-tts/bin/pip install kokoro==0.7.16 piper-tts==1.8.0 \
     torch==2.15.0+cpu --extra-index-url https://download.pytorch.org/whl/cpu transformers==5.24.1 onnxruntime==1.32.0 soundfile==0.14.0
@@ -206,12 +207,13 @@ create the admin account.
    | `python3 funzioni.py` | 🧰 Auto tools, the Images filter (Image button), the switches 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web, current-time filter, Translator filter, "Export files" action |
    | `python3 filtri/installa_tempi.py` | the ⏱ Timings filter |
    | `python3 modelli.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector; hidden card of the task model |
+   | `python3 catalogo/alias_config.py --apply --solo-catalogo` | writes in the llama-swap configuration the names of the image menu in your language and with your times; then copy the file where llama-swap reads it |
    | `python3 catalogo/connessioni.py` | the image connections: one per group of the image-model menu, and the default model |
    | `bash catalogo/pubblica.sh` | `loader.js` with the hover texts, published with `custom.css` (it uses `podman`: replace it with `docker` if needed) |
    | `python3 compiti.py` | task model (Gemma 4 E2B) with its title, follow-up and tag prompts, embedding model (EmbeddingGemma 2) |
    | `python3 voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
 
-5. Optional: [guida_strumenti.py](openwebui/admin/guida_strumenti.py) writes the in-app tool guide from the tools'
+5. Optional: [guida_strumenti.py](../shared/comune/guide/guida_strumenti.py) (the built copy is in `uscita/server1/owui/`) writes the in-app tool guide from the tools'
    valves; it runs inside the open-webui container and its output is pasted into a Note.
 
 6. In *Admin Panel → Settings → Images* set the size to `768x768`: a 4:3 image comes out at 880×672.

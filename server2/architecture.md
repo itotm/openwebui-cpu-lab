@@ -210,11 +210,10 @@ A style asked for in a message runs on its own model. The 546 described styles r
 named ("in oil painting style, with Fibo") or chosen in the user valve `modello_stili`. Edits use Fibo 2.0 at 0.59 megapixels, or FLUX.2 klein 4B when it is picked or named. The user valve `passi` or
 "with 4 steps" in the message changes the steps, except for the models with a LoRA made for few steps.
 
-The model and the description of each style are in [stili_definitivi.py](../shared/comune/catalogo/stili_definitivi.py), applied last. LoRA, strengths, prompt words and synonyms are in
-[catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) (`STILI`, `SINONIMI_STILI`), with the larger catalogues in
-[stili_epoche.py](../shared/comune/catalogo/stili_epoche.py) (styles by period), [stili_aggiunti.py](../shared/comune/catalogo/stili_aggiunti.py),
-[stili_flux3.py](../shared/comune/catalogo/stili_flux3.py) and [stili_raccolta.py](../shared/comune/catalogo/stili_raccolta.py) (the FLUX.3
-descriptions); the files are listed in [models.md](models.md).
+Model, LoRA, strengths and fonts of each style are in [stili.json](../shared/comune/catalogo/stili.json); name, description, prompt words and
+synonyms, in Italian and in English, in [stili.it.json](../shared/comune/lingue/stili.it.json) and
+[stili.en.json](../shared/comune/lingue/stili.en.json). [catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) reads them and
+builds the menu; the files of the models are listed in [models.md](models.md).
 
 ## Services outside llama-swap
 

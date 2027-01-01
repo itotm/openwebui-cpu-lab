@@ -18,40 +18,10 @@ AUDIOCPP_URL = "http://127.0.0.1:8087"
 CANORA = "/srv/modelli/voce/canora-italian"
 PIPER = "/srv/modelli/voce/piper/it/it_IT"
 INATTIVO_S = 900
-PREDEFINITA = "kokoro-if_sara"
-
-# id -> (nome nel menu, motore, voce del motore)
-VOCI = {
-    "kokoro-if_sara": ("Kokoro · Sara (Italian)", "kokoro", "if_sara"),
-    "kokoro-im_nicola": ("Kokoro · Nicola (Italian)", "kokoro", "im_nicola"),
-    "kokoro-af_heart-it": ("Kokoro · Heart (US timbre, Italian accent)", "kokoro", "af_heart-it"),
-    "kokoro-bf_emma-it": ("Kokoro · Emma (UK timbre, Italian accent)", "kokoro", "bf_emma-it"),
-    "kokoro-ff_siwis-it": ("Kokoro · Siwis (French timbre, Italian accent)", "kokoro", "ff_siwis-it"),
-    "kokoro-am_michael-it": ("Kokoro · Michael (US timbre, Italian accent)", "kokoro", "am_michael-it"),
-    "kokoro-sara+heart": ("Kokoro · Sara + Heart blend", "kokoro", "sara+heart"),
-    "kokoro-sara+emma": ("Kokoro · Sara + Emma blend", "kokoro", "sara+emma"),
-    "kitten-giulia": ("Kitten · Giulia", "kitten", "Giulia"),
-    "kitten-chiara": ("Kitten · Chiara", "kitten", "Chiara"),
-    "kitten-marco": ("Kitten · Marco", "kitten", "Marco"),
-    "kitten-luca": ("Kitten · Luca", "kitten", "Luca"),
-    "canora-giulia": ("Canora · Giulia", "canora", "giulia"),
-    "piper-paola": ("Piper · Paola", "piper", "paola/medium/it_IT-paola-medium.onnx"),
-    "piper-serena": ("Piper · Serena", "piper", "serena/medium/it_IT-serena-medium.onnx"),
-    "piper-riccardo": ("Piper · Riccardo (low quality)", "piper", "riccardo/x_low/it_IT-riccardo-x_low.onnx"),
-    "reverb-it_male_standard": ("Reverb · Italian male (standard)", "reverb", "it_male_standard"),
-    "reverb-it_male_expressive": ("Reverb · Italian male (expressive)", "reverb", "it_male_expressive"),
-    "reverb-fr_female-it": ("Reverb · French female (Italian accent)", "reverb", "fr_female_standard"),
-    "libra-nina": ("Libra · Nina", "libra", "nina"),
-    "libra-sofia": ("Libra · Sofia", "libra", "sofia"),
-    "libra-aliya": ("Libra · Aliya", "libra", "aliya"),
-    "libra-maya": ("Libra · Maya", "libra", "maya"),
-    "libra-omar": ("Libra · Omar", "libra", "omar"),
-    "libra-jon": ("Libra · Jon", "libra", "jon"),
-    "libra-bob": ("Libra · Bob", "libra", "bob"),
-    "libra-sam": ("Libra · Sam", "libra", "sam"),
-}
-# nomi vecchi (Kokoro-FastAPI) accettati per le impostazioni già salvate
-ALIAS = {"if_sara": "kokoro-if_sara", "im_nicola": "kokoro-im_nicola"}
+_VOCI = ⟦#voci⟧
+PREDEFINITA, LINGUA = _VOCI["predefinita"], _VOCI["lingua"]
+VOCI = _VOCI["voci"]     # id -> [nome nel menu, motore, voce del motore]
+ALIAS = _VOCI["alias"]   # nomi vecchi, accettati per le impostazioni già salvate
 
 blocco = threading.Lock()
 caricati = {}       # "canora" -> (modello, g2p, voce); "piper:<file>" -> PiperVoice
@@ -110,7 +80,7 @@ def piper(file, testo, velocita):
 
 
 def audiocpp(modello, voce, testo, velocita):
-    corpo = {"model": modello, "input": testo, "voice": voce}
+    corpo = {"model": modello, "input": testo, "voice": voce, "language": LINGUA}
     if velocita != 1.0:
         corpo["speed"] = velocita
     r = urllib.request.Request(AUDIOCPP_URL + "/v1/audio/speech", data=json.dumps(corpo).encode(),
@@ -142,7 +112,7 @@ def pulizia():
         with blocco:
             if caricati and time.time() - ultimo_uso[0] > INATTIVO_S:
                 caricati.clear(); gc.collect()
-                print("modelli Python scaricati (inattivi)", flush=True)
+                print("⟦messaggi.modelli_python_scaricati_inattivi⟧", flush=True)
 
 
 class Gestore(BaseHTTPRequestHandler):
@@ -183,12 +153,12 @@ class Gestore(BaseHTTPRequestHandler):
             velocita = min(max(velocita, 0.5), 2.0)
             t0 = time.time()
             audio = sintesi(str(d.get("voice") or ""), testo, velocita)
-            print(f"{d.get('voice') or PREDEFINITA}: {len(testo)} caratteri in {time.time() - t0:.1f} s", flush=True)
+            print(f"⟦messaggi.caratteri_in_s|d=d.get('voice') or PREDEFINITA|testo=len(testo)|time=time.time() - t0:.1f⟧", flush=True)
             self._rispondi(200, audio, "audio/wav")
         except KeyError as e:
             self._rispondi(400, {"error": str(e)})
         except Exception as e:
-            print("ERRORE:", repr(e), flush=True)
+            print("⟦messaggi.errore_2⟧", repr(e), flush=True)
             self._rispondi(500, {"error": repr(e)})
 
     def log_message(self, *a):
@@ -205,7 +175,7 @@ def main():
                               preexec_fn=lambda: ctypes.CDLL("libc.so.6").prctl(1, signal.SIGTERM))
     threading.Thread(target=pulizia, daemon=True).start()
     srv = ThreadingHTTPServer((a.host, a.port), Gestore)
-    print(f"voci su {a.host}:{a.port}, audiocpp_server pid {figlio.pid}", flush=True)
+    print(f"⟦messaggi.voci_su_audiocpp_server_pid|a=a.host|a2=a.port|figlio=figlio.pid⟧", flush=True)
     try:
         srv.serve_forever()
     finally:

@@ -21,7 +21,7 @@ ids_gruppi = {gid for gid, _, _ in v.GRUPPI}
 c = api("GET", "/api/v1/images/config")
 connessioni = c["IMAGE_CONNECTIONS"]
 nostre = [x for x in connessioni if str(x.get("url", "")).startswith("@@LLAMA_OWUI@@")]
-assert nostre, "nessuna connessione immagini verso llama-swap"
+assert nostre, "⟦messaggi.nessuna_connessione_immagini_verso_llama⟧"
 # la connessione di prima (id generato da Open WebUI) diventa il primo gruppo; se non c'è più, quella del primo gruppo
 prima = next((x for x in nostre if x["id"] not in ids_gruppi), None) or next(x for x in nostre if x["id"] == v.GRUPPI[0][0])
 esistenti = {x["id"]: x for x in nostre}
@@ -38,8 +38,8 @@ altre = [x for x in connessioni if x not in nostre]          # connessioni non d
 c["IMAGE_CONNECTIONS"] = nuove + altre
 # predefinito: il consigliato ✅ di v.PREDEFINITA, che sta nel primo gruppo (⭐ Recommended)
 c["IMAGE_GENERATION_DEFAULT_MODEL"] = f"{prima['id']}:{v.menu_alias(v.PREDEFINITA, True)}"
-assert v.menu_alias(v.PREDEFINITA, True) in gruppi[0][2], "il predefinito deve stare nel primo gruppo con ✅"
+assert v.menu_alias(v.PREDEFINITA, True) in gruppi[0][2], "⟦messaggi.il_predefinito_deve_stare_nel⟧"
 r = api("POST", "/api/v1/images/config/update", c)
-print("predefinito:", r["IMAGE_GENERATION_DEFAULT_MODEL"].split(":", 1)[1])
+print("⟦messaggi.predefinito⟧", r["IMAGE_GENERATION_DEFAULT_MODEL"].split(":", 1)[1])
 for x in r["IMAGE_CONNECTIONS"]:
-    print(f"{x['name']}: {len(x['config']['model_ids'])} modelli · acceso {x['config'].get('enable', True)} · chiave {bool(x.get('key'))}")
+    print(f"⟦messaggi.modelli_acceso_chiave|x=x['name']|x2=len(x['config']['model_ids'])|x3=x['config'].get('enable', True)|bool=bool(x.get('key'))⟧")

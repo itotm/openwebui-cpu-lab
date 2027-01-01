@@ -1,5 +1,5 @@
 {
- "_nota": "17/12 notte: area massima di ogni modello (Mpx), dalle schede ufficiali (BFL, Hugging Face, Civitai); i fine-tune prendono quella del modello base. Mostrata come ultima riga delle descrizioni del menu Image.",
+ "_nota": "⟦!messaggi.nota_massimi⟧",
  "img-flux2-klein-4b": "4", "img-flux2-klein-9b": "4", "img-flux3-klein": "16",
  "img-mage-flow-turbo": "4", "img-mage-flow-edit": "4",
  "img-minimax-h3-image": "16", "img-minimax-h3-2passi": "16",

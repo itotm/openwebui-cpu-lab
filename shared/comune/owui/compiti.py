@@ -24,10 +24,10 @@ t.update({"SYSTEM_MODEL": COMPITI, "SYSTEM_MODEL_EXTERNAL": COMPITI,
           "FOLLOW_UP_GENERATION_PROMPT_TEMPLATE": open(f"{sito.OWUI}/domande.txt").read(),
           "ENABLE_TAGS_GENERATION": True, "ENABLE_FOLLOW_UP_GENERATION": False})
 r = api("POST", "/api/v1/system_model/config/update", t)
-print("compiti:", r.get("SYSTEM_MODEL_EXTERNAL"), "· titoli", r.get("ENABLE_TITLE_GENERATION"),
-      "· domande ricerca", r.get("ENABLE_SEARCH_QUERY_GENERATION"), "· domande documenti", r.get("ENABLE_RETRIEVAL_QUERY_GENERATION"))
+print("⟦messaggi.compiti⟧", r.get("SYSTEM_MODEL_EXTERNAL"), "⟦messaggi.titoli⟧", r.get("ENABLE_TITLE_GENERATION"),
+      "⟦messaggi.domande_ricerca⟧", r.get("ENABLE_SEARCH_QUERY_GENERATION"), "⟦messaggi.domande_documenti⟧", r.get("ENABLE_RETRIEVAL_QUERY_GENERATION"))
 
-print("· tag", r.get("ENABLE_TAGS_GENERATION"), "· domande di seguito", r.get("ENABLE_FOLLOW_UP_GENERATION"))
+print("· tag", r.get("ENABLE_TAGS_GENERATION"), "⟦messaggi.domande_di_seguito⟧", r.get("ENABLE_FOLLOW_UP_GENERATION"))
 
 # La durata del login (52 settimane) si cambia solo a mano: Admin → Settings → General (l'API vuole una
 # sessione di un amministratore umano, HTTP 403).
@@ -46,6 +46,6 @@ corpo = {
     "azure_openai_config": e.get("azure_openai_config") or {"url": "", "key": "", "version": ""},
 }
 r = api("POST", "/api/v1/retrieval/embedding/update", corpo)
-print("embedding:", r.get("RAG_EMBEDDING_ENGINE"), r.get("RAG_EMBEDDING_MODEL"), "· lotti", r.get("RAG_EMBEDDING_BATCH_SIZE"),
-      "· prefissi", repr(r.get("RAG_EMBEDDING_QUERY_PREFIX")), repr(r.get("RAG_EMBEDDING_CONTENT_PREFIX")),
-      "· url", (r.get("openai_config") or {}).get("url"), "· chiave", bool((r.get("openai_config") or {}).get("key")))
+print("embedding:", r.get("RAG_EMBEDDING_ENGINE"), r.get("RAG_EMBEDDING_MODEL"), "⟦messaggi.lotti⟧", r.get("RAG_EMBEDDING_BATCH_SIZE"),
+      "⟦messaggi.prefissi⟧", repr(r.get("RAG_EMBEDDING_QUERY_PREFIX")), repr(r.get("RAG_EMBEDDING_CONTENT_PREFIX")),
+      "· url", (r.get("openai_config") or {}).get("url"), "⟦messaggi.chiave⟧", bool((r.get("openai_config") or {}).get("key")))

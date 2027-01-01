@@ -1,9 +1,13 @@
 {
  "valori": {
+  "LINGUA": "it",
   "TERMINALE_URL": "http://strumenti:8000",
   "SEARXNG_URL": "http://10.0.0.40:8080",
   "HOME_HOST": "~/AI/terminale",
-  "DOVE": "Sul PC",
+  "DOVE": {
+   "it": "Sul PC",
+   "en": "On the PC"
+  },
   "CARTELLA_OWUI": "/home/user/.local/share/ai/owui",
   "OWUI_BASE": "http://127.0.0.1:3000",
   "OWUI_CHIAVE": "~/.local/share/ai/.owui-chiave",
@@ -191,14 +195,8 @@
   "owui/filtri/installa_tempi.py": "owui/installa_tempi.py",
   "owui/suoni_stable_audio.py": "strumenti/suoni_stable_audio.py",
   "owui/custom.css": "catalogo/custom.css",
-  "owui/stili_aggiunti.py": "catalogo/stili_aggiunti.py",
-  "owui/stili_scelte.py": "catalogo/stili_scelte.py",
-  "owui/stili_raccolta.py": "catalogo/stili_raccolta.py",
-  "owui/stili_novita.py": "catalogo/stili_novita.py",
-  "owui/stili_definitivi.py": "catalogo/stili_definitivi.py",
-  "owui/stili_epoche.py": "catalogo/stili_epoche.py",
-  "owui/stili_flux3.py": "catalogo/stili_flux3.py",
-  "owui/stili_riscritti.py": "catalogo/stili_riscritti.py",
+  "owui/stili.json": "catalogo/stili.json",
+  "owui/stili_testi.json": "lingue/stili.@@LINGUA@@.json",
   "owui/lettering.json": "catalogo/lettering.json",
   "owui/massimi.json": "catalogo/massimi.json",
   "owui/genera_loader.py": "catalogo/genera_loader.py",
@@ -228,6 +226,8 @@
   "owui/icone.py": "strumenti/icone.py",
   "owui/voci_en.py": "owui/voci_en.py",
   "owui/strumenti_immagini.py": "strumenti/strumenti_immagini.py",
-  "owui/connessioni.py": "catalogo/connessioni.py"
+  "owui/connessioni.py": "catalogo/connessioni.py",
+  "owui/alias_config.py": "catalogo/alias_config.py",
+  "owui/guida.py": "guide/guida.py"
  }
 }

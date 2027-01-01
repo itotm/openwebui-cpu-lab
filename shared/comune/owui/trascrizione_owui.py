@@ -10,7 +10,7 @@ URL = "http://@@LLAMA_IP@@:8088/v1"
 MODELLI = ("fluid-clean", "fluid", "cohere-nano", "cohere-nano-clean")
 scelta = sys.argv[1] if len(sys.argv) > 1 else "fluid-clean"
 if scelta not in MODELLI + ("whisper",):
-    sys.exit(f"modello sconosciuto: {scelta}")
+    sys.exit(f"⟦messaggi.modello_sconosciuto|scelta=scelta⟧")
 c = api("GET", "/api/v1/audio/config")
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), time.strftime("backup-%Y%m%d-%H%M%S-stt"))
 os.makedirs(d, mode=0o700)
@@ -18,7 +18,7 @@ with open(os.path.join(d, "audio-config.json"), "w") as f:
     json.dump(c, f, indent=1)
 os.chmod(os.path.join(d, "audio-config.json"), 0o600)
 campi = ("ENGINE", "OPENAI_API_BASE_URL", "MODEL", "WHISPER_MODEL")
-print("prima:", {k: c["stt"].get(k) for k in campi}, "| copia in", d)
+print("⟦messaggi.prima⟧", {k: c["stt"].get(k) for k in campi}, "⟦messaggi.copia_in⟧", d)
 if scelta == "whisper":  # Whisper interno (faster-whisper), modello small
     c["stt"].update({"ENGINE": "", "MODEL": "", "WHISPER_MODEL": c["stt"].get("WHISPER_MODEL") or "small"})
 else:
@@ -26,4 +26,4 @@ else:
                      "OPENAI_API_REQUEST_FORMAT": "multipart"})
     c["stt"]["OPENAI_API_KEY"] = c["stt"].get("OPENAI_API_KEY") or "nessuna"
 r = api("POST", "/api/v1/audio/config/update", {"tts": c["tts"], "stt": c["stt"]})
-print("dopo:", {k: r["stt"].get(k) for k in campi})
+print("⟦messaggi.dopo⟧", {k: r["stt"].get(k) for k in campi})

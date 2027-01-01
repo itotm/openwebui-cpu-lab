@@ -25,7 +25,7 @@ class ErroreDoc(Exception):
     pass
 
 
-def _slug(testo: str, predefinito: str = "documento") -> str:
+def _slug(testo: str, predefinito: str = "⟦documenti.nome_file⟧") -> str:
     s = re.sub(r"[^\w\- ]+", "", str(testo or ""), flags=re.U).strip()
     return re.sub(r"\s+", "-", s)[:50].strip("-") or predefinito
 
@@ -45,7 +45,7 @@ def pannello(titolo: str, file: list, anteprima: bytes | None, cartella: str, no
             uri = f"data:{f['mime']};base64,{base64.b64encode(f['data']).decode()}"
             pulsanti.append(f'<a class="p" download="{html.escape(f["name"])}" href="{uri}">{etichetta}</a>')
         else:
-            pulsanti.append(f'<span class="p g" title="Troppo grande per il pannello: scheda sotto il messaggio">{etichetta} ↓</span>')
+            pulsanti.append(f"<span class=\"p g\" title=\"⟦!documenti.troppo_grande⟧\">{etichetta} ↓</span>")
     img = ""
     if anteprima:
         img = f'<img alt="" src="data:image/svg+xml;base64,{base64.b64encode(anteprima).decode()}">'
@@ -68,13 +68,13 @@ window.addEventListener('load',h);new ResizeObserver(h).observe(document.body);h
 
 class Tools:
     class Valves(BaseModel):
-        terminal_url: str = Field("@@TERMINALE_URL@@", title="🔌 Indirizzo di Open Terminal")
-        terminal_key: str = Field("", title="🔑 Chiave di Open Terminal")
-        cartella: str = Field("/home/user/documenti", title="📁 Cartella dei lavori (nel container)")
-        max_mb_pannello: float = Field(3.0, title="📦 MB massimi di un file nel pannello (oltre: scheda file)")
-        scadenza: int = Field(240, title="⏱️ Secondi massimi di una conversione")
-        dove: str = Field("@@DOVE@@", title="🏷️ Etichetta della cartella nel pannello (vuoto = non mostrarla)")
-        home_host: str = Field("@@HOME_HOST@@", title="🏠 Dove si vede /home/user del terminale sul server")
+        terminal_url: str = Field("@@TERMINALE_URL@@", title="⟦documenti.indirizzo_di_open_terminal⟧")
+        terminal_key: str = Field("", title="⟦documenti.chiave_di_open_terminal⟧")
+        cartella: str = Field("/home/user/documenti", title="⟦documenti.cartella_dei_lavori_nel_container⟧")
+        max_mb_pannello: float = Field(3.0, title="⟦documenti.mb_massimi_di_un_file⟧")
+        scadenza: int = Field(240, title="⟦documenti.secondi_massimi_di_una_conversione⟧")
+        dove: str = Field("@@DOVE@@", title="⟦documenti.etichetta_della_cartella_nel_pannello⟧")
+        home_host: str = Field("@@HOME_HOST@@", title="⟦documenti.dove_si_vede_home_user⟧")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -133,8 +133,8 @@ class Tools:
         cartella = f"{self.valves.cartella.rstrip('/')}/{time.strftime('%Y%m%d-%H%M%S')}-{_slug(titolo, tipo)}"
         try:
             if not self.valves.terminal_key:
-                raise ErroreDoc("chiave di Open Terminal non impostata nelle valvole dello strumento")
-            await stato(f"📄 Preparo il {tipo}…")
+                raise ErroreDoc("⟦documenti.chiave_di_open_terminal_non⟧")
+            await stato(f"⟦documenti.preparo_il|tipo=tipo⟧")
             intestazioni = {"Authorization": f"Bearer {self.valves.terminal_key}"}
             limite = aiohttp.ClientTimeout(total=self.valves.scadenza + 30)
             async with aiohttp.ClientSession(headers=intestazioni, timeout=limite) as s:
@@ -142,14 +142,14 @@ class Tools:
                 async with s.post(f"{base}/files/write", json={"path": f"{cartella}/lavoro.json",
                                                                "content": json.dumps(lavoro, ensure_ascii=False)}) as r:
                     if r.status != 200:
-                        raise ErroreDoc(f"Open Terminal: scrittura non riuscita (HTTP {r.status})")
+                        raise ErroreDoc(f"⟦documenti.open_terminal_scrittura_non_riuscita|r=r.status⟧")
                 async with s.post(f"{base}/execute", params={"wait": str(self.valves.scadenza)},
                                   json={"command": f"python3 /opt/documenti/converti.py '{cartella}'"}) as r:
                     esito = await r.json()
                 testo = "".join(e.get("data", "") for e in esito.get("output", []) if isinstance(e, dict))
                 righe = [x for x in testo.splitlines() if x.startswith("RISULTATO ")]
                 if not righe:
-                    raise ErroreDoc(f"conversione non terminata (stato {esito.get('status')}): {testo[-300:]}")
+                    raise ErroreDoc(f"⟦documenti.conversione_non_terminata_stato|esito=esito.get('status')|testo=testo[-300:]⟧")
                 risultato = json.loads(righe[-1][10:])
                 if risultato.get("error"):
                     await stato(f"❌ {risultato['error'][:150]}", True)
@@ -159,14 +159,14 @@ class Tools:
                 for f in risultato["files"]:
                     async with s.get(f"{base}/files/view", params={"path": f["path"]}) as r:
                         if r.status != 200:
-                            raise ErroreDoc(f"file {f['name']} non leggibile (HTTP {r.status})")
+                            raise ErroreDoc(f"⟦documenti.file_non_leggibile_http|f=f['name']|r=r.status⟧")
                         file.append({**f, "data": await r.read()})
             schede = await self._file_grandi(file, request, utente, metadata, emettitore)
             anteprima = next((f["data"] for f in file if f["name"].endswith(".svg") and f.get("data")), None) \
                 if lavoro["kind"] in ("chart", "diagram") else None
             avvisi = risultato.get("warnings") or []
             nota = "; ".join(avvisi)[:300]
-            await stato(f"📄 Fatto in {time.monotonic() - inizio:.0f} s: {', '.join(f['name'] for f in file)}", True)
+            await stato(f"⟦documenti.fatto_in_s|time=time.monotonic() - inizio:.0f|join=', '.join(f['name'] for f in file)⟧", True)
             contesto = {"ok": True, "files": [f["name"] for f in file],
                         "note": "The user already sees a download panel with these files (and the picture); don't write links, don't repeat the content and don't call the tool again for the same thing."}
             if avvisi:
@@ -178,9 +178,9 @@ class Tools:
         except ErroreDoc as e:
             messaggio = str(e)
         except aiohttp.ClientError as e:
-            messaggio = f"Open Terminal non raggiungibile ({type(e).__name__}: {e})"
+            messaggio = f"⟦documenti.open_terminal_non_raggiungibile|type=type(e).__name__|e=e⟧"
         except Exception as e:
-            messaggio = f"errore imprevisto ({type(e).__name__}: {e})"
+            messaggio = f"⟦documenti.errore_imprevisto|type=type(e).__name__|e=e⟧"
         await stato(f"❌ {messaggio[:150]}", True)
         return json.dumps({"error": messaggio, "instructions": "Tell the user briefly; do not retry on your own."}, ensure_ascii=False)
 

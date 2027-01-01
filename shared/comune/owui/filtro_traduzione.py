@@ -1,6 +1,6 @@
 """
 title: Translator
-description: Prepares the request for the Hy-MT translator: to Italian, to English if the text is Italian, or to the language named at the start ("in French: ...").
+description: Prepares the request for the Hy-MT translator:⟦!traduttore.verso⟧ or to the language named at the start ("in French: ...").
 version: 1.0.0
 """
 
@@ -40,7 +40,7 @@ for _en, (_zh, _altri) in LINGUE.items():
 INIZIO = re.compile(
     r"^\s*(?:(?:please\s+)?translate(?:\s+this)?|traduci(?:mi|lo|la)?(?:\s+questo)?)?\s*(?:in|into|to|al|allo|all'|en|auf|do)\s*(?:the\s+)?("
     + "|".join(sorted(map(re.escape, NOMI), key=len, reverse=True)) + r")\s*(?::|\n)\s*", re.I)
-# parole frequenti per riconoscere l'italiano
+# parole frequenti per riconoscere la lingua
 FREQUENTI = {
     "it": "il lo la i gli le di del della dei delle che è e non per con una un sono nel nella alla più anche questo questa ho hai ha si ma come mi ti ci ciao grazie buongiorno",
     "es": "el la los las de del que es y no por con una un son en al más también este esta he ha se pero como mi te hola gracias",
@@ -53,10 +53,11 @@ FREQUENTI = {
 FREQUENTI = {k: set(v.split()) for k, v in FREQUENTI.items()}
 
 
-def italiano(testo):
+def nella_lingua(testo):
+    """Se il testo è nella lingua di chi usa il server."""
     parole = re.findall(r"[^\W\d_]+", testo.lower().replace("’", "'"))
     punti = {k: sum(p in v for p in parole) for k, v in FREQUENTI.items()}
-    return punti["it"] > 0 and punti["it"] >= max(v for k, v in punti.items() if k != "it")
+    return punti["⟦comuni.codice⟧"] > 0 and punti["⟦comuni.codice⟧"] >= max(v for k, v in punti.items() if k != "⟦comuni.codice⟧")
 
 
 def prepara(testo):
@@ -64,7 +65,7 @@ def prepara(testo):
     if m and testo[m.end():].strip():
         arrivo, testo = NOMI[m.group(1).lower()], testo[m.end():]
     else:
-        arrivo = "English" if italiano(testo) else "Italian"
+        arrivo = "⟦comuni.altra_lingua_in_inglese⟧" if nella_lingua(testo) else "⟦comuni.lingua_in_inglese⟧"
     testo = testo.strip()
     if "Chinese" in arrivo or arrivo == "Cantonese" or re.search(r"[一-鿿]", testo) and not re.search(r"[぀-ヿ]", testo):
         return f"将以下文本翻译为{LINGUE[arrivo][0]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{testo}"

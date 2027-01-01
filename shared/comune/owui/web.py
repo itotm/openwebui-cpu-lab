@@ -22,7 +22,7 @@ _UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Ch
 _INTESTAZIONI = {
     "User-Agent": _UA,
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf;q=0.9,text/plain;q=0.8,*/*;q=0.5",
-    "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
+    "Accept-Language": "⟦web.accept_language⟧",
     # brotli non è detto che ci sia: solo le codifiche che aiohttp sa sempre decomprimere
     "Accept-Encoding": "gzip, deflate",
 }
@@ -267,37 +267,37 @@ def _tronca(testo: str, massimo: int):
 
 class Tools:
     class Valves(BaseModel):
-        searxng_url: str = Field(title="🔎 Indirizzo di SearXNG",
+        searxng_url: str = Field(title="⟦web.indirizzo_di_searxng⟧",
             default="@@SEARXNG_URL@@",
-            description="Indirizzo base dell'istanza SearXNG (con il formato json attivo in settings.yml).",
+            description="⟦web.indirizzo_base_dell_istanza_searxng⟧",
         )
-        max_results: int = Field(title="🔢 Risultati, massimo",
+        max_results: int = Field(title="⟦web.risultati_massimo⟧",
             default=8,
-            description="Numero massimo di risultati che il modello può chiedere a search_web (ogni risultato costa circa 100 token).",
+            description="⟦web.numero_massimo_di_risultati_che⟧",
         )
-        snippet_chars: int = Field(title="✂️ Lunghezza degli estratti",
+        snippet_chars: int = Field(title="⟦web.lunghezza_degli_estratti⟧",
             default=220,
-            description="Caratteri al massimo per l'estratto di ogni risultato (0 = come arriva da SearXNG).",
+            description="⟦web.caratteri_al_massimo_per_l⟧",
         )
-        language: str = Field(title="🗣️ Lingua dei risultati",
+        language: str = Field(title="⟦web.lingua_dei_risultati⟧",
             default="auto",
-            description="Lingua chiesta a SearXNG: 'auto' (dedotta dalla domanda), oppure es. 'it', 'en', 'it-IT', 'all'.",
+            description="⟦web.lingua_chiesta_a_searxng_auto⟧",
         )
-        fetch_max_chars: int = Field(title="📄 Caratteri di una pagina, massimo",
+        fetch_max_chars: int = Field(title="⟦web.caratteri_di_una_pagina_massimo⟧",
             default=12000,
-            description="Tetto a max_chars di fetch_url, qualunque cosa chieda il modello (circa 3,5 caratteri per token).",
+            description="⟦web.tetto_a_max_chars_di⟧",
         )
-        max_download_mb: int = Field(title="📦 Download massimo (MB)",
+        max_download_mb: int = Field(title="⟦web.download_massimo_mb⟧",
             default=10,
-            description="Oltre questa dimensione una pagina o un PDF si legge solo in parte.",
+            description="⟦web.oltre_questa_dimensione_una_pagina⟧",
         )
-        timeout: int = Field(title="⏳ Tempo massimo (s)",
+        timeout: int = Field(title="⟦web.tempo_massimo_s⟧",
             default=20,
-            description="Tempo massimo in secondi per una ricerca o per scaricare una pagina.",
+            description="⟦web.tempo_massimo_in_secondi_per⟧",
         )
-        allow_private_urls: bool = Field(title="🔓 Indirizzi privati",
+        allow_private_urls: bool = Field(title="⟦web.indirizzi_privati⟧",
             default=False,
-            description="Permette a fetch_url di leggere localhost, reti private, tailnet e rete Docker. Lasciare spento: una pagina letta potrebbe far chiamare al modello servizi interni.",
+            description="⟦web.permette_a_fetch_url_di⟧",
         )
 
     def __init__(self):

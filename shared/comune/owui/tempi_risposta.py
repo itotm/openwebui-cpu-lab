@@ -19,7 +19,7 @@ STATO = {}
 def durata(s):
     s = max(0.0, s)
     if s < 10:
-        return f"{s:.1f}".replace(".", ",") + " s"
+        return f"{s:.1f}".replace(".", "⟦comuni.decimale⟧") + " s"
     if s < 60:
         return f"{s:.0f} s"
     m, r = divmod(int(round(s)), 60)
@@ -27,13 +27,13 @@ def durata(s):
 
 
 def numero(x, cifre=1):
-    return f"{x:.{cifre}f}".replace(".", ",")
+    return f"{x:.{cifre}f}".replace(".", "⟦comuni.decimale⟧")
 
 
 def migliaia(n):
     if n >= 1024 and n % 1024 == 0:  # dimensioni del contesto: 32768 = 32k
         return f"{n // 1024}k"
-    return f"{n / 1000:.1f}k".replace(".", ",") if n >= 1000 else str(n)
+    return f"{n / 1000:.1f}k".replace(".", "⟦comuni.decimale⟧") if n >= 1000 else str(n)
 
 
 def lettura_motore(c):
@@ -62,13 +62,13 @@ def token_prompt(c):
 
 class Filter:
     class Valves(BaseModel):
-        soglia_minuti: float = Field(default=@@NTFY_SOGLIA@@, title="🔔 Notifica oltre (minuti)",
-                                     description="Le risposte che durano più di così mandano una notifica ntfy. 0 = mai.")
+        soglia_minuti: float = Field(default=@@NTFY_SOGLIA@@, title="⟦tempi.notifica_oltre_minuti⟧",
+                                     description="⟦tempi.le_risposte_che_durano_piu⟧")
         ntfy_url: str = Field(default="https://ntfy.sh", title="🔔 Server ntfy")
-        ntfy_topic: str = Field(default="", title="🔔 Topic ntfy", description="Vuoto = niente notifiche.")
-        indirizzo_chat: str = Field(default="@@INDIRIZZO_CHAT@@", title="🔗 Indirizzo di Open WebUI",
-                                    description="Per aprire la chat toccando la notifica.")
-        nome_host: str = Field(default="@@NOME_HOST@@", title="🏷 Inizio del titolo")
+        ntfy_topic: str = Field(default="", title="🔔 Topic ntfy", description="⟦tempi.vuoto_niente_notifiche⟧")
+        indirizzo_chat: str = Field(default="@@INDIRIZZO_CHAT@@", title="⟦tempi.indirizzo_di_open_webui⟧",
+                                    description="⟦tempi.per_aprire_la_chat_toccando⟧")
+        nome_host: str = Field(default="@@NOME_HOST@@", title="⟦tempi.inizio_del_titolo⟧")
 
     def __init__(self):
         self.valves = self.Valves()
@@ -221,13 +221,13 @@ class Filter:
                 titolo_chat = (c.title or "").strip() if c else ""
             except Exception:
                 pass
-            if titolo_chat.lower() in ("", "new chat", "nuova chat"):
+            if titolo_chat.lower() in ("", "new chat", "⟦tempi.nuova_chat⟧"):
                 titolo_chat = s.get("domanda", "")
             if len(titolo_chat) > 120:
                 titolo_chat = titolo_chat[:117].rstrip() + "…"
             corpo = {
                 "topic": v.ntfy_topic.strip(),
-                "title": f"{v.nome_host.strip()}: risposta pronta dopo {durata(s['fine_t'] - s['t0'])}",
+                "title": f"⟦tempi.risposta_pronta_dopo|v=v.nome_host.strip()|durata=durata(s['fine_t'] - s['t0'])⟧",
                 "message": "\n".join(x for x in (titolo_chat, s.get("modello", ""), riga.removeprefix("⏱ ")) if x),
                 "priority": 3,
                 "tags": ["white_check_mark"],
@@ -246,11 +246,11 @@ class Filter:
         parti = [f"⏱ {durata(ora - s['t0'])}"]
         auto = s.get("auto") or 0.0   # scelta di 🧰 Auto tools, prima della chiamata al modello
         if auto >= 0.05:
-            parti.append(f"scelta strumenti {durata(auto)}")
+            parti.append(f"⟦tempi.scelta_strumenti|durata=durata(auto)⟧")
         carica = sum(c["carica"] for c in cs)
         volte = sum(1 for c in cs if c["carica"])
         if carica:
-            parti.append(f"caricamento {durata(carica)}" + (f" ({volte} volte)" if volte > 1 else ""))
+            parti.append(f"⟦tempi.caricamento|durata=durata(carica)⟧" + (f"⟦tempi.volte|volte=volte⟧" if volte > 1 else ""))
         # prima chiamata: attesa e lettura del prompt
         c0 = cs[0]
         pre = (c0["primo"] if c0["primo"] is not None else ora) - c0["inizio"]
@@ -259,21 +259,21 @@ class Filter:
         if lettura is not None:
             attesa = resto - lettura
             if attesa >= 0.5:
-                parti.append(f"attesa {durata(attesa)}")
+                parti.append(f"⟦tempi.attesa|durata=durata(attesa)⟧")
             dett = token_prompt(c0)
             if dett:
                 nuovi, cache = dett
-                vel = f" a {nuovi / lettura:.0f} token/s" if nuovi and lettura >= 0.2 else ""
+                vel = f"⟦tempi.a_token_s|nuovi=nuovi / lettura:.0f⟧" if nuovi and lettura >= 0.2 else ""
                 if cache:
-                    parti.append(f"lettura {durata(lettura)} ({nuovi} {'token nuovo' if nuovi == 1 else 'token nuovi'}{vel}, {cache} già in memoria)")
+                    parti.append(f"⟦tempi.lettura_gia_in_memoria|durata=durata(lettura)|nuovi=nuovi|token="⟦tempi.token_nuovo⟧" if nuovi == 1 else "⟦tempi.token_nuovi⟧"|vel=vel|cache=cache⟧")
                 else:
-                    parti.append(f"lettura {durata(lettura)} ({nuovi} token{vel})")
+                    parti.append(f"⟦tempi.lettura_token|durata=durata(lettura)|nuovi=nuovi|vel=vel⟧")
             else:
-                parti.append(f"lettura {durata(lettura)}")
+                parti.append(f"⟦tempi.lettura|durata=durata(lettura)⟧")
         else:
-            parti.append(f"lettura {durata(resto)}")  # senza dati del motore: lettura e attesa insieme
+            parti.append(f"⟦tempi.lettura|durata=durata(resto)⟧")  # senza dati del motore: lettura e attesa insieme
         if s["rag"] >= 0.1:
-            parti.append(f"ragionamento {durata(s['rag'])}")
+            parti.append(f"⟦tempi.ragionamento|durata=durata(s['rag'])⟧")
         # chiamate dopo gli strumenti: esecuzione degli strumenti e lettura dei loro risultati
         if s["chiamate"]:
             strumenti = rilettura = 0.0
@@ -285,10 +285,10 @@ class Filter:
                     strumenti += max(0.0, pre_k - l_k)
                 else:
                     strumenti += pre_k
-            parti.append(f"strumenti {durata(strumenti)} ({s['chiamate']} {'chiamata' if s['chiamate'] == 1 else 'chiamate'})")
+            parti.append(f"⟦tempi.strumenti|durata=durata(strumenti)|s=s['chiamate']|chiamata="⟦tempi.chiamata⟧" if s['chiamate'] == 1 else "⟦tempi.chiamate⟧"⟧")
             if rilettura >= 0.1:
-                parti.append(f"lettura dei risultati {durata(rilettura)}")
-        parti.append(f"risposta {durata(s['risp'])}")
+                parti.append(f"⟦tempi.lettura_dei_risultati|durata=durata(rilettura)⟧")
+        parti.append(f"⟦tempi.risposta|durata=durata(s['risp'])⟧")
         # token/s: tempo di generazione misurato dal motore, chiamata per chiamata; se manca, quello misurato qui
         gen_n, gen_s, motore, usage_n = 0, 0.0, True, 0
         bozza_n = bozza_ok = 0
@@ -312,12 +312,12 @@ class Filter:
             elif j.get("context_size"):
                 contesto = (int(j.get("context_used") or 0), int(j["context_size"]))
         if motore and gen_n and gen_s > 0:
-            parti.append(f"{gen_n} token, {numero(gen_n / gen_s)} token/s")
+            parti.append(f"⟦tempi.token_e_velocita|n=gen_n|velocita=numero(gen_n / gen_s)⟧")
         elif usage_n:
             gen = s["rag"] + s["risp"]
-            parti.append(f"{usage_n} token" + (f", {numero(usage_n / gen)} token/s (misurati qui)" if gen > 0 else ""))
+            parti.append(f"⟦tempi.token_soli|n=usage_n⟧" + (f"⟦tempi.misurati_qui|velocita=numero(usage_n / gen)⟧" if gen > 0 else ""))
         if bozza_n:
-            parti.append(f"bozza accettata {100 * bozza_ok / bozza_n:.0f}%")
+            parti.append(f"⟦tempi.bozza_accettata|x=100 * bozza_ok / bozza_n:.0f⟧")
         if contesto and contesto[0]:
-            parti.append(f"contesto {migliaia(contesto[0])} di {migliaia(contesto[1])}")
+            parti.append(f"⟦tempi.contesto_di|migliaia=migliaia(contesto[0])|migliaia2=migliaia(contesto[1])⟧")
         return " · ".join(parti)

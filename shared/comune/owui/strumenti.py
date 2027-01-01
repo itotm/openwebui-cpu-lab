@@ -19,7 +19,7 @@ STRUMENTI = sito.STRUMENTI
 esistenti = {t["id"]: t for t in api("GET", "/api/v1/tools/")}
 for tid, file, valvole in STRUMENTI:
     if not os.path.exists(f"{QUI}/{file}"):
-        print(f"{tid}: {file} non c'è, saltato")
+        print(f"⟦messaggi.non_c_e_saltato|tid=tid|file=file⟧")
         continue
     testo = open(f"{QUI}/{file}").read()
     titolo = re.search(r"^title: (.*)$", testo, re.M).group(1)
@@ -33,13 +33,13 @@ for tid, file, valvole in STRUMENTI:
     if valvole:
         attuali = api("GET", f"/api/v1/tools/id/{tid}/valves") or {}
         api("POST", f"/api/v1/tools/id/{tid}/valves/update", {**attuali, **valvole})
-    print(f"{tid}: {r['name']} {r['meta']['manifest'].get('version')} · funzioni: {', '.join(s['name'] for s in r.get('specs', []))}")
+    print(f"{tid}: {r['name']} {r['meta']['manifest'].get('version')} · ⟦!messaggi.funzioni_esposte⟧: {', '.join(s['name'] for s in r.get('specs', []))}")
 
 # Strumenti tolti (sito.STRUMENTI_TOLTI): cancellati da Open WebUI
 for tid in sito.STRUMENTI_TOLTI:
     if tid in esistenti:
         api("DELETE", f"/api/v1/tools/id/{tid}/delete")
-        print(f"{tid}: cancellato")
+        print(f"{tid}: ⟦!messaggi.cancellato⟧")
 
 # La Machine del terminale (sito.MACCHINA) qui non si crea né si tocca: si dice solo se c'è
 macchine = (api("GET", "/api/v1/configs/machines") or {}).get("MACHINE_CONNECTIONS") or []

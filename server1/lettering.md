@@ -1,7 +1,7 @@
 # Lettering: images with exact words
 
 Image models misspell words, above all the small ones. The 🔤 Lettering tool
-([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.10) splits the work: one model draws the scene without
+([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.11) splits the work: one model draws the scene without
 words, another finds the parts, a third draws the title, and the program typesets all the other words with real fonts. It
 makes labelled projects (machines, inventions, diagrams), titles, captions and signs.
 

@@ -19,7 +19,7 @@ INTEGRATI = {c: False for c in ("automations", "calendar", "channels", "chats", 
                                 "user_input", "users", "video_generation", "visualizations")}
 PREDEFINITO = "gemma-4-26b-a4b"   # il migliore nella classifica alla cieca
 ASSENTI = @@STRUMENTI_ASSENTI@@   # strumenti che questa macchina non ha
-SISTEMA = ("Today is {{CURRENT_WEEKDAY}}, {{CURRENT_DATE}}. The user is {{USER_NAME}}, in @@PAESE@@ (@@FUSO_ORARIO@@). Always answer in Italian, unless asked for another language.\n"
+SISTEMA = ("Today is {{CURRENT_WEEKDAY}}, {{CURRENT_DATE}}. The user is {{USER_NAME}}, in @@PAESE@@ (@@FUSO_ORARIO@@). Always answer in ⟦!comuni.lingua_in_inglese⟧, unless asked for another language.\n"
            "Anything made of words you write yourself, directly in the chat: poems, haiku, lyrics, stories, jokes, letters, translations, code, advice. No function is needed for that.\n"
            "Only images, upscaling, extending a picture beyond its borders, background removal, face repair, SVG conversion, audio (songs to listen to, music, sounds), "
            + ("" if "video_sd_cpp" in ASSENTI else "videos, ")
@@ -56,7 +56,7 @@ for _ in range(10):   # una voce appena aggiunta: llama-swap rilegge la config o
         break
     time.sleep(2)
 for mid, (nome, descr, vede, _) in CHAT.items():
-    assert mid in elenco, f"{mid} non è fra i modelli di Open WebUI"
+    assert mid in elenco, f"⟦messaggi.non_e_fra_i_modelli|mid=mid⟧"
     info = elenco[mid].get("info") or {}
     meta = dict(info.get("meta") or {})
     cap = dict(meta.get("capabilities") or cap_base)
@@ -84,12 +84,12 @@ for mid, (nome, descr, vede, _) in CHAT.items():
     form["access_grants"] = info.get("access_grants") or []
     try:
         api("POST", "/api/v1/models/model/update", form)
-        azione = "aggiornata"
+        azione = "⟦messaggi.aggiornata⟧"
     except SystemExit:  # nessuna scheda nel DB (l'elenco dà comunque un info di base): si crea
         api("POST", "/api/v1/models/create", form)
-        azione = "creata"
-    print(f"{mid}: {azione} · {nome} · visione {vede} · ctx {meta.get('n_ctx')} · tag {tag}"
-          + (f" · ragionamento {v.RAGIONAMENTO[mid]}" if mid in v.RAGIONAMENTO else ""))
+        azione = "⟦messaggi.creata⟧"
+    print(f"{mid}: {azione} · {nome} · ⟦!messaggi.visione⟧ {vede} · ctx {meta.get('n_ctx')} · tag {tag}"
+          + (f" · ⟦!messaggi.ragionamento⟧ {v.RAGIONAMENTO[mid]}" if mid in v.RAGIONAMENTO else ""))
 
 # schede ⚡ fast: basate su una voce esistente, stesso processo, ragionamento spento nella richiesta
 VARIANTI = {k: x for k, x in v.VARIANTI.items() if x[2] in CHAT}
@@ -109,17 +109,17 @@ for vid, (nome, descr, base_id, vede, extra) in VARIANTI.items():
             "access_grants": info.get("access_grants") or []}
     try:
         api("POST", "/api/v1/models/model/update", form)
-        azione = "aggiornata"
+        azione = "⟦messaggi.aggiornata⟧"
     except SystemExit:
         api("POST", "/api/v1/models/create", form)
-        azione = "creata"
-    print(f"{vid}: {azione} · {nome} · base {base_id} · visione {vede} · custom_params {extra}")
+        azione = "⟦messaggi.creata⟧"
+    print(f"{vid}: {azione} · {nome} · base {base_id} · ⟦!messaggi.visione⟧ {vede} · custom_params {extra}")
 
 # schede rimaste senza la loro voce in llama-swap: con --pulisci si cancellano, altrimenti si elencano
 for orfana in [m["id"] for m in api("GET", "/api/v1/models/base") or [] if not re.search(rf"^  {re.escape(m['id'])}:", conf, re.M)]:
     if "--pulisci" in sys.argv:
         api("POST", "/api/v1/models/model/delete", {"id": orfana})
-    print(f"{orfana}: scheda senza voce" + (", cancellata" if "--pulisci" in sys.argv else " (--pulisci la cancella)"))
+    print(f"⟦messaggi.scheda_senza_voce|orfana=orfana⟧" + (", ⟦!messaggi.cancellata⟧" if "--pulisci" in sys.argv else "⟦messaggi.pulisci_la_cancella⟧"))
 
 # modello dei compiti (compiti.py): dev'essere fra i modelli di Open WebUI, altrimenti i titoli li scrive il modello della
 # chat e la prima risposta aspetta 10-20 s; la scheda lo nasconde dai menu (meta.hidden)
@@ -134,9 +134,9 @@ if COMPITI in elenco:
         api("POST", "/api/v1/models/model/update", form)
     except SystemExit:
         api("POST", "/api/v1/models/create", form)
-    print(f"{COMPITI}: scheda nascosta")
+    print(f"⟦messaggi.scheda_nascosta|compiti=COMPITI⟧")
 else:
-    print(f"ATTENZIONE: {COMPITI} non è fra i modelli di Open WebUI: i titoli li scriverà il modello della chat")
+    print(f"⟦messaggi.attenzione_non_e_fra_i|compiti=COMPITI⟧")
 
 ordine = []
 for mid in CHAT:
@@ -145,5 +145,5 @@ for mid in CHAT:
 r = api("POST", "/api/v1/configs/models", {"DEFAULT_MODELS": PREDEFINITO, "DEFAULT_PINNED_MODELS": cfg.get("DEFAULT_PINNED_MODELS"),
                                            "MODEL_ORDER_LIST": ordine, "DEFAULT_MODEL_METADATA": base,
                                            "DEFAULT_MODEL_PARAMS": {**(cfg.get("DEFAULT_MODEL_PARAMS") or {}), "system": SISTEMA}})
-print("predefinito:", r["DEFAULT_MODELS"], "· ordine:", len(r["MODEL_ORDER_LIST"]), "voci · builtin predefinito:",
-      r["DEFAULT_MODEL_METADATA"]["capabilities"]["builtin_tools"], "· strumenti predefiniti:", r["DEFAULT_MODEL_METADATA"]["toolIds"])
+print("⟦messaggi.predefinito⟧", r["DEFAULT_MODELS"], "⟦messaggi.ordine⟧", len(r["MODEL_ORDER_LIST"]), "⟦messaggi.voci_builtin_predefinito⟧",
+      r["DEFAULT_MODEL_METADATA"]["capabilities"]["builtin_tools"], "⟦messaggi.strumenti_predefiniti⟧", r["DEFAULT_MODEL_METADATA"]["toolIds"])

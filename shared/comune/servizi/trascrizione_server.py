@@ -102,8 +102,7 @@ class Gestore(BaseHTTPRequestHandler):
             campi = multipart(corpo, self.headers.get("Content-Type", ""))
             nome_file, audio = campi.get("file", (None, b""))
             if not audio:
-                print(f"file mancante: {len(corpo)} B, Content-Type {self.headers.get('Content-Type')!r},"
-                      f" campi {list(campi)}, Transfer-Encoding {self.headers.get('Transfer-Encoding')!r}", flush=True)
+                print(f"⟦messaggi.file_mancante_b_content_type|corpo=len(corpo)|headers=self.headers.get('Content-Type')!r|list=list(campi)|headers2=self.headers.get('Transfer-Encoding')!r⟧", flush=True)
                 return self.risposta(400, {"error": {"message": "file missing"}})
             chiesto = (campi.get("model", (None, b""))[1] or b"").decode().strip()
             modello = chiesto if chiesto in MODELLI else PREDEFINITO
@@ -115,13 +114,12 @@ class Gestore(BaseHTTPRequestHandler):
             with blocco:
                 r = trascrivi(wav, modello, lingua, prompt)
             testo = (r.get("text") or "").strip()
-            print(f"{modello} ({chiesto or '-'}) {len(audio)} B, audio {r.get('timing', {}).get('audio_duration_ms', 0) / 1000:.1f} s,"
-                  f" {time.time() - t0:.2f} s, {len(testo)} caratteri", flush=True)
+            print(f"⟦messaggi.b_audio_s_s_caratteri|modello=modello|chiesto=chiesto or '-'|audio=len(audio)|r=r.get('timing', {}).get('audio_duration_ms', 0) / 1000:.1f|time=time.time() - t0:.2f|testo=len(testo)⟧", flush=True)
             if formato == "text":
                 return self.risposta(200, testo.encode(), "text/plain")
             self.risposta(200, {"text": testo})
         except Exception as e:  # noqa: BLE001
-            print(f"ERRORE: {e!r}", flush=True)
+            print(f"⟦messaggi.errore|e=e!r⟧", flush=True)
             self.risposta(500, {"error": {"message": str(e)}})
 
 
@@ -134,7 +132,7 @@ def main():
     figlio = subprocess.Popen([AUDIOCPP, "--config", os.path.join(QUI, "audiocpp.json")], stdin=subprocess.DEVNULL,
                               preexec_fn=lambda: ctypes.CDLL("libc.so.6").prctl(1, signal.SIGTERM))
     srv = ThreadingHTTPServer((a.host, a.port), Gestore)
-    print(f"trascrizione su {a.host}:{a.port}, audiocpp_server pid {figlio.pid}, predefinito {PREDEFINITO}", flush=True)
+    print(f"⟦messaggi.trascrizione_su_audiocpp_server_pid|a=a.host|a2=a.port|figlio=figlio.pid|predefinito=PREDEFINITO⟧", flush=True)
     try:
         srv.serve_forever()
     finally:

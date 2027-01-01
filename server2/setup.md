@@ -13,7 +13,7 @@ that built it (here Zen 5 with AVX-512): build it on the machine that will run i
 The repo folders map onto `~/.local/share/ai` as follows:
 
 ```sh
-( cd ../shared && python3 costruisci.py server2 && python3 verifica.py server2 )    # the values of the machine are in macchine/server2.json
+( cd ../shared && python3 costruisci.py server2 && python3 prove/prova.py --macchina server2 )    # the values of the machine, language included, are in macchine/server2.json
 A=~/.local/share/ai
 mkdir -p $A/{immagine/{voci,patch,trascrizione,coda},libri/dati,config/llama-swap,owui/filtri,servizi,monitor/uscita,bin,strumenti/home,searxng,modelli,open-webui/data/caratteri,esempi/mini,cache-janas}
 
@@ -156,12 +156,13 @@ installation. Run them on the host, in this order:
 | `python3 owui/funzioni.py` | 🧰 Auto tools, the Images filter (follows the Image button), the Retouch, Lettering, Documents, Web and Books toggles, the current-time filter, the translator filter, the 📥 Export files action; switches off Code Interpreter |
 | `python3 owui/filtri/installa_tempi.py` | the global ⏱ Timings filter |
 | `python3 owui/modelli.py` | the chat model cards: names, descriptions, capabilities (`usage` included), context, tags, system prompt, Auto tools on by default, default model, reasoning selector, hidden card of the task model, menu order |
+| `python3 owui/alias_config.py --apply --solo-catalogo` | writes in the llama-swap configuration the names of the image menu in your language and with your times |
 | `python3 owui/connessioni.py` | the image connections, one per group (17), with model names, style aliases and default model |
 | `python3 owui/genera_loader.py` | writes `owui/loader.js` from `loader_modello.js` with the descriptions, groups and examples of the image menu; copy it into the running container with `docker cp owui/loader.js open-webui:/app/backend/open_webui/static/loader.js` (the mounted file counts from the next start) |
-| `python3 owui/compiti.py` | task model (Gemma 4 E2B, "System Model" in Open WebUI) with Italian prompts, tags on and follow-up questions off, and embedding model (EmbeddingGemma 2) |
+| `python3 owui/compiti.py` | task model (Gemma 4 E2B, "System Model" in Open WebUI) with prompts in the chosen language, tags on and follow-up questions off, and embedding model (EmbeddingGemma 2) |
 | `python3 owui/voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
 | `python3 owui/trascrizione_owui.py` | speech-to-text: the dictation service, model `fluid-clean` (`whisper` as argument goes back to the built-in Whisper) |
-| `python3 owui/guida.py` | the two in-app notes 📘 Guida ai modelli and 🧰 Guida agli strumenti |
+| `python3 owui/guida.py` | the two in-app notes, models guide and tools guide, in the chosen language |
 
 Every script can be run again: it updates what already exists. After a change to the llama-swap entries, the styles or
 `config/tempi.json`, run `modelli.py`, `connessioni.py`, `genera_loader.py` and `guida.py` again; after adding LoRA

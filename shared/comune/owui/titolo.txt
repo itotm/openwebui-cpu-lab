@@ -1,9 +1,1 @@
-Leggi la conversazione e scrivi un titolo in italiano di 2-5 parole che dice di che cosa parla la richiesta dell'utente.
-Il titolo è sempre in italiano, anche se l'utente scrive in inglese o in un'altra lingua. Niente emoji né virgolette nel titolo.
-Rispondi solo con un oggetto JSON, così: { "title": "titolo qui" }
-
-<chat_history>
-{{MESSAGES:END:2}}
-</chat_history>
-
-Titolo IN ITALIANO della conversazione qui sopra (traduci in italiano se la conversazione è in un'altra lingua), in JSON:
+⟦!compiti.titolo⟧

@@ -41,7 +41,7 @@ def icone(emoji):
                            capture_output=True, text=True, check=True)
         d.update(json.loads(r.stdout))
         json.dump(d, open(f, "w"), ensure_ascii=False)
-        print("icone nuove:", " ".join(mancano))
+        print("⟦messaggi.icone_nuove⟧", " ".join(mancano))
     return d
 
 
@@ -68,13 +68,13 @@ def _nota_etichette(body, metadata):
     if SEGNO_ETICHETTE in testo:
         return
     caso = random.Random(str(metadata.get("message_id") or "") or None)
-    cose = r"(?:etichett|descrizion|spiegazion|didascali|label|description|explanation|caption)"
+    cose = "⟦parole_auto.cose_etichette⟧"
     detto = re.search(r"(?i)\b(\d{1,2})\s+(?:[^\W\d_]+\s+)?" + cose, testo)
-    tante = re.search(r"(?i)\b(?:tant[aeio]|tantissim[aeio]|molt[aeio]|moltissim[aeio]|un sacco di|pien[oa] di|many|lots of|plenty of)\s+(?:[^\W\d_]+\s+)?" + cose, testo)
+    tante = re.search("⟦parole_auto.tante⟧" + cose, testo)
     n = min(20, max(2, int(detto.group(1)) if detto else round(caso.lognormvariate(math.log(6.8), 0.42))))
     if not detto and tante:
         n = caso.randint(10, 14)
-    elif not detto and re.search(r"(?i)\b(?:dettagliat|detailed)", testo):
+    elif not detto and re.search("⟦parole_auto.dettagliato⟧", testo):
         n = max(n, 8)
     spiegate = min(n, 10) if detto or tante else min(n, caso.randint(max(2, (n + 1) // 2), 10))
     brevi = n - spiegate
@@ -212,13 +212,13 @@ def installa(fid, nome, contenuto, descr, globale=True, valvole=None):
     if valvole is not None:
         api("POST", f"/api/v1/functions/id/{fid}/valves/update", valvole)
     f = api("GET", f"/api/v1/functions/id/{fid}")
-    print(f"{fid}: {f['name']} · tipo {f['type']} · attiva {f['is_active']} · globale {f['is_global']}")
+    print(f"⟦messaggi.tipo_attiva_globale|fid=fid|f=f['name']|f2=f['type']|f3=f['is_active']|f4=f['is_global']⟧")
 
 
 # Nomi senza emoji: nel menu Integrazioni Open WebUI mette già l'icona accanto al nome.
 for fid, (emoji, nome, descr, strumenti, macchina, riga, *resto) in INTERRUTTORI.items():
     nativo = resto[0] if resto else None
-    cosa = ", ".join(strumenti) if strumenti else f"la Machine {macchina}"
+    cosa = ", ".join(strumenti) if strumenti else f"⟦messaggi.la_machine|macchina=macchina⟧"
     codice = FILTRO.format(nome=nome, descr=descr, icona=ICONE[emoji], cosa=cosa,
                            strumenti=strumenti, macchina=macchina, riga=riga, nativo=nativo)
     codice = codice.replace("@ETICHETTE@\n", ETICHETTE if "scritte_sd_cpp" in strumenti else "")
@@ -229,11 +229,11 @@ for fid, (emoji, nome, descr, strumenti, macchina, riga, *resto) in INTERRUTTORI
 for f in api("GET", "/api/v1/functions/list"):
     if (f["id"].startswith("attiva_") and f["id"] not in INTERRUTTORI) or f["id"] in sito.FUNZIONI_TOLTE:
         api("DELETE", f"/api/v1/functions/id/{f['id']}/delete")
-        print(f"{f['id']}: cancellata")
+        print(f"{f['id']}: ⟦!messaggi.cancellata⟧")
 
 installa("ora_corrente", "Current time", ORA, "Adds the current time to the user's last message")
 installa("traduzione_hy_mt", "Translator", open(f"{QUI}/filtro_traduzione.py").read(),
-         "Prepares the request for the Hy-MT translator (target language from the first words, else Italian or English)")
+         "Prepares the request for the Hy-MT translator (target language from the first words, else ⟦!traduttore.altrimenti⟧)")
 
 # 🧰 Auto tools, filtro con interruttore acceso di serie
 # (defaultFilterIds di modelli.py): Gemma 4 E4B sceglie gli strumenti che servono al messaggio. L'id non comincia con
@@ -262,4 +262,4 @@ c = api("GET", "/api/v1/configs/code_execution")
 if c.get("ENABLE_CODE_INTERPRETER"):
     c["ENABLE_CODE_INTERPRETER"] = False
     api("POST", "/api/v1/configs/code_execution", c)
-print("code interpreter: spento")
+print("⟦messaggi.code_interpreter_spento⟧")

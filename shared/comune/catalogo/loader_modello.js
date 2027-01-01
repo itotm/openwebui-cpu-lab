@@ -436,7 +436,7 @@
     const testo = nuovoEl('div');
     if (s.e) testo.appendChild(nuovoEl('b', '', s.e));
     if (s.d) testo.appendChild(nuovoEl('span', '', s.d));
-    if (p) testo.appendChild(nuovoEl('em', '', `⚠ Non usato nei progetti: lì vale «${p[0].value}». Per usarlo anche lì, metti «📐 Stile dei progetti» su «automatico».`));
+    if (p) testo.appendChild(nuovoEl('em', '', `⟦!pagina.non_usato_nei_progetti⟧${p[0].value}⟦!pagina.per_usarlo_anche_li⟧`));
     v.scheda.appendChild(testo);
   }
   function tutteLeValvole() {
@@ -589,12 +589,12 @@
       + 'border-radius:.75rem;font-size:.8125rem;line-height:1.4;box-shadow:0 4px 16px rgb(0 0 0/.25);border:1px solid rgb(128 128 128/.3);'
       + (scuro ? 'background:#2a2a30;color:#eee' : 'background:#fff;color:#1f1f23'));
     pannello.setAttribute('role', 'dialog');
-    pannello.appendChild(el('div', 'font-weight:600;margin-bottom:.35rem', 'Valvole non predefinite'));
+    pannello.appendChild(el('div', 'font-weight:600;margin-bottom:.35rem', '⟦!pagina.valvole_non_predefinite⟧'));
     for (const t of fuori) {
       pannello.appendChild(el('div', 'font-weight:600;margin-top:.45rem', `${t.icona} ${t.nome}`));
       for (const [k, v] of t.voci) pannello.appendChild(el('div', 'opacity:.85;padding-left:1.4rem', `${k}: ${v}`));
     }
-    pannello.appendChild(el('div', 'opacity:.6;margin-top:.55rem', 'Si cambiano da + → Tools → i cursori accanto allo strumento.'));
+    pannello.appendChild(el('div', 'opacity:.6;margin-top:.55rem', '⟦!pagina.si_cambiano_da⟧'));
     document.body.appendChild(pannello);
     const r = ancora.getBoundingClientRect();
     pannello.style.left = Math.max(8, Math.min(r.left, innerWidth - pannello.offsetWidth - 8)) + 'px';
@@ -620,7 +620,7 @@
           riga.appendChild(segno);
         }
         if (segno.textContent !== testo) segno.textContent = testo;
-        const nome = 'Valvole non predefinite: ' + fuori.map((t) => t.nome).join(', ');
+        const nome = '⟦!pagina.valvole_non_predefinite⟧: ' + fuori.map((t) => t.nome).join(', ');
         if (segno.title !== nome) { segno.title = nome; segno.setAttribute('aria-label', nome); }
       }
       // le voci del menu «+»: gli strumenti («🔤 Lettering (sd.cpp)»), gli interruttori («Lettering») e il pulsante «Image»
@@ -727,9 +727,9 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     // la temperatura resta solo nel dettaglio
     for (const m of d.modelli || [])
       r.push(tutta(esc(breve(m.nome)) + (m.richieste ? ' ✍️' : m.stato !== 'ready' ? ' ⏳' : '')));
-    if (!(d.modelli || []).length) r.push(tutta('nessun modello', 'owx-e'));
-    if (inCoda(d)) r.push(tutta(`⏸ ${inCoda(d)} in coda`, 'owx-avv'));
-    if (!d.collegato) r.push(tutta('llama-swap non risponde', 'owx-avv'));
+    if (!(d.modelli || []).length) r.push(tutta('⟦!pagina.nessun_modello⟧', 'owx-e'));
+    if (inCoda(d)) r.push(tutta(`⏸ ${inCoda(d)} ⟦!pagina.in_coda⟧`, 'owx-avv'));
+    if (!d.collegato) r.push(tutta('⟦!pagina.llama_swap_non_risponde⟧', 'owx-avv'));
     return r.join('');
   }
 
@@ -774,36 +774,36 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     const righe = [];
     righe.push('<h4>PC</h4><table>');
     righe.push(`<tr><td>RAM</td><td class="n">${g(pc.ram_usata)} / ${g(pc.ram_totale)} GiB</td></tr>`);
-    if (pc.ai_ram != null && pc.ai_tetto) righe.push(`<tr><td>Container ai (tetto)</td><td class="n">${g(pc.ai_ram)} / ${g(pc.ai_tetto)} GiB</td></tr>`);
+    if (pc.ai_ram != null && pc.ai_tetto) righe.push(`<tr><td>⟦!pagina.container_ai⟧</td><td class="n">${g(pc.ai_ram)} / ${g(pc.ai_tetto)} GiB</td></tr>`);
     if (pc.swap_usata > 0) righe.push(`<tr><td>Swap</td><td class="n">${g(pc.swap_usata)} GiB</td></tr>`);
-    righe.push(`<tr><td>CPU</td><td class="n">${pc.cpu.toFixed(0)}% di ${pc.cpu_n} · carico ${pc.carico.join(' / ')}</td></tr>`);
-    if (pc.temp != null) righe.push(`<tr><td>Temperatura CPU</td><td class="n">${pc.temp} °C</td></tr>`);
+    righe.push(`<tr><td>CPU</td><td class="n">${pc.cpu.toFixed(0)}% ⟦!pagina.di⟧ ${pc.cpu_n} · ⟦!pagina.carico⟧ ${pc.carico.join(' / ')}</td></tr>`);
+    if (pc.temp != null) righe.push(`<tr><td>⟦!pagina.temperatura_cpu⟧</td><td class="n">${pc.temp} °C</td></tr>`);
     righe.push('</table>');
     const [usata, tetto] = d.pool_ram || [0, 0];
-    const vera = d.ram_modelli ? `${g(d.ram_modelli)} GiB in memoria` : '';
-    righe.push(`<h4>Modelli${tetto ? ` · ${usata}/${tetto} GiB prenotati` : ''}${vera ? ` · ${vera}` : ''}</h4>`);
-    if (!d.collegato) righe.push('<div class="avviso">llama-swap non risponde</div>');
+    const vera = d.ram_modelli ? `${g(d.ram_modelli)} ⟦!pagina.gib_in_memoria⟧` : '';
+    righe.push(`<h4>⟦!pagina.modelli⟧${tetto ? ` · ${usata}/${tetto} ⟦!pagina.gib_prenotati⟧` : ''}${vera ? ` · ${vera}` : ''}</h4>`);
+    if (!d.collegato) righe.push('<div class="avviso">⟦!pagina.llama_swap_non_risponde⟧</div>');
     if ((d.modelli || []).length) {
       righe.push('<table>');
       for (const m of d.modelli) {
-        const stato = m.richieste ? `✍️ al lavoro${m.richieste > 1 ? ` (${m.richieste})` : ''}`
-          : m.stato === 'ready' ? (m.chiude_fra_s != null ? `fermo, si chiude fra ${mmss(m.chiude_fra_s)}` : 'fermo')
+        const stato = m.richieste ? `⟦!pagina.al_lavoro⟧${m.richieste > 1 ? ` (${m.richieste})` : ''}`
+          : m.stato === 'ready' ? (m.chiude_fra_s != null ? `⟦!pagina.fermo_si_chiude_fra⟧ ${mmss(m.chiude_fra_s)}` : '⟦!pagina.fermo⟧')
           : m.stato === 'starting' ? '⏳ si carica' : m.stato === 'stopping' ? 'si chiude' : esc(m.stato);
-        const gib = m.ram ? mem(m.ram) + (m.ram_gib ? ` di ${m.ram_gib}` : '') : (m.ram_gib ? m.ram_gib + ' GiB' : '');
+        const gib = m.ram ? mem(m.ram) + (m.ram_gib ? ` ⟦!pagina.di⟧ ${m.ram_gib}` : '') : (m.ram_gib ? m.ram_gib + ' GiB' : '');
         righe.push(`<tr><td>${esc(breve(m.nome))}</td><td>${stato}</td><td class="n grigio">${m.cpu >= 50 ? `${(m.cpu / 100).toFixed(m.cpu < 1000 ? 1 : 0)} core · ` : ''}${gib}</td></tr>`);
       }
       righe.push('</table>');
-    } else righe.push('<div class="grigio">nessun modello caricato</div>');
+    } else righe.push('<div class="grigio">⟦!pagina.nessun_modello_caricato⟧</div>');
     righe.push('<h4>Container</h4><table>');
     for (const c of d.container || [])
       righe.push(`<tr><td>${esc(c.nome)}</td><td class="n">${c.cpu == null ? '' : c.cpu.toFixed(1) + '%'}</td><td class="n">${mem(c.ram)}</td></tr>`);
     righe.push('</table>');
     if (d.coda && (d.coda.lavora || inCoda(d))) {
       const riga = (x, k) => `<tr><td>${k}</td><td>${esc(x.modello)}</td><td class="n">${mmss(x.da_s)}</td></tr>`;
-      righe.push('<h4>Coda</h4><table>', d.coda.lavora ? riga(d.coda.lavora, 'lavora') : '', ...d.coda.aspettano.map((x, i) => riga(x, `${i + 1}ª in attesa`)), '</table>');
+      righe.push('<h4>⟦!pagina.coda⟧</h4><table>', d.coda.lavora ? riga(d.coda.lavora, '⟦!pagina.lavora⟧') : '', ...d.coda.aspettano.map((x, i) => riga(x, `${i + 1}⟦!pagina.in_attesa⟧`)), '</table>');
     }
     const eta = Math.max(0, Math.round(Date.now() / 1000 - d.t));
-    righe.push(`<div class="grigio" style="margin-top:6px">aggiornato ${eta < 5 ? 'adesso' : `${eta} s fa`} · CPU dei container in % di tutto il PC</div>`);
+    righe.push(`<div class="grigio" style="margin-top:6px">⟦!pagina.aggiornato⟧ ${eta < 5 ? '⟦!pagina.adesso⟧' : `${eta} ⟦!pagina.s_fa⟧`} · ⟦!pagina.cpu_dei_container⟧</div>`);
     return righe.join('');
   }
 
@@ -830,7 +830,7 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
       barra = document.createElement('button');
       barra.type = 'button';
       barra.id = 'owx-stato';
-      barra.setAttribute('aria-label', 'Stato dell\u2019AI locale');
+      barra.setAttribute('aria-label', '⟦!pagina.stato_dell_ai_locale⟧');
       barra.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'
         + '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.5h.01" stroke-width="2.4"/></svg>';
       // solo mouse (o trackpad): col dito il tocco apre subito il dettaglio
@@ -852,7 +852,7 @@ html.dark #owx-stato-p{background:rgba(30,30,30,.97);color:#ddd;border-color:rgb
     barra.classList.toggle('owx-aperto', aperto);
     barra.setAttribute('aria-expanded', String(aperto));
     posto();
-    if (sopra && !aperto) tip = riquadro(tip, 'owx-stato-t', vecchio ? '<span class="owx-r">Stato dell\u2019AI non aggiornato</span>' : htmlBarra(ultimo));
+    if (sopra && !aperto) tip = riquadro(tip, 'owx-stato-t', vecchio ? '<span class="owx-r">⟦!pagina.stato_non_aggiornato⟧</span>' : htmlBarra(ultimo));
     else if (tip) tip.style.display = 'none';
     if (aperto) pannello = riquadro(pannello, 'owx-stato-p', testoPannello(ultimo));
     else if (pannello) pannello.style.display = 'none';
