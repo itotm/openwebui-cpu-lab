@@ -57,12 +57,12 @@
   "INDIRIZZO_CHAT": "https://chat.example.com",
   "NOME_HOST": "SERVER1",
   "VELOCITA_CHAT": {
-   "gemma-4-26b-a4b": "24",
-   "qwen4-35b-a3b": "23",
-   "janas-qwen3.6-35b-a3b": "27",
-   "qwen3.6-35b-a3b-abliterated": "32",
+   "gemma-4-26b-a4b": "23",
+   "qwen4-35b-a3b": "26",
+   "janas-qwen3.6-35b-a3b": "30",
+   "qwen3.6-35b-a3b-abliterated": "30",
    "qwen3.6-35b-a3b-documenti": "11",
-   "nemochonk-nano": "7.5",
+   "nemochonk-nano": "7.6",
    "hy-mt3-30b": "14"
   },
   "FILE_VELOCE_PLUS": "acestep-v15-sftturbo50-Q4_K_M.gguf",

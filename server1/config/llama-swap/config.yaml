@@ -83,7 +83,7 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "🐲 Qwen4 35B-A3B"
-    description: "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~23 tokens/s, 32k context."
+    description: "Qwen4 in the Swift version, which thinks less and answers sooner: code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~26 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
@@ -97,7 +97,7 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "🔓 Qwen3.6 35B-A3B uncensored"
-    description: "No refusals (heretic version): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~32 tokens/s, 32k context."
+    description: "No refusals (heretic version): for explicit images and topics the others avoid. Janas engine; thinks before answering. Text only: it calls the image tools but does not read pictures. ~30 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
@@ -111,7 +111,7 @@ models:
     disableKeepAlives: true
     ttl: 0   # always in memory
     name: "💎 Gemma 4 26B-A4B"
-    description: "The default: reads images (photos, screenshots, scanned documents). Janas engine; thinks before answering. ~24 tokens/s, 32k context."
+    description: "The default: reads images (photos, screenshots, scanned documents). Janas engine; thinks before answering. ~23 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
@@ -124,7 +124,7 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "🐉 Qwen3.6 35B-A3B"
-    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~27 tokens/s, 32k context."
+    description: "Code, analysis, tools, translations, long texts. Janas engine; thinks before answering. Text only. ~30 tokens/s, 32k context."
     checkEndpoint: /health
     env:
       - "JANAS_EXPERT_IO=buffered"
@@ -140,7 +140,7 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "📄 Qwen3.6 35B-A3B · documents 128k"
-    description: "For long documents, up to about 100 pages (128k context): reading takes minutes (about 7 min for 30k tokens), then ~11 tokens/s (~18 with short texts). Thinks, reads images."
+    description: "For long documents, up to about 100 pages (128k context): reading takes minutes (about 7 min for 30k tokens), then ~11 tokens/s (~17 with short texts). Thinks, reads images."
     cmd: >
       ${ik} ${c128} -ctk q8_0 -ctv q8_0 --temp 0.7 ${mtp} -m ${llm}/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
       --mmproj ${llm}/qwen3.6-35b-a3b-mtp/mmproj-F16.gguf
@@ -152,7 +152,7 @@ models:
     evict_cost: 10
     disableKeepAlives: true
     name: "💻 NemoChonk Nano 95B-A7B"
-    description: "For code, the most accurate one here. Thinks before answering, reads images. ~7.5 tokens/s, 32k context."
+    description: "For code, the most accurate one here. Thinks before answering, reads images. ~7.6 tokens/s, 32k context."
     cmd: >
       ${ik} ${c32} -ctk q8_0 -ctv q8_0 --temp 0.7 --reasoning-budget 2048 -m ${llm}/nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf
       --mmproj ${llm}/nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
