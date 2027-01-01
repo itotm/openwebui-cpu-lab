@@ -71,7 +71,7 @@ IMMAGINI.update({
     # modelli base degli stili delle epoche, a area fissa (gli SDXL ~0,6 MP, SD 1.5 512 px poi sempre la seconda passata 1,5× nella voce di llama-
     # swap)
     "img-krea2": _img("img-krea2", "🏁", "Krea 2", "2m", "fast, illustrations", "Krea 2 Turbo", "Fast generator, 2 steps with its LoRA, best on illustrations: ~{t} at 768 px"),
-    "img-fibo2": _img("img-fibo2", "🎀", "Fibo 2.0", "3m50", "rich, polished images, edits", "Fibo 2.0 Edit Turbo", f"Polished images from a text and the default for edits, 4 steps: ~{{t}} at 768 px, edits ~{_T.get('img-fibo2-modifica', '8m')}"),
+    "img-fibo2": _img("img-fibo2", "🎀", "Fibo 2.0", "2m40", "rich, polished images, edits", "Fibo 2.0 Edit Turbo", f"Polished images from a text and the default for edits, 4 steps: ~{{t}} at 768 px, edits ~{_T.get('img-fibo2-modifica', '5m50')}"),
     "img-juggernaut": _img("img-juggernaut", "🦏", "Juggernaut", "2m55", "photos, cinema", "Juggernaut Moss Turbo", "Photos and film stills, MOSS retrained on over 20,000 photos and stills, 6 steps: ~{t} at 768 px"),
     "img-sdxl-base": _img("img-sdxl-base", "🧱", "SDXL 1.0 base", "30s", "classic, painting styles", "SDXL 1.0 base + DMD2", "Stability's SDXL 1.0 base with the DMD2 LoRA at 8 steps, fixed area of about 0.6 MP; base of most painting styles; OpenRAIL++; ~{t}"),
     "img-dreamshaper-xl": _img("img-dreamshaper-xl", "🧱", "DreamShaper XL", "30s", "artistic, quick", "DreamShaper XL Lightning (SDXL)", "Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed area of about 0.6 MP; OpenRAIL++; ~{t}"),
@@ -204,6 +204,7 @@ FAMIGLIE_STILI = {
     "img-realvisxl-v5-lightning": "RealVisXL",
     "img-sd15": "SD 1.5",
     "img-flux3-klein": "FLUX.3 klein",
+    "img-fibo2": "Fibo 2.0",
     "img-moss-image": "MOSS-Image",
 }
 
@@ -520,6 +521,48 @@ _nuovi = {x.lower() for x in _o.PRIMA}
 SINONIMI_STILI = {_r(k): ", ".join(([k] if k in _o.RINOMINATI else []) + [x for x in s.split(", ") if x and x.lower() not in _nuovi and x != k])
                   for k, s in SINONIMI_STILI.items()}
 
+# il modello scelto dall'utente per ogni stile, con gli stili tolti e i nomi nuovi (stili_definitivi.py): vale su tutto quello che precede
+import stili_definitivi as _d   # noqa: E402
+_FINALE = {**{x: None for x in _d.TOLTI}, **{b: a for a, b in _d.GEMELLI.items()}, **_d.RINOMINATI, **{b: b for b in _d.RINOMINATI.values()}}
+
+
+def _finali(voci):
+    """L'elenco coi nomi finali: via i tolti, un gemello solo, il «!» del consigliato resta."""
+    uscita = {}
+    for x in voci:
+        nome = _FINALE.get(x.rstrip("!"), x.rstrip("!"))
+        if nome:
+            uscita[nome] = uscita.get(nome, False) or x.endswith("!")
+    return [x + ("!" if c else "") for x, c in uscita.items()]
+
+
+def _definitivo(x):
+    b, i, c, t, u, file, parole, descr = x
+    c = _d.RINOMINATI.get(c, c)
+    base = "img-fibo2" if c in _d.FIBO else "img-flux3-klein" if c in _d.FLUX3 else b
+    descr = _d.ITALIANO.get(c, descr)
+    if c in _d.FIBO or c in _d.FLUX3:
+        file, descr = "", re.sub(r"(?:;\s*su [^;]*| su (?:FLUX|Z-Image|One|Anima|WAI|SDXL|Stable|SD|Real|MOSS|klein|Nova|Dream)[^;]*)$", "", descr)
+        descr += f"; su {'Fibo 2.0' if base == 'img-fibo2' else 'FLUX.3 klein'}, solo prompt"
+    return base, i, c, "2m40" if base != b else t, u, file, _d.DESCRIZIONI.get(c, parole), descr
+
+
+STILI = [_definitivo(x) for x in STILI if x[2] not in _d.TOLTI]
+assert len({x[2] for x in STILI}) == len(STILI), "stile doppio"
+_ignoti = ({*_d.FIBO, *_d.FLUX3, *_d.DESCRIZIONI, *_d.ESEMPI, *_d.GEMELLI} - {x[2] for x in STILI})
+assert not _ignoti, f"stili_definitivi: nomi sconosciuti {sorted(_ignoti)}"
+GRUPPI = [(g, n, _finali(voci)) for g, n, voci in GRUPPI]
+SCELTE_GENERI = {g: _finali(voci) for g, voci in SCELTE_GENERI.items()}
+ESEMPI = {**{n: x for k, x in ESEMPI.items() if (n := _d.RINOMINATI.get(k, k)) and k not in _d.TOLTI}, **_d.ESEMPI}
+_sin = {}
+for _k, _l in [*SINONIMI_STILI.items(), *((k, k) for k in _d.RINOMINATI), *((b, b) for b in _d.GEMELLI.values())]:
+    if (_n1 := _FINALE.get(_k, _k)):
+        _sin.setdefault(_n1, []).extend(x for x in _l.split(", ") if x and x != _n1)
+SINONIMI_STILI = {k: ", ".join(dict.fromkeys(x)) for k, x in _sin.items()}
+_area = {x[2]: x[0] for x in STILI}   # area fissa solo agli stili rimasti su SDXL e SD 1.5
+DIMENSIONI_FISSE = ", ".join(x for x in DIMENSIONI_FISSE.split(", ") if _FINALE.get(x.split("=")[0], "") is not None
+                             and _area.get(x.split("=")[0]) not in ("img-fibo2", "img-flux3-klein"))
+
 
 def scelte_generi(voce_presente, lora_presenti=None):
     """Valvola «generi» dello strumento Images (JSON): {"parole": {parola: genere},
@@ -731,7 +774,7 @@ def valvole_immagini(presenti=None):
         lora.append(f"{IMMAGINI[voce][2].split(' · ')[0].split(' ', 1)[1]}={file}")
     for voce, parole in PROMPT_VOCI.items():
         prompt.append(f"{IMMAGINI[voce][2].split(' · ')[0].split(' ', 1)[1]}={parole}")
-    stili = [f"{c}={menu_alias(c)}|{file}|{parole}|{FAMIGLIE_STILI.get(b, '')}{', Fibo 2.0' if b == 'img-flux3-klein' and not file else ''}|{SINONIMI_STILI.get(c, '')}"
+    stili = [f"{c}={menu_alias(c)}|{file}|{parole}|{FAMIGLIE_STILI.get(b, '')}{'' if file else {'img-flux3-klein': ', Fibo 2.0', 'img-fibo2': ', FLUX.3 klein'}.get(b, '')}|{SINONIMI_STILI.get(c, '')}"
              for b, i, c, t, u, file, parole, _ in _stili_presenti(presenti)]
     return {"lora_modelli": ", ".join(lora), "prompt_modelli": "; ".join(prompt), "dimensioni_fisse": DIMENSIONI_FISSE,
             "stili": "; ".join(stili), "generi": scelte_generi(_voce_in_config, presenti)}

@@ -121,9 +121,9 @@ against today.
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Time saved per image"
-    x-axis ["Z-Image Turbo", "ERNIE-Image Turbo", "Z-Image Turbo NSFW v2", "FLUX.2 klein 9B", "Anima Turbo", "FLUX.2 klein 4B", "Qwen-Image 2.1 Turbo", "Mage-Flow Turbo", "RealVisXL V5 Lightning", "LUSTIFY Endgame"]
+    x-axis ["Z-Image Turbo", "ERNIE-Image Turbo", "Z-Image Turbo NSFW v2", "FLUX.2 klein 9B", "Qwen-Image 2.1 Turbo", "Anima Turbo", "FLUX.2 klein 4B", "Mage-Flow Turbo", "RealVisXL V5 Lightning", "LUSTIFY Endgame"]
     y-axis "% of the time" 0 --> 60
-    bar [48, 48, 48, 47, 45, 42, 31, 26, 10, 2]
+    bar [48, 48, 48, 47, 47, 45, 42, 26, 10, 2]
 ```
 
 | Model | 27 Nov (s) | Now (s) | Time saved |
@@ -132,9 +132,9 @@ xychart-beta horizontal
 | ERNIE-Image Turbo | 574 | 300 | 48 % |
 | Z-Image Turbo NSFW v2 | 412 | 216 | 48 % |
 | FLUX.2 klein 9B | 316 | 168 | 47 % |
+| Qwen-Image 2.1 Turbo | 490 | 261 | 47 % |
 | Anima Turbo | 186 | 102 | 45 % |
 | FLUX.2 klein 4B | 153 | 88 | 42 % |
-| Qwen-Image 2.1 Turbo | 490 | 338 | 31 % |
 | Mage-Flow Turbo | 54 | 40 | 26 % |
 | RealVisXL V5 Lightning | 51 | 46 | 10 % |
 | LUSTIFY Endgame | 63 | 62 | 2 % |
@@ -197,6 +197,8 @@ xychart-beta horizontal
 | MTP drafts in chat | Gemma 4 15.2 → 20.9 tokens/s, Qwen3.6 12.4 → 16.3 | +31…+38 % |
 | Unsloth build of stable-diffusion.cpp | Z-Image, klein, Qwen-Image, ERNIE, Anima, klein 9B | 28–46 % less time |
 | 4-bit image weights (only on that build) | klein 105 → 86 s, Z-Image 268 → 214 s | 15–20 % less time |
+| Q5_1 in place of Q8 for three image models | FLUX.3 197 → 160 s, Fibo 233 → 157, Qwen-Image 321 → 261 | 19–33 % less time |
+| Draft at full size (half the sides, enlarged, one full step) | FLUX.3 160 → 67 s, Fibo 157 → 92 | 41–58 % less time |
 | New cooler and 150 W limit | klein 193 → 147 s, song 148 → 115 s, Qwen3.6 in chat 18.8 → 19.0 tokens/s | 22–24 % less time on images and songs, almost nothing in chat |
 | ik_llama.cpp in place of llama.cpp | prompt reading: Qwen3.6 80 → 129 tokens/s, Gemma 4 57 → 113 | 1.6–2 times |
 | Janas in place of ik_llama.cpp | Qwen3.6 17.6 → 26.8 tokens/s, Gemma 4 20.7 → 22.2 | +52 % and +7 % |

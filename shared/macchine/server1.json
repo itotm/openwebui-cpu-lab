@@ -53,7 +53,7 @@
   ],
   "CARATTERI_PILLOW": "/app/backend/data/caratteri",
   "STRUMENTI_ASSENTI": [],
-  "NTFY_SOGLIA": 5.0,
+  "NTFY_SOGLIA": 15.0,
   "INDIRIZZO_CHAT": "https://chat.example.com",
   "NOME_HOST": "SERVER1",
   "VELOCITA_CHAT": {
@@ -133,6 +133,7 @@
   "owui/catalogo/stili_scelte.py": "catalogo/stili_scelte.py",
   "owui/catalogo/stili_raccolta.py": "catalogo/stili_raccolta.py",
   "owui/catalogo/stili_novita.py": "catalogo/stili_novita.py",
+  "owui/catalogo/stili_definitivi.py": "catalogo/stili_definitivi.py",
   "owui/catalogo/stili_epoche.py": "catalogo/stili_epoche.py",
   "owui/catalogo/stili_flux3.py": "catalogo/stili_flux3.py",
   "owui/catalogo/stili_riscritti.py": "catalogo/stili_riscritti.py",

@@ -11,26 +11,26 @@ INTRO["libri"] = "Traduce un libro intero in formato EPUB, in sottofondo: dura o
 COME = {
     "immagini_sdcpp": ("🎨 Images", [
         "«Fammi un'immagine di una volpe nel bosco all'alba, verticale 9:16» (generate_image)",
-        "«Fammi una bozza di…» o «… in bozza»: circa 256×256 (o la stessa area nel formato chiesto; 512×512 con i modelli che più in piccolo sbagliano) e metà passi, per provare in fretta; anche nelle modifiche e dal menu 📏 Dimensione",
-        "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax): le modifiche le fa 🎀 Fibo 2.0, circa 8 minuti; per farle in meno di 3 scegli 🐇 FLUX.2 klein 4B nel menu Image",
-        "«… in stile pittura a olio, **con Fibo**», oppure «fammelo con Fibo» dopo un'immagine: lo stesso stile su 🎀 Fibo 2.0 invece che su 🌈 FLUX.3. Per averlo sempre c'è la preferenza **🎀 FLUX.3 o Fibo** (di serie FLUX.3). Vince il menu Image, poi il messaggio, poi la preferenza. Vale per 467 stili; gli 8 con una LoRA di FLUX.3, come Carboncino, restano su FLUX.3",
+        "«Fammi una bozza di…» o «… in bozza»: con 🌈 FLUX.3 e 🎀 Fibo la disegna a metà dei lati, la ingrandisce e la rifinisce, e l'immagine esce a misura piena in poco più di un minuto; con gli altri modelli è piccola (circa 256×256, o 512×512 con quelli che più in piccolo sbagliano) e con metà passi; anche nelle modifiche e dal menu 📏 Dimensione",
+        "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax): le modifiche le fa 🎀 Fibo 2.0, circa 6 minuti; per farle in meno di 3 scegli 🐇 FLUX.2 klein 4B nel menu Image",
+        "«… in stile pittura a olio, **con Fibo**», oppure «fammelo con Fibo» dopo un'immagine: ogni stile parte già dal modello che gli riesce meglio (280 su 🎀 Fibo 2.0, quasi tutti gli altri su 🌈 FLUX.3), ma puoi chiedere l'altro. Per avere sempre Fibo c'è la preferenza **🎀 FLUX.3 o Fibo** (di serie il migliore per ogni stile). Vince il menu Image, poi la preferenza, poi il messaggio. Vale per 546 stili; Ghibli cupo, che ha una LoRA di FLUX.3, resta su FLUX.3",
         "«… con 8 passi», o la preferenza **👣 Passi**: più passi, più tempo. Ideogram, MOSS-Image, Krea 2 e i modelli SDXL hanno i passi fissi",
         "«… con Krea» (rapido, 2 minuti, illustrazioni) e «… con Juggernaut» (foto, 3 minuti)",
         "una voce scelta nel menu Image vince anche sugli stili scritti nel messaggio; anche lo stile del menu 🖌 Stile vince su quello scritto nel messaggio (con un modello scelto nel menu Image, solo se gira su quel modello); «non in stile manga» e un nome che è il soggetto («disegna Tintin») non lo cambiano: per lo stile scrivi «in stile Tintin»",
         "«rifallo in stile foto 35mm»: immagine nuova con lo stesso soggetto, posa e inquadratura cambiano",
         "«…come un fumetto francese» (stile Fumetto francese), «…ad acquerello» (Acquerello), «…in stile manga» (Manga in bianco e nero), «…in stile webtoon» (Manhwa), «…pittura cinese» (Inchiostro cinese), «…in stile sumi-e» (Sumi-e), «…come una stampa ukiyo-e» (Ukiyo-e), «…in stile liberty» (Art Nouveau), «…di plastilina» (Plastilina), «…stile risograph» (Stampa risograph), «…in stile Van Gogh» o «…alla Vermeer» (stili dei pittori: il nome da solo è il soggetto), «…in stile medievale» (Pittura medievale), «…impressionismo» (Impressionismo), «…una carta dei tarocchi» (Carta dei tarocchi), «…come un manifesto sovietico» (Manifesto sovietico), «…come un dipinto fantasy epico» (Dipinto fantasy epico), «…come Corto Maltese» (Pratt), «…alla Tintin» (Fumetto belga alla Tintin), «…foto su pellicola» (Foto su pellicola 35mm), «…scena da film» (Scena da film), «…Technicolor» (Film Technicolor), «…foto realistica» (Foto realistica) (oppure il menu «🖌 Stile», che vale per tutte le immagini finché non lo cambi, oppure una voce dei gruppi del menu delle immagini: 📷 Foto, 🎨 Arte e pittura, 🧵 Materiali e artigianato, 🌸 Anime e manga, 🗯 Fumetti, 🕹 Pixel art e icone…). Ogni stile funziona su una famiglia di modelli: se nel menu hai scelto un modello della stessa famiglia (per esempio Fumetto americano vintage con BEYOND REALITY, Anime retrò PC-98 con Anima 1.2b) si usa quello; con un altro modello scelto nel menu vale il modello e lo stile no (la riga di stato lo dice); con Auto si passa al modello dello stile; con un modello nominato nel messaggio che non va con lo stile compare la scelta multipla",
-        "«…fallo con RealVisXL» (rapido, 45s), «…con Qwen-Image 2.1» (la qualità migliore, 5m40), «…con Mage-Flow» (scritte, rapido), «…con Ideogram 4.6» (manifesti e titoli grandi, sempre da 768 px, 3m45), «…con Raehoshi» (anime, 1m15), «…con SDXL» (SDXL 1.0 base, 1m15), «…con DreamShaper» (1m15), «…con SD 1.5» (circa 1m20, sempre con la seconda passata): vale solo con Auto nel menu Image; i nomi sono quelli del menu, bastano anche «flux», «anima», «illustrious» (se indicano più modelli compare la scelta multipla)"]),
+        "«…fallo con RealVisXL» (rapido, 45s), «…con Qwen-Image 2.1» (la qualità migliore, 4m20), «…con Mage-Flow» (scritte, rapido), «…con Ideogram 4.6» (manifesti e titoli grandi, sempre da 768 px, 3m45), «…con Raehoshi» (anime, 1m15), «…con SDXL» (SDXL 1.0 base, 1m15), «…con DreamShaper» (1m15), «…con SD 1.5» (circa 1m20, sempre con la seconda passata): vale solo con Auto nel menu Image; i nomi sono quelli del menu, bastano anche «flux», «anima», «illustrious» (se indicano più modelli compare la scelta multipla)"]),
     "scritte_sdcpp": ("🔤 Lettering", [
         "«Fammi un progetto di una macchina che spreme le lenticchie, con spiegazioni divertenti» (tavola a colori)",
         "«Un **blueprint** di…» o «una **cianografia** di…»: linee bianche su carta blu, solo se lo scrivi",
         "altri stili dei progetti: «taccuino dell'inventore» o «stile Leonardo», «come un brevetto dell'Ottocento», «steampunk», «a fumetti», «spaccato da enciclopedia», «anni '50», «isometrico», «schizzo da designer», «ologramma» o «futuristico», «storia naturale»; anche «villaggio fiammingo», «miniatura», «heavy metal», «art déco», «costruttivista», «circo», «lavagna», «pixel art», «plastilina», «istruzioni di montaggio», «anni '70», «cubista», «synthwave», «linoleografia», «disegno tecnico», «libro illustrato», «cyberpunk», «schizzo a china», «vaso greco», «scultura di ghiaccio»",
         "«Progetto di una macchina… in stile Bruegel» (o qualunque stile del menu Image): anche i caratteri e il titolo sono di quel mondo; «… con lettere gotiche» o «… con caratteri da macchina da scrivere» per deciderli tu",
-        "il **tono** lo decidi tu: senza dire niente il progetto è serio; «… con tono ironico», «… appena spiritoso», «… per bambini» per averlo diverso. Il riquadro «Attenzione» esce circa una volta su 10, oppure quando lo chiedi («… con un avviso»); «senza avviso» per non averlo mai",
+        "il **tono** lo decidi tu: senza dire niente il progetto è neutro, con parole semplici; «… con tono ironico», «… serio», «… poetico», «… appena spiritoso», «… per bambini» per averlo diverso. Il riquadro «Attenzione» esce circa una volta su 10, oppure quando lo chiedi («… con un avviso»); «senza avviso» per non averlo mai",
         "«… in bozza»: prova rapida, piccola e con meno passi, per vedere composizione e testi; poi «ora fallo in versione definitiva» (è un disegno nuovo, non la bozza ingrandita)",
         "«Un poster vintage con la scritta VISITA GENOVA», «scrivi CHIUSO sull'insegna del negozio», «scrivici sotto BUON NATALE» dopo un'immagine: la scritta si controlla rileggendola, se è sbagliata si compone con un carattere vero",
         "«… e inventa uno stile»: lo stile lo inventa 🔎 Gemma 4 E4B, ogni volta diverso",
         "«… con un titolo semplice»: titolo scritto con il carattere invece che disegnato",
-        "«… con il titolo in basso a destra» (o in alto, a sinistra…): il posto del titolo; il titolo grande è il nome della macchina, che si inventa se non lo dai; «… inventata dal prof. Mario Rossi»: l'inventore nel sottotitolo, col suo ritratto, solo se lo nomini",
+        "«… con il titolo in basso a destra» (o in alto, a sinistra…): il posto del titolo; il titolo grande è il nome della macchina, che si inventa se non lo dai; «… inventata dal prof. Mario Rossi»: l'inventore nel sottotitolo e dentro la scena (al lavoro sulla macchina, che la prova, che rincorre un pezzo…), solo se lo nomini; se non lo nomini non c'è nessun autore",
         "su un'immagine della chat: «metti le etichette alle parti di questa macchina»"]),
     "ritocchi_sdcpp": ("🪄 Retouch", [
         "«Ingrandisci questa immagine» (upscale_image, ×4 senza ridisegnarla, meno di un minuto)",
@@ -73,6 +73,10 @@ COME = {
     "web": ("🌐 Web", [
         "«Cerca le novità di Open WebUI di questo mese» (search_web, poi fetch_url sulle pagine utili)",
         "«Leggi questa pagina e riassumila: https://…» (fetch_url; anche PDF)"]),
+    "libri": ("📚 Books", [
+        "allegando un EPUB: «Traduci questo epub» (translate_book; anche «versione veloce», «la più accurata», «in inglese»)",
+        "anche in un'altra chat: «A che punto è il libro?» (book_status; se è finito dà il file da scaricare)",
+        "«Annulla la traduzione» (cancel_book). Riallegando lo stesso EPUB e chiedendo di nuovo la stessa qualità, riprende da dov'era"]),
 }
 sorgenti = json.load(sys.stdin)
 # Le valvole salvate in Open WebUI (Images ha stili, LoRA e prompt lì, non nel codice)
@@ -82,7 +86,7 @@ out = ["# 🧰 Guida agli strumenti", "",
        "sono in fondo alla nota **📘 Guida ai modelli**. **All'inizio di ogni chat gli strumenti sono tutti spenti** e "
        "🧰 Auto tools accende quelli che servono al messaggio: si chiede in chat e il modello li chiama da solo. A mano si "
        "accendono dal **+**: 🎨 Images con il pulsante Image (il suo menu «Choose image model» sceglie anche il modello), "
-       "🔤 Lettering, 🪄 Retouch, 📄 Documents e 🌐 Web con il loro interruttore, gli altri da **+ → Tools**. Spenti costano zero; "
+       "🔤 Lettering, 🪄 Retouch, 📄 Documents, 🌐 Web e 📚 Books con il loro interruttore, gli altri da **+ → Tools**. Spenti costano zero; "
        "accesi, ognuno aggiunge da 150 a 600 token al prompt (circa 1500 il Terminal), letti una volta e poi tenuti in memoria.", "",
        "| Nel + | Che cosa fa |",
        "|---|---|",
@@ -92,6 +96,7 @@ out = ["# 🧰 Guida agli strumenti", "",
        "| **Tools → Music**, **🎛️ Remix**, **Sounds**, **Video**, **Faces** | gli strumenti omonimi (Remix: rifà o separa una canzone) |",
        "| **📄 Documents** (interruttore) | file PDF, Word, LibreOffice, PowerPoint, fogli di calcolo, grafici, diagrammi |",
        "| **🌐 Web** (interruttore) | ricerca web con SearXNG (container searxng) e lettura delle pagine |",
+       "| **📚 Books** (interruttore) | traduce un EPUB intero in sottofondo e dà il libro tradotto; lo accende anche Auto tools |",
        "| **Machines → 🖥️ Terminal** | il container Open Terminal: il modello esegue comandi; pannello file per caricare, "
        "vedere e scaricare file (anche `outputs/`, le uscite dell'IA in sola lettura, e `inputs/`). Aggiunge circa 1150 token (le ricerche il modello le fa con i comandi grep e find) |", "",
        "Accendere o spegnere uno strumento a metà chat fa rileggere al modello tutta la conversazione una volta. "
@@ -104,11 +109,11 @@ out = ["# 🧰 Guida agli strumenti", "",
        "codice con la sua estensione), nello stesso pannello di Documents. Non passa dal modello e non costa token.",
        "- **Un lavoro pesante per volta** (coda unica): chat con i modelli grandi, immagini, video, suoni, musica e libri si mettono in "
        "fila in ordine di arrivo. Gli strumenti dicono «in coda, 2 davanti · ora lavora …» e l’attesa non conta nel loro tempo massimo; una "
-       "chat che aspetta resta senza testo, ma la barra di stato dice «⏸ 1 in coda». I modelli piccoli (scelta degli strumenti, "
+       "chat che aspetta resta senza testo, ma l'icona ⓘ in basso a destra ha un pallino arancione e, al passaggio del mouse, dice «⏸ 1 in coda». I modelli piccoli (scelta degli strumenti, "
        "titoli, lettura delle immagini) lavorano sempre.", "",
        "Ci sono due tipi di parametri, con un'icona che li fa riconoscere:", "",
-       "- **I tuoi menu** (valgono solo per te): nella chat **Chat Controls → Valves → nome dello strumento**. Se nel "
-       "messaggio chiedi qualcosa di diverso (formato, variante, modello), vale il messaggio. ⭐ = consigliato.",
+       "- **I tuoi menu** (valgono solo per te): nella chat **Chat Controls → Valves → nome dello strumento**. In Images, "
+      "Retouch, Lettering, Music, Remix, Sounds e Video quello che scegli qui **vince sempre**, anche su quello che scrivi nel messaggio: stile, formato, dimensione, passi, Fibo, variante, modello, durata. Se qui non hai scelto niente vale il messaggio; se non dici lo stile, o lo dici in modo vago, si apre una finestra con le voci più adatte. Accanto al + della casella un segno arancione ⚙️ mostra le icone degli strumenti con menu non predefiniti: toccalo per vedere quali. ⭐ = consigliato.",
        "- **Impostazioni dell'amministratore** (valgono per tutti): **Workspace → Tools → ⚙️ accanto allo strumento**. "
        "Di solito non vanno toccate.", "",
        "I modelli e i tempi sono spiegati nella nota **📘 Guida ai modelli**.", ""]
@@ -158,6 +163,6 @@ for nome, codice in sorgenti.items():
                 out.append(f"| {cella(p.get('title', k))} | `{cella(v)}` | {cella(p.get('description', ''))} |")
         out.append("")
 out += ["I valori mostrati sono quelli in uso: quelli di serie degli strumenti, o quelli impostati dall'amministratore "
-        "(indirizzi di Open Terminal e SearXNG per Documents e Web; stili, LoRA, prompt e tipi di Images e "
-        "Retouch, dal catalogo). I valori lunghi sono accorciati."]
+        "(indirizzi di Open Terminal e SearXNG per Documents e Web; stili, LoRA e prompt di Images e "
+        "Retouch, dal catalogo comune con server2). I valori lunghi sono accorciati."]
 print("\n".join(out))

@@ -10,7 +10,7 @@
   "OWUI_DB": "~/.local/share/ai/open-webui/data/webui.db",
   "CARATTERI": "/home/user/.local/share/ai/open-webui/data/caratteri",
   "AUDIOCPP": "/home/user/src/audio.cpp/build/bin/audiocpp_server",
-  "LORA_MOSS4": "moss_sft_4step_rank_64_lora.safetensors",
+  "LORA_MOSS4": "moss_sft_4step_v2.safetensors",
   "THREAD_VOCI": 12,
   "THREAD_AI": 12,
   "ACE_SECONDI": "19.6",
@@ -52,12 +52,12 @@
   "INDIRIZZO_CHAT": "",
   "NOME_HOST": "SERVER2",
   "VELOCITA_CHAT": {},
-  "FILE_VELOCE_PLUS": "acestep-v15-sftturbo50-Q8_0.gguf",
+  "FILE_VELOCE_PLUS": "acestep-v15-sftturbo50-Q4_K_M.gguf",
   "TEMPI_MUSICA": {
    "lampo": "0:30",
    "bozza": "0:35",
    "veloce": "0:45",
-   "veloce-plus": "0:50",
+   "veloce-plus": "0:45",
    "alta": "0:55",
    "alta-plus": "1:05",
    "finale": "1:10",
@@ -71,7 +71,7 @@
   "TEMPI_SUONI": {
    "stima magenta": [
     5.0,
-    3.4
+    2.8
    ],
    "stima moss": [
     10.0,
@@ -80,7 +80,7 @@
    "passi 8": "3 s",
    "small": "3 s",
    "medium": "10 s",
-   "magenta": "1:20",
+   "magenta": "1:05",
    "moss": "1 min 30 s",
    "moss-media": "3 min 30 s",
    "moss-alta": "7 min"
@@ -195,6 +195,7 @@
   "owui/stili_scelte.py": "catalogo/stili_scelte.py",
   "owui/stili_raccolta.py": "catalogo/stili_raccolta.py",
   "owui/stili_novita.py": "catalogo/stili_novita.py",
+  "owui/stili_definitivi.py": "catalogo/stili_definitivi.py",
   "owui/stili_epoche.py": "catalogo/stili_epoche.py",
   "owui/stili_flux3.py": "catalogo/stili_flux3.py",
   "owui/stili_riscritti.py": "catalogo/stili_riscritti.py",

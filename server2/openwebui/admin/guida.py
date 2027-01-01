@@ -2,7 +2,7 @@
 """Writes two Open WebUI notes with the in-app guide, created or updated by title:
   "📘 Guida ai modelli"     which model to choose, with the times measured on this server
   "🧰 Guida agli strumenti" toggles, Images, Music, Sounds, Documents, Web, Terminal and Export: how to ask, parameters
-Names and times come from voci_en.py (and so from config/tempi.json); the tool parameters from the installed tools,
+Names and times come from catalogo_immagini.py (and so from config/tempi.json); the tool parameters from the installed tools,
 read inside the open-webui container. The markdown is also saved as guida-modelli.md and guida-strumenti.md.
 Run it again after new measurements or tool changes:  python3 owui/guida.py"""
 import json
@@ -15,7 +15,7 @@ import time
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 from owui import api  # noqa: E402
-import voci_en as v  # noqa: E402
+import catalogo_immagini as v  # noqa: E402
 
 OGGI = time.strftime("%Y-%m-%d")
 CONF = open(os.path.join(QUI, "..", "config", "llama-swap", "config.yaml"), encoding="utf-8").read()
@@ -23,6 +23,7 @@ try:   # file LoRA scaricati: gli stili senza file non vanno in guida
     LORA = set(os.listdir(os.path.join(QUI, "..", "modelli", "immagini", "lora")))
 except FileNotFoundError:
     LORA = set()
+SCELTE = json.load(open(os.path.join(QUI, "..", "config", "scelte.json")))
 NOTA_TEMPI = ("I valori con **?** sono stime non ancora misurate qui: si aggiornano da soli "
               "dopo le prove (config/tempi.json).")
 
@@ -64,7 +65,7 @@ def velocita(mid):
     if mid.startswith("qwen4") and mid not in v._T:
         return "? (da misurare a PC fermo)"
     if mid.startswith(("nemochonk", "inkling", "nemotron", "flint", "lfm", "hy-mt", "qwen4")):
-        return v.v(mid, {"lfm2.5-8b-a1b": "52", "hy-mt3-30b": "20"}.get(mid, "?"))
+        return v.v(mid, {"hy-mt3-30b": "20"}.get(mid, "?"))
     if mid == "janas-qwen3.6-35b-a3b":
         return v.v("janas-qwen3.6-35b-a3b", "?")
     if mid.endswith("abliterated"):
@@ -107,6 +108,8 @@ IMMAGINI = {  # id -> per cosa
     "img-sd15": "Stable Diffusion 1.5 (2022) con LCM e una seconda passata che ingrandisce: base degli stili più vecchi, 512×512 → 768×768",
 }
 
+_SU_FIBO = sum(x[0] == "img-fibo2" for x in v.STILI)
+_LORA_FLUX3 = [x[2] for x in v.STILI if x[0] == "img-flux3-klein" and x[5]]
 
 
 def guida_modelli():
@@ -130,7 +133,7 @@ def guida_modelli():
          "- 📷 **Foto realistica:** RealVisXL (rapida) o Z-Image (migliore).",
          "- 🔤 **Scritte nell'immagine:** Mage-Flow (rapido), 🏆 Qwen-Image 2.1 (migliore), 📰 ERNIE-Image (testi lunghi, poster).",
          "- 🌸 **Anime:** Anima 1.2b (il consigliato, base degli stili), WAI v17 (SDXL, molto popolare), One obsession Anima; manga in bianco e nero con lo stile «Manga in bianco e nero».",
-         "- 🖌 **Pittura, acquerello, fumetti, cinema:** gli **stili** (voci con il nome del genere in italiano, per esempio «Pittura a olio», «Acquerello», «Fumetto francese»): stesso modello di base con una LoRA e le sue parole chiave aggiunte da sole. Si possono anche chiedere per nome («stile Acquerello»).",
+         "- 🖌 **Pittura, acquerello, fumetti, cinema:** gli **stili** (voci con il nome del genere in italiano, per esempio «Pittura a olio», «Acquerello», «Fumetto francese»): una descrizione dello stile, aggiunta da sola, sul modello che lo disegna meglio (quasi sempre 🎀 Fibo 2.0 o 🌈 FLUX.3). Si possono anche chiedere per nome («stile Acquerello»).",
          "- 🏺 **Pittura di un'epoca o di un pittore:** gli stili dei gruppi 🏺 Ancient & medieval, 🖼 Renaissance to Romanticism, 🌻 Modern art e 🌏 Asia & world art («stile Van Gogh», «alla Vermeer», «stile ukiyo-e»). Un nome di pittore o un aggettivo comune («medievale», «barocco») vale come stile solo con «stile» o «alla» davanti.",
          "- ✂️ **Togliere lo sfondo** («togli lo sfondo a questa immagine», pochi secondi) e 🔬 **ingrandimento fine** («ingrandisci con la massima qualità», ×2 o ×4 con Kandinsky ImageSR, alcuni minuti) e ↔ **allargare un'immagine** oltre i bordi («allarga questa immagine»): strumento 🪄 **Retouch**, da accendere nel menu «+», sopra Image.",
          "- 📐 **Da immagine a SVG** (loghi, icone, diagrammi, grafici: «trasforma questo logo in SVG», circa 20 s): ancora 🪄 Retouch.",
@@ -176,7 +179,7 @@ def guida_modelli():
           "messaggio («con FLUX.3», «con anima turbo»). La voce scelta nel menu vince su tutto: per far scegliere lo strumento "
           "si mette **Auto**; allora, se il messaggio non nomina né un modello né uno stile, o se il nome vale per più modelli "
           "(«con flux»), lo strumento chiede quale usare in una scheda (resta aperta finché la pagina è aperta, fino a 30 minuti; poi niente immagine). "
-          "Il menu ha 522 stili e 27 modelli (contati in cima) ed è diviso in gruppi "
+          f"Il menu è quello comune con server1 ({len(v.STILI)} stili, contati in cima con i modelli) ed è diviso in gruppi "
           "per uso, che si aprono e chiudono con un clic (⭐ Consigliati, 🧱 Modelli base, 📷 Foto, 🎨 Arte e pittura, 🏺 Antichità "
           "e Medioevo, 🖼 Dal Rinascimento al Romanticismo, 🌻 Arte moderna, 🌏 Asia e arte del mondo, 🧵 Materiali e artigianato, "
           "🧪 Stili insoliti, 🌸 Anime e manga, 🗯 Fumetti, 🧸 Cartoni e 3D, 🔤 Scritte, poster, loghi, 🕹 Pixel art e icone, "
@@ -235,7 +238,7 @@ def guida_modelli():
         chiave = "musica-" + re.sub(r"[^a-z-]", "", var)
         r.append(f"| {var} | {mod} | ~{v.v(chiave, pos)} | {uso} |")
     r += ["",
-          "Le reti che sintetizzano la musica (DiT) sono in Q4_K_M, tranne veloce-plus (Q8_0, il Q4 non esiste): nelle "
+          "Le reti che sintetizzano la musica (DiT) sono tutte in Q4_K_M: nelle "
           "prove la sintesi era dal 25 al 50% più rapida che in Q8_0.", "",
           "Scrivi tu il testo della canzone, o fallo scrivere al modello di chat: quello inventato da ACE-Step è debole. "
           "Per la musica senza voce lo strumento Sounds è molto più rapido.", "",
@@ -272,8 +275,8 @@ STRUMENTI = [
      "l'avanzamento, un'anteprima durante il disegno e i tempi delle fasi.",
      ["«Fammi un'immagine di una volpe nel bosco all'alba, verticale 9:16» (generate_image)",
       "«… con 8 passi» (o la voce 👣 Passi nelle Valves): più passi, più tempo; i modelli con una LoRA per pochi passi tengono i loro",
-      "«in stile Pittura a olio, con Fibo», «rifallo con Fibo»: gli stili descritti girano anche su 🎀 Fibo 2.0 (preferenza 🎀 FLUX.3 o Fibo per averlo sempre)",
-      "«… in bozza»: piccola e con metà passi, per provare in fretta (anche nelle modifiche e dal menu 📏 Dimensione)",
+      f"«in stile Pittura a olio, con Fibo», «rifallo con Fibo»: ogni stile parte già dal modello che gli riesce meglio ({_SU_FIBO} su 🎀 Fibo 2.0), ma puoi chiedere l'altro. Per avere sempre Fibo c'è la preferenza 🎀 FLUX.3 o Fibo; {' e '.join(_LORA_FLUX3)}, che ha una LoRA di FLUX.3, resta su FLUX.3",
+      f"«… in bozza» (anche dal menu 📏 Dimensione), per provare in fretta: con 🌈 FLUX.3 e 🎀 Fibo esce a misura piena ma meno curata, in circa {v._T.get('img-flux3-klein-bozza', '?')} e {v._T.get('img-fibo2-bozza', '?')}; con gli altri modelli e nelle modifiche è piccola, con metà passi",
       "allegando una foto: «togli la persona sullo sfondo» (edit_image; fino a 3 immagini di partenza, 16 con MiniMax)",
       "«…stile Acquerello» (o descritto: «come Tintin») o il menu 🖌 Stile nelle Valves (stili per famiglia: vedi la guida ai modelli)"]),
     ("ritocchi_sdcpp", "🪄 Retouch", "Toglie lo sfondo a un'immagine della conversazione, la ingrandisce, la allarga oltre i bordi, ripara visi e mani o la converte in SVG. "
@@ -312,10 +315,13 @@ STRUMENTI = [
       "un genere dal menu 🎸 Stile (Chat Controls → Valves → 🎵 Music), anche Blues e Reggae (variante base) e Country (senza LoRA)",
       "per rifare una canzone accendere anche 🎛️ Remix (sotto)"]),
     ("remix_acestep", "🎛️ Remix", "Rifà una canzone della conversazione o un file audio allegato con ACE-Step: remix in un "
-     "altro stile, aggiunta o estrazione di una parte, arrangiamento intorno a una parte isolata. Separato da Music per "
-     "risparmiare contesto (circa 330 token): si accende dal sottomenu **Tools** solo quando serve, anche senza Music. "
+     "altro stile, cover, rifacimento di un pezzo, allungamento, aggiunta o estrazione di una parte, arrangiamento intorno a una "
+     "parte isolata; e separa voce e strumenti con Demucs. Separato da Music "
+     "per risparmiare contesto: si accende dal sottomenu **Tools** solo quando serve, anche senza Music. "
      "Ha le stesse impostazioni di Music, ma sono sue (i tuoi menu di Music non valgono qui).",
      ["dopo una canzone, o allegando un MP3: «rifalla in versione jazz» (rifai_canzone remix, variante veloce, 2-4 min)",
+      "«separa la voce dalla base», «dividila in 4 tracce», «in 6 tracce» con chitarra e piano (separa_tracce, Demucs, 1-2 min)",
+      "«rifai da 20 a 35 secondi», «allungala di 30 secondi», «fanne una cover rock» (rifai_canzone repaint / extend / cover)",
       "«aggiungi la batteria», «tieni solo la voce», «costruisci un arrangiamento intorno a questa voce» (rifai_canzone "
       "add / extract / complete, con la DiT base a 50 passi: più lento)"]),
     ("suoni_stable_audio", "🔊 Sounds", "Musica strumentale, loop esatti ed effetti sonori, senza voce "

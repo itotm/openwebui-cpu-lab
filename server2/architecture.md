@@ -167,7 +167,7 @@ time; warm time of a 768×768 image through llama-swap):
 | `img-nova-comic` | Nova Comic XL v2 + DMD2 (SDXL) | western comics | Unsloth, 16 bit, 8 | 25s | 12 GiB |
 | `img-beyond-reality` | BEYOND REALITY 3.0 (Z-Image Turbo) | very real photos | Unsloth, Q8_0 at load (bf16 file), 10 | 55s | 13 GiB |
 | `img-flux3-klein` | FLUX.3 Image Klein | the default: art styles, text; outpainting with a LoRA | Unsloth, Q8_0, 8 | 30s | 15 GiB |
-| `img-fibo2` | Fibo 2.0 Edit Turbo | the default for edits; styles on request | Unsloth, Q8_0, 4 | 40 s (1 min 28 s per edit) | 16 GiB |
+| `img-fibo2` | Fibo 2.0 Edit Turbo | the default for edits; half of the styles | Unsloth, Q8_0, 4 | 35 s (1 min 21 s per edit) | 16 GiB |
 | `img-krea2` | Krea 2 Turbo + 2-step LoRA | quick, watercolours | Unsloth, Q4_0, 2 | 25 s | 14 GiB |
 | `img-juggernaut` | Juggernaut-Moss Turbo | photos, film stills | Unsloth, Q8_0, 6 | 30 s | 13 GiB |
 | `img-sdxl-base` | SDXL 1.0 base + DMD2 | classic, painting styles | Unsloth, 16 bit, 8 | 25s | 14 GiB |
@@ -195,25 +195,22 @@ time; warm time of a 768×768 image through llama-swap):
 
 ### Styles
 
-522 styles, named in Italian ("Fumetto francese", "Acquerello", "Van Gogh"), each with a list of synonyms (the English name,
+554 styles, named in Italian ("Fumetto francese", "Acquerello", "Van Gogh"), each with a list of synonyms (the English name,
 Italian variants, artists and references):
 
 | Base | Styles | How |
 | --- | --- | --- |
-| FLUX.3 klein | 475 | 467 as a long English description of the style (60–100 words: medium, technique, palette, light, composition) added to the prompt; 8 with a LoRA |
-| SDXL 1.0 base | 14 | LoRA |
-| FLUX.2 klein 9B / 4B | 8 / 7 | LoRA |
-| Z-Image Turbo, Stable Diffusion 1.5 | 5 each | LoRA |
-| Anima 1.2b | 3 | LoRA |
-| MOSS-Image | 2 | LoRA |
-| RealVisXL, WAI-Illustrious, One Obsession | 1 each | LoRA |
+| Fibo 2.0 | 280 | a long English description of the style (60–100 words: medium, technique, palette, light, composition) before the scene |
+| FLUX.3 klein | 267 | 266 as the same kind of description; 1 with a LoRA |
+| FLUX.2 klein 9B / 4B | 3 / 1 | LoRA |
+| SDXL 1.0 base | 2 | LoRA |
+| Anima 1.2b | 1 | LoRA |
 
-The 467 described styles also run on Fibo 2.0, when it is named ("in oil painting style, with Fibo") or chosen in the user valve
-`modello_stili`. Edits use Fibo 2.0 at 0.59 megapixels, or FLUX.2 klein 4B when it is picked or named. The user valve `passi` or
+A style asked for in a message runs on its own model. The 546 described styles run on both FLUX.3 and Fibo: the other one is used when it is
+named ("in oil painting style, with Fibo") or chosen in the user valve `modello_stili`. Edits use Fibo 2.0 at 0.59 megapixels, or FLUX.2 klein 4B when it is picked or named. The user valve `passi` or
 "with 4 steps" in the message changes the steps, except for the models with a LoRA made for few steps.
 
-15 of the LoRA styles have a FLUX.3 description too, but their LoRA is better (`ALLA_LORA` in
-[stili_scelte.py](../shared/comune/catalogo/stili_scelte.py)). LoRA, strengths, prompt words and synonyms are in
+The model and the description of each style are in [stili_definitivi.py](../shared/comune/catalogo/stili_definitivi.py), applied last. LoRA, strengths, prompt words and synonyms are in
 [catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) (`STILI`, `SINONIMI_STILI`), with the larger catalogues in
 [stili_epoche.py](../shared/comune/catalogo/stili_epoche.py) (styles by period), [stili_aggiunti.py](../shared/comune/catalogo/stili_aggiunti.py),
 [stili_flux3.py](../shared/comune/catalogo/stili_flux3.py) and [stili_raccolta.py](../shared/comune/catalogo/stili_raccolta.py) (the FLUX.3
@@ -317,7 +314,7 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
   explanation"; how many is drawn at random for each message and passed in a note at the end of it. FLUX.3 klein draws the
   scene without words in one of 32 project styles; when the message names none, a window asks which one (a grid of thumbnails in
   the valves), or lets Gemma 4 E4B invent a new one. Fonts and titles are chosen by tags for the style, also for the styles of the
-  image menu, and change a little every time. "In bozza" (draft) gives a small, quick version. Before the scene E4B also writes captions, sections and side notes, in the language of the labels.
+  image menu, and change a little every time. "In bozza" (draft) gives a quick version, of the full size with FLUX.3 and Fibo. Before the scene E4B also writes captions, sections and side notes, in the language of the labels.
   Qwen3-VL 4B finds each part; MOSS-Image draws the title, which Qwen3-VL 4B reads back and has drawn once more if it is wrong; the
   tool then places title, names, explanations, arrows and notes where the drawing leaves empty paper (valve
   `impaginazione`: `libera`, or `margini` for a fixed layout). A part that is not in the drawing keeps its label without an

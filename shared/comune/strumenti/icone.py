@@ -26,6 +26,7 @@ PARAMETRI = {
     "stili": ("🖌", "Stili per nome e famiglia"),
     "stile": ("🖌", "Stile"),
     "passi_fissi": ("👣", "Modelli con i passi fissi"),
+    "modelli_veloci": ("⚡", "Modelli con la bozza a misura piena"),
     "motore_fine": ("🔍", "Motore dell'ingrandimento fine"),
     "file_kandinsky": ("🔍", "File di Kandinsky ImageSR"),
     "modello_allarga": ("↔", "Modello per allargare"),

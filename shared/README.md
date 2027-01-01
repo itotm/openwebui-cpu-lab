@@ -55,8 +55,10 @@ flowchart LR
 - An orange ⚙️ next to the “+” of the chat box shows which tools have a preference that is not the default.
 - Lettering writes in a neutral tone unless the message asks for another.
 - The chat model is asked for a precise description of the scene or of the music, of what is seen or heard, not of the style.
-- The styles are described without a subject, so that the subject of the message is the only one in the picture.
+- The styles are described without a subject, so that the subject of the message is the only one in the picture. Each was
+  checked by drawing a red bicycle: 150 descriptions that added people, animals or objects were rewritten ([test](../server2/tests/README.md#styles-without-a-subject)).
 - The status bar is an ⓘ in the corner: the summary is its tooltip, a click opens the details.
 
-The catalogue has 566 styles. The last 42 ([stili_novita.py](comune/catalogo/stili_novita.py)) still have no thumbnails and are not
-installed on the servers.
+The catalogue has 554 styles, the same on both servers. [stili_definitivi.py](comune/catalogo/stili_definitivi.py) is applied last and has the
+final word on each: the model it runs on (280 on Fibo 2.0, 267 on FLUX.3 klein, 7 on other models), the description, the styles left out and the
+names kept as synonyms.

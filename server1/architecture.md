@@ -224,10 +224,9 @@ Three small services are started by llama-swap like any other entry: the face se
   model; styles are "Van Gogh · 🧱🧬 · *time*": the symbol of the model they run on, then 🧬 for a LoRA or 💬 for prompt only.
   Styles of artists carry only the artist's name. The times come from
   [tempi.json](openwebui/admin/catalogo/tempi.json) and are indicative.
-- **524 styles** installed (the shared catalogue has 42 more, without thumbnails yet): 477 run on FLUX.3 klein (469 as a long English description of the style, 8 with a LoRA), the others on a
-  LoRA for SDXL 1.0 base (14), FLUX.2 klein 9B (8) and 4B (7), Z-Image (5), Stable Diffusion 1.5 (5), Anima 1.2b (3),
-  MOSS-Image (2), RealVisXL, WAI-Illustrious and One Obsession (1 each). 15 of them have a FLUX.3 description too, but
-  their LoRA is better.
+- **554 styles**, each on the model that draws it best, chosen by looking at the pictures side by side: 280 run on Fibo 2.0 and 266 on
+  FLUX.3 klein as a long English description of the style, 8 on a LoRA: FLUX.2 klein 9B (3), SDXL 1.0 base (2), FLUX.3 klein, FLUX.2 klein 4B
+  and Anima 1.2b (1 each). The list is in [stili_definitivi.py](../shared/comune/catalogo/stili_definitivi.py).
 - **Which image model is used**: an entry picked in the menu wins over everything, also over a model named in the
   message. With *Auto* the tool takes the model or style named in the message; a name that fits several entries ("flux")
   brings up a choice among them. When nothing is named, Gemma 4 E4B reads the catalogue (about 550 lines, kept in its
@@ -236,9 +235,9 @@ Three small services are started by llama-swap like any other entry: the face se
   Fibo 2.0 at 0.59 megapixels (FLUX.2 klein 4B, three times faster, when it is picked or named). Names are compared without case, accents or punctuation; generic words alone
   ("photo", "painting") choose no style, and neither do negated styles ("non in stile fumetto") or names that can be the
   subject ("un ritratto di Raffaello").
-- **FLUX.3 or Fibo for the styles**: the 469 styles that are only a description also run on Fibo 2.0. "In oil painting style,
-  with Fibo" uses it once; "do it again with Fibo" keeps the style of the previous image; the user valve `modello_stili`
-  (🎀 FLUX.3 o Fibo, FLUX.3 by default) makes it the rule. The entry of the menu wins over everything, then the valve, then the message. The 8 styles with a FLUX.3 LoRA stay on FLUX.3.
+- **FLUX.3 or Fibo for the styles**: a style asked for in a message runs on its own model, also when the default model is another. The 546
+  styles that are only a description run on both: "in oil painting style, with Fibo" uses it once; "do it again with Fibo" keeps the style of the previous image; the user valve `modello_stili`
+  (🎀 FLUX.3 o Fibo, the best one for each style by default) makes it the rule. The entry of the menu wins over everything, then the valve, then the message. The style with a FLUX.3 LoRA stays on FLUX.3.
 - **Steps**: the user valve `passi` (👣) or "with 8 steps" in the message change the steps of an image or an edit. Models that
   use a LoRA made for few steps (Ideogram, MOSS-Image, Krea 2, the SDXL ones…) keep their own.
 - **Image prompts in English**: image models understand English best. A prompt in another language is rejected with an

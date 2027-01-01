@@ -1,7 +1,7 @@
 """
 title: Images (sd.cpp)
 description: Creates and edits images with stable-diffusion.cpp sd-server via llama-swap, with progress, preview and timings in the chat. Replaces the built-in generate_image and edit_image (upscale and background removal: Retouch tool).
-version: 1.9.4
+version: 1.9.10
 """
 
 # Tool per Open WebUI (chiamata degli strumenti "Native")
@@ -476,17 +476,17 @@ _OPZIONI_FORMATO = [
 ]
 _OPZIONI_DIMENSIONE = [
     _PREDEFINITO,
-    "bozza · circa 256×256 e metà passi, solo per provare in fretta",
+    "bozza · meno curata e più rapida: misura normale con FLUX.3 e Fibo, circa 256×256 con gli altri",
     "piccola · circa 512×512, la più rapida",
     "media · circa 768×768, circa 2 volte il tempo",
     "grande · circa 1024×1024, circa 4 volte il tempo",
 ]
-_OPZIONI_MODELLO_STILI = ["FLUX.3 klein · predefinito", "Fibo 2.0 · scene più ricche, circa 30 s in più"]
+_OPZIONI_MODELLO_STILI = ["il migliore per ogni stile · predefinito", "Fibo 2.0 · scene più ricche"]
 _OPZIONI_PASSI = [_PREDEFINITO, "2 · solo per provare, grossolano", "4 · rapido", "6 · via di mezzo", "8 · più curato", "12 · lento"]
 _AREE = {"bozza": 256 * 256, "piccola": 512 * 512, "media": 768 * 768, "grande": 1024 * 1024}
 _PAROLE_DIMENSIONE = {
     "bozza": "bozza", "draft": "bozza",
-    "small": "piccola", "piccola": "piccola", "piccolo": "piccola", "s": "piccola", "low": "piccola", "fast": "piccola",
+    "small": "piccola", "piccola": "piccola", "piccolo": "piccola", "s": "piccola", "low": "piccola", "fast": "bozza",
     "medium": "media", "media": "media", "medio": "media", "m": "media", "normal": "media",
     "large": "grande", "grande": "grande", "big": "grande", "l": "grande", "high": "grande", "hd": "grande",
 }  # fmt: skip
@@ -544,10 +544,10 @@ _DECISO = contextvars.ContextVar("deciso", default="")   # formato e dimensione 
 _PASSI = contextvars.ContextVar("passi", default=0)   # passi chiesti nel messaggio o nella preferenza 👣 Passi (0 = quelli di norma)
 _PASSI_DETTI = re.compile(r"(?i)\b(?:a|in|con|usa|at|with|using)\s+(\d{1,2})\s*(?:passi|steps?)\b(?!\s+(?:da|dal|dalla|dallo|dai|di|from|away))")
 _VUOLE_BOZZA = re.compile(r"(?<![a-z])(?:(?:in|come|modalita|modo|versione|qualita)(?: (?:di|una|modalita|modo))? (?:bozza|draft)|(?:bozza|draft) (?:veloce|rapida|mode|version|quality)|"
-                          r"(?:fai|fa|fammi|fammene|dammi|disegna|disegnami|crea|creami|genera|voglio|vorrei) (?:prima )?(?:una |la )?bozza(?! (?:di|del|della|dell) (?:contratto|legge|accordo|lettera|testo|libro|manoscritto|romanzo))|(?:quick|rough|a) draft|as draft)(?![a-z])|^(?:bozza|draft)(?: di| of|$)")
-_NON_BOZZA = re.compile(r"(?<![a-z])(?:(?:non|senza|niente|not|no)(?: \w+){0,2} (?:bozza|draft)|(?:versione |qualita )?(?:definitiv[ao]|final[ei]|normale)|final version|alta qualita|full quality)(?![a-z])")
+                          r"(?:fai|fa|fammi|fammene|dammi|disegna|disegnami|crea|creami|genera|voglio|vorrei) (?:prima )?(?:una |la )?bozza(?! (?:di|del|della|dell) (?:contratto|legge|accordo|lettera|testo|libro|manoscritto|romanzo))|(?:quick|rough|a) draft|as draft|(?:modalita|modo|versione) (?:veloce|rapida|rapido)|(?:fast|quick) mode)(?![a-z])|^(?:bozza|draft)(?: di| of|$)")
+_NON_BOZZA = re.compile(r"(?<![a-z])(?:(?:non|senza|niente|not|no)(?: \w+){0,2} (?:bozza|draft|modalita|modo|fast|quick)|(?:versione |qualita )?(?:definitiv[ao]|final[ei]|normale)|final version|alta qualita|full quality)(?![a-z])")
 
-
+_CODA_STILE = "Subject, shown alone and in full:"
 _NOTA_BOZZA = "quick low-quality test image, as asked; say in a few words that it is a draft"
 
 
@@ -563,14 +563,12 @@ def _lato_bozza(alias: str) -> int:
 
 
 def _decidi_bozza(size, __user__, messaggio: str) -> bool:
-    """il menu Dimensione se è scelto, poi la dimensione passata dal modello di chat, poi le parole dell'utente."""
-    livello = _livello_dimensione(_valvola_utente(__user__, "dimensione")) or _livello_dimensione(size)
+    """il menu Dimensione se è scelto, poi le parole dell'utente o la dimensione passata dal modello di chat."""
+    scelta = _livello_dimensione(_valvola_utente(__user__, "dimensione"))
     messaggio = re.sub(r"(?i)^\s*(?:bozza|draft)\s*[:,.\-–—]", "in bozza ", str(messaggio or ""))
-    piatto = " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", str(messaggio or "").lower()).encode("ascii", "ignore").decode()).split())
-    if livello:
-        si = livello == "bozza"
-    else:
-        si = bool(_VUOLE_BOZZA.search(piatto) and not _NON_BOZZA.search(piatto))
+    piatto = " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", messaggio.lower()).encode("ascii", "ignore").decode()).split())
+    detta = bool(_VUOLE_BOZZA.search(piatto) and not _NON_BOZZA.search(piatto))
+    si = scelta == "bozza" if scelta else detta or _livello_dimensione(size) == "bozza"
     _BOZZA.set(si)
     detti = _PASSI_DETTI.search(messaggio)
     _PASSI.set(int(_numero(_valvola_utente(__user__, "passi"))) or (int(detti.group(1)) if detti else 0))
@@ -593,9 +591,12 @@ def _riga_valvole() -> str:
 
 def _misura_valvole(size, __user__, modifica: bool = False):
     """size con le preferenze Formato e Dimensione al posto di quello che dice il messaggio («16:9 grande»); senza preferenze, size com'è."""
+    if _BOZZA.get():   # la misura della bozza la decide il modello: qui resta quella piena
+        size = " ".join(re.sub(r"(?i)\b(?:draft|bozza|fast|veloce|small|piccola|low)\b", " ", str(size or "")).split())
     formato = None if modifica else _proporzione(_valvola_utente(__user__, "formato"))
     livello = _livello_dimensione(_valvola_utente(__user__, "dimensione"))
     _DECISO.set(", ".join(x for x in (f"format {formato[0]:g}:{formato[1]:g}" if formato else "", {"bozza": "draft", "piccola": "small", "media": "medium", "grande": "large"}[livello] if livello else "") if x))
+    livello = None if livello == "bozza" else livello
     if not formato and not livello:
         return size
     pixel = _dimensioni(size)
@@ -2048,8 +2049,7 @@ def _nome_dato(titolo: str, testo_utente: str) -> bool:
 
 
 def _titolo_generico(titolo: str, testo_utente: str) -> bool:
-    """True se il titolo di un progetto non è un nome: vuoto, «Progetto di…» (se l'utente non l'ha scritto così), oppure solo
-    parole che l'utente ha scritto e mai con la maiuscola (l'oggetto: «La moka» per «una moka»; «La Moka» resta se l'ha scritta)."""
+    """True se il titolo di un progetto manca: vuoto, «Progetto di…» (se l'utente non l'ha scritto così) o solo il nome dell'inventore."""
     t = str(titolo or "").partition("|")[0].strip()
     testo = str(testo_utente or "")
     if not t:
@@ -2063,12 +2063,9 @@ def _titolo_generico(titolo: str, testo_utente: str) -> bool:
     sotto = str(titolo or "").partition("|")[2].lower()
     if parole and sotto.strip() and all(re.search(r"\b" + re.escape(w.lower()) + r"\b", sotto) for w in parole):
         return True   # «Bianchi | prof. Bianchi»: è l'inventore, non la macchina
-    for w in parole:
-        if not re.search(r"(?i)\b" + re.escape(w), testo):
-            return False   # parola nuova: un nome inventato
-        if re.search(r"\b" + re.escape(w[:1].upper() + w[1:].lower()) + r"\b", testo):
-            return False   # scritta con la maiuscola dall'utente: il nome lo ha dato lui
-    return bool(parole)
+    if re.match(r"(?i)^(?:(?:il|lo|la|the)\s+)?(?:progett\w*|project)\b", t) and t not in testo:
+        return True   # «Progetto di una moka» per «fammi il progetto di una moka»: non è un nome
+    return False   # il nome scritto dal modello di chat resta, anche se ripete l'oggetto («Tostapane Supersonico»)
 
 
 def _sottotitolo_detto(sottotitolo: str, testo_utente: str) -> bool:
@@ -3693,6 +3690,10 @@ class Tools:
             default="Ideogram 4.6, MOSS-Image, MiniMax-H3 2-step",
             description="Modelli che tengono sempre i loro passi, perché usano una LoRA fatta per quelli: parti del nome (anche il simbolo del modello, così valgono per i suoi stili), separate da virgole.",
         )
+        modelli_veloci: str = Field(
+            default="flux3-klein, fibo2",
+            description="Modelli che fanno la bozza a misura piena (disegno a metà dei lati, ingrandimento e un passo pieno): parti del percorso del file, separate da virgole. Gli altri fanno la bozza piccola.",
+        )
         modello_allarga: str = Field(
             default="FLUX.3 klein",
             description="Modello che allarga le immagini oltre i bordi (nome del menu Image senza icona), con la LoRA di lora_allarga.",
@@ -3883,7 +3884,7 @@ class Tools:
         )
         dimensione: str = Field(
             default=_PREDEFINITO,
-            description="Dimensione delle immagini: quella scelta qui vince anche sul messaggio. Più è grande, più tempo serve. Alcuni modelli hanno un'area fissa (SDXL 768×768, Iris 1024×1024).",
+            description="Dimensione delle immagini: quella scelta qui vince anche sul messaggio. Più è grande, più tempo serve. La bozza si può chiedere anche nel messaggio. Alcuni modelli hanno un'area fissa (SDXL 768×768, Iris 1024×1024).",
             json_schema_extra={"enum": _OPZIONI_DIMENSIONE},
         )
         stile: str = Field(
@@ -5939,7 +5940,8 @@ class Tools:
                         size, alias, dimensione_predefinita, capacita, proporzione, livello
                     )
                 piena, passi_bozza = (larghezza, altezza), 0
-                if bozza:
+                veloce = self._in_veloce(capacita, larghezza, altezza) if bozza and not modifica and not titolo.startswith(("Titolo", "Scritta")) else {}
+                if bozza and not veloce:
                     fissa = any(p.split("=")[0].strip().lower() in alias.lower() for p in str(v.dimensioni_fisse or "").split(",") if p.split("=")[0].strip())
                     k = 0.5 if titolo.startswith(("Titolo", "Scritta")) else min(1.0, max(512 if fissa else 0, _lato_bozza(alias)) / math.sqrt(larghezza * altezza))
                     larghezza, altezza = max(128, _arrotonda(larghezza * k, 32)), max(128, _arrotonda(altezza * k, 32))
@@ -5973,9 +5975,11 @@ class Tools:
                     prefisso = ", ".join(p for p in (stile[3], prefisso) if p)
                 if titolo == "Scena":
                     prefisso = _senza_scritte(prefisso)
+                if modifica:   # la coda che presenta il soggetto serve solo alle immagini nuove
+                    prefisso = prefisso.replace(_CODA_STILE, "").strip()
                 if prefisso and not testo_prompt.lower().startswith(prefisso.lower()):
-                    # la descrizione lunga di uno stile (finisce col punto) va davanti alla scena con uno spazio
-                    sep = " " if prefisso.rstrip().endswith(".") else ", "
+                    # la descrizione lunga di uno stile (finisce col punto o coi due punti) va davanti alla scena con uno spazio
+                    sep = " " if prefisso.rstrip().endswith((".", ":")) else ", "
                     testo_prompt = f"{prefisso}{sep}{testo_prompt}"
                 corpo = {
                     "prompt": testo_prompt,
@@ -5991,6 +5995,7 @@ class Tools:
                     corpo["sample_params"] = {"sample_steps": passi_bozza}
                 elif passi_chiesti:
                     corpo["sample_params"] = {"sample_steps": passi_chiesti}
+                corpo.update(veloce)
                 if modifica:
                     # Immagini di partenza in PNG. sd-server porta comunque ognuna all'area del risultato prima di
                     # codificarla, ma senza filtro (interpolazione "nearest"): lo stesso ridimensionamento si fa
@@ -6169,7 +6174,7 @@ class Tools:
         from open_webui.routers.images import upload_image
 
         _, immagine = await upload_image(
-            request, png, "image/png", {"model": alias, "prompt": corpo["prompt"], "size": f"{corpo['width']}x{corpo['height']}"}, utente
+            request, png, "image/png", {"model": alias, "prompt": corpo["prompt"], "size": f"{(corpo.get('hires') or {}).get('target_width', corpo['width'])}x{(corpo.get('hires') or {}).get('target_height', corpo['height'])}"}, utente
         )
         immagini = [immagine]
         files = [{"type": "image", **immagine, **({"name": nome} if nome else {})}]
@@ -6368,6 +6373,17 @@ class Tools:
                 continue
             return self._lore(elenco)
         return []
+
+    def _in_veloce(self, capacita: dict, larghezza: int, altezza: int) -> dict:
+        """campi della richiesta per la bozza a misura piena: disegno a metà dei lati, ingrandimento e un solo passo pieno.
+        Vuoto = bozza piccola: modello fuori da modelli_veloci, o meno di 0,5 megapixel (più in piccolo il disegno si rovina)."""
+        file = json.dumps(capacita.get("model") or {}).lower()
+        if larghezza * altezza < 500_000 or not any(x.strip().lower() in file for x in str(self.valves.modelli_veloci or "").split(",") if x.strip()):
+            return {}
+        return {
+            "width": _arrotonda(larghezza / 2, 16), "height": _arrotonda(altezza / 2, 16),
+            "hires": {"enabled": True, "upscaler": "Lanczos", "target_width": larghezza, "target_height": altezza, "steps": 1, "custom_sigmas": [0.25, 0.0]},
+        }
 
     def _passi_chiesti(self, alias: str, bozza: bool = False) -> tuple:
         """. In bozza e per i modelli di passi_fissi valgono i loro."""
@@ -7078,7 +7094,7 @@ class Tools:
         return self._stile_preferito(__user__), prompt
 
     def _alias_con_stile(self, stile, alias_chat: str, scelto: bool):
-        """(alias da usare, nota). Il modello della chat se è della famiglia dello stile (o è già lo stile), altrimenti
+        """(alias da usare, nota). Il modello chiesto se è della famiglia dello stile (o è già lo stile), altrimenti
         l'alias dello stile; la nota (avviso per l'utente) solo se il modello l'aveva scelto l'utente."""
         nome, alias_stile, _, _, famiglia = stile
         attuale = str(alias_chat or "").lower()
@@ -7086,7 +7102,7 @@ class Tools:
             return alias_chat, ""
         della_famiglia = any(f.lower() in attuale for f in famiglia)
         altro_stile = any(s[0].lower() in attuale for s in self._stili())
-        if della_famiglia and not altro_stile:
+        if della_famiglia and not altro_stile and scelto:   # senza un modello chiesto vale quello dello stile
             return alias_chat, ""
         if not scelto or della_famiglia:
             return alias_stile, ""

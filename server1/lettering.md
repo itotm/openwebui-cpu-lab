@@ -1,7 +1,7 @@
 # Lettering: images with exact words
 
 Image models misspell words, above all the small ones. The 🔤 Lettering tool
-([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.4) splits the work: one model draws the scene without
+([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.10) splits the work: one model draws the scene without
 words, another finds the parts, a third draws the title, and the program typesets all the other words with real fonts. It
 makes labelled projects (machines, inventions, diagrams), titles, captions and signs.
 
@@ -16,9 +16,9 @@ does it by hand.
 | Request | Result |
 | --- | --- |
 | "Draw the project of a lentil-squeezing machine, with its parts and explanations" | a project with labels; a window asks for the style first |
-| "… in steampunk style", "… as a comic" | the same project in another of the 32 styles, or in one of the 522 styles of the Image menu |
+| "… in steampunk style", "… as a comic" | the same project in another of the 32 styles, or in one of the 554 styles of the Image menu |
 | "… and invent a style" | a new style, made up by Gemma 4 E4B, without the window |
-| "… as a draft", "in bozza" | a small, quick version to try an idea ([drafts](#drafts)) |
+| "… as a draft", "in bozza" | a quick version to try an idea ([drafts](#drafts)) |
 | "… with a detail of the lever" | the part also drawn enlarged in a circle; otherwise it happens once in five, and "without details" prevents it |
 | "… with a simple title" | the title typeset with a font instead of drawn |
 | "… with the title at the bottom right" (top, left…) | the title there, with a scene composed to leave it room |
@@ -164,8 +164,8 @@ Repaired by the tool:
 - **Short and complete labels mixed on one line**, separated by commas, or with `_` in the part: read all the same.
 - **Two labels for the same part** ("spinning cat" and "rotating cat") or with the same name: one is kept, the one with an
   explanation.
-- **No name for the machine**: with an empty title, "Project of…", just the object the user wrote, or only the inventor,
-  Gemma 4 E4B invents it in a few seconds.
+- **No name for the machine**: with an empty title, "Project of…" or only the inventor, Gemma 4 E4B invents it in a few seconds.
+  Any other name written by the chat model stays, even when it only repeats the object.
 - **Parts that the scene does not mention**: accepted, because the drawing prompt lists every part anyway.
 
 Sent back, once:
@@ -220,7 +220,7 @@ Fonts and title follow the style and change every time. The data are in
 | --- | --- |
 | `tag` | 44 tags in four groups: period, world (comics, manga, East…), technique, tone; each group has a weight, period the heaviest |
 | `caratteri` | the 65 fonts: 4–5 tags, what each is good for (title, labels, small text), the words that ask for it, a size correction |
-| `stili` | the 522 styles of the Image menu, 3–5 tags each; the 32 project styles have theirs in the tool source |
+| `stili` | the 554 styles of the Image menu, 3–5 tags each; the 32 project styles have theirs in the tool source |
 | `titoli` | 52 ways of drawing a title: tags, letters, ornaments |
 | `forme` | 14 shapes of the letters (tall and narrow, arched upwards…), and the tags they go with |
 
@@ -420,11 +420,15 @@ off.
 
 ## Drafts
 
-"As a draft" or "in bozza" in the message, or the size *draft* in the valves, makes a small and quick version, in Lettering and
+"As a draft" or "in bozza" in the message, or the size *draft* in the valves, makes a quick version, in Lettering and
 Images alike. It is for trying a style, a subject or the tool itself: the final version is a new drawing, not the same one
 enlarged.
 
-- The scene has the area of a 256×256 square, in the proportions asked for, and half the steps (at least 4). Some models need
+- **FLUX.3 klein and Fibo 2.0** give a picture of the full size: the model draws it with half the sides, sd-server enlarges it with Lanczos
+  (`hires`) and a single step at full size (`custom_sigmas` 0.25, 0) cleans it up. FLUX.3 takes 67 s instead of 160, Fibo 92 instead of 157
+  ([test](tests/README.md#q5_1-files-and-the-full-size-draft)). Only for new pictures of at least 0.5 megapixels; the models are in the valve
+  `modelli_veloci`.
+- **The other models** draw the area of a 256×256 square, in the proportions asked for, with half the steps (at least 4). Some need
   more, found by trying every entry of the menu: 384 for Anima; 512 for MiniMax-H3, SDXL and SD 1.5, the last two with all their steps;
   768 for Iris. Below that they repeat the subject or do not compose the scene.
 - The title is drawn at half its size and is not read back, so it may contain a mistake.

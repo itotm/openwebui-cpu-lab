@@ -565,8 +565,7 @@ loading, second image warm:
 with a short prompt, so its styles are a 60–100-word English description by attributes (medium first, then
 technique, named colours, stroke, texture, light), with no negative prompt. On 10 test images the long description was
 much better than a short prefix for techniques, materials and historical crafts (Fumetto francese, Miniatura
-medievale, Ricamo di Bayeux, 35 mm film), and brought nothing for a painter's touch (Pennellate impressioniste and
-Vermeer stay as LoRA); Futurismo, Metafisica, Linoleografia and Cianotipia came out very well.
+medievale, Ricamo di Bayeux, 35 mm film); Futurismo, Metafisica, Linoleografia and Cianotipia came out very well.
 
 **sd.cpp builds compared**: total time of `sd-cli` for one image, model loading included, machine idle, same entries on the two
 builds of [software.md](../software.md). A build that was more than 1.5 times slower than the best one in the round before, or whose Q4 file is no
@@ -641,9 +640,36 @@ The pictures of the three files are practically identical.
 connection at a time, and llama-swap (seen with v286) keeps the connection of its start check open for 90 s. Now the service closes the connection
 after each answer (`HTTP/1.0`): the first removal takes 5 s.
 
-**Styles at a glance** (LoRA styles): the LoRA add about 15 s to the 49 s of Z-Image. Pixel art on WAI does not give real pixel art,
-Animazione 3D sometimes writes "DisneyIZT" into the image, Fumetto alla Manara looks little like Manara; the other
-styles are recognisable.
+### Q8_0 against Q5_1
+
+Same engine and options as the entries, 880×672, seed 42, 12 threads, model in memory, two runs of each file in the order Q8_0, Q5_1, Q8_0, Q5_1
+(they differ by 3.5 s at most):
+
+| Model | Q8_0 (used) | Q5_1 | Q5_1 against Q8_0 | Peak memory Q8_0 → Q5_1 |
+| --- | --- | --- | --- | --- |
+| FLUX.3 klein | **32 s** | 49 s | +52 % | 10.6 → 9.1 GiB |
+| Fibo 2.0 | **35 s** | 52 s | +47 % | 14.7 → 11.7 GiB |
+| Fibo 2.0, edit of a photo | **83 s** | 115 s | +39 % | 15.8 → 12.9 GiB |
+| Qwen-Image 2.1 Turbo | **54 s** | 83 s | +53 % | 18.3 → 16.2 GiB |
+
+The pictures are equivalent. The likely reason: the engine picks its `zen4` library here, which has dedicated fast paths for Q8_0 and not for
+Q5_1. On [server1](../../server1/tests/README.md#q5_1-files-and-the-full-size-draft) it is the other way round.
+
+### Drafts and styles
+
+| | Normal | With a style | Draft, full size | Edit of a photo |
+| --- | --- | --- | --- | --- |
+| FLUX.3 klein | 32 s | 33 s | 15 s | – |
+| Fibo 2.0 | 35 s | 35 s | 21 s | 81 s |
+
+880×672, model in memory. The draft is drawn with half the sides, enlarged and finished with one step at full size.
+
+### Styles without a subject
+
+Each style was asked to draw a red bicycle, on the model chosen for it. 150 styles of 554 (100 on Fibo 2.0, 50 on FLUX.3) added people, animals or
+objects nobody asked for, or lost the bicycle: their description named a subject, a place or a typical scene. They were rewritten with technique,
+line, colours, light and surface only, between "Art style:" and "Subject, shown alone and in full:", and drawn again: 134 were clean at the first try,
+the other 16 at the second. In an edit the tool leaves that last sentence out.
 
 ## Lettering
 
@@ -655,6 +681,7 @@ styles are recognisable.
 | 7 projects, one per style | all drawn, notes and captions in Italian | 171–237 s each |
 | 20 projects, one per style added with 1.8 | all drawn | 142–215 s each, median 171 |
 | a sock-ironing machine | title in the bottom right corner, 7 of 7 parts | project 2:17, whole answer 3:18 at 43.4 tokens/s |
+| a grumpy pressure cooker | the name given by the chat model kept ("La Pentola Scorbutica"), right at the first reading; 5 of 6 parts found | project 1:54, whole answer 2:38 at 48.2 tokens/s |
 | a cat with the caption "CIAO" | caption laid under the scene, spelled right | 1:27 |
 
 Where the time of a project goes: the scene and the title take most of it; Gemma 4 E4B writes captions and side notes in

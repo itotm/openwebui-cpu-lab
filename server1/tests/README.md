@@ -893,6 +893,35 @@ the 248 VAE tensors into q4_0, and dark scenes come out with black specks and wa
 The VAE file holds the `first_stage_model.*` tensors of the original checkpoint with that prefix removed (167 MB).
 Passing the whole checkpoint to `--vae` changes nothing. The server log shows the types in the line `VAE weight type stat`.
 
+### Q5_1 files and the full-size draft
+
+FLUX.3 klein, Fibo 2.0 and Qwen-Image 2.1 run from Q5_1 files, converted from the BF16 originals with `sd-cli -M convert --type q5_1`. Model
+in memory, 880×672, same seed, Unsloth build, 20 threads:
+
+| Model | Q8 file (s) | Q5_1 (s) | Time saved | Draft (s) |
+| --- | --- | --- | --- | --- |
+| FLUX.3 klein, 8 steps | 197 | **160** | 19 % | 67 |
+| Fibo 2.0, 4 steps (INT8 ConvRot before) | 233 | **157** | 33 % | 92 |
+| Fibo 2.0, edit of a photo | 494 | **350** | 29 % | – |
+| Qwen-Image 2.1 Turbo | 321 | **261** | 19 % | – |
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
+xychart-beta horizontal
+    title "FLUX.3 klein at 880x672, seconds"
+    x-axis ["Q8_0", "Q5_1", "Q5_1, draft"]
+    y-axis "seconds" 0 --> 220
+    bar [197, 160, 67]
+```
+
+- The pictures are nearly identical to those of the Q8 files; lettering and LoRA work as before. Q5_0 moves further away from Q8.
+- It pays on this CPU only: [server2](../../server2/tests/README.md#q8_0-against-q5_1) is slower with Q5_1.
+- 97 % of the time is the drawing itself. Threads, seconds per step: 23.4 with 20, 25.7 with 16, 26.6 with 10, 29.2 with 8.
+- **Draft**: drawing with half the sides, Lanczos enlargement and one step at full size (`custom_sigmas` 0.25, 0). With sides at 2/3 it takes 95 and
+  118 s. RealESRGAN in place of Lanczos takes 178 s in all, 6 steps with shift 16 leave stains on fabrics: not used.
+- In a real chat, tool time: FLUX.3 2 min 45 s, a style on FLUX.3 2 min 54 s–3 min 1 s (4 pictures), a style on Fibo 2 min 44 s. These are the
+  times written in the menu.
+
 ## Images
 
 Two prompts written by an LLM (a car with flames and a rainbow at 1344×768; a fantasy creature at 1024×1024), fixed
@@ -953,10 +982,9 @@ xychart-beta horizontal
 | Watercolor, Studio portrait photo, Anime illustration | FLUX.2 klein 4B | 156–180 | light |
 | Pixel art sprite, Pixel art game icon | FLUX.2 klein 4B, MOSS-Image | 156–318 | not pixel art |
 
-LoRA styles only. Most styles of the menu are long descriptions for FLUX.3 klein; 15 styles for which a description exists
-run on their LoRA instead, because the LoRA was better in a side-by-side comparison (Van Gogh, Munch, Klimt, Sumi-e,
-black and white manga, vintage American comic, …: `ALLA_LORA` in
-[stili_scelte.py](../../shared/comune/catalogo/stili_scelte.py)).
+LoRA styles only. In a later comparison, style by style on three candidates (the LoRA, FLUX.3 klein and Fibo 2.0 with a description), a
+description won almost everywhere: 8 styles out of 554 still use a LoRA, 280 run on Fibo and 266 on FLUX.3
+([stili_definitivi.py](../../shared/comune/catalogo/stili_definitivi.py)).
 
 ### Every entry of the menu at 880×672
 
@@ -981,29 +1009,28 @@ to 5 s:
 | Anima Turbo 1.2 | 102 | – | – |
 | Anima Turbo 1.2b | 102 | 3 | 112 |
 | RealArchvis XL v3 (Unsloth build) | 109 | – | – |
+| Fibo 2.0 (Q5_1) | 157 | – | – |
+| FLUX.3 klein (Q5_1) | 160 | – | – |
 | MOSS-Image | 166 | 2 | 165 |
 | FLUX.2 klein 9B | 168 | 8 | 180 |
 | SD 1.5 + LCM, two passes | 196 | 5 | 210 |
 | MiniMax-H3-Image | 198 | – | – |
-| FLUX.3 klein | 202 | 272 | 210 |
 | Z-Image Turbo | 214 | 5 | 242 |
 | Z-Image Turbo NSFW | 216 | – | – |
 | Ideogram 4.6 | 226 | – | – |
+| Qwen-Image 2.1 Turbo (Q5_1) | 261 | – | – |
 | ERNIE-Image Turbo | 300 | – | – |
 | BEYOND REALITY 3.0 | 334 | – | – |
-| Qwen-Image 2.1 Turbo | 338 | – | – |
 | Ming-Image 0.2 | 418 | – | – |
 
-The time depends on the base model and hardly on the prompt: 261 of 273 FLUX.3 klein entries are within 5 s of their median.
-The LoRA of a style usually adds 5–30 s. In use two entries draw at another size: SD 1.5 starts from 592×448 and makes a
-second pass (80 s), Iris-3B draws at about 1 megapixel. The styles of
-[stili_raccolta.py](../../shared/comune/catalogo/stili_raccolta.py), all on FLUX.3 klein with the prompt alone, are not in the
-table.
+The time depends on the base model and hardly on the prompt: with the Q8_0 file 261 of 273 FLUX.3 klein entries were within 5 s of their median.
+Many of the LoRA styles measured here are no longer in the menu. The LoRA of a style usually adds 5–30 s. In use two entries draw at another size: SD 1.5 starts from 592×448 and makes a
+second pass (80 s), Iris-3B draws at about 1 megapixel.
 
 ### FLUX.3 Image Klein
 
 Distilled model, 592×448, fixed seed, on the Unsloth build of stable-diffusion.cpp with 20 threads; text encoder
-Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses Q8_0 at 8 steps:
+Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses 8 steps with the [Q5_1 file](#q5_1-files-and-the-full-size-draft), not in this table:
 
 | File | 4 steps (s) | 6 steps (s) | 8 steps (s) |
 | --- | --- | --- | --- |
@@ -1021,8 +1048,8 @@ Qwen3-VL 4B Q8_0 and the VAE of FLUX.2. The configuration uses Q8_0 at 8 steps:
 
 ### Fibo 2.0, Krea 2 and Juggernaut
 
-Three new entries, 880×672, seed 42, one image per subject, on the Unsloth build with 20 threads. With one image per case the
-judgements are indications.
+880×672, seed 42, one image per subject, on the Unsloth build with 20 threads. With one image per case the
+judgements are indications. FLUX.3 and Fibo are measured here with their Q8 files; with [Q5_1](#q5_1-files-and-the-full-size-draft) they take 160 and 157 s.
 
 | Model | Steps | Seconds | Memory (GiB) | File (GB) |
 | --- | --- | --- | --- | --- |
@@ -1052,8 +1079,7 @@ xychart-beta horizontal
 | Poster with two lines of text | exact words | exact words, a scribble in the margin | exact words, flatter colours |
 | Watercolour | careful, blue background | the fox does not look at the book | the cleanest and most faithful |
 
-- **Fibo**: 2 steps are dark and dotted, 8 add little to 4. It is the default for edits, and the 467 described styles run on it on
-  request.
+- **Fibo**: 2 steps are dark and dotted, 8 add little to 4. It is the default for edits, and 280 styles run on it.
 - **Krea 2** is the fast generator, good at watercolours and weak at night scenes.
 - **Juggernaut**, a MOSS-Image trained again on photos and film stills, is in the menu for photos. For drawn titles MOSS-Image
   stays: 113 s against 130, livelier and easier to read; both spell all four titles right.
@@ -1062,12 +1088,12 @@ xychart-beta horizontal
 
 | Model | Right | Seconds | Memory (GiB) |
 | --- | --- | --- | --- |
-| **Fibo 2.0**, 4 steps (the default) | 4 / 4 | 496 | 15 |
+| **Fibo 2.0**, 4 steps (the default) | 4 / 4 | 496 (350 with Q5_1) | 15 |
 | Fibo 2.0, 2 steps | – | 255 | – |
 | Fibo 2.0, 8 steps | – | 967 | – |
 | FLUX.2 klein 4B | 4 / 4 | **162** | 8 |
 
-Fibo takes three times as long and was preferred for the result.
+Fibo takes twice as long with the Q5_1 file and was preferred for the result.
 
 ### Outpainting and Kandinsky ImageSR
 
@@ -1181,7 +1207,8 @@ With 1.9.4 and Auto tools 0.5.0:
 - no valves, same request: the chat model passes watercolour and portrait;
 - no valves and no style: Images opens the window.
 
-No whole project has been timed with 1.9.4 yet.
+With 1.9.9, a whole project in a real chat ("a funny project of a grumpy pressure cooker", heavy metal style, 4:3, large): 9 min 12 s for the tool,
+10 min 38 s in all, one call, 5 labels placed, title right at the first reading.
 
 ### Ideogram 4.6
 

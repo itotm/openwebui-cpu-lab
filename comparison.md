@@ -46,7 +46,8 @@ xychart-beta horizontal
 ```
 
 - Chat: server2 is 1.7–2 times faster, more than the bandwidth ratio (about 1.6): AVX-512 adds its share.
-- Images: server2 generates an image about 3 times faster; Fibo 2.0 about 6, Krea 2 4.4, Juggernaut 5.7 times. Kandinsky x2 is
+- Images: server2 generates an image 3 to 6 times faster: FLUX.3 klein 5 (32 s against 160), Fibo 2.0 4.5 (35 against 157), Qwen-Image 2.1 4.8
+  (54 against 261), Krea 2 4.4, Juggernaut 5.7 times. Kandinsky x2 is
   1.9 times faster, an extended image about 4.
 - Long prompts: server2 reads a 97k-token document about 4 times faster ([below](#long-document)).
 
@@ -136,16 +137,18 @@ together. The order and the differences within one machine can be compared:
 
 ## Open WebUI
 
-The interface, the image catalogue and the tools come from [one copy of the code](shared/README.md); server2 is being aligned to it, so for now some versions differ (the guide to Lettering
-is in [server1/lettering.md](server1/lettering.md)): 522 styles on server2 and 524 on server1, 17 groups in the image menu, a symbol per model,
+The interface, the image catalogue and the tools come from [one copy of the code](shared/README.md) and have the same versions on both servers (the guide to Lettering
+is in [server1/lettering.md](server1/lettering.md)): 554 styles, each on the same model and with the same description, 17 groups in the image menu, a symbol per model,
 FLUX.3 klein as the default, Gemma 4 E4B that proposes image entries and switches the tools on, the status bar. What
 differs:
 
 | | server2 | server1 |
 | --- | --- | --- |
-| Edits with Fibo 2.0 | 1 min 28 s at 0.59 megapixels | about 8 min |
+| A picture with FLUX.3 / Fibo 2.0, model in memory | 32 / 35 s | 160 / 157 s |
+| The same as a draft | 15 / 21 s | 67 / 92 s |
+| Edits with Fibo 2.0 at 0.59 megapixels | 1 min 21 s | 5 min 50 s |
 | Image entries | 33 | 31 (no One Obsession Anima and Qwen-Image texfix) |
-| 🧰 Auto tools | 0.4.10 without faces and video; it also knows that Retouch extends an image, and sends to Images the requests to put, remove or change something in a photo; with Books it also writes the name of the attached EPUB in the message, because the reasoning is off | 0.5.0: Gemma 4 E4B is stopped last; faces and video too; tells the chat model which preferences are already set |
+| 🧰 Auto tools 0.5.0 | without faces and video | faces and video too |
 | 📚 Books | one quality, `recommended` | more qualities |
 | Music | 48 genres | 47 genres |
 
@@ -162,7 +165,7 @@ differs:
 | Two Janas models at once | not possible (one chat slot) | possible, with `--no-store` in the common command |
 | Qwen4 file on Janas (Swift GSQ-RCO IQ3_XXS) | the GGUF opened directly | converted to `.jns` |
 | Entry for code | NemoChonk Nano GSQ-RCO IQ3_XXS, 15.2 tokens/s | the same, 7.5 tokens/s ([test](server1/tests/README.md#programming-nemochonk-nano)) |
-| Fibo 2.0 file | Q8_0 GGUF: 37 s against 107 s for the INT8 ConvRot file, same picture | INT8 ConvRot |
+| FLUX.3 klein, Fibo 2.0 and Qwen-Image 2.1 files | Q8_0: Q5_1 takes [39–53 % longer](server2/tests/README.md#q8_0-against-q5_1) | Q5_1: [19–33 % faster](server1/tests/README.md#q5_1-files-and-the-full-size-draft) than Q8 |
 | Juggernaut text encoder | Qwen3.5-9B Q4_K_M, the file of MOSS-Image | Qwen3.5-9B Q8_0 |
 | Janas KV cache | `--kv 16` for every entry (8 bits was slower here) | `--kv 8`, Gemma 4 26B `--kv 16` |
 | Reasoning selector default (levels Off, Low 1024, Medium 2048, High 4096 on both) | Medium, High for the Qwen3.6 entries | Medium for every entry |
