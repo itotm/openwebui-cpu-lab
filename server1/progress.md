@@ -61,9 +61,9 @@ xychart-beta horizontal
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta horizontal
     title "Times faster than the first measurement"
-    x-axis ["60 s song (ACE-Step)", "Chat, Qwen3.6 35B-A3B", "Chat, Gemma 4 26B-A4B", "Image, FLUX.2 klein 4B", "Prompt reading, Gemma 4", "1 s video, LTX-2.3", "1 s video, MiniMax-H3 Flash", "Prompt reading, Qwen3.6"]
+    x-axis ["60 s song (ACE-Step)", "Chat, Qwen3.6 35B-A3B", "Chat, Gemma 4 26B-A4B", "Image, FLUX.2 klein 4B", "Prompt reading, Gemma 4", "1 s video, LTX-2.3", "1 s video, MiniMax-H3 Flash", "Prompt reading, Qwen3.6", "Image, Fibo 2.0", "Image, FLUX.3 klein"]
     y-axis "times faster" 0 --> 3
-    bar [2.7, 2.6, 2.3, 2.2, 2.1, 2, 1.8, 1.7]
+    bar [2.7, 2.6, 2.3, 2.2, 2.1, 2, 1.8, 1.7, 1.5, 1.3]
 ```
 
 | Work | First measurement | Now | Times faster |
@@ -76,6 +76,8 @@ xychart-beta horizontal
 | 1 s video, LTX-2.3 | 9.3 min (24 Nov) | 4.6 min (28 Nov) | **2.0×** |
 | 1 s video, MiniMax-H3 Flash | 11.3 min (24 Nov) | 6.3 min (28 Nov) | **1.8×** |
 | Prompt reading, Qwen3.6 | 80 tokens/s (19 Nov) | 137 tokens/s (24 Dec) | **1.7×** |
+| Image, Fibo 2.0 | 230 s (28 Dec) | 157 s (31 Dec), draft 92 s | **1.5×** |
+| Image, FLUX.3 klein | 202 s (19 Dec) | 160 s (31 Dec), draft 67 s | **1.3×** |
 
 ## Chat
 
