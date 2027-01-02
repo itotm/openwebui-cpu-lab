@@ -1521,18 +1521,6 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q4_k.gguf
-  audio-ace-music:
-    capacities:
-      ram: 8
-      suoni: 1
-    evict_cost: 1
-    disableKeepAlives: true
-    name: "ACE-Music V1 Flash · songs"
-    description: "Songs with vocals from a style and lyrics (ACE-Music V1 Flash, audio.cpp) (Music tool, variant ace-music)"
-    unlisted: true
-    checkEndpoint: /health
-    cmd: >
-      ${acpp} --task gen --family ace_music --model-id ace-music --model ${mus}/ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf
   audio-moss-sfx:
     capacities:
       ram: 6

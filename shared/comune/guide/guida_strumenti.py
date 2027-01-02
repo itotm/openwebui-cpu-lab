@@ -43,7 +43,6 @@ COME = {
     "musica_acestep": ("⟦guida1.music⟧", [
         "⟦guida1.fai_una_canzone_pop_italiana⟧",
         "⟦guida1.variante_bozza_per_sentire_prima⟧",
-        "⟦guida1.con_ace_music_o_variante⟧",
         "⟦guida1.dando_il_testo_usa_questo⟧",
         "⟦guida1.lunga_minuti_e_anche_secondi⟧",
         "⟦guida1.stile_lora_menu_stile_un⟧",

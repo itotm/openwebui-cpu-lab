@@ -1347,26 +1347,67 @@ xychart-beta
 
 ## Songs (ACE-Step)
 
-A 60-second song in Italian with lyrics (A minor, 92 bpm), from the Music tool. Composition = the language model writes metadata and audio codes; synthesis = DiT and VAE.
+A 60-second rock song in Italian with lyrics, 138 bpm, with the files and settings in use: Q4_K_M synthesis, DreamVAE decoder, 20 threads, CFG 1,
+DCW on for the turbo models. Composition = the language model writes metadata and audio codes; synthesis = DiT and VAE; the loading of the
+models is included.
 
 | Music tool variant | Models | Composition (s) | Synthesis (s) | Total (s) |
 | --- | --- | --- | --- | --- |
-| lampo | turbo 2B, no language model | – | 66 | 66 |
-| veloce | LM 4B + turbo 2B, 8 steps | 48 | 67 | 115 |
-| veloce-plus | LM 4B + SFT-turbo 2B, 8 steps | 48 | 102 | 150 |
-| alta | LM 4B + turbo XL, 8 steps | 38 | 166 | 204 |
-| alta-plus | LM 4B + SFT-turbo XL, 8 steps | 44 | 164 | 209 |
-| finale | LM 4B + SFT 2B, 32 steps | 48 | 162 | 210 |
-| massima | LM 4B + SFT XL | 38 | 473 | 512 |
+| lampo | turbo 2B, no language model | – | 47 | 47 |
+| bozza | LM 1.7B + turbo 2B, 8 steps | 31 | 45 | 76 |
+| veloce | LM 4B + turbo 2B, 8 steps | 41 | 47 | 88 |
+| veloce-plus | LM 4B + SFT-turbo 2B, 8 steps | 41 | 48 | 89 |
+| alta | LM 4B + turbo XL, 8 steps | 38 | 81 | 119 |
+| alta-plus | LM 4B + SFT-turbo XL, 8 steps (default) | 40 | 81 | 121 |
+| finale | LM 4B + SFT 2B, 32 steps | 39 | 127 | 166 |
+| massima | LM 4B + SFT XL, 32 steps | 39 | 270 | 309 |
 
 ```mermaid
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta
     title "Seconds for a 60 s song"
-    x-axis ["lampo", "veloce", "veloce-plus", "alta", "alta-plus", "finale", "massima"]
-    y-axis "seconds" 0 --> 550
-    bar [66, 115, 150, 204, 209, 210, 512]
+    x-axis ["lampo", "bozza", "veloce", "veloce-plus", "alta", "alta-plus", "finale", "massima"]
+    y-axis "seconds" 0 --> 350
+    bar [47, 76, 88, 89, 119, 121, 166, 309]
 ```
+
+A remix of a 60 s song (`veloce`) takes 102 s, a 15 s section redone with `alta-plus` 137 s.
+
+### Engines, variants and quantizations for songs
+
+Two Italian songs of 60 s (pop and rock), same lyrics and seed. Seconds of computing for one minute of music, composition included; the
+ACE-Step rows were measured before DreamVAE and 20 threads (now 121 s for `alta-plus`, table above). Wrong
+words: an automatic transcription compared with the lyrics; two to four songs each, so a hint and not a ranking.
+
+| Engine | Model | Seconds | Wrong words | Used |
+| --- | --- | ---: | --- | --- |
+| acestep.cpp | ACE-Step `alta-plus`, Q4_K_M | 131 | 10 of 111 | **yes** |
+| acestep.cpp | ACE-Step `alta-plus`, 16 steps, CFG 3 | 315 | 5 of 111 | no |
+| acemusic.cpp | ACE-Music V1 Flash, Q8_0 | 691 | 12 of 111 | no: five times slower, not better by ear |
+| audio.cpp | ACE-Music V1 Flash, Q8_0, songs of 24–30 s | 614 | 1 of 50 | no |
+| audio.cpp | YuE2 3B, Q8_0, one song | 608 | 23 of 26 | no: does not sing in Italian |
+| audio.cpp | GroovaMusic, Q8_0, songs of 24–30 s | 1399 | 41 of 50 | no: does not sing in Italian |
+
+Synthesis only, rock song of 60 s, `alta` (10 threads, standard decoder):
+
+| DiT file | Seconds | Memory (GiB) |
+| --- | ---: | ---: |
+| **Q4_K_M** | 92 | 7.1 |
+| Q8_0 | 115 | 9.8 |
+| Q4_0 | 121 | 6.9 |
+| Q5_0 | 137 | 7.5 |
+| Q5_1 | 190 | 7.8 |
+
+The files of the language model are close: Q5_K_M 34 s, Q6_K (used) 36, Q5_0 36, Q5_1 40.
+
+| `alta-plus`, synthesis of 60 s | 10 threads | 20 threads |
+| --- | ---: | ---: |
+| standard decoder | 92 s | 83 s |
+| DreamVAE | 85 s | **75 s** |
+
+- **CFG** above 1 follows the lyrics more closely and doubles the computing: `finale` goes from 16 % and 96 % of wrong words (pop and rock) to
+  4 % and 11 % with CFG 4, from 124 to 216 s.
+- **DCW** (wavelet correction of each step) costs no time; in 8 songs the wrong words never grew and fell in two.
 
 | Language model | Composition of 30 s (s) |
 | --- | --- |
@@ -1378,14 +1419,13 @@ xychart-beta
 | --- | --- |
 | separate vocals and accompaniment, or 4 or 6 stems (htdemucs) | 22 |
 | 4 stems, best model (htdemucs_ft) | 76 |
-| remix (turbo 2B) | 146 |
 | remix (turbo XL) | 232 |
 | cover (turbo 2B) | 114 |
 | redo a 15 s section (turbo 2B) | 112 |
 | extend by 30 s (turbo 2B) | 168 |
 
 **Q4 against Q8**, songs of 3 minutes, times in minutes. Q4_K_M takes 14–27 % less; the owner listened to the pairs and chose Q4, now used
-by every variant that has a Q4 file (the table above is of the Q8 files):
+by every variant that has a Q4 file:
 
 | Song, variant | Q4_K_M | Q8_0 |
 | --- | --- | --- |
@@ -1428,7 +1468,7 @@ compared by ear on a private page.
 | MOSS-SoundEffect v2 | 8 s / 12 s, 10 steps | 204 / 200 | 193 / 194 | 5.2 → 3.9 | Q8_0: the Q4 sounds worse |
 | Magenta RealTime 3 | 20 s | 79 | 61 | 3.3 → 2.3 | **Q4_K** |
 | ACE-Step `veloce-plus` | song | 259 | 212 | 3.7 → 3.8 | **Q4_K_M** |
-| ACE-Music V1 Flash | song | 336 | 322 | 20.7 → 18.9 | Q8_0: the Q4 saves only 4% of the time |
+| ACE-Music V1 Flash | song | 336 | 322 | 20.7 → 18.9 | removed: ACE-Step is faster |
 
 MiDashengLM-Gen was removed: its scenes were not convincing in Q8_0 nor in Q4. A request for a scene now goes to the effects.
 

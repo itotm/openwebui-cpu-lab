@@ -31,9 +31,10 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | safetensors metadata corrected: sd-server aborts on the published header |
 | `musica/magenta-rt3/magenta-rt3-base-q4_k.gguf` | the F16 GGUF of the same repository | `audiocpp_gguf --type q4_k --family magenta_realtime_3` |
 | `musica/acestep/acestep-v15-sftturbo50-Q4_K_M.gguf` | the BF16 GGUF of the same repository | `quantize <in> <out> Q4_K_M` of acestep.cpp |
+| `musica/acestep/vae-DreamVAE-BF16.gguf` | `vae-DreamVAE-F32.gguf` of `scragnog/Ace-Step-1.5-DreamVAE-GGUF` | [converti_dreamvae.py](scripts/converti_dreamvae.py): F32 rewritten as BF16, the only type ace-server reads; it works only with the patched engine, and must be the only VAE in the folder |
 | `musica/adapters/blues-2b-base.safetensors`, `reggae-2b-base.safetensors` | the "Blues" and "Reggae" DoRA adapters for the ACE-Step 1.5 2B base DiT by ryanontheinside, Civitai modelVersion 2999441 and 3024671 | [converti_dora.py](scripts/converti_dora.py): DoRA rewritten as LoKr, which acestep.cpp loads |
 
-<!-- generated; files: 323, total 573 GB, unknown origin: 10 -->
+<!-- generated; files: 322, total 566 GB, unknown origin: 10 -->
 
 ## Chat and language models
 
@@ -161,7 +162,6 @@ These files are not downloaded as they are: they are produced from a downloaded 
 
 | File (under `/srv/modelli/musica`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
-| `ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf` | 6.77 | HF `audio-cpp/ACE-Music-V1-Flash-GGUF` | ba4214d5165a… | `audio-ace-music` |
 | `acestep/Qwen3-Embedding-0.6B-Q8_0.gguf` | 0.78 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 972f23255e46… | `(ace-server)` |
 | `acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf` | 1.98 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 726f99a82f05… | `(ace-server)` |
 | `acestep/acestep-5Hz-lm-4B-Q6_K.gguf` | 3.44 | HF `Serveurperso/ACE-Step-1.5-GGUF` | d39b8b5070fa… | `(ace-server)` |
@@ -173,7 +173,7 @@ These files are not downloaded as they are: they are produced from a downloaded 
 | `acestep/acestep-v15-xl-sft-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | fa144d3ea8a8… | `(ace-server)` |
 | `acestep/acestep-v15-xl-sftturbo50-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 7f7619d78037… | `(ace-server)` |
 | `acestep/acestep-v15-xl-turbo-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 475e60e8644b… | `(ace-server)` |
-| `acestep/vae-BF16.gguf` | 0.34 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 0599862ac5d1… | `(ace-server)` |
+| `acestep/vae-DreamVAE-BF16.gguf` | 0.27 | local: converted from scragnog/Ace-Step-1.5-DreamVAE-GGUF | 99a5c752a7e7… | `(ace-server)` |
 | `adapters/blues-2b-base.safetensors` | 0.17 | local: converted from civitai modelVersion 2999441 (DoRA) | 790991a8a0fe… | `(ace-server)` |
 | `adapters/capodanno-cinese-2b/` | 0.09 | HF `ACE-Music/ACE-Step-v1.5-chinese-new-year-LoRA` | 2 files | `(ace-server)` |
 | `adapters/eurobeat-2b/` | 0.18 | HF `tarn59/super_eurobeats_ACE_STEP-1.5-lora` | 2 files | `(ace-server)` |

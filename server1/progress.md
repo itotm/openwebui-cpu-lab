@@ -6,7 +6,7 @@ The first measurements (19 November 2026, stock engines, 65 W power limit) again
 (25 December 2026). Same machine, no GPU, same work on both sides: same model, same image area, same song, same clip.
 For the current results in detail see the [tests](tests/README.md).
 
-**In short:** almost everything runs about **twice as fast**, songs nearly three times. Most of it comes from engines and
+**In short:** almost everything runs about **twice as fast**, songs three and a half times. Most of it comes from engines and
 models: **1.4 to 2.1 times at equal power**. Going from 65 to 150 W gives about 1.3 times on images and songs, and almost
 nothing in chat.
 
@@ -19,7 +19,7 @@ Same work and same power limit before and after, so only the software changes.
 xychart-beta horizontal
     title "Engines and models only, times faster"
     x-axis ["60 s song (ACE-Step)", "Prompt reading, Gemma 4", "Image, Z-Image Turbo", "Image, ERNIE-Image Turbo", "Image, FLUX.2 klein 9B", "Image, FLUX.2 klein 4B", "Chat, Qwen3.6 35B-A3B", "Prompt reading, Qwen3.6", "Chat, Gemma 4 26B-A4B"]
-    y-axis "times faster" 0 --> 3
+    y-axis "times faster" 0 --> 4
     bar [2.1, 2, 1.9, 1.9, 1.9, 1.7, 1.7, 1.6, 1.4]
 ```
 
@@ -63,12 +63,12 @@ xychart-beta horizontal
     title "Times faster than the first measurement"
     x-axis ["60 s song (ACE-Step)", "Chat, Qwen3.6 35B-A3B", "Chat, Gemma 4 26B-A4B", "Image, FLUX.2 klein 4B", "Prompt reading, Gemma 4", "1 s video, LTX-2.3", "1 s video, MiniMax-H3 Flash", "Prompt reading, Qwen3.6", "Image, Fibo 2.0", "Image, FLUX.3 klein"]
     y-axis "times faster" 0 --> 3
-    bar [2.7, 2.6, 2.3, 2.2, 2.1, 2, 1.8, 1.7, 1.5, 1.3]
+    bar [3.5, 2.6, 2.3, 2.2, 2.1, 2, 1.8, 1.7, 1.5, 1.3]
 ```
 
 | Work | First measurement | Now | Times faster |
 | --- | --- | --- | --- |
-| 60 s song (ACE-Step) | 310 s (19 Nov) | 115 s (28 Nov) | **2.7×** |
+| 60 s song (ACE-Step) | 310 s (19 Nov) | 88 s (2 Jan) | **3.5×** |
 | Chat, Gemma 4 26B-A4B | 10.3 tokens/s (19 Nov) | 23.2 tokens/s (1 Jan) | **2.3×** |
 | Chat, Qwen3.6 35B-A3B | 11.3 tokens/s (19 Nov) | 29.9 tokens/s (1 Jan) | **2.6×** |
 | Image, FLUX.2 klein 4B | 193 s (27 Nov, 65 W) | 88 s (19 Dec) | **2.2×** |
@@ -162,9 +162,9 @@ A 60-second song with ACE-Step, 8 steps:
 %%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6ea8"}}}}%%
 xychart-beta
     title "Seconds for a 60 s song"
-    x-axis ["19 Nov", "22 Nov", "28 Nov"]
+    x-axis ["19 Nov", "22 Nov", "28 Nov", "2 Jan"]
     y-axis "seconds" 0 --> 350
-    bar [310, 148, 115]
+    bar [310, 148, 115, 88]
 ```
 
 | Step | Seconds |
@@ -172,6 +172,7 @@ xychart-beta
 | Start (19 Nov) | 310 |
 | LLAMAFILE and metadata, 65 W (22 Nov) | 148 |
 | 150 W (28 Nov) | 115 |
+| DreamVAE, 20 threads, Q4_K_M (2 Jan) | 88 |
 
 ## Video
 
@@ -217,6 +218,6 @@ xychart-beta horizontal
   to 1,500 tokens. MTP drafts help more on code than on prose: today's figure is a mean of the two.
 - **Noise between days.** The same model moves by a few tokens/s: Qwen3.6 shows 27.9 on 16 December and 25.8 on the 24th,
   although the change of the 24th made it 5.8 % faster in alternating launches.
-- **Songs and video** were last measured on 28 November.
+- **Video** was last measured on 28 November.
 - **No gain** for LUSTIFY (63 → 62 s), and MiniMax-H3-Image does not start on the Unsloth build (159 s on 27 November,
   198 s on 19 December).

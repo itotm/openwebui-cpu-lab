@@ -95,7 +95,6 @@ llm/qwen4-langfix/langfix_v4.pt	30046716	5c9126410c4134b38753d3323f0c6848a629fd6
 llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns	36792823808		local: converted from ukisai/Swift-Qwen4-35B-A3B-GSQ-RCO-GGUF	qwen4-35b-a3b
 llm/unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf	3125988640	a47f8708d3c2c3a1f66a028143d87d03d3a0a518e0c79516fe7ed31e66553843	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
 llm/unlimited-svg/xylolabs/mmproj-Unlimited-SVG-BF16.gguf	867582080	b2dbddb377e0da59512e471fa47851b0da8a4e684be088a2079146b2527831d8	hf:Xylolabs/Unlimited-SVG-GGUF	svg-unlimited
-musica/ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf	6772986560	ba4214d5165a7868c36971936d96da79d521d120c6bbadaa79bf7952400ea485	hf:audio-cpp/ACE-Music-V1-Flash-GGUF	audio-ace-music
 musica/acestep/Qwen3-Embedding-0.6B-Q8_0.gguf	784144960	972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf	1975837568	726f99a82f050b32ebc5c5e36acaa9d7acd06bfe5e579a62b00e0d0d6d0b7ec6	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-5Hz-lm-4B-Q6_K.gguf	3442713504	d39b8b5070fa617a0f57dcc26e710f8096a293c21721c5f714318bab7b40cfdb	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
@@ -107,7 +106,7 @@ musica/acestep/acestep-v15-xl-base-Q4_K_M.gguf	2989922656	13b08ac84e0cdca8ac770d
 musica/acestep/acestep-v15-xl-sft-Q4_K_M.gguf	2989922656	fa144d3ea8a892a11a43753070e40bb2105c5bfddb57c99d542fda22297bb1b5	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-sftturbo50-Q4_K_M.gguf	2989922720	7f7619d78037f9cfbe7b7816f758dc99f2841f48010da12eed732a8faef2eb0d	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
 musica/acestep/acestep-v15-xl-turbo-Q4_K_M.gguf	2989922688	475e60e8644b1f91eebc0cd25f24c060bed06e64a862b4e60ffafe634c740478	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
-musica/acestep/vae-BF16.gguf	337420928	0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8	hf:Serveurperso/ACE-Step-1.5-GGUF	(ace-server)
+musica/acestep/vae-DreamVAE-BF16.gguf	271970080	99a5c752a7e7b69fac626bd49051c535d95cc4a7dda492ed695b232b0e90d68b	local: converted from scragnog/Ace-Step-1.5-DreamVAE-GGUF	(ace-server)
 musica/sa3/stable-audio-3-medium-conditioner-v1.0-F32.gguf	793184	8482cc42559f665db517fd469e0dd073de36071ebbdbe0ef4d38b5392fe6c724	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-medium-dit-1.5B-v1.0-Q4_K_M.gguf	1009175872	eb91cce41996c38b7271ec05adf4d3d4f047dead45fd18ec7901a48b819cbfc4	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx
 musica/sa3/stable-audio-3-medium-same-l-v1.0-Q4_K_M.gguf	597579520	b2a39c6113aeeaef36490a33a21ed213863ba86bc5f9b3c4d58a6e2fe74918b6	hf:thepatch/stable-audio-3-medium-GGUF	audio-sa3-medium,audio-sa3-music,audio-sa3-sfx

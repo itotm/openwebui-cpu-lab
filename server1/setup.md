@@ -65,8 +65,9 @@ git clone --recursive https://github.com/0xShug0/audio.cpp audio.cpp-cc24933d
   && cmake --build build -j $J )
 
 # acestep.cpp (ace-server)
-git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp-dea01b4
-( cd acestep.cpp-dea01b4 && git checkout dea01b4 && git submodule update --init --recursive \
+git clone --recursive https://github.com/ServeurpersoCom/acestep.cpp acestep.cpp-dea01b4-dreamvae
+( cd acestep.cpp-dea01b4-dreamvae && git checkout dea01b4 && git submodule update --init --recursive \
+  && git apply /path/to/openwebui-cpu-lab/server1/scripts/acestep-dreamvae-threads.patch \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DGGML_BLAS=OFF \
   && cmake --build build -j $J )
 ```

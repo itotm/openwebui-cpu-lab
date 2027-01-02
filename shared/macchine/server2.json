@@ -17,8 +17,6 @@
   "LORA_MOSS4": "moss_sft_4step_v2.safetensors",
   "THREAD_VOCI": 12,
   "THREAD_AI": 12,
-  "ACE_SECONDI": "19.6",
-  "ACE_CRESCITA": "0.155",
   "STIMA_MUSICA": "0.3",
   "DOVE_ACE": " in the local ai container",
   "PYTHON_PROVE": "~/venv-coda/bin/python",
