@@ -8,4 +8,4 @@ systemd units of the services on the host.
 
 | Name | Content |
 | --- | --- |
-| [stato-ai.service](stato-ai.service) | systemd user unit of the status service (memory, CPU and loaded models for the status bar) |
+| [ai-status.service](ai-status.service) | systemd user unit of the status service (memory, CPU and loaded models for the status bar) |

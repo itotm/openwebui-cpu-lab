@@ -4,7 +4,7 @@
 
 [← up](../README.md)
 
-Container `libri`: translates the EPUBs given to the Books tool
+Container `books`: translates the EPUBs given to the Books tool
 ([how it works](../../architecture.md#book-translator)).
 
 | Name | Content |

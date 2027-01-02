@@ -136,7 +136,7 @@ STYLE_FAMILIES = {
 }
 
 # LoRA fisse delle voci nuove (chiave = parte dell'alias della voce).
-VOICE_LORA = {
+ENTRY_LORA = {
     "img-moss-image": "@@LORA_MOSS4@@:1.0",   # la LoRA a 4 passi: file diverso sulle due macchine
     # prima la 4.6: il nome della 4 è contenuto nel suo e vale la prima voce che corrisponde
     "img-ideogram-4.6": "ideogram_4_turbotime_v1.safetensors:1.0",
@@ -489,7 +489,7 @@ def image_groups(present_entry, present_lora=None):
 
 def fixed_steps():
     """Valvola fixed_steps: le voci con una LoRA fatta per pochi passi, per nome e per simbolo (così valgono anche i loro stili)."""
-    return ", ".join(x for k in VOICE_LORA if k in IMAGES for x in (IMAGES[k][2].split(" · ")[0].split(" ", 1)[1], "· " + SYMBOLS[k]))
+    return ", ".join(x for k in ENTRY_LORA if k in IMAGES for x in (IMAGES[k][2].split(" · ")[0].split(" ", 1)[1], "· " + SYMBOLS[k]))
 
 
 def image_valves(present=None):
@@ -510,7 +510,7 @@ def image_valves(present=None):
     # lo strumento usa la prima chiave contenuta nell'alias: le più lunghe prima («Acquerello FLUX.3» prima di «Acquerello»)
     lora.sort(key=lambda x: -len(x.split("=", 1)[0]))
     prompt.sort(key=lambda x: -len(x.split("=", 1)[0]))
-    for entry, file in VOICE_LORA.items():
+    for entry, file in ENTRY_LORA.items():
         lora.append(f"{IMAGES[entry][2].split(' · ')[0].split(' ', 1)[1]}={file}")
     for entry, words in VOICE_PROMPT.items():
         prompt.append(f"{IMAGES[entry][2].split(' · ')[0].split(' ', 1)[1]}={words}")

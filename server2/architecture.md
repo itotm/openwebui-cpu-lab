@@ -2,7 +2,7 @@
 
 Five Docker containers from one [compose file](config/compose.yaml), all in the folder `~/.local/share/ai` of the
 host user: `ai` runs every inference engine and the Python services, `open-webui` the interface, `searxng` the web
-search, `strumenti` the Open Terminal sandbox, `libri` the translator of whole books. There is no systemd inside the containers: supervisord keeps the
+search, `open-terminal` the Open Terminal sandbox, `books` the translator of whole books. There is no systemd inside the containers: supervisord keeps the
 services of `ai` running. One small service runs on the host itself, the [status service](#status-service) behind the
 status bar of Open WebUI.
 
@@ -13,7 +13,7 @@ status bar of Open WebUI.
  │  open-webui :8080 ───────────────┬──────────────────────────────┐                      │
  │                                  ▼                              ▼                      │
  │  ai 10.0.0.30                                            searxng 10.0.0.40:8080        │
- │   queue :8080 (also 127.0.0.1:8080 on the host)          libri (no port): books        │
+ │   queue :8080 (also 127.0.0.1:8080 on the host)          books (no port): translator   │
  │   llama-swap :8081 ─┬─ janas-server, llama-server (ik_llama.cpp, llama.cpp)            │
  │                     ├─ sd-server (leejet build, Unsloth build)                         │
  │                     ├─ sa3-server, audiocpp_server                                     │
@@ -21,10 +21,10 @@ status bar of Open WebUI.
  │   ace-server :8085 (songs)                                                             │
  │   voice service :8086 ── audiocpp_server 127.0.0.1:8087                                │
  │   dictation service :8088 ── audiocpp_server 127.0.0.1:8089                            │
- │   /srv/modelli = ~/.local/share/ai/modelli                                             │
+ │   /srv/models = ~/.local/share/ai/models                                               │
  └────────────────────────────────────────────────────────────────────────────────────────┘
- ┌─ network "strumenti" 10.0.1.0/24, internal (no internet) ─┐
- │  open-webui ──── strumenti :8000 (Open Terminal)           │
+ ┌─ network "terminal" 10.0.1.0/24, internal (no internet) ──┐
+ │  open-webui ──── open-terminal :8000                       │
  └────────────────────────────────────────────────────────────┘
 ```
 
@@ -42,7 +42,7 @@ status bar of Open WebUI.
 | 10.0.0.30:8088 | dictation service (OpenAI speech-to-text API) | Open WebUI speech-to-text |
 | 127.0.0.1:8089 (in `ai`) | audiocpp_server for Fluid Speech Pro and Cohere Transcribe | dictation service only |
 | 127.0.0.1:10001+ (in `ai`) | servers started by llama-swap | llama-swap only |
-| strumenti:8000 | Open Terminal (key `TERMINAL_API_KEY`) | Documents tool, Export files action and the Machine of the chat |
+| open-terminal:8000 | Open Terminal (key `TERMINAL_API_KEY`) | Documents tool, Export files action and the Machine of the chat |
 | 10.0.0.40:8080 | SearXNG | Web tool (not published on the host) |
 
 The fixed container addresses are set in the compose file; the tools and scripts use them.
@@ -56,12 +56,12 @@ loaded model.
 
 ### Capacity router
 
-Every entry declares how many GiB it takes (pool `ram`, limit 44) and its kind (pools `chat`, `immagini`, `suoni`,
-`piccoli`, one slot each, and `aiutanti`, two slots; embeddings, background removal, the upscaler and Unlimited-SVG have
+Every entry declares how many GiB it takes (pool `ram`, limit 44) and its kind (pools `chat`, `images`, `sounds`,
+`small`, one slot each, and `helpers`, two slots; embeddings, background removal, the upscaler and Unlimited-SVG have
 no kind pool). When a
 request does not fit, llama-swap unloads the entries that cost least to reload (`evict_cost`): sounds, embeddings,
 background removal, the upscaler and Unlimited-SVG (1), then the task model and the two helpers (2), face repair (3),
-images (5), the chat model last (10). The task model is in `piccoli` and the helpers of the tools are in `aiutanti`, so they
+images (5), the chat model last (10). The task model is in `small` and the helpers of the tools are in `helpers`, so they
 stay loaded beside the chat model without evicting it; if chat, image and helper do not fit together, the helper goes
 first and loads again in about 3 seconds. The translator is in `chat`, so picking it unloads the chat model. The sizes are written in the file, not measured by llama-swap.
 
@@ -71,8 +71,9 @@ true` lets llama-swap write the loading progress into the answer, which the ⏱ 
 
 ### One heavy job at a time
 
-Two jobs at once on a CPU slow each other down, so a small proxy ([services/queue/coda.py](services/queue/README.md)) sits on
-port 8080 in front of llama-swap and lets one heavy job through at a time, in order of arrival. Addresses and API key are the
+Two jobs at once on a CPU slow each other down, so a small proxy ([services/queue/ai_queue.py](services/queue/README.md)) sits on
+port 8080 in front of llama-swap and lets one heavy job through at a time. A waiting chat goes before the other waiting jobs,
+behind the chats that came first; the job at work is never interrupted, and the requests of a translated book keep their order of arrival. Addresses and API key are the
 same for every client. It is the program of [server1](../server1/architecture.md#one-heavy-job-at-a-time), with two
 differences:
 
@@ -89,8 +90,9 @@ differences:
 
 Image and sound servers work with asynchronous jobs polled every second: the Images, Retouch, Lettering, Music, Remix and Sounds
 tools keep a placeholder request open for the whole job, and the turn lasts as long as it stays open. Within one request nothing
-runs in parallel either: the chat model waits while a tool works, and a tool calls its models one after the other. `GET /coda`
-(with the API key) returns the job at work and those that wait; the status bar shows them as "⏸ 2 in coda".
+runs in parallel either: the chat model waits while a tool works, and a tool calls its models one after the other. `GET /queue`
+(with the API key) returns the job at work and those that wait, `GET /queue/history?days=7` a summary of the past turns by kind and by
+model (kept in `queue-data/history.db`, without any text of the chats); the status bar shows those that wait as "⏸ 2 in queue".
 
 ### Macros
 
@@ -102,10 +104,10 @@ runs in parallel either: the chat model waits while a tool works, and a tool cal
 | `c16`, `c32`, `c128` | context 16k / 32k / 128k |
 | `mtp` | speculative decoding with the MTP head inside the model file (`--spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks`) |
 | `mtpg` | the same with a separate draft model (`-md`), without `-mtprot`, its KV cache in 8 bits too (`-ctkd q8_0 -ctvd q8_0`): for Gemma 4 on ik_llama.cpp, not used by any entry |
-| `sd` | leejet `sd-server`, 24 threads, `nice -n 19`, model folder `immagini` |
+| `sd` | leejet `sd-server`, 24 threads, `nice -n 19`, model folder `images` |
 | `sdu` | Unsloth `sd-server`, 12 threads, `nice -n 19` |
 | `sa3`, `acpp` | sa3.cpp and audio.cpp servers, 12 threads, `nice -n 19` |
-| `llm`, `img`, `upscaler`, `mus` | model folders under `/srv/modelli` |
+| `llm`, `img`, `upscaler`, `mus` | model folders under `/srv/models` |
 
 ### Chat entries
 
@@ -115,27 +117,25 @@ runs in parallel either: the chat model waits while a tool works, and a tool cal
 | 🐲 `qwen4-35b-a3b` | Janas, Swift Qwen4 GSQ-RCO IQ3_XXS (two-part GGUF), `--kv 16`, `--langfix` (removes words in the wrong language), `--reasoning-budget 2048`, temperature 0.7; text only | 32k | 18 GiB | 42.8 tokens/s |
 | 🐉 `janas-qwen3.6-35b-a3b` | Janas, Q4_K_M converted to Janas' `.jns` format, `--kv 16`, `--langfix` (a probe retrained for Qwen3.6), `--reasoning-budget 2048`, temperature 0.7, min-p 0.05; text only | 32k | 21 GiB | 55.6 tokens/s |
 | 🔓 `qwen3.6-35b-a3b-abliterated` | Janas, Qwen3.6 "heretic" Q4_K_S converted to `.jns`, same options and language fix as 🐉 Qwen3.6; text only (the id of the entry is still the one of the abliterated model it replaced) | 32k | 20 GiB | 58.1 tokens/s |
-| 📄 `qwen3.6-35b-a3b-documenti` | ik_llama.cpp, UD-Q4_K_XL with MTP head (`mtp`), projector F16, temperature 0.7 | 128k | 35 GiB | 32.4 tokens/s; prompt read at 716 tokens/s up to 6k tokens, about 190 on a 97k-token document |
-| 💻 `nemochonk-nano` | ik_llama.cpp, NemoChonk Nano 95B-A7B GSQ-RCO IQ3_XXS, projector Q8_0, `--reasoning-budget 2048`, temperature 0.7: the entry for code | 32k | 37 GiB | 14.7 tokens/s; prompt read at 354 tokens/s |
+| 📄 `qwen3.6-35b-a3b-documents` | ik_llama.cpp, UD-Q4_K_XL with MTP head (`mtp`), projector F16, temperature 0.7 | 128k | 35 GiB | 32.4 tokens/s; prompt read at 716 tokens/s up to 6k tokens, about 190 on a 97k-token document |
 | 🌍 `hy-mt3-30b` | llama.cpp, Q4_K_M with the bf16 tensors in Q8_0, temperature 0.7, top-p 1.0, top-k 0, min-p 0, repeat penalty 1.0; translations only, 102 languages; 24k because the book translator sends long blocks | 24k | 23 GiB | 20 tokens/s on long texts |
-| `gemma-4-e2b` (hidden) | llama.cpp, Gemma 4 E2B Q8_0, thinking off (`enable_thinking: false` in the chat template), temperature 0.2: the Open WebUI task model | 16k | 7 GiB (`piccoli`) | about 2 s per task |
-| `gemma-4-e4b` (hidden) | llama.cpp, Gemma 4 E4B QAT UD-Q4_K_XL with projector F16, temperature 0.2, always without thinking: picks tools and image entries, writes the notes of the Lettering projects, reads drawn words back | 16k | 6 GiB (`aiutanti`) | 22 tokens/s; 0.4 s per choice, about 4 s when it has to load |
-| `qwen3-vl-4b` (hidden) | llama.cpp, Qwen3-VL 4B Q8_0 with projector F16 (the text-encoder files of Mage-Flow and FLUX.3), temperature 0.2: finds the parts to label in a drawing and reads the drawn titles back | 16k | 7 GiB (`aiutanti`) | about 30 s per drawing; loads in 3.6 s |
+| `gemma-4-e2b` (hidden) | llama.cpp, Gemma 4 E2B Q8_0, thinking off (`enable_thinking: false` in the chat template), temperature 0.2: the Open WebUI task model | 16k | 7 GiB (`small`) | about 2 s per task |
+| `gemma-4-e4b` (hidden) | llama.cpp, Gemma 4 E4B QAT UD-Q4_K_XL with projector F16, temperature 0.2, always without thinking: picks tools and image entries, writes the notes of the Lettering projects, reads drawn words back | 16k | 6 GiB (`helpers`) | 22 tokens/s; 0.4 s per choice, about 4 s when it has to load |
+| `qwen3-vl-4b` (hidden) | llama.cpp, Qwen3-VL 4B Q8_0 with projector F16 (the text-encoder files of Mage-Flow and FLUX.3), temperature 0.2: finds the parts to label in a drawing and reads the drawn titles back | 16k | 7 GiB (`helpers`) | about 30 s per drawing; loads in 3.6 s |
 | `embeddinggemma-2` (hidden) | llama.cpp `--embedding`, Q8_0 | 8k | 1 GiB | – |
 | `svg-unlimited` (hidden) | llama.cpp, Unlimited-SVG Q8_0 with BF16 projector, `-np 1`, temperature 0: image to SVG code, called by the Retouch tool | 32k | 7 GiB | 80–95 tokens/s |
 
-The ik_llama.cpp chat entries have no `--reasoning-budget` (except NemoChonk Nano): they follow the thinking cap sent with
+The ik_llama.cpp chat entries have no `--reasoning-budget`: they follow the thinking cap sent with
 each request by the reasoning selector of Open WebUI. Janas has a cap of 2048 in the command and also honours the cap
 of each request. The Janas entries keep the KV cache in 16 bits: with 8 bits the Qwen were slower (Qwen4 35.1 against
 40.8 tokens/s, Qwen3.6 36.7 against 40.9). Janas has no option for the threads: it calibrates itself at the first start and
-keeps the result in `cache-janas/` (12 threads for Gemma 4).
+keeps the result in `janas-cache/` (12 threads for Gemma 4).
 
 Gemma 4 runs on Janas because it thinks faster there (61 against 47 tokens/s); ik_llama.cpp reads long prompts and images
 faster ([tests](tests/README.md#threads-and-engine-of-the-chat-entries)). A local patch keeps the encoded
 pictures in memory, so the photos of a chat are not read again at every message; a second one makes Janas count the file cache of
 the container as free memory, without which the default model slowed down after a few model changes
-([tests](tests/README.md#janas-in-a-container)). NemoChonk Nano declares 37 GiB, less than its file and context take together: the file is
-memory-mapped, and at 37 a helper of 6 or 7 GiB still fits beside it in the 44 of the router. The router has one `chat` slot, so two Janas servers never run together; with more slots each would need
+([tests](tests/README.md#janas-in-a-container)). The router has one `chat` slot, so two Janas servers never run together; with more slots each would need
 `--no-store`, because they would share the same store folder.
 
 ### Image, sound and utility entries
@@ -144,14 +144,14 @@ memory-mapped, and at 37 a helper of 6 or 7 GiB still fits beside it in the 44 o
   this machine. Each image entry has several aliases: the names of the Open WebUI image menu ("icon name - use ·
   time") and one alias per style, so changing style does not reload the model.
 - Utility entries driven by the Retouch tool: `img-mage-flow-edit` (edits only), `img-upscale` (x4 with MoSR/ESRGAN),
-  `img-seedvr2` (fine upscale x2 and x4 with Kandinsky ImageSR 2.0 Flash; SeedVR2, x2 only, can still be chosen in the valves) and `img-ritocco` (fix faces and hands: YOLOv8 face and hand detectors, then an SDXL
+  `img-seedvr2` (fine upscale x2 and x4 with Kandinsky ImageSR 2.0 Flash; SeedVR2, x2 only, can still be chosen in the valves) and `img-retouch` (fix faces and hands: YOLOv8 face and hand detectors, then an SDXL
   inpaint of each area with RealVisXL V5 Lightning); the last three are `sd-server` with no model at start, driven by
   the DGL programs the tool sends (the x4 models are listed by `/sdapi/v1/upscalers`; the status line counts the tiles
-  and the job can be cancelled). `img-sfondo` is background removal ([services/background/](services/background/README.md)).
+  and the job can be cancelled). `img-background` is background removal ([services/background/](services/background/README.md)).
 - The SDXL and SD 1.5 entries with styles apply their LoRA at run time (`--lora-apply-mode forward`), so changing
   style does not keep a merged 16-bit copy of the weights for every LoRA combination. BEYOND REALITY is a bf16 file
   quantized to Q8_0 at load (`--type q8_0`).
-- Songs and sounds: `audio-ace-music` (ACE-Music V1 Flash), `audio-sa3-music`, `audio-sa3-sfx`, `audio-sa3-medium`
+- Songs and sounds: `audio-sa3-music`, `audio-sa3-sfx`, `audio-sa3-medium`
   (Stable Audio 3, Q4_K_M), `audio-magenta-rt3`, `audio-moss-sfx` (audio.cpp, Q8_0).
 
 Image entries (build and quantization chosen by measuring both builds; Q4_0 only where it saves at least 4 % of the
@@ -207,12 +207,12 @@ Italian variants, artists and references):
 | Anima 1.2b | 1 | LoRA |
 
 A style asked for in a message runs on its own model. The 546 described styles run on both FLUX.3 and Fibo: the other one is used when it is
-named ("in oil painting style, with Fibo") or chosen in the user valve `modello_stili`. Edits use Fibo 2.0 at 0.59 megapixels, or FLUX.2 klein 4B when it is picked or named. The user valve `passi` or
+named ("in oil painting style, with Fibo") or chosen in the user valve `style_model`. Edits use Fibo 2.0 at 0.59 megapixels, or FLUX.2 klein 4B when it is picked or named. The user valve `passi` or
 "with 4 steps" in the message changes the steps, except for the models with a LoRA made for few steps.
 
 Model, LoRA, strengths and fonts of each style are in [stili.json](../shared/common/catalog/styles.json); name, description, prompt words and
 synonyms, in Italian and in English, in [stili.it.json](../shared/common/languages/styles.it.json) and
-[stili.en.json](../shared/common/languages/styles.en.json). [catalogo_immagini.py](../shared/common/catalog/image_catalog.py) reads them and
+[styles.en.json](../shared/common/languages/styles.en.json). [image_catalog.py](../shared/common/catalog/image_catalog.py) reads them and
 builds the menu; the files of the models are listed in [models.md](models.md).
 
 ## Services outside llama-swap
@@ -221,34 +221,34 @@ They run in the `ai` container under [supervisord](config/ai-image/supervisord.c
 
 | Service | Command | Notes |
 | --- | --- | --- |
-| ace-server (acestep.cpp) | `ace-server --port 8085 --models /srv/modelli/musica/acestep --adapters /srv/modelli/musica/adapters --max-batch 1` | DiT networks in Q4_K_M (sftturbo50 2B in Q8_0), language models 4B Q6_K and 1.7B Q8_0; reads models and LoRA adapters only at start (`docker exec ai supervisorctl -s unix:///tmp/supervisor.sock restart ace-server` after adding one) |
-| voice service | [voci_server.py](../shared/common/services/voice_server.py) on `:8086` | 27 voices: Kokoro (8), Libra (8), Kitten (4) and Reverb (3) through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora (1, torch) and Piper (3, onnx) in process; loaded at first use, unloaded after 15 minutes idle |
-| dictation service | [trascrizione_server.py](../shared/common/services/transcription_server.py) on `:8088` | ffmpeg turns the browser recording into 16 kHz WAV; a child `audiocpp_server` (127.0.0.1:8089, [audiocpp.json](services/transcription/audiocpp.json)) transcribes it with Fluid Speech Pro clean (the default), Fluid Speech Pro or Cohere Transcribe 2.0 Nano |
+| ace-server (acestep.cpp) | `ace-server --port 8085 --models /srv/models/music/acestep --adapters /srv/models/music/adapters --max-batch 1` | DiT networks in Q4_K_M, DreamVAE decoder, one thread per physical core (`ACE_THREADS` empty), language models 4B Q6_K and 1.7B Q8_0; reads models and LoRA adapters only at start (`docker exec ai supervisorctl -s unix:///tmp/supervisor.sock restart ace-server` after adding one) |
+| voice service | [voice_server.py](../shared/common/services/voice_server.py) on `:8086` | 27 voices: Kokoro (8), Libra (8), Kitten (4) and Reverb (3) through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora (1, torch) and Piper (3, onnx) in process; loaded at first use, unloaded after 15 minutes idle |
+| dictation service | [transcription_server.py](../shared/common/services/transcription_server.py) on `:8088` | ffmpeg turns the browser recording into 16 kHz WAV; a child `audiocpp_server` (127.0.0.1:8089, [audiocpp.json](services/transcription/audiocpp.json)) transcribes it with Fluid Speech Pro clean (the default), Fluid Speech Pro or Cohere Transcribe 2.0 Nano |
 
 ### Book translator
 
-The `libri` container ([config/books/](config/books/README.md)) watches `open-webui/data/libri`, where the
+The `books` container ([config/books/](config/books/README.md)) watches `open-webui/data/books`, where the
 [Books tool](../shared/common/owui/books.py) puts the attached EPUB, and translates one book at a time through the queue: Gemma 4 26B reads
 the book and notes characters and terms, Hy-MT3 translates it in blocks. It has no port. If it stops, or the machine is switched
-off, it goes on from where it was (`libri/dati`). [config.json](config/books/config.json) offers one quality, `recommended` (those
+off, it goes on from where it was (`books/data`). [config.json](config/books/config.json) offers one quality, `recommended` (those
 of server1 that use other models are left out), with the pace measured here for the estimate given in the chat
 ([tests](tests/README.md#books)).
 
 ### Status service
 
-[stato_ai.py](../shared/common/services/ai_status.py) runs on the host as a systemd user service
-([stato-ai.service](config/systemd/stato-ai.service)). Every 5 seconds it writes `monitor/uscita/stato.json`: memory, swap, CPU and
+[ai_status.py](../shared/common/services/ai_status.py) runs on the host as a systemd user service
+([ai-status.service](config/systemd/ai-status.service)). Every 5 seconds it writes `monitor/output/status.json`: memory, swap, CPU and
 temperature of the machine, CPU and memory of each container (from the cgroup files), and the loaded models with their state,
 declared GiB and minutes to unloading (from the event stream of llama-swap), and the queue. A model counts as at work also when llama-swap
 sees no request: the image and sound tools call `/upstream/<model>`, so the service looks at the CPU of the process too. The
-folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. The file holds no keys and no chat content, but
+folder is mounted read-only in Open WebUI, which serves it as `/static/status/`. The file holds no keys and no chat content, but
 `/static` asks for no login.
 
 ## Model files
 
-- One folder, `~/.local/share/ai/modelli` on the host (`/srv/modelli` in the container), with subfolders `llm`,
-  `immagini`, `video` (the MiniMax-H3 text encoder), `musica`, `voce`, `trascrizione`; the list with sha256 is in [models.md](models.md).
-- Files are downloaded by [scarica-manifest.py](scripts/scarica-manifest.py), which checks every file against the sha256
+- One folder, `~/.local/share/ai/models` on the host (`/srv/models` in the container), with subfolders `llm`,
+  `images`, `video` (the MiniMax-H3 text encoder), `music`, `voice`, `transcription`; the list with sha256 is in [models.md](models.md).
+- Files are downloaded by [download-manifest.py](scripts/download-manifest.py), which checks every file against the sha256
   published by Hugging Face or Civitai before giving it its final name.
 
 ## Open WebUI
@@ -259,7 +259,7 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
 - `CORS_ALLOW_ORIGIN` lists the addresses Open WebUI is opened from; a page of any other origin cannot use its API with
   the login cookie of the browser. A new address must be added there.
 - [custom.css](../shared/common/catalog/custom.css) and [loader.js](../shared/common/catalog/loader_template.js) are mounted into the
-  container, with the thumbnails folder `esempi/mini` as `/static/esempi` (the thumbnails are not in this repository).
+  container, with the thumbnails folder `tests/example-images/mini` as `/static/examples` (the thumbnails are not in this repository).
   loader.js is generated by [genera_loader.py](../shared/common/catalog/generate_loader.py) from
   [loader_modello.js](../shared/common/catalog/loader_template.js): a wider image-model menu with large group headings that
   open and close (accordion) and the number of different styles, the time in grey, a ⧉ on entries that are in more than one
@@ -326,7 +326,7 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
   SVG written by the model, which the converter checks (valid XML, no scripts, no external links, size) and turns into a
   PNG.
 - **Music and Remix share one source** too. The 🎸 Stile menu of Music holds 48 entries: Country is a description without an
-  adapter; Blues and Reggae are DoRA adapters rewritten as LoKr by [converti_dora.py](scripts/converti_dora.py), because
+  adapter; Blues and Reggae are DoRA adapters rewritten as LoKr by [convert_dora.py](scripts/convert_dora.py), because
   ace-server does not read DoRA.
 - **Image to SVG** (`image_to_svg` of Retouch): the image goes on a grey 2048×2048 canvas (bicubic resize) to Unlimited-SVG
   with the text ` SVG:`; the tool checks the code it gets back (valid XML, repeated attributes removed, no scripts or
@@ -353,12 +353,12 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
 - **Task model** (chat titles, tags, search queries): Gemma 4 E2B without thinking, with Italian prompts
   ([titolo.txt, domande.txt, tag.txt](../shared/common/owui)); follow-up questions are off. It must be among the models of
   Open WebUI, otherwise the chat model writes the titles and the first answer waits 10–20 s: a card hides it from the
-  menus. It is in the `piccoli` pool, so it neither evicts the chat model nor spoils its prompt cache.
+  menus. It is in the `small` pool, so it neither evicts the chat model nor spoils its prompt cache.
   **Embeddings**: EmbeddingGemma 2 with its query and document prefixes. Both through llama-swap.
-- **Open Terminal** (container `strumenti`) has no internet access; it is used by the Documents tool and the Export
-  files action (converter in `/opt/documenti`) and offered as the Machine `strumenti`. The image hides 8 of its
+- **Open Terminal** (container `open-terminal`) has no internet access; it is used by the Documents tool and the Export
+  files action (converter in `/opt/documents`) and offered as the Machine `open-terminal`. The image hides 8 of its
   functions from the schema the models see and shortens the descriptions of the others, to save tokens. Its home is
-  `~/.local/share/ai/strumenti/home` on the host.
-- **Text-to-speech**: OpenAI engine at `http://10.0.0.30:8086/v1`, model `voci`, default voice `kokoro-if_sara`.
+  `~/.local/share/ai/open-terminal/home` on the host.
+- **Text-to-speech**: OpenAI engine at `http://10.0.0.30:8086/v1`, model `voices`, default voice `kokoro-if_sara`.
   **Dictation**: OpenAI speech-to-text engine at `http://10.0.0.30:8088/v1` (the dictation service); Whisper `small`
   inside Open WebUI remains as the fallback.

@@ -1,4 +1,4 @@
-# llama-swap configuration (server2), written by genera-config.py on the machine; mounted as /etc/llama-swap
+# llama-swap configuration (server2), written by generate_config.py on the machine; mounted as /etc/llama-swap
 healthCheckTimeout: 600
 globalTTL: 900
 startPort: 10001
@@ -20,25 +20,25 @@ macros:
   c128: -c 131072
   mtp: --spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks
   mtpg: --spec-type mtp:n_max=2,p_min=0.0 -ctkd q8_0 -ctvd q8_0
-  llm: /srv/modelli/llm
+  llm: /srv/models/llm
   sd: >
     nice -n 19 /home/user/src/stable-diffusion.cpp/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/immagini -t 24
+    --model-dir /srv/models/images -t 24
   sdu: >
-    nice -n 19 /home/user/src/sd-unsloth/corrente/sd-server
+    nice -n 19 /home/user/src/sd-unsloth/current/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/immagini -t 12
-  img: /srv/modelli/immagini
-  upscaler: /srv/modelli/immagini/upscaler
+    --model-dir /srv/models/images -t 12
+  img: /srv/models/images
+  upscaler: /srv/models/images/upscaler
   sa3: >
     nice -n 19 /home/user/src/sa3.cpp/build/bin/sa3-server
     --host 127.0.0.1 --port ${PORT}
-    --models-dir /srv/modelli/musica/sa3 --threads 12
+    --models-dir /srv/models/music/sa3 --threads 12
   acpp: >
     nice -n 19 /home/user/src/audio.cpp/build/bin/audiocpp_server
     --host 127.0.0.1 --port ${PORT} --backend cpu --threads 12
-  mus: /srv/modelli/musica
+  mus: /srv/models/music
   janas: /home/user/src/janas/bin/x86_64-linux/janas-server --host 127.0.0.1 --port ${PORT}
 
 routing:
@@ -49,10 +49,10 @@ routing:
         pools:
           ram: 44
           chat: 1
-          immagini: 1
-          suoni: 1
-          piccoli: 1
-          aiutanti: 2
+          images: 1
+          sounds: 1
+          small: 1
+          helpers: 2
 
 models:
   gemma-4-26b-a4b:
@@ -72,18 +72,6 @@ models:
       --sampling '{"temperature":0.7,"top_k":64,"top_p":0.95,"min_p":0.05}'
       --mtp ${llm}/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf
       ${llm}/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
-  nemochonk-nano:
-    name: "💻 NemoChonk Nano 95B-A7B"
-    description: "For code, the most accurate one here. Thinks before answering, reads images; slow. ~14 tokens/s, 32k context."
-    capacities:
-      ram: 37
-      chat: 1
-    evict_cost: 10
-    disableKeepAlives: true
-    cmd: >
-      ${ik} ${c32} --reasoning-budget 2048 --temp 0.7
-      -m ${llm}/nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf
-      --mmproj ${llm}/nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
   img-anima-turbo-12b:
     name: "Anima Turbo 1.2b"
     aliases:
@@ -92,14 +80,14 @@ models:
     description: "Anime-style illustrations, flatter than 1.2 and closer to the base model, works better with style LoRAs; 8 steps; non-commercial; ~20s at 768 px"
     capacities:
       ram: 6
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2b-Q8_0.gguf
       --vae ${img}/anima/qwen_image_vae.safetensors
@@ -113,14 +101,14 @@ models:
     description: "Community Anima fine-tune, already turbo; non-commercial; ~20s at 768 px"
     capacities:
       ram: 6
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/anima-finetune/one-obsession-anima-v5-Q8_0.gguf
       --vae ${img}/anima/qwen_image_vae.safetensors
@@ -133,7 +121,7 @@ models:
     description: "The most used anime SDXL checkpoint, with the DMD2 LoRA at 8 steps, always 768x768; may produce NSFW; ~20s"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -143,7 +131,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/wai-illustrious/waiIllustriousSDXL_v170.safetensors
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
@@ -157,7 +145,7 @@ models:
     description: "Illustrious XL 1.1 fine-tune with less oversaturation and noise, booru-style tags, with the DMD2 LoRA at 8 steps, always 768x768; may produce NSFW; SDXL license; ~20s"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -167,7 +155,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/raehoshi-illust-xl/raehoshi-illust-xl-12.safetensors
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
@@ -180,7 +168,7 @@ models:
     description: "Anime illustrations with a retro touch on SDXL, with the DMD2 LoRA at 8 steps, always 768x768; base of the 1990s anime style; ~25s"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -190,7 +178,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/sdxl/oneObsession_v22.safetensors
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
@@ -203,7 +191,7 @@ models:
     description: "Western comic-book colour illustrations on SDXL, with the DMD2 LoRA at 8 steps, always 768x768; ~25s"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -213,7 +201,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/sdxl/nova-comic-v2/NovaComicILV2.safetensors
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
@@ -226,14 +214,14 @@ models:
     description: "Photorealistic images, a Z-Image Turbo fine-tune (10 steps): more natural skin and light than Z-Image; ~55s at 768 px"
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-beyond-reality/beyond_reality_z_image_3.0_bf16.safetensors --type q8_0
       --vae ${img}/z-image-turbo/ae.safetensors
@@ -521,14 +509,14 @@ models:
     description: "Black Forest Labs' newest open model (October 2026, 5.6B distilled; 8 steps here): prompt adherence, lettering, edits with references, boxes in the prompt; FLUX Kommunity License (non-commercial); ~30s at 768 px"
     capacities:
       ram: 15
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/flux3-klein/flux-3-image-klein-Q8_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -545,7 +533,7 @@ models:
     description: "Stability's SDXL 1.0 base with the DMD2 LoRA at 8 steps, fixed area of about 0.6 MP; base of most painting styles; OpenRAIL++; ~25s"
     capacities:
       ram: 14
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -555,7 +543,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/sdxl/base-1.0/sd_xl_base_1.0_0.9vae.safetensors
       --sampling-method euler_a --scheduler sgm_uniform --cfg-scale 1.0 --steps 8 -W 768 -H 768
@@ -568,7 +556,7 @@ models:
     description: "Artistic all-round SDXL by Lykon (Lightning, SFW version), 5 steps at CFG 2, fixed area of about 0.6 MP; OpenRAIL++; ~20s"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -578,7 +566,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/sdxl/dreamshaper-xl-lightning/DreamShaperXL_Lightning-SFW.safetensors
       --sampling-method dpm++2m --scheduler karras --cfg-scale 2.0 --steps 5 -W 768 -H 768
@@ -591,14 +579,14 @@ models:
     description: "Stable Diffusion 1.5 with the LCM LoRA at 6 steps at 512 px, then always a second pass 1.5× larger: older quality, base of the SD 1.5 styles; ~20s"
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/sd15/v1-5-pruned-emaonly.safetensors
       --sampling-method lcm --cfg-scale 1.0 --steps 6 -W 512 -H 512
@@ -612,7 +600,7 @@ models:
     description: "Architecture and interiors (archviz), always 768x768; outputs not for sale; ~35s"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -622,7 +610,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/realarchvis-xl/RealArchvisXL_v3_Lightning.safetensors
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.5 --steps 8 -W 768 -H 768
@@ -634,14 +622,14 @@ models:
     description: "Images with correct lettering, layouts and many styles (photo, watercolor, anime, 3D), OpenMOSS 5B with the 4-step LoRA; Apache 2.0; ~30s at 768 px"
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/moss-image/MOSS-Image-SFT-Q8_0.gguf
       --vae ${img}/moss-image/flux2-vae-small.safetensors
@@ -657,14 +645,14 @@ models:
     description: "Fast generator, 2 steps with its LoRA, best on illustrations: ~25s at 768 px"
     capacities:
       ram: 14
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/krea2/krea2_turbo-Q4_0.gguf
       --vae ${img}/krea2/wan_2.1_vae.safetensors
@@ -674,8 +662,8 @@ models:
   img-fibo2:
     name: "Fibo 2.0 Edit Turbo"
     aliases:
-      - "🎀 Fibo 2.0 - immagini curate, modifiche · 35s"
-      - "🎀 Fibo 2.0 ✅ - immagini curate, modifiche · 35s"
+      - "🎀 Fibo 2.0 - images curate, modifiche · 35s"
+      - "🎀 Fibo 2.0 ✅ - images curate, modifiche · 35s"
       - "Ritratto in studio · 🎀💬 · 35s"
       - "Fumetto francese · 🎀💬 · 35s"
       - "Film Technicolor · 🎀💬 · 35s"
@@ -962,14 +950,14 @@ models:
     description: "Polished images from a text and the default for edits, 4 steps: ~35s at 768 px, edits ~1m20"
     capacities:
       ram: 16
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/fibo2/fibo2_edit_turbo-Q8_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -985,14 +973,14 @@ models:
     description: "Photos and film stills, MOSS retrained on over 20,000 photos and stills, 6 steps: ~30s at 768 px"
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/juggernaut-moss/juggernaut_moss_turbo_v1-Q8_0.gguf
       --llm ${img}/moss-image/Qwen3.5-9B-Q4_K_M.gguf
@@ -1007,14 +995,14 @@ models:
     description: "The top open model of December 2026 for graphic design: posters, ads, infographics, UI, lettering, transparency; 12 steps; MIT; ~1m15 at 768 px"
     capacities:
       ram: 20
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/ming-image/Ming-Image-0.2-Design-Q8_0.gguf
       --llm ${img}/ming-image/Ming-Image-0.2-Ling-Mini-2.0-Q3_K_M.gguf
@@ -1029,7 +1017,7 @@ models:
     description: "Typography, logos and posters (Ideogram 4.6 dev, December 2026, with the TurboTime LoRA, 4 steps); Ideogram non-commercial license; ~50s at 768 px"
     capacities:
       ram: 19
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1041,7 +1029,7 @@ models:
       --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
       --cfg-scale 1.0 --steps 4 -W 768 -H 768
       --lora-model-dir ${img}/lora
-  img-minimax-h3-2passi:
+  img-minimax-h3-2steps:
     name: "MiniMax-H3-Image · 2-step pDMD"
     aliases:
       - "🧩 MiniMax-H3 2-step - riferimenti, rapido · 15s"
@@ -1049,7 +1037,7 @@ models:
     description: "Like MiniMax-H3-Image in 2 steps with the pDMD LoRA (experimental); MiniMax H3-Image license (excludes the EU); ~15s at 768 px"
     capacities:
       ram: 25
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1058,7 +1046,7 @@ models:
     cmd: >
       ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
       --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors
-      --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --llm /srv/models/video/h3/p-h3-image_text_encoder_bf16.safetensors
       --sampling-method euler --cfg-scale 1.0 --steps 2 --rng cpu -W 768 -H 768
       --lora-model-dir ${img}/lora
   img-qwen-image-2.1-texfix:
@@ -1068,14 +1056,14 @@ models:
     description: "Like Qwen-Image 2.1 with the community VAE that removes the grid artifacts (non-commercial); ~55s at 768 px"
     capacities:
       ram: 19
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
       --vae ${img}/qwen-image-2.1-turbo/texture_fix_vae_for_qwen_image_2.1_bf16.safetensors
@@ -1086,7 +1074,7 @@ models:
     description: "Writes chat titles, tags, follow-ups and search queries for Open WebUI, in Italian, without thinking (not a chat model)"
     capacities:
       ram: 7
-      piccoli: 1
+      small: 1
     evict_cost: 2
     disableKeepAlives: true
     cmd: >
@@ -1119,7 +1107,7 @@ models:
     description: "Small helper of the image tools and Auto tools (Google, 4B effective, reads images): picks the menu entries to offer, switches tools on, checks the text written in images."
     capacities:
       ram: 6
-      aiutanti: 1
+      helpers: 1
     evict_cost: 2
     disableKeepAlives: true
     unlisted: true
@@ -1131,14 +1119,14 @@ models:
     description: "Small helper of the image tools (Qwen3-VL 4B Instruct, the same file as the FLUX.3 text encoder, plus its projector): finds the parts to label in Lettering."
     capacities:
       ram: 7
-      aiutanti: 1
+      helpers: 1
     evict_cost: 2
     disableKeepAlives: true
     unlisted: true
     cmd: >
       ${lc} ${c16} --temp 0.2 -m ${img}/mage-flow-turbo/Qwen3VL-4B-Instruct-Q8_0.gguf
       --mmproj ${img}/mage-flow-turbo/mmproj-Qwen3VL-4B-Instruct-F16.gguf
-  img-sfondo:
+  img-background:
     name: "✂️ Remove background (BiRefNet lite)"
     description: "Cuts out the subject and makes the background transparent; called by remove_background of the Retouch tool"
     capacities:
@@ -1148,14 +1136,14 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: >
-      nice -n 19 /home/user/venv-tts/bin/python /home/user/servizi/sfondo_server.py
-      --port ${PORT} --model ${img}/sfondo/BiRefNet_lite.onnx
+      nice -n 19 /home/user/venv-tts/bin/python /home/user/services/background_server.py
+      --port ${PORT} --model ${img}/background/BiRefNet_lite.onnx
   img-seedvr2:
     name: "🔬 Fine upscale x2 and x4 (Kandinsky ImageSR 2.0)"
     description: "Upscales x2 or x4 redrawing fine detail (skin, hair, textures), several minutes; called by upscale_image (quality fine) of the Retouch tool"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1183,15 +1171,15 @@ models:
     description: "Instrumental music 48 kHz stereo from a style description (Google DeepMind, CC-BY 4.0) (Sounds tool)"
     capacities:
       ram: 6
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     unlisted: true
     checkEndpoint: /health
     cmd: ${acpp} --task gen --family magenta_realtime_3 --model-id magenta --model ${mus}/magenta-rt3/magenta-rt3-base-q4_k.gguf
-  audio-tracce:
+  audio-tracks:
     name: "🎚 Demucs · separate tracks"
-    description: "Vocals and instruments of a song (htdemucs, htdemucs_6s, htdemucs_ft); called by separa_tracce of the Remix tool"
+    description: "Vocals and instruments of a song (htdemucs, htdemucs_6s, htdemucs_ft); called by separate_tracks of the Remix tool"
     capacities:
       ram: 4
     evict_cost: 1
@@ -1199,30 +1187,17 @@ models:
     unlisted: true
     checkEndpoint: /health
     env:
-      - "TORCH_HOME=/srv/modelli/musica/demucs/torch"
+      - "TORCH_HOME=/srv/models/music/demucs/torch"
       - "HF_HUB_OFFLINE=1"
     cmd: >
-      nice -n 19 /home/user/venv-stems/bin/python /home/user/servizi/servizio_utilita.py
-      --modo tracce --port ${PORT} --threads 12
-  audio-ace-music:
-    name: "🎤 ACE-Music V1 Flash · songs"
-    description: "Songs with vocals from a style and lyrics (ACE-Music V1 Flash, audio.cpp) (Music tool, variant ace-music)"
-    capacities:
-      ram: 10
-      suoni: 1
-    evict_cost: 1
-    disableKeepAlives: true
-    unlisted: true
-    checkEndpoint: /health
-    cmd: >
-      ${acpp} --task gen --family ace_music --model-id ace-music
-      --model ${mus}/ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf
-  img-ritocco:
+      nice -n 19 /home/user/venv-stems/bin/python /home/user/services/utility_service.py
+      --mode tracks --port ${PORT} --threads 12
+  img-retouch:
     name: "🩹 Fix faces and hands (YOLOv8 + RealVisXL)"
     description: "Repairs faces and hands in photos with an SDXL inpaint of each detected area; called by fix_faces of the Retouch tool"
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 3
     disableKeepAlives: true
     unlisted: true
@@ -1274,7 +1249,7 @@ models:
       ${janas} --name janas-qwen3.6-35b-a3b --ctx 32768 --kv 16 --reasoning-budget 2048 --sampling '{"temperature":0.7,"min_p":0.05}'
       --langfix ${llm}/qwen36-langfix/langfix_qwen36.pt
       ${llm}/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns
-  qwen3.6-35b-a3b-documenti:
+  qwen3.6-35b-a3b-documents:
     name: "📄 Qwen3.6 35B-A3B · documents 128k"
     aliases:
       - "📄 Qwen3.6 35B-A3B · documents 128k"
@@ -1296,14 +1271,14 @@ models:
     description: "Images, fast and good for edits too: ~15s at 768 px"
     capacities:
       ram: 10
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/flux2-klein-4b/flux-2-klein-4b-Q4_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -1318,14 +1293,14 @@ models:
     description: "Photorealistic images: ~45s at 768 px"
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-turbo/z_image_turbo-Q8_0.gguf
       --vae ${img}/z-image-turbo/ae.safetensors
@@ -1340,14 +1315,14 @@ models:
     description: "Uncensored images (community version by lesliemore): ~50s at 768 px"
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/z-image-turbo-nsfw/z_image_nsfw_v2-Q8_0.gguf
       --vae ${img}/z-image-turbo/ae.safetensors
@@ -1364,14 +1339,14 @@ models:
     description: "Images, quality on par with Z-Image: ~35s at 768 px (non-commercial license)"
     capacities:
       ram: 20
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/flux2-klein-9b/flux-2-klein-9b-Q8_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -1385,14 +1360,14 @@ models:
     description: "Images with good prompt adherence and lettering: ~5s at 768 px"
     capacities:
       ram: 10
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf
       --vae ${img}/mage-flow-turbo/mage_flow_vae_bf16.safetensors
@@ -1406,14 +1381,14 @@ models:
     description: "Images, the best open model (lettering, transparent background): ~55s at 768 px (non-commercial)"
     capacities:
       ram: 19
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf
       --vae ${img}/qwen-image-2.1-turbo/qwen_image_2.1_vae_bf16.safetensors
@@ -1427,7 +1402,7 @@ models:
     description: "Uncensored photorealistic images, 8 steps, always 768x768: ~20s"
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1437,7 +1412,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/lustify-endgame-dmd2/lustifySDXLNSFW_endgameDMD2.safetensors
       --sampling-method lcm --cfg-scale 1.0 --steps 8 -W 768 -H 768
@@ -1448,7 +1423,7 @@ models:
     description: "Photorealistic images, light censorship, 6 steps, always 768x768: ~15s"
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1458,7 +1433,7 @@ models:
       setParams:
         size: "768x768"
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} -m ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors --vae ${img}/realvisxl-v5-lightning/realvisxl-vae.safetensors
       --sampling-method dpm++2m --scheduler karras --cfg-scale 1.0 --steps 6 -W 768 -H 768
@@ -1467,12 +1442,12 @@ models:
   img-minimax-h3-image:
     name: "MiniMax-H3-Image"
     aliases:
-      - "🧷 MiniMax-H3-Image - immagini di riferimento · 30s"
-      - "🧷 MiniMax-H3-Image ✅ - immagini di riferimento · 30s"
+      - "🧷 MiniMax-H3-Image - images di riferimento · 30s"
+      - "🧷 MiniMax-H3-Image ✅ - images di riferimento · 30s"
     description: "Images and edits with up to 16 references, 20B distilled to 6 steps. MiniMax H3-Image license (excludes the EU); ~30s at 768 px"
     capacities:
       ram: 22
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1481,7 +1456,7 @@ models:
     cmd: >
       ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
       --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors
-      --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --llm /srv/models/video/h3/p-h3-image_text_encoder_bf16.safetensors
       --sampling-method euler --sigmas minimax-h3-image --cfg-scale 1.0 --steps 6 --rng cpu
       -W 768 -H 768
   img-mage-flow-edit:
@@ -1490,7 +1465,7 @@ models:
     description: "Instruction-based edits of an image, 4 steps (MIT license); the edit companion of Mage-Flow Turbo; ~1m10? at 512 px"
     capacities:
       ram: 10
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1510,14 +1485,14 @@ models:
     description: "Anime-style illustrations, the best of the anime models, 8 steps; CircleStone non-commercial license; ~20s at 768 px"
     capacities:
       ram: 8
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/anima/anima-turbo-v1.2-Q8_0.gguf
       --vae ${img}/anima/qwen_image_vae.safetensors
@@ -1531,14 +1506,14 @@ models:
     description: "Images with long text, posters and comics (Baidu, 8B), 8 steps; Apache 2.0; ~1m at 768 px"
     capacities:
       ram: 14
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
     useModelName: sd-cpp-local
     checkEndpoint: /v1/models
     env:
-      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/corrente"
+      - "LD_LIBRARY_PATH=/home/user/src/sd-unsloth/current"
     cmd: >
       ${sdu} --diffusion-model ${img}/ernie-image-turbo/ernie-image-turbo-Q8_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors
@@ -1551,7 +1526,7 @@ models:
     description: "Images always at 1024x1024 (3B, no VAE), 4 steps; Apache 2.0; ~45s"
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 5
     disableKeepAlives: true
     unlisted: true
@@ -1576,14 +1551,14 @@ models:
     checkEndpoint: /v1/models
     cmd: >
       nice -n 19 /home/user/src/stable-diffusion.cpp/build/bin/sd-server
-      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 24
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/models/images -t 24
       --hires-upscalers-dir ${upscaler}
   audio-sa3-music:
     name: "🎹 Stable Audio 3 small · music"
     description: "Instrumental tracks and loops without vocals, up to 120 s (Sounds tool)"
     capacities:
       ram: 3
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     unlisted: true
@@ -1596,7 +1571,7 @@ models:
     description: "Sound effects and ambiences, up to 120 s (Sounds tool)"
     capacities:
       ram: 3
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     unlisted: true
@@ -1609,7 +1584,7 @@ models:
     description: "Instrumental music (1.5B, better than small, slower), up to 120 s (Sounds tool)"
     capacities:
       ram: 6
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     unlisted: true
@@ -1622,7 +1597,7 @@ models:
     description: "Sound effects 48 kHz mono, up to 30 s, English prompts (OpenMOSS, Apache 2.0) (Sounds tool)"
     capacities:
       ram: 6
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     unlisted: true

@@ -1,6 +1,6 @@
 {
- "queue": "/libri",
- "data": "/dati",
+ "queue": "/books",
+ "data": "/data",
  "endpoint": "http://10.0.0.30:8080/v1/chat/completions",
  "api_key_env": "LLAMA_API_KEY",
  "default_language": "Italian",

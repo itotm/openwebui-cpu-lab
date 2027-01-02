@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """64x64 PNG icons of emoji (Noto Color Emoji) for Open WebUI filters and actions: prints {emoji: data URI}.
-Usage (called by owui/funzioni.py for the emoji missing from icone_funzioni.json):  icone.py 🎨 🎵 ...
+Usage (called by owui/funzioni.py for the emoji missing from function_icons.json):  icons.py 🎨 🎵 ...
 SVG icons do not work: Open WebUI inverts them in the dark theme (dark:invert)."""
 import base64
 import io

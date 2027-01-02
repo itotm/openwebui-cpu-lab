@@ -1,0 +1,59 @@
+--- a/src/backend.h
++++ b/src/backend.h
+@@ -26,6 +26,7 @@
+ // Used for GGML CPU thread count: GEMM shares SIMD units across hyperthreads,
+ // so one thread per physical core is optimal.
+ static int backend_cpu_n_threads(void) {
++    if (const char * threads = getenv("ACE_THREADS")) { return atoi(threads); }
+     int n = (int) std::thread::hardware_concurrency() / 2;
+     return n > 0 ? n : 1;
+ }
+--- a/src/vae.h
++++ b/src/vae.h
+@@ -172,7 +172,7 @@
+     }
+ 
+     static const int strides[]   = { 10, 6, 4, 4, 2 };
+-    static const int in_ch[]     = { 2048, 1024, 512, 256, 128 };
++    static const int in_ch[]     = { 1024, 1024, 512, 256, 128 };
+     static const int out_ch[]    = { 1024, 512, 256, 128, 128 };
+     static const int dilations[] = { 1, 3, 9 };
+ 
+@@ -182,8 +182,8 @@
+     m->weight_ctx                    = ggml_init(p);
+     struct ggml_context * ctx        = m->weight_ctx;
+ 
+-    m->c1w = ggml_new_tensor_3d(ctx, GGML_TYPE_F16, 7, 64, 2048);
+-    m->c1b = ggml_new_tensor_1d(ctx, GGML_TYPE_F32, 2048);
++    m->c1w = ggml_new_tensor_3d(ctx, GGML_TYPE_F16, 7, 64, 1024);
++    m->c1b = ggml_new_tensor_1d(ctx, GGML_TYPE_F32, 1024);
+ 
+     for (int i = 0; i < 5; i++) {
+         VAEBlock & b = m->blk[i];
+@@ -196,7 +196,7 @@
+         b.sb         = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 1, in_ch[i]);
+         b.ctw        = ggml_new_tensor_2d(ctx, GGML_TYPE_F16, in_ch[i], b.kernel * out_ch[i]);
+         b.ctb        = ggml_new_tensor_1d(ctx, GGML_TYPE_F32, out_ch[i]);
+-        for (int r = 0; r < 3; r++) {
++        for (int r = 0; r < 2; r++) {
+             VAEResUnit & ru = b.ru[r];
+             ru.dilation     = dilations[r];
+             ru.s1a          = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 1, C);
+@@ -237,7 +237,7 @@
+         vae_load_snake_inv(b.sb, gf, blk_pfx + ".snake1.beta");
+         vae_fuse_wn_ct(b.ctw, gf, blk_pfx + ".conv_t1");
+         vae_load_bias(b.ctb, gf, blk_pfx + ".conv_t1.bias");
+-        for (int r = 0; r < 3; r++) {
++        for (int r = 0; r < 2; r++) {
+             VAEResUnit & ru = b.ru[r];
+             std::string  rp = blk_pfx + ".res_unit" + std::to_string(r + 1);
+             vae_load_snake(ru.s1a, gf, rp + ".snake1.alpha");
+@@ -358,7 +358,7 @@
+         int pad      = (b.kernel - b.stride) / 2;
+         x            = vae_conv_t1d(ctx, b.ctw, b.ctb, x, b.stride, pad, b.out_ch);
+         // 3 res units
+-        for (int r = 0; r < 3; r++) {
++        for (int r = 0; r < 2; r++) {
+             x = vae_res_unit(ctx, &b.ru[r], x);
+         }
+     }

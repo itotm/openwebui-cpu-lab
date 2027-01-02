@@ -2,8 +2,8 @@
 
 Every model file used by the configuration. The full list with complete sha256 values is in
 [models.tsv](models.tsv); the same files, in the format read by the download script, are in
-[scripts/manifest-modelli.tsv](scripts/manifest-modelli.tsv). Paths are relative to the models folder
-(`~/.local/share/ai/modelli` on the host, mounted as `/srv/modelli` in the `ai` container), as referenced in
+[scripts/models-manifest.tsv](scripts/models-manifest.tsv). Paths are relative to the models folder
+(`~/.local/share/ai/models` on the host, mounted as `/srv/models` in the `ai` container), as referenced in
 [config/llama-swap/config.yaml](config/llama-swap/config.yaml).
 
 - **Origin**: `HF owner/repo` = downloaded from Hugging Face and checked against the sha256 published there (LFS oid);
@@ -19,27 +19,28 @@ Every model file used by the configuration. The full list with complete sha256 v
 
 ```sh
 cd ~/.local/share/ai
-python3 bin/scarica-manifest.py --anche-incerti config/manifest-modelli.tsv  # resumes, checks sha256, skips what is there
-bin/converti-q8.sh                                                           # the local conversions below
+python3 bin/download-manifest.py --also-uncertain config/models-manifest.tsv  # resumes, checks sha256, skips what is there
+bin/convert-q8.sh                                                           # the local conversions below
 ```
 
 ## Converted or modified locally
 
 | Result | Made from | How |
 | --- | --- | --- |
-| `immagini/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf`, `mage_flow_edit_turbo-Q8_0.gguf`, `immagini/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf`, `immagini/anima/anima-turbo-v1.2b-Q8_0.gguf`, `immagini/anima-finetune/one-obsession-anima-v5-Q8_0.gguf` | the published bf16 safetensors (rows marked "source of a local conversion") | `sd-cli -M convert --type q8_0`, run by [converti-q8.sh](scripts/converti-q8.sh); the source can be deleted afterwards |
-| `immagini/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | the text `alpha` in the safetensors metadata is moved to `alpha_nota` by [correggi-lora-metadati.py](scripts/correggi-lora-metadati.py) (sd.cpp rejects the published header); size and sha256 change |
-| `immagini/iris/iris-3b-turbo.safetensors` | the file published by speridlabs | renamed only |
+| `images/mage-flow-turbo/mage_flow_turbo-Q8_0.gguf`, `mage_flow_edit_turbo-Q8_0.gguf`, `images/qwen-image-2.1-turbo/qwen_image_2.1_turbo-Q8_0.gguf`, `images/anima/anima-turbo-v1.2b-Q8_0.gguf`, `images/anima-finetune/one-obsession-anima-v5-Q8_0.gguf` | the published bf16 safetensors (rows marked "source of a local conversion") | `sd-cli -M convert --type q8_0`, run by [convert-q8.sh](scripts/convert-q8.sh); the source can be deleted afterwards |
+| `images/lora/minimax_h3_pdmd_2nfe_comfyui.safetensors` | the published MiniMax-H3 2-step LoRA | the text `alpha` in the safetensors metadata is moved to `alpha_note` by [fix-lora-metadata.py](scripts/fix-lora-metadata.py) (sd.cpp rejects the published header); size and sha256 change |
+| `images/iris/iris-3b-turbo.safetensors` | the file published by speridlabs | renamed only |
 | `llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat.vision.jns` | the image encoder of `google/gemma-4-26B-A4B-it-qat-q4_0-unquantized`, the original QAT model (its last layer differs from the one of the normal Gemma 4) | [extract_vision.py](../server1/scripts/extract_vision.py), then `hf2jns_vision` of Janas; Janas finds the file beside the GGUF and reads images with it (it does not use the `mmproj` file) |
 | `llm/qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` | `Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf` of `bartowski/Qwen_Qwen3.6-35B-A3B-GGUF` | converted to the Janas format with the Janas tools; the GGUF can be deleted afterwards |
 | `llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns` | the "heretic" Q4_K_S GGUF of `mradermacher` (row marked "source of a local conversion") | converted with `gguf2jns` of Janas and checked with `jns_check verify` (0 wrong tensors of 10496); the GGUF can be deleted afterwards |
 | `llm/hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf` | `Hy-MT3-30B-A3B-Q4_K_M.gguf` of `tencent/Hy-MT3-30B-A3B-GGUF` | its 146 bf16 tensors rewritten in Q8_0 by [bf16_q8.py](scripts/bf16_q8.py), the others identical; the source can be deleted afterwards |
 | `llm/qwen36-langfix/langfix_qwen36.pt` | `langfix_v4.pt` of [yi-sudo/qwen4-langfix](https://github.com/yi-sudo/qwen4-langfix) (Apache-2.0) | rebuilt for Qwen3.6, which has the same tokenizer and hidden size as Qwen4: the table of penalties for words in other scripts, used by Janas `--langfix` |
-| `immagini/detectors/face_yolov8n.safetensors`, `hand_yolov8n.safetensors` | `face_yolov8n.pt`, `hand_yolov8n.pt` of `Bingsu/adetailer` | `scripts/convert_yolov8_to_safetensors.py` of stable-diffusion.cpp; used by the face and hand repair of the Retouch tool |
-| `musica/magenta-rt3/magenta-rt3-base-q4_k.gguf` | the F16 GGUF of `audio-cpp/Magenta-RealTime-3-GGUF` | `audiocpp_gguf --type q4_k --family magenta_realtime_3` |
-| `musica/acestep/acestep-v15-sftturbo50-Q4_K_M.gguf` | the BF16 GGUF of `Serveurperso/ACE-Step-1.5-GGUF` | `quantize <in> <out> Q4_K_M` of acestep.cpp |
-| `musica/adapters/eurobeat-2b/` | `adapter_model.originale.safetensors` of `tarn59/super_eurobeats_ACE_STEP-1.5-lora` | tensor names fixed (the `base_model.model.` prefix repeated four times becomes one) and an `adapter_config.json` written like the other genre adapters (r 128, alpha 256) |
-| `musica/adapters/blues-2b-base.safetensors`, `reggae-2b-base.safetensors` | the Blues and Reggae DoRA adapters of ryanontheinside on Civitai (modelVersion 2999441 and 3024671) | rewritten as LyCORIS LoKr by [converti_dora.py](scripts/converti_dora.py), because ace-server does not read DoRA |
+| `images/detectors/face_yolov8n.safetensors`, `hand_yolov8n.safetensors` | `face_yolov8n.pt`, `hand_yolov8n.pt` of `Bingsu/adetailer` | `scripts/convert_yolov8_to_safetensors.py` of stable-diffusion.cpp; used by the face and hand repair of the Retouch tool |
+| `music/magenta-rt3/magenta-rt3-base-q4_k.gguf` | the F16 GGUF of `audio-cpp/Magenta-RealTime-3-GGUF` | `audiocpp_gguf --type q4_k --family magenta_realtime_3` |
+| `music/acestep/acestep-v15-sftturbo50-Q4_K_M.gguf` | the BF16 GGUF of `Serveurperso/ACE-Step-1.5-GGUF` | `quantize <in> <out> Q4_K_M` of acestep.cpp |
+| `music/acestep/vae-DreamVAE-BF16.gguf` | `vae-DreamVAE-F32.gguf` of `scragnog/Ace-Step-1.5-DreamVAE-GGUF` | [convert_dreamvae.py](../server1/scripts/convert_dreamvae.py) of server1: F32 rewritten as BF16, the only type ace-server reads; it works only with the patched engine, and must be the only VAE in the folder |
+| `music/adapters/eurobeat-2b/` | `adapter_model.originale.safetensors` of `tarn59/super_eurobeats_ACE_STEP-1.5-lora` | tensor names fixed (the `base_model.model.` prefix repeated four times becomes one) and an `adapter_config.json` written like the other genre adapters (r 128, alpha 256) |
+| `music/adapters/blues-2b-base.safetensors`, `reggae-2b-base.safetensors` | the Blues and Reggae DoRA adapters of ryanontheinside on Civitai (modelVersion 2999441 and 3024671) | rewritten as LyCORIS LoKr by [convert_dora.py](scripts/convert_dora.py), because ace-server does not read DoRA |
 | BEYOND REALITY 3.0 (Z-Image Turbo) | the published bf16 safetensors | no file: quantized to Q8_0 when the entry loads (`--type q8_0`) |
 | LUSTIFY, RealVisXL, WAI-Illustrious, RealArchvis and the other SDXL models | the published safetensors | no file: used as published (16 bit) |
 
@@ -47,7 +48,7 @@ bin/converti-q8.sh                                                           # t
 
 ## Chat and language models
 
-| File (under `/srv/modelli/llm`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| File (under `/srv/models/llm`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
 | `embeddinggemma-2/embeddinggemma-2-Q8_0.gguf` | 0.31 | HF `unsloth/embeddinggemma-2-GGUF` | 6f1bd4ac6c5d… | `embeddinggemma-2` |
 | `gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf` | 14.25 | HF `unsloth/gemma-4-26B-A4B-it-qat-GGUF` | a7c5bc715f5f… | `gemma-4-26b-a4b` |
@@ -58,11 +59,9 @@ bin/converti-q8.sh                                                           # t
 | `gemma-4-e4b-qat/mmproj-F16.gguf` | 0.99 | HF `unsloth/gemma-4-E4B-it-GGUF` | ddf46c21d707… | `gemma-4-e4b` |
 | `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M.gguf` | 19.50 | HF `tencent/Hy-MT3-30B-A3B-GGUF` | 6e301af0e6d3… | `(source of a local conversion)` |
 | `hy-mt3/Hy-MT3-30B-A3B-Q4_K_M-Q8.gguf` | 18.79 | local: converted from tencent/Hy-MT3-30B-A3B-GGUF | d949d32638ec… | `hy-mt3-30b` |
-| `nemochonk-nano/mmproj-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` | 1.83 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | fb2f2b7bd583… | `nemochonk-nano` |
-| `nemochonk-nano/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf` | 37.01 | HF `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF` | 2cf406d8e2e4… | `nemochonk-nano` |
 | `qwen3.6-35b-a3b-janas/qwen3.6-35b-a3b-q4km.jns` |  | local: converted from bartowski/Qwen_Qwen3.6-35B-A3B-GGUF (Q4_K_M) |  | `janas-qwen3.6-35b-a3b` |
-| `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documenti` |
-| `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documenti` |
+| `qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf` | 22.85 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 55983c5a75a1… | `qwen3.6-35b-a3b-documents` |
+| `qwen3.6-35b-a3b-mtp/mmproj-F16.gguf` | 0.90 | HF `unsloth/Qwen3.6-35B-A3B-MTP-GGUF` | 71f3cbc1f7cc… | `qwen3.6-35b-a3b-documents` |
 | `qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns` | 20.37 | local: converted from the GGUF below | 1eb493f282d2… | `qwen3.6-35b-a3b-abliterated` |
 | `qwen3.6-heretic/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved.i1-Q4_K_S.gguf` | 20.37 | HF `mradermacher/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-i1-GGUF` | a01facbb6b30… | `(source of a local conversion)` |
 | `qwen36-langfix/langfix_qwen36.pt` |  | local: derived from yi-sudo/qwen4-langfix |  | `qwen3.6-35b-a3b-abliterated`, `janas-qwen3.6-35b-a3b` |
@@ -74,7 +73,7 @@ bin/converti-q8.sh                                                           # t
 
 ## Images
 
-| File (under `/srv/modelli/immagini`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| File (under `/srv/models/images`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
 | `anima-finetune/one-obsession-anima-v5-Q8_0.gguf` |  | local: converted or derived |  | `img-one-obsession-anima` |
 | `anima-finetune/one-obsession-anima-v5.safetensors` |  | Civitai modelVersion 3443487 | fa070a789383… | `(source of a local conversion)` |
@@ -84,9 +83,9 @@ bin/converti-q8.sh                                                           # t
 | `anima/qwen_3_06b_base.safetensors` | 1.19 | HF `circlestone-labs/Anima` | cd2a512003e2… | `img-anima-turbo`, `img-anima-turbo-12b`, `img-one-obsession-anima` |
 | `anima/qwen_image_vae.safetensors` | 0.25 | HF `circlestone-labs/Anima` | a70580f0213e… | `img-anima-turbo`, `img-anima-turbo-12b`, `img-one-obsession-anima` |
 | `detectors/face_yolov8n.pt` | 0.01 | HF `Bingsu/adetailer` | 70b640f8f60b… | `(source of a local conversion)` |
-| `detectors/face_yolov8n.safetensors` |  | local: converted from Bingsu/adetailer face_yolov8n.pt |  | `img-ritocco` |
+| `detectors/face_yolov8n.safetensors` |  | local: converted from Bingsu/adetailer face_yolov8n.pt |  | `img-retouch` |
 | `detectors/hand_yolov8n.pt` | 0.01 | HF `Bingsu/adetailer` | 3991202eb69e… | `(source of a local conversion)` |
-| `detectors/hand_yolov8n.safetensors` |  | local: converted from Bingsu/adetailer hand_yolov8n.pt |  | `img-ritocco` |
+| `detectors/hand_yolov8n.safetensors` |  | local: converted from Bingsu/adetailer hand_yolov8n.pt |  | `img-retouch` |
 | `ernie-image-turbo/Ministral-3-3B-Instruct-2512-Q8_0.gguf` | 3.65 | HF `unsloth/Ministral-3-3B-Instruct-2512-GGUF` | 920163471715… | `img-ernie-image-turbo` |
 | `ernie-image-turbo/ernie-image-turbo-Q8_0.gguf` | 8.69 | HF `unsloth/ERNIE-Image-Turbo-GGUF` | c90af9c9a2cf… | `img-ernie-image-turbo` |
 | `fibo2/fibo2_edit_turbo-Q8_0.gguf` | 9.35 | HF `vantagewithai/Fibo-2.0-Dev-and-Edit-Turbo-ComfyUI-GGUF` | 84ce1f2bbe59… | `img-fibo2` |
@@ -151,7 +150,7 @@ bin/converti-q8.sh                                                           # t
 | `sdxl/oneObsession_v22.safetensors` | 6.94 | Civitai modelVersion 3016651 | 42cba375d474… | `img-one-obsession` |
 | `seedvr2/seedvr2_3b_int8_convrot.safetensors` | 3.46 | HF `Comfy-Org/SeedVR2` | c3dec8bcc591… | `img-seedvr2` |
 | `seedvr2/seedvr2_ema_vae_fp16.safetensors` | 0.50 | HF `Comfy-Org/SeedVR2` | 20678548f420… | `img-seedvr2` |
-| `sfondo/BiRefNet_lite.onnx` | 0.22 | HF `onnx-community/BiRefNet_lite-ONNX` | 5600024376f5… | `img-sfondo` |
+| `background/BiRefNet_lite.onnx` | 0.22 | HF `onnx-community/BiRefNet_lite-ONNX` | 5600024376f5… | `img-background` |
 | `upscaler/4xNomos2_hq_mosr.pth` | 0.02 | HF `Phips/4xNomos2_hq_mosr` | c60dbfc7e6f7… | `img-upscale` |
 | `upscaler/RealESRGAN_x4plus.pth` | 0.07 | [download](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth) | 4fa0d38905f7… | `img-upscale` |
 | `wai-illustrious/waiIllustriousSDXL_v170.safetensors` |  | Civitai modelVersion 2883731 | f116b0c78ff4… | `img-wai-illustrious` |
@@ -163,15 +162,14 @@ bin/converti-q8.sh                                                           # t
 
 ## Images: shared encoders
 
-| File (under `/srv/modelli/video`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| File (under `/srv/models/video`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
 | `h3/p-h3-image_text_encoder_bf16.safetensors` | 9.14 | HF `PrunaAI/P-Image-OSS-Comfy` | ae0c83cb3520… | `img-minimax-h3-2passi`, `img-minimax-h3-image` |
 
 ## Music and sound
 
-| File (under `/srv/modelli/musica`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| File (under `/srv/models/music`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
-| `ace-music-v1-flash/ace-music-v1-flash-q8_0.gguf` | 6.77 | HF `audio-cpp/ACE-Music-V1-Flash-GGUF` | ba4214d5165a… | `audio-ace-music` |
 | `acestep/Qwen3-Embedding-0.6B-Q8_0.gguf` | 0.78 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 972f23255e46… | `(ace-server)` |
 | `acestep/acestep-5Hz-lm-1.7B-Q8_0.gguf` | 1.98 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 726f99a82f05… | `(ace-server)` |
 | `acestep/acestep-5Hz-lm-4B-Q6_K.gguf` | 3.44 | HF `Serveurperso/ACE-Step-1.5-GGUF` | d39b8b5070fa… | `(ace-server)` |
@@ -183,7 +181,7 @@ bin/converti-q8.sh                                                           # t
 | `acestep/acestep-v15-xl-sft-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | fa144d3ea8a8… | `(ace-server)` |
 | `acestep/acestep-v15-xl-sftturbo50-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 7f7619d78037… | `(ace-server)` |
 | `acestep/acestep-v15-xl-turbo-Q4_K_M.gguf` | 2.99 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 475e60e8644b… | `(ace-server)` |
-| `acestep/vae-BF16.gguf` | 0.34 | HF `Serveurperso/ACE-Step-1.5-GGUF` | 0599862ac5d1… | `(ace-server)` |
+| `acestep/vae-DreamVAE-BF16.gguf` | 0.27 | local: converted from scragnog/Ace-Step-1.5-DreamVAE-GGUF | 99a5c752a7e7… | `(ace-server)` |
 | `adapters/` (genre LoRA) | 10.94 | 85 HF repositories (see models.tsv) | 247 files | `(ace-server)`, `(source of a local conversion)` |
 | `adapters/blues-2b-base.safetensors` | 0.17 | local: converted from civitai:modelVersion 2999441 (DoRA) | 790991a8a0fe… | `(ace-server)` |
 | `adapters/eurobeat-xl.safetensors` | 1.28 | Civitai modelVersion 3034855 | e373f059bac5… | `(ace-server)` |
@@ -204,7 +202,7 @@ bin/converti-q8.sh                                                           # t
 
 ## Voice (TTS)
 
-| File (under `/srv/modelli/voce`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| File (under `/srv/models/voice`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
 | `KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf` | 0.39 | HF `audio-cpp/audio.cpp-gguf` | 25d3209988f1… | `(voice service)` |
 | `Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf` | 0.19 | HF `audio-cpp/audio.cpp-gguf` | 9a4ca6176460… | `(voice service)` |
@@ -213,7 +211,7 @@ bin/converti-q8.sh                                                           # t
 
 ## Dictation (STT)
 
-| File (under `/srv/modelli/trascrizione`) | GB | Origin | sha256 | Used by (llama-swap entries) |
+| File (under `/srv/models/transcription`) | GB | Origin | sha256 | Used by (llama-swap entries) |
 | --- | ---: | --- | --- | --- |
 | `Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf` | 0.54 | audio.cpp tools/model_manager_v2.py, package cohere_transcribe_2_nano_q8_0 | c2df7d2113cb… | `(dictation service)` |
 | `Fluid-Speech-Pro-Clean-GGUF/fluid-speech-pro-clean-q8_0.gguf` | 0.92 | audio.cpp tools/model_manager_v2.py, package fluid_speech_pro_clean_q8_0 | 0c9a3b641651… | `(dictation service)` |

@@ -1,16 +1,16 @@
 {
  "values": {
   "LANGUAGE": "it",
-  "TERMINAL_URL": "http://strumenti:8000",
+  "TERMINAL_URL": "http://open-terminal:8000",
   "SEARXNG_URL": "http://10.0.0.40:8080",
-  "HOME_HOST": "~/AI/terminale",
+  "HOME_HOST": "~/AI/terminal",
   "WHERE": {
    "it": "Sul PC",
    "en": "On the PC"
   },
   "OWUI_FOLDER": "/home/user/.local/share/ai/owui",
   "OWUI_BASE": "http://127.0.0.1:3000",
-  "OWUI_KEY": "~/.local/share/ai/.owui-chiave",
+  "OWUI_KEY": "~/.local/share/ai/.owui-key",
   "OWUI_DB": "~/.local/share/ai/open-webui/data/webui.db",
   "FONTS": "/home/user/.local/share/ai/open-webui/data/fonts",
   "AUDIOCPP": "/home/user/src/audio.cpp/build/bin/audiocpp_server",
@@ -19,23 +19,23 @@
   "AI_THREADS": 12,
   "MUSIC_ESTIMATE": "0.3",
   "ACE_WHERE": " in the local ai container",
-  "TEST_PYTHON": "~/venv-coda/bin/python",
-  "TERMINAL_MACHINE": "strumenti",
+  "TEST_PYTHON": "~/venv-queue/bin/python",
+  "TERMINAL_MACHINE": "open-terminal",
   "ENV_FILE": "/home/user/.local/share/ai/.env",
   "TRANSLATORS": ["hy-mt"],
   "CONTAINERS": "docker",
-  "TERMINAL_CONTAINER": "strumenti",
+  "TERMINAL_CONTAINER": "open-terminal",
   "TIMES": "../config/times.json",
   "CHAT_TIMES": "../config/times.json",
   "CATALOG_CONFIG": "../config/llama-swap/config.yaml",
   "LLAMA_CONFIG": "/home/user/.local/share/ai/config/llama-swap/config.yaml",
-  "CATALOG_LORA": "../modelli/immagini/lora",
-  "EXAMPLES": "../esempi/mini",
-  "EXAMPLES_JSON": "../esempi/examples.json",
+  "CATALOG_LORA": "../models/images/lora",
+  "EXAMPLES": "../tests/example-images/mini",
+  "EXAMPLES_JSON": "../tests/example-images/examples.json",
   "CATALOG_FOLDER": ".",
   "LLAMA_HOST": "127.0.0.1",
   "LLAMA_OWUI": "http://10.0.0.30:8080",
-  "STATUS_OUTPUT": "~/.local/share/ai/monitor/uscita",
+  "STATUS_OUTPUT": "~/.local/share/ai/monitor/output",
   "READ_LLAMA_CONFIG": [
    "cat",
    "~/.local/share/ai/config/llama-swap/config.yaml"
@@ -228,6 +228,6 @@
   "owui/connections.py": "catalog/connections.py",
   "owui/alias_config.py": "catalog/alias_config.py",
   "owui/model_guide.py": "guides/model_guide.py",
-  "tools/documents/convert.py": "services/converter.py"
+  "open-terminal/documents/convert.py": "services/converter.py"
  }
 }

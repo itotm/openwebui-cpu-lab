@@ -1,9 +1,9 @@
 
-# --- Appended to open_terminal/main.py by the Dockerfile, after nascondi_funzioni.py: shorter descriptions in the
+# --- Appended to open_terminal/main.py by the Dockerfile, after hide_functions.py: shorter descriptions in the
 # OpenAPI schema, so for the models of Open WebUI (Machine). Routes and behaviour do not change; "title" and
 # "examples" of the parameters are dropped too. The line "This system is running …" is left out of run_command:
 # the system prompt of Open Terminal already gives it.
-_POS_OP = {
+_SHORT_OP = {
     "list_files": "List files and directories at a path.",
     "read_file": "Read a text file (optionally a line range) or an image. To show a file to the user use display_file.",
     "write_file": "Write text to a file, creating its folders; overwrites.",
@@ -11,7 +11,7 @@ _POS_OP = {
     "run_command": "Run a shell command and return its output. Still running after wait: it goes on and returns a command ID; background true returns the ID at once.",
     "get_process_status": "New output since offset, status and exit code of a command ID.",
 }
-_POS_QUERY = {
+_SHORT_QUERY = {
     ("list_files", "directory"): "Directory to list.",
     ("read_file", "path"): "File path.",
     ("read_file", "start_line"): "First line (1-based).",
@@ -22,7 +22,7 @@ _POS_QUERY = {
     ("get_process_status", "offset"): "Entries to skip: next_offset of the previous call.",
     ("get_process_status", "tail"): "Only the last N output entries.",
 }
-_POS_BODY = {
+_SHORT_BODY = {
     ("WriteRequest", "path"): "File path.",
     ("WriteRequest", "content"): "Text to write.",
     ("ReplaceRequest", "path"): "File path.",
@@ -37,54 +37,54 @@ _POS_BODY = {
     ("ExecRequest", "env"): "Extra environment variables.",
     ("ExecRequest", "background"): "Return the ID at once: for servers and watchers.",
 }
-_pos_openapi_originale = app.openapi
+_original_openapi = app.openapi
 
 
-def _pos_senza_titoli(x):
+def _without_titles(x):
     if isinstance(x, dict):
-        if isinstance(x.get("title"), str):   # la chiave "title" dello schema, non un campo che si chiami così
+        if isinstance(x.get("title"), str):   # la chiave "title" dello schema, non un field che si chiami così
             x.pop("title")
         if isinstance(x.get("examples"), list):
             x.pop("examples")
         for v in x.values():
-            _pos_senza_titoli(v)
+            _without_titles(v)
     elif isinstance(x, list):
         for v in x:
-            _pos_senza_titoli(v)
+            _without_titles(v)
 
 
-def _pos_openapi():
+def _short_openapi():
     if app.openapi_schema:
         return app.openapi_schema
-    s = _pos_openapi_originale()
-    fatti = set()
+    s = _original_openapi()
+    done = set()
     for _p, _ops in s.get("paths", {}).items():
         for _m, op in _ops.items():
             oid = op.get("operationId") if isinstance(op, dict) else None
-            if oid not in _POS_OP:
+            if oid not in _SHORT_OP:
                 continue
-            op["summary"] = op["description"] = _POS_OP[oid]
-            fatti.add(oid)
+            op["summary"] = op["description"] = _SHORT_OP[oid]
+            done.add(oid)
             for prm in op.get("parameters", []):
-                d = _POS_QUERY.get((oid, prm.get("name")))
+                d = _SHORT_QUERY.get((oid, prm.get("name")))
                 if d:
                     prm["description"] = d
                     prm.get("schema", {})["description"] = d
-                    fatti.add((oid, prm["name"]))
-                _pos_senza_titoli(prm.get("schema"))
-    schemi = s.get("components", {}).get("schemas", {})
-    for (nome, campo), d in _POS_BODY.items():
-        prop = schemi.get(nome, {}).get("properties", {}).get(campo)
+                    done.add((oid, prm["name"]))
+                _without_titles(prm.get("schema"))
+    schemas = s.get("components", {}).get("schemas", {})
+    for (name, field), d in _SHORT_BODY.items():
+        prop = schemas.get(name, {}).get("properties", {}).get(field)
         if prop is not None:
             prop["description"] = d
-            fatti.add((nome, campo))
-    for nome in ("WriteRequest", "ReplaceRequest", "ReplacementChunk", "ExecRequest"):
-        _pos_senza_titoli(schemi.get(nome))
-    mancanti = (set(_POS_OP) | set(_POS_QUERY) | set(_POS_BODY)) - fatti
-    if mancanti:
-        log.warning("open_terminal: descrizioni non applicate a %s", sorted(map(str, mancanti)))
+            done.add((name, field))
+    for name in ("WriteRequest", "ReplaceRequest", "ReplacementChunk", "ExecRequest"):
+        _without_titles(schemas.get(name))
+    missing = (set(_SHORT_OP) | set(_SHORT_QUERY) | set(_SHORT_BODY)) - done
+    if missing:
+        log.warning("open_terminal: descriptions not applied to %s", sorted(map(str, missing)))
     app.openapi_schema = s
     return s
 
 
-app.openapi = _pos_openapi
+app.openapi = _short_openapi

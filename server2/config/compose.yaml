@@ -4,8 +4,8 @@ name: ai
 
 services:
   ai:
-    build: ./immagine
-    image: ai-locale:latest
+    build: ./image
+    image: local-ai:latest
     container_name: ai
     hostname: ai
     restart: unless-stopped
@@ -13,10 +13,11 @@ services:
       LLAMA_API_KEY: ${LLAMA_API_KEY}
       TZ: <TIMEZONE>
     volumes:
-      - ./modelli:/srv/modelli
+      - ./models:/srv/models
       - ./config/llama-swap:/etc/llama-swap
-      - ./servizi:/home/user/servizi:ro
-      - ./cache-janas:/home/user/.cache/janas
+      - ./services:/home/user/services:ro
+      - ./queue-data:/home/user/queue-data   # history of the turns of the queue (SQLite, no text of the chats)
+      - ./janas-cache:/home/user/.cache/janas
     ports:
       - "127.0.0.1:8080:8080"
     networks:
@@ -59,24 +60,24 @@ services:
       IMAGE_SIZE: 768x768
       AUDIO_TTS_ENGINE: openai
       AUDIO_TTS_OPENAI_API_BASE_URL: http://10.0.0.30:8086/v1
-      AUDIO_TTS_OPENAI_API_KEY: nessuna
-      AUDIO_TTS_MODEL: voci
+      AUDIO_TTS_OPENAI_API_KEY: none
+      AUDIO_TTS_MODEL: voices
       AUDIO_TTS_VOICE: kokoro-if_sara
       WHISPER_MODEL: small
     volumes:
       - ./open-webui/data:/app/backend/data
       - ./owui/custom.css:/app/build/static/custom.css:ro
       - ./owui/loader.js:/app/build/static/loader.js:ro
-      - ./esempi/mini:/app/build/static/esempi:ro
-      - ./monitor/uscita:/app/backend/open_webui/static/stato:ro
+      - ./tests/example-images/mini:/app/build/static/examples:ro
+      - ./monitor/output:/app/backend/open_webui/static/status:ro
     ports:
       - "127.0.0.1:3000:8080"
     networks:
       - ai
-      - strumenti
+      - terminal
 
   searxng:
-    image: docker.io/searxng/searxng:2026.12.12-24d2ed53d
+    image: docker.io/searxng/searxng:2026.12.26-34c191342
     container_name: searxng
     hostname: searxng
     restart: unless-stopped
@@ -96,11 +97,11 @@ services:
     mem_limit: 512m
     cpu_shares: 512
 
-  strumenti:
-    build: ./strumenti
-    image: strumenti-documenti:latest
-    container_name: strumenti
-    hostname: strumenti
+  open-terminal:
+    build: ./open-terminal
+    image: open-terminal-documents:latest
+    container_name: open-terminal
+    hostname: open-terminal
     restart: unless-stopped
     environment:
       TZ: <TIMEZONE>
@@ -109,19 +110,19 @@ services:
       OPEN_TERMINAL_ENABLE_BROWSER: "false"
       OPEN_TERMINAL_ENABLE_AGENTS: "false"
     volumes:
-      - ./strumenti/home:/home/user
+      - ./open-terminal/home:/home/user
     networks:
-      - strumenti
+      - terminal
     mem_limit: 6g
     cpu_shares: 512
 
-  libri:
-    # 📚 Books (openwebui/tools/libri.py): translates in the background the EPUBs put in open-webui/data/libri, one at a time, with
-    # Hy-MT3 and Gemma 4 through the queue of llama-swap. No port. If it stops it goes on from where it was (libri/dati).
-    build: ./libri
-    image: traduci-libri:latest
-    container_name: libri
-    hostname: libri
+  books:
+    # 📚 Books (openwebui/tools/books.py): translates in the background the EPUBs put in open-webui/data/books, one at a time, with
+    # Hy-MT3 and Gemma 4 through the queue of llama-swap. No port. If it stops it goes on from where it was (books/data).
+    build: ./books
+    image: book-translator:latest
+    container_name: books
+    hostname: books
     restart: unless-stopped
     depends_on:
       - ai
@@ -129,9 +130,9 @@ services:
       TZ: <TIMEZONE>
       LLAMA_API_KEY: ${LLAMA_API_KEY}
     volumes:
-      - ./open-webui/data/libri:/libri
-      - ./libri/dati:/dati
-      - ./libri/config.json:/config.json:ro
+      - ./open-webui/data/books:/books
+      - ./books/data:/data
+      - ./books/config.json:/config.json:ro
     networks:
       - ai
     mem_limit: 1g
@@ -143,7 +144,7 @@ networks:
       config:
         - subnet: 10.0.0.0/24
           gateway: 10.0.0.1
-  strumenti:
+  terminal:
     internal: true
     ipam:
       config:
