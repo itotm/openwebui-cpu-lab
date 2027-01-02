@@ -22,36 +22,36 @@ macros:
   c32: -c 32768
   c128: -c 131072
   mtp: --spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks
-  llm: /srv/modelli/llm
+  llm: /srv/models/llm
   sd: >
     nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/immagini -t 10
+    --model-dir /srv/models/images -t 10
   sdu: >
     nice -n 19 /home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/immagini -t 20
-  img: /srv/modelli/immagini
-  tae: /srv/modelli/immagini/tae
-  upscaler: /srv/modelli/immagini/upscaler
+    --model-dir /srv/models/images -t 20
+  img: /srv/models/images
+  tae: /srv/models/images/tae
+  upscaler: /srv/models/images/upscaler
   sa3: >
     nice -n 19 /home/user/src/sa3.cpp-5e04b64/build/bin/sa3-server
     --host 127.0.0.1 --port ${PORT}
-    --models-dir /srv/modelli/musica/sa3 --threads 10 --encoding q4_k_m --ae-encoding q4_k_m
+    --models-dir /srv/models/music/sa3 --threads 10 --encoding q4_k_m --ae-encoding q4_k_m
   # MiniMax-H3 video needs the leejet build: the Unsloth one takes it for P-H3-Image and asks for another VAE
   sdh: >
     nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/video -t 20
+    --model-dir /srv/models/video -t 20
   sdv: >
     env LD_LIBRARY_PATH=/home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64 nice -n 19 /home/user/src/sd-unsloth/master-982-0518b34-ua1f8282/sd-master-982-0518b34-ua1f8282-bin-Linux-Ubuntu-22.04-x86_64/sd-server
     --listen-ip 127.0.0.1 --listen-port ${PORT}
-    --model-dir /srv/modelli/video -t 20
-  vid: /srv/modelli/video
-  h3comuni: >
-    --vae /srv/modelli/video/h3/minimax_h3_video_vae_fp16.safetensors
-    --audio-vae /srv/modelli/video/h3/minimax_h3_audio_vae_fp32.safetensors
-    --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+    --model-dir /srv/models/video -t 20
+  vid: /srv/models/video
+  h3common: >
+    --vae /srv/models/video/h3/minimax_h3_video_vae_fp16.safetensors
+    --audio-vae /srv/models/video/h3/minimax_h3_audio_vae_fp32.safetensors
+    --llm /srv/models/video/h3/p-h3-image_text_encoder_bf16.safetensors
   lc: >
     env -u LLAMA_API_KEY /home/user/src/llama.cpp-v1.2.0/build/bin/llama-server
     --host 127.0.0.1 --port ${PORT} -t 10 -tb 20 --jinja
@@ -59,7 +59,7 @@ macros:
   acpp: >
     nice -n 19 /home/user/src/audio.cpp-cc24933d/build/bin/audiocpp_server
     --host 127.0.0.1 --port ${PORT} --backend cpu --threads 10
-  mus: /srv/modelli/musica
+  mus: /srv/models/music
 
 routing:
   router:
@@ -69,10 +69,10 @@ routing:
         pools:
           ram: 84
           chat: 3
-          immagini: 2
-          aiutanti: 2
-          piccoli: 2
-          suoni: 1
+          images: 2
+          helpers: 2
+          small: 2
+          sounds: 1
           video: 1
 
 models:
@@ -89,7 +89,7 @@ models:
       - "JANAS_EXPERT_IO=buffered"
       - "JANAS_HEAD1=1024"   # 1-bit output head: rows scored exactly
       - "JANAS_HEAD1_DRAFT=128"   # lo stesso per le bozze
-    cmd: ${janas} --name qwen4-35b-a3b --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' --langfix /srv/modelli/llm/qwen4-langfix/langfix_v4.pt /srv/modelli/llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns
+    cmd: ${janas} --name qwen4-35b-a3b --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' --langfix /srv/models/llm/qwen4-langfix/langfix_v4.pt /srv/models/llm/qwen4-swift-gsq/swift-qwen4-35b-a3b-gsq-iq3xxs.jns
   qwen3.6-35b-a3b-abliterated:
     capacities:
       ram: 26
@@ -102,7 +102,7 @@ models:
     env:
       - "JANAS_EXPERT_IO=buffered"
       - "JANAS_HEAD_BITS=4"
-    cmd: ${janas} --name qwen3.6-35b-a3b-abliterated --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns
+    cmd: ${janas} --name qwen3.6-35b-a3b-abliterated --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/models/llm/qwen3.6-heretic/qwen3.6-35b-a3b-heretic-q4ks.jns
   gemma-4-26b-a4b:
     capacities:
       ram: 18
@@ -116,7 +116,7 @@ models:
     env:
       - "JANAS_EXPERT_IO=buffered"
       - "JANAS_EXPERTS=7"
-    cmd: ${janas} --name gemma-4-26b-a4b --ctx 32768 --kv 16 --think on --reasoning-budget 2048 --sampling '{"temperature":0.7,"top_k":64,"top_p":0.95,"min_p":0.05}' --mtp /srv/modelli/llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf /srv/modelli/llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
+    cmd: ${janas} --name gemma-4-26b-a4b --ctx 32768 --kv 16 --think on --reasoning-budget 2048 --sampling '{"temperature":0.7,"top_k":64,"top_p":0.95,"min_p":0.05}' --mtp /srv/models/llm/gemma-4-26b-a4b-qat/mtp-gemma-4-26B-A4B-it-Q4_0.gguf /srv/models/llm/gemma-4-26b-a4b-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
   janas-qwen3.6-35b-a3b:
     capacities:
       ram: 21
@@ -131,9 +131,9 @@ models:
       - "JANAS_HEAD1=1024"
       - "JANAS_HEAD1_DRAFT=128"
       - "JANAS_HEAD_BITS=4"
-    cmd: ${janas} --name janas-qwen3.6-35b-a3b --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/modelli/llm/janas/qwen3.6-35b-a3b-q4km.jns
+    cmd: ${janas} --name janas-qwen3.6-35b-a3b --ctx 32768 --kv 8 --reasoning-budget 2048 --sampling '{"temperature":0.7}' /srv/models/llm/janas/qwen3.6-35b-a3b-q4km.jns
 
-  qwen3.6-35b-a3b-documenti:
+  qwen3.6-35b-a3b-documents:
     capacities:
       ram: 35
       chat: 1
@@ -159,7 +159,7 @@ models:
   gemma-4-e2b:
     capacities:
       ram: 5
-      piccoli: 1
+      small: 1
     evict_cost: 50   # needed by every message: stopped last
     disableKeepAlives: true
     ttl: 0   # always in memory
@@ -170,7 +170,7 @@ models:
   gemma-4-e4b:
     capacities:
       ram: 9
-      aiutanti: 1
+      helpers: 1
     evict_cost: 50   # needed by every message: stopped last
     disableKeepAlives: true
     name: "💧 Gemma 4 E4B"
@@ -183,7 +183,7 @@ models:
   qwen3-vl-4b:
     capacities:
       ram: 7
-      aiutanti: 1
+      helpers: 1
     evict_cost: 3
     disableKeepAlives: true
     ttl: 0   # always in memory
@@ -216,7 +216,7 @@ models:
   img-flux2-klein-4b:
     capacities:
       ram: 10
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "FLUX.2 klein 4B"
@@ -238,7 +238,7 @@ models:
   img-z-image-turbo:
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Z-Image Turbo"
@@ -259,7 +259,7 @@ models:
   img-z-image-turbo-nsfw:
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Z-Image Turbo NSFW v2"
@@ -280,7 +280,7 @@ models:
   img-flux2-klein-9b:
     capacities:
       ram: 20
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "FLUX.2 klein 9B"
@@ -304,7 +304,7 @@ models:
   img-flux3-klein:
     capacities:
       ram: 15
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "FLUX.3 Klein"
@@ -598,7 +598,7 @@ models:
   img-krea2:
     capacities:
       ram: 14
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Krea 2 Turbo"
@@ -619,7 +619,7 @@ models:
   img-juggernaut:
     capacities:
       ram: 16
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Juggernaut Moss Turbo"
@@ -639,7 +639,7 @@ models:
   img-fibo2:
     capacities:
       ram: 16
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Fibo 2.0 Edit Turbo"
@@ -944,7 +944,7 @@ models:
   img-mage-flow-turbo:
     capacities:
       ram: 10
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Mage-Flow Turbo"
@@ -964,7 +964,7 @@ models:
   img-qwen-image-2.1-turbo:
     capacities:
       ram: 19
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Qwen-Image 2.1 Turbo"
@@ -986,7 +986,7 @@ models:
   img-lustify-endgame:
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "LUSTIFY ENDGAME DMD2 (SDXL)"
@@ -1008,7 +1008,7 @@ models:
   img-realvisxl-v5-lightning:
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "RealVisXL V5 Lightning (SDXL)"
@@ -1032,7 +1032,7 @@ models:
   img-minimax-h3-image:
     capacities:
       ram: 22
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "MiniMax-H3-Image"
@@ -1046,13 +1046,13 @@ models:
     cmd: >
       ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
       --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors
-      --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --llm /srv/models/video/h3/p-h3-image_text_encoder_bf16.safetensors
       --sampling-method euler --sigmas minimax-h3-image --cfg-scale 1.0 --steps 6 --rng cpu
       -W 768 -H 768
   img-mage-flow-edit:
     capacities:
       ram: 10
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Mage-Flow Edit Turbo"
@@ -1071,7 +1071,7 @@ models:
   img-anima-turbo:
     capacities:
       ram: 8
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Anima Turbo 1.2"
@@ -1092,7 +1092,7 @@ models:
   img-ernie-image-turbo:
     capacities:
       ram: 14
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "ERNIE-Image Turbo"
@@ -1113,7 +1113,7 @@ models:
   img-iris-3b-turbo:
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Iris-3B Turbo"
@@ -1136,7 +1136,7 @@ models:
   img-anima-turbo-12b:
     capacities:
       ram: 6
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Anima Turbo 1.2b"
@@ -1156,7 +1156,7 @@ models:
   img-moss-image:
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "MOSS-Image SFT + 4-step LoRA"
@@ -1176,7 +1176,7 @@ models:
   img-wai-illustrious:
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "WAI-Illustrious v17 + DMD2 (SDXL)"
@@ -1198,7 +1198,7 @@ models:
   img-one-obsession:
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "One Obsession v2.2 + DMD2 (SDXL)"
@@ -1220,7 +1220,7 @@ models:
   img-raehoshi:
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Raehoshi-illust-XL 12 + DMD2 (SDXL)"
@@ -1242,7 +1242,7 @@ models:
   img-nova-comic:
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Nova Comic XL v2 + DMD2 (SDXL)"
@@ -1264,7 +1264,7 @@ models:
   img-sdxl-base:
     capacities:
       ram: 14
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "SDXL 1.0 base + DMD2"
@@ -1289,7 +1289,7 @@ models:
   img-dreamshaper-xl:
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "DreamShaper XL Lightning (SDXL)"
@@ -1311,7 +1311,7 @@ models:
   img-sd15:
     capacities:
       ram: 11
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Stable Diffusion 1.5 + LCM"
@@ -1331,10 +1331,10 @@ models:
       --sampling-method lcm --cfg-scale 1.0 --steps 6 -W 512 -H 512
       --hires --hires-upscaler Lanczos --hires-scale 1.5 --hires-denoising-strength 0.45
       --lora-model-dir ${img}/lora --lora-apply-mode at_runtime
-  img-minimax-h3-2passi:
+  img-minimax-h3-2steps:
     capacities:
       ram: 25
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "MiniMax-H3-Image · 2-step pDMD"
@@ -1347,12 +1347,12 @@ models:
     checkEndpoint: /v1/models
     cmd: >
       ${sd} --diffusion-model ${img}/minimax-h3-image/minimax_h3_image_pruned-UD-Q4_K_XL.gguf
-      --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors --llm /srv/modelli/video/h3/p-h3-image_text_encoder_bf16.safetensors
+      --vae ${img}/minimax-h3-image/minimax_h3_image_vae_fp16.safetensors --llm /srv/models/video/h3/p-h3-image_text_encoder_bf16.safetensors
       --sampling-method euler --cfg-scale 1.0 --steps 2 --rng cpu -W 768 -H 768 --lora-model-dir ${img}/lora
   img-realarchvis:
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "RealArchvis XL v3 Lightning (SDXL)"
@@ -1373,7 +1373,7 @@ models:
   img-ideogram-4.6:
     capacities:
       ram: 19
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Ideogram 4.6 dev + TurboTime"
@@ -1386,13 +1386,13 @@ models:
     checkEndpoint: /v1/models
     cmd: >
       nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
-      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/models/images -t 20
       --diffusion-model ${img}/ideogram-4.6/ideogram_4.6-Q4_K_M.gguf --llm ${img}/qwen-image-2.1-turbo/Qwen3VL-8B-Instruct-Q8_0.gguf
       --vae ${img}/flux2-klein-4b/flux2-vae.safetensors --cfg-scale 1.0 --steps 4 -W 768 -H 768 --lora-model-dir ${img}/lora
   img-ming-image:
     capacities:
       ram: 20
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Ming-Image 0.2 Design"
@@ -1412,7 +1412,7 @@ models:
   img-beyond-reality:
     capacities:
       ram: 13
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "BEYOND REALITY 3.0 (Z-Image Turbo)"
@@ -1439,12 +1439,12 @@ models:
     checkEndpoint: /v1/models
     cmd: >
       nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
-      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/models/images -t 20
       --hires-upscalers-dir ${upscaler}
   img-seedvr2:
     capacities:
       ram: 27
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Fine upscale x2 (SeedVR2 3B)"
@@ -1453,12 +1453,12 @@ models:
     checkEndpoint: /v1/models
     cmd: >
       nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
-      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/models/images -t 20
       --hires-upscalers-dir ${upscaler}
-  img-ritocco:
+  img-retouch:
     capacities:
       ram: 12
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "Fix faces and hands (YOLOv8 + RealVisXL)"
@@ -1467,13 +1467,13 @@ models:
     checkEndpoint: /v1/models
     cmd: >
       nice -n 19 /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
-      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/modelli/immagini -t 20
+      --listen-ip 127.0.0.1 --listen-port ${PORT} --model-dir /srv/models/images -t 20
       --hires-upscalers-dir ${upscaler}
 
   audio-sa3-music:
     capacities:
       ram: 3
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     name: "Stable Audio 3 small · music"
@@ -1486,7 +1486,7 @@ models:
   audio-sa3-sfx:
     capacities:
       ram: 3
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     name: "Stable Audio 3 small · effects"
@@ -1500,7 +1500,7 @@ models:
   audio-sa3-medium:
     capacities:
       ram: 6
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     name: "Stable Audio 3 medium · music"
@@ -1513,7 +1513,7 @@ models:
   audio-magenta-rt3:
     capacities:
       ram: 6
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     name: "Magenta RealTime 3 · music"
@@ -1524,7 +1524,7 @@ models:
   audio-moss-sfx:
     capacities:
       ram: 6
-      suoni: 1
+      sounds: 1
     evict_cost: 1
     disableKeepAlives: true
     name: "MOSS-SoundEffect v2 · effects"
@@ -1543,7 +1543,7 @@ models:
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
-      ${sdh} --diffusion-model ${vid}/h3/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf ${h3comuni}
+      ${sdh} --diffusion-model ${vid}/h3/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf ${h3common}
       --sampling-method euler --cfg-scale 1.0 --sigmas hyperflow-h3-flash-6 --steps 6
       -W 576 -H 320 --fps 24
   vid-h3-flash-ref:
@@ -1557,7 +1557,7 @@ models:
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
-      ${sdh} --diffusion-model ${vid}/h3/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf ${h3comuni}
+      ${sdh} --diffusion-model ${vid}/h3/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf ${h3common}
       --sampling-method euler --cfg-scale 1.0 --sigmas hyperflow-h3-flash-6 --steps 6
       -W 576 -H 320 --fps 24
   vid-h3-pruned:
@@ -1571,7 +1571,7 @@ models:
     unlisted: true
     checkEndpoint: /v1/models
     cmd: >
-      ${sdh} --diffusion-model ${vid}/h3/minimax_h3_fl2va_pruned-Q4_K.gguf ${h3comuni}
+      ${sdh} --diffusion-model ${vid}/h3/minimax_h3_fl2va_pruned-Q4_K.gguf ${h3common}
       --sampling-method euler --cfg-scale 1.0 --steps 8
       -W 576 -H 320 --fps 24
   vid-ltx25-distilled:
@@ -1596,7 +1596,7 @@ models:
   img-photomaker:
     capacities:
       ram: 14
-      immagini: 1
+      images: 1
     evict_cost: 11
     disableKeepAlives: true
     name: "PhotoMaker (face service)"
@@ -1604,16 +1604,16 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: >
-      /home/user/venv-volti/bin/python /home/user/servizio-volti/servizio_volti.py
+      /home/user/venv-faces/bin/python /home/user/face-service/face_service.py
       --port ${PORT}
       --sd-server /home/user/src/stable-diffusion.cpp-1350/build/bin/sd-server
-      --model-dir /srv/modelli/immagini -t 10
+      --model-dir /srv/models/images -t 10
       --base ${img}/realvisxl-v5-lightning/RealVisXL_V5.0_Lightning_fp16.safetensors
       --pm-v1 ${img}/photomaker/photomaker-v1.safetensors
       --pm-v2 ${img}/photomaker/photomaker-v2.safetensors
-      --metodo dpm++2m --scheduler karras
+      --method dpm++2m --scheduler karras
 
-  img-sfondo:
+  img-background:
     capacities:
       ram: 3
     evict_cost: 1
@@ -1623,8 +1623,8 @@ models:
     unlisted: true
     checkEndpoint: /health
     cmd: >
-      nice -n 19 /home/user/venv-sfondo/bin/python /home/user/servizio-utilita/sfondo_server.py
-      --port ${PORT} --threads 10 --model ${img}/sfondo/models/birefnet-general-lite/birefnet-general-lite.onnx
+      nice -n 19 /home/user/venv-background/bin/python /home/user/utility-service/background_server.py
+      --port ${PORT} --threads 10 --model ${img}/background/models/birefnet-general-lite/birefnet-general-lite.onnx
   svg-unlimited:
     capacities:
       ram: 7
@@ -1637,18 +1637,18 @@ models:
       env -u LLAMA_API_KEY nice -n 19 /home/user/src/llama.cpp-v1.1.1-svg/build/bin/llama-server
       --host 127.0.0.1 --port ${PORT} -t 10 -tb 20 --jinja -np 1 -c 16384 -ctk q8_0 -ctv q8_0 -m ${llm}/unlimited-svg/xylolabs/Unlimited-SVG-Q8_0.gguf
       --mmproj ${llm}/unlimited-svg/xylolabs/mmproj-Unlimited-SVG-BF16.gguf
-  audio-tracce:
+  audio-tracks:
     capacities:
       ram: 3
     evict_cost: 1
     disableKeepAlives: true
     name: "Separate tracks (Demucs)"
-    description: "Vocals and instruments of a song (htdemucs, htdemucs_6s, htdemucs_ft); called by separa_tracce of the Music tool"
+    description: "Vocals and instruments of a song (htdemucs, htdemucs_6s, htdemucs_ft); called by separate_tracks of the Music tool"
     unlisted: true
     checkEndpoint: /health
     env:
-      - "TORCH_HOME=/srv/modelli/musica/demucs/torch"
+      - "TORCH_HOME=/srv/models/music/demucs/torch"
       - "HF_HUB_OFFLINE=1"
     cmd: >
-      nice -n 19 /home/user/venv-stems/bin/python /home/user/servizio-utilita/servizio_utilita.py
-      --modo tracce --port ${PORT} --threads 10
+      nice -n 19 /home/user/venv-stems/bin/python /home/user/utility-service/utility_service.py
+      --mode tracks --port ${PORT} --threads 10

@@ -1,0 +1,468 @@
+"""
+title: Auto tools
+description: Switches on the tools a message needs (images, lettering, retouch, music, sounds, documents, web, books…); they stay on for the whole chat
+version: 0.5.1
+icon_url: @ICON@
+"""
+
+# Generato da owui/functions.py da auto_tools.py.template: non modificare in Open WebUI
+
+import asyncio
+import json
+import os
+import re
+import time
+
+import aiohttp
+from pydantic import BaseModel, Field
+
+CHOICES = {  # parola dell'aiutante -> strumenti di Open WebUI
+    "image": ["images_sd_cpp"],
+    "lettering": ["lettering_sd_cpp"],
+    "retouch": ["retouch_sd_cpp"],
+    "faces": ["faces_photomaker"],
+    "video": ["video_sd_cpp"],
+    "music": ["music_ace_step", "sounds_stable_audio"],
+    "sounds": ["music_ace_step", "sounds_stable_audio"],
+    "remix": ["remix_ace_step"],
+    "documents": ["documents"],
+    "web": ["web"],
+    "books": ["books"],
+}
+NAMES = {"images_sd_cpp": "Images", "lettering_sd_cpp": "Lettering", "retouch_sd_cpp": "Retouch",
+        "faces_photomaker": "Faces",
+        "video_sd_cpp": "Video",
+        "music_ace_step": "Music", "sounds_stable_audio": "Sounds", "remix_ace_step": "Remix", "documents": "Documents", "web": "Web", "books": "Books"}
+MISSING = @@MISSING_TOOLS@@   # strumenti che questa macchina non ha
+CHOICES = {k: x for k, x in CHOICES.items() if not set(x) & set(MISSING)}
+LETTERING_LINE = @LINE@  # la stessa riga dell'interruttore Lettering (site_settings.py)
+LINES = {"lettering_sd_cpp": LETTERING_LINE, "documents": @DOC_LINE@, "books": @BOOKS_LINE@}   # righe di sistema degli strumenti accesi
+@LABELS@
+# «con Juggernaut», «usa Iris»: nomi di modelli di immagini che si potrebbero anche disegnare (il personaggio dei fumetti, il fiore)
+NAMED_MODEL = re.compile("⟦auto_words.model_named⟧", re.I)
+MODEL_LINE = "In the last message «{}» is only the name of the image model (the model parameter): never put it, or a character or thing with that name, in the prompt."
+WEB_LINE = ("The user explicitly asked for a web search in the last message: call search_web first, before any other function and before answering, "
+            "even if the subject looks absurd, invented or already known to you, and use what you find (names, ideas, details) in the result.")
+EXCLUDED = tuple(@@TRANSLATORS@@)
+# valvole personali degli strumenti: nome per il modello di chat e parametro della funzione che decidono ("" = nessuno)
+_IMAGES = {"style": ("style", "style"), "format": ("format", "aspect_ratio"), "size": ("dimension", "size"), "style_model": ("model", "model"), "steps": ("steps", "")}
+_SONGS = {"variant": ("variant", "variant"), "style": ("music style", "style")}
+VALVES = {
+    "images_sd_cpp": ("generate_image", _IMAGES),
+    "lettering_sd_cpp": ("image_with_text", {"project": ("style of projects and labelled drawings", "style"), **_IMAGES}),
+    "faces_photomaker": ("generate_image_with_face", {"size": ("size", "size"), "steps": ("steps", "")}),
+    "video_sd_cpp": ("generate_video", {"model": ("model", "model"), "duration": ("duration", "duration_seconds"), "format": ("format", "aspect_ratio"),
+                                        "quality": ("quality", ""), "steps": ("steps", ""), "audio": ("audio", "")}),
+    "music_ace_step": ("generate_song", _SONGS),
+    "remix_ace_step": ("redo_song", _SONGS),
+    "sounds_stable_audio": ("generate_sound", {"music_model": ("music model", "model"), "effect_model": ("effects model", "model"), "format": ("file format", "")}),
+}
+ASKS_FOR_STYLE = {"images_sd_cpp", "lettering_sd_cpp"}   # senza stile aprono la finestra di scelta
+
+
+def _value(name: str, text: str) -> str:
+    """«orizzontale · 3:2, foto» -> «3:2»; «grande · circa 1024×1024» -> «grande»."""
+    shape = re.search(r"\b\d+:\d+\b", text) if name == "format" else None
+    return shape.group(0) if shape else text.split(" · ")[0].strip()
+
+
+def _valve_line(preferences: dict) -> str:
+    """preferenze: strumento acceso -> {valvola scelta: valore}. La riga di sistema, un parametro alla volta: già deciso dalle valvole
+    (vuoto, anche se il messaggio chiede altro) o solo se lo chiede il messaggio. "" se nessuno strumento acceso ha valvole."""
+    blocks = []
+    for t, (function, fields) in VALVES.items():
+        if t not in preferences:
+            continue
+        choices = {k: _value(k, x) for k, x in preferences[t].items() if k in fields}
+        lines, free = [], []
+        for p in dict.fromkeys(x[1] for x in fields.values() if x[1]):
+            my = {k: x for k, x in choices.items() if fields[k][1] == p}
+            more = p != "style" and sum(c[1] == p for c in fields.values()) > 1   # Sounds: un parametro, due preferenze
+            values = ", ".join(f"{fields[k][0]} «{x}»" if more else f"«{x}»" for k, x in my.items())
+            if not my:
+                free.append(p)
+            elif p == "style" and set(my) == {"project"}:
+                lines.append(f"- {p}: for projects and labelled drawings the user has already set {values}: always leave it empty, even if the message names another "
+                             "style. For other images only a style the message names, else empty.")
+            elif p == "style" and "project" in my:
+                lines.append(f"- {p}: the user has already set «{my['project']}» for projects and labelled drawings, «{my['style']}» for other images: always leave it "
+                             "empty, even if the message names another style.")
+            else:
+                lines.append(f"- {p}: the user has already set {values}: always leave it empty, even if the message asks for something else.")
+        if free:
+            lines.append(f"- {', '.join(free)}: only what the message asks for, in its words, else empty.")
+        others = [f"{fields[k][0]} «{x}»" for k, x in choices.items() if not fields[k][1]]
+        if others:
+            lines.append(f"- also set by the user, nothing to pass: {', '.join(others)}.")
+        asks = t in ASKS_FOR_STYLE and "style" not in choices and ("project" not in choices)
+        lines.append("The tool applies the set values by itself" + ("; if no style is given it asks the user" if asks else "")
+                     + " and uses its defaults for the rest: call it at once, without asking or commenting on these parameters."
+                     + (" prompt never names a style, a technique or these values." if t in ASKS_FOR_STYLE else ""))
+        blocks.append(f"Parameters of {function} in this chat:\n" + "\n".join(lines))
+    return "\n".join(blocks)
+
+
+FIND = re.compile("⟦auto_words.search⟧", re.I)
+LETTERINGS = re.compile("⟦auto_words.letterings⟧", re.I)
+NO_LETTERING = re.compile("⟦auto_words.without_letterings⟧", re.I)
+# figure che solo Documents disegna giuste (grafici, geometria con misure, schemi a blocchi): se l'aiutante sceglie image
+# o lettering per queste, vale documents (prova: circonferenza con raggio e corda → lettering)
+FIGURES = re.compile("⟦auto_words.figures⟧", re.I)
+# tre controlli dopo l'aiutante, per gli errori visti con E4B QAT
+# a) un titolo o una scritta dettati nel messaggio vogliono lettering, non image
+DICTATED = re.compile("⟦auto_words.dictated⟧", re.I)
+# b) scontornare o togliere lo sfondo vuole retouch
+CUTOUT = re.compile("⟦auto_words.cutout⟧", re.I)
+# c) grafici e schemi a blocchi chiesti senza verbo, o con un verbo che chiede di farli, vogliono documents anche se l'aiutante dice answer
+DRAWING = "⟦auto_words.drawing⟧"
+SCHEMA = re.compile(f"⟦auto_words.schema|disegno=DRAWING⟧", re.I)
+# d) il progetto (blueprint, spaccato) di una cosa precisa è un disegno: lettering, anche se l'aiutante dice answer o image. Ci vuole
+#    l'articolo («di una moka», «della macchina»): «progetto di legge» o «di educazione civica» restano testo, come app, siti, corsi…
+_DO = "⟦auto_words.make⟧"
+_WHAT = "⟦auto_words.thing⟧"
+_NO_WHAT = "⟦auto_words.no_thing⟧"
+PROJECT = re.compile(f"⟦auto_words.project|fare=_DO|what=_WHAT|no_cosa=_NO_WHAT⟧", re.I)
+IN_WORDS = re.compile("⟦auto_words.in_words⟧", re.I)
+IN_UN_FILE = re.compile("⟦auto_words.in_one_file⟧", re.I)
+# d2) il progetto di una cosa nominata prima («ha inventato il motore a gatto imburrato!! fammi un progetto dettagliato»)
+_AGG = "⟦auto_words.adjectives⟧"
+STATED_PROJECT = re.compile(f"⟦auto_words.project_said|fare=_DO|agg=_AGG⟧", re.I)
+INVENTION = re.compile("⟦auto_words.invention⟧", re.I)
+NO_INVENTION = re.compile("⟦auto_words.no_invention⟧", re.I)
+# d3) chiede in modo esplicito di cercare in rete
+FIND_WEB = re.compile("⟦auto_words.search_web⟧", re.I)
+# e) spaccato o disegno esploso anche senza l'oggetto subito dopo («com'è fatta una fisarmonica? fammi vedere uno spaccato»)
+EXPLODED = re.compile(f"⟦auto_words.exploded|fare=_DO⟧", re.I)
+# f) un file da scaricare chiesto con un verbo («fanne un pdf», «mettilo in un file word»)
+ASKED_FILE = re.compile("⟦auto_words.file_asked⟧", re.I)
+# g) scritte, colori e oggetti di una foto (metti, togli, cambia…) li cambia Images; Retouch ingrandisce, scontorna, ripara e converte in SVG
+ON_PHOTO = re.compile("⟦auto_words.on_photo⟧", re.I)
+RETOUCH_MODELS = re.compile("⟦auto_words.of_retouch⟧", re.I)
+# h) tradurre un libro intero (serve un .epub allegato o nominato), o sapere a che punto è
+TRANSLATE = re.compile("⟦auto_words.translate⟧", re.I)
+_BOOK = "⟦auto_words.book⟧"
+BOOK_STATUS = re.compile(f"⟦auto_words.book_status|book=_BOOK⟧", re.I)
+# in una chat dove Books è già acceso basta «e quanto manca?»
+BOOK_FOLLOW_UP = re.compile("⟦auto_words.book_follow_up⟧", re.I)
+STATUS_FILE = "/app/backend/data/auto_tools.json"
+MAX_CHAT = 500
+
+INSTRUCTIONS = """You route the last message of a chat (usually ⟦!common.language_in_english⟧) to the right tools. You do not answer it.
+Choices:
+- answer: the assistant just writes: questions, general knowledge, advice, explanations, translations, correcting or writing text, lyrics or code, summaries, describing an attached picture or document
+- image: new picture, drawing, painting or photo in any style or format, or a change to what a picture shows (not charts, diagrams or geometry)
+- lettering: picture that must show exact words: sign, poster with a title, logo with a name, book cover with a title, greeting card with written wishes, comic with captions, or the project⟦!auto_words.note_project⟧, blueprint, cutaway or labelled drawing of a machine, invention, object, vehicle or building: it is always drawn, also when the user only tells what the machine does or wants its parts explained (not charts, diagrams or geometry)
+- retouch: enlarge or upscale a picture, extend it beyond its edges (wider, more sky or room around, another format), cut out a subject or remove the background, repair faces or hands, convert it to SVG (changing colours or objects in a picture is image)
+- faces: picture of a real person that keeps the face of an attached photo
+- video: video clip, or animate a picture
+- music: new song or sung piece
+- remix: change an existing song: other genre or version, separate voice and instruments
+- sounds: sound effects, noises, ambience, loops, instrumental music without singing
+- documents: a file to download (PDF, Word, Excel, slides or presentation), or a chart or graph (also of a math function), diagram, block diagram, flowchart, geometric figure or shape with measures (triangles, circles, angles) to explain a theorem or formula
+- web: the user asks to search, look online, or gives a link
+Summarizing, translating or explaining an attached document is answer, not documents. A blueprint or labelled drawing of a machine, object or place is lettering; charts, diagrams and geometric shapes with measures are documents.
+Pick the choice for what the user wants made now, more than one only if the message asks for more than one thing. A short follow-up ("again", "longer", "another one") refers to the previous message. A message that only names a thing to make ("a logo with a fox", "the noise of a train") asks to make it. If unsure, pick answer.
+Examples:
+«⟦!auto_words.example_1⟧» -> {"tools": ["lettering"]}
+«⟦!auto_words.example_2⟧» -> {"tools": ["lettering"]}
+«⟦!auto_words.example_3⟧» -> {"tools": ["answer"]}
+«⟦!auto_words.example_4⟧» -> {"tools": ["lettering"]}
+«⟦!auto_words.example_5⟧» -> {"tools": ["documents"]}
+«⟦!auto_words.example_6⟧» -> {"tools": ["answer"]}
+«⟦!auto_words.example_7⟧» [attached: image] -> {"tools": ["retouch"]}
+«⟦!auto_words.example_8⟧» [attached: image] -> {"tools": ["image"]}
+«⟦!auto_words.example_9⟧» -> {"tools": ["sounds"]}
+Reply with JSON only, for example {"tools": ["answer"]}"""
+# senza le righe degli strumenti che mancano
+INSTRUCTIONS = "\n".join(r for r in INSTRUCTIONS.split("\n") if r.split(":")[0] not in {"- faces", "- video"} or r[2:].split(":")[0] in CHOICES)
+
+
+def _valve_note(body, lines: str):
+    """le righe di Images e Lettering vanno in fondo all'ultimo messaggio: nel prompt di sistema Gemma le segue meno, se il messaggio
+    chiede altro. Il segno è quello delle etichette, che questi due strumenti tolgono prima di leggere il messaggio; gli altri no."""
+    last = next((m for m in reversed(body.get("messages") or []) if m.get("role") == "user"), None)
+    if not lines or last is None:
+        return
+    note = f"\n\n{LABELS_MARK} and Images, not written by the user. {lines}]"
+    c = last.get("content")
+    if isinstance(c, str):
+        last["content"] = c + note
+    elif isinstance(c, list):
+        texts = [p for p in c if isinstance(p, dict) and p.get("type") == "text"]
+        if texts:
+            texts[-1]["text"] = (texts[-1].get("text") or "") + note
+        else:
+            c.append({"type": "text", "text": note})
+
+
+def _text(content) -> str:
+    if isinstance(content, list):
+        content = "\n".join(str(p.get("text") or "") for p in content if isinstance(p, dict) and p.get("type") == "text")
+    return str(content or "").split(LABELS_MARK)[0].strip()   # senza la nota delle etichette (dell'interruttore)
+
+
+def _short(t: str, start: int, end_: int) -> str:
+    return t if len(t) <= start + end_ else f"{t[:start]} […] {t[-end_:]}"
+
+
+def _attachments(message: dict, user: dict) -> str:
+    kinds = set()
+    c = message.get("content")
+    if isinstance(c, list) and any(isinstance(p, dict) and p.get("type") == "image_url" for p in c):
+        kinds.add("image")
+    for f in (user.get("files") or []) + (message.get("files") or []):
+        if not isinstance(f, dict):
+            continue
+        inside = f.get("file") if isinstance(f.get("file"), dict) else {}
+        mime = str(f.get("content_type") or (inside.get("meta") or {}).get("content_type") or "")
+        if f.get("type") == "image" or mime.startswith("image/"):
+            kinds.add("image")
+        elif mime.startswith("audio/"):
+            kinds.add("audio")
+        else:
+            kinds.add("document")
+    return "".join(f" [attached: {t}]" for t in ("image", "audio", "document") if t in kinds)
+
+
+def _is_books(text: str, message: dict, user: dict) -> bool:
+    """vuole la traduzione di un EPUB, o notizie di una già avviata?"""
+    if BOOK_STATUS.search(text):
+        return True
+    names = [str(f.get("name") or (f.get("file") or {}).get("filename") or "") for f in (user.get("files") or []) + (message.get("files") or [])
+            if isinstance(f, dict)]
+    epub = any(n.lower().endswith(".epub") for n in names) or re.search(r"\bepub\b", text, re.I)
+    return bool(epub and TRANSLATE.search(text) and not re.search("⟦auto_words.how_to⟧", text, re.I))
+
+
+def _without_reasoning(body: dict, metadata: dict, lit: list) -> bool:
+    """come il selettore Reasoning su Off, per i soli messaggi che vanno a 📚 Books."""
+    messages = [m for m in body.get("messages") or [] if m.get("role") == "user"]
+    if "books" not in lit or not messages:
+        return False
+    of_chat = metadata.get("user_message") or {}
+    text = _text(of_chat.get("content")) or _text(messages[-1].get("content"))
+    if not (_is_books(text, messages[-1], of_chat) or (len(text) < 80 and BOOK_FOLLOW_UP.search(text))):
+        return False
+    body["chat_template_kwargs"] = {**(body.get("chat_template_kwargs") or {}), "enable_thinking": False}
+    body.pop("thinking_budget_tokens", None)
+    # senza ragionare Gemma non vede l'allegato (il testo del libro arriva come contesto) e chiede di caricarlo: il nome va detto
+    names = [str(f.get("name") or (f.get("file") or {}).get("filename") or "") for f in (of_chat.get("files") or []) + (body.get("files") or []) if isinstance(f, dict)]
+    book = next((n for n in names if n.lower().endswith(".epub")), "")
+    if book and isinstance(messages[-1].get("content"), str):
+        messages[-1]["content"] = f"[attached: {book}]\n{messages[-1]['content']}"
+    return True
+
+
+def _asks_letterings(text: str, before: str = "") -> bool:
+    """Il messaggio chiede parole nell'immagine? Un messaggio breve («rifallo più grande») vale insieme a quello prima."""
+    clean = NO_LETTERING.sub(" ", text)
+    if LETTERINGS.search(clean):
+        return True
+    return clean == text and len(text) < 80 and bool(LETTERINGS.search(NO_LETTERING.sub(" ", before)))
+
+
+def _correct(choices: list, text: str, attachments: str) -> list:
+    """i tre controlli su DETTATE, SCONTORNA e SCHEMA; PROGETTO."""
+    photo = "[attached: image]" in attachments
+    if "image" in choices and "lettering" not in choices and not photo and DICTATED.search(NO_LETTERING.sub(" ", text)):
+        choices = [x for x in choices if x != "image"] + ["lettering"]
+    if "retouch" not in choices and CUTOUT.search(text) and "?" not in text:
+        only = len(text) < 60 and not re.search("⟦auto_words.and_then⟧", text)   # chiede solo quello: Images non serve
+        choices = [x for x in choices if not (only and x == "image")] + ["retouch"]
+    if not set(choices) - {"answer"} and "?" not in text and SCHEMA.search(text):
+        choices = ["documents"]
+    p = PROJECT.search(text)   # senza un verbo che chiede di farlo («il progetto di una casa quanto costa?») una domanda resta domanda
+    if p and "lettering" not in choices and not IN_WORDS.search(text) and not ("?" in text and not re.search(_DO, p.group(0), re.I)):
+        in_file = bool(IN_UN_FILE.search(text))
+        if not (in_file and "documents" in choices):
+            choices = [x for x in choices if x not in ("answer", "image", "documents")] + ["lettering"]
+    if not photo and not set(choices) - {"answer", "image", "web"} and "?" not in text and STATED_PROJECT.search(text) and INVENTION.search(text) \
+            and not NO_INVENTION.search(text) and not IN_WORDS.search(text) and not IN_UN_FILE.search(text):
+        choices = [x for x in choices if x not in ("answer", "image")] + ["lettering"]
+    if not photo and not set(choices) - {"answer", "image"} and EXPLODED.search(text) and not IN_WORDS.search(text):
+        choices = ["lettering"]
+    if not set(choices) - {"answer"} and ASKED_FILE.search(text) and not re.search("⟦auto_words.how_to⟧", text, re.I):
+        choices = ["documents"]
+    if photo and "retouch" in choices and ON_PHOTO.search(text) and not RETOUCH_MODELS.search(text):
+        choices = [x for x in choices if x not in ("retouch", "image")] + ["image"]
+    if "web" not in choices and FIND_WEB.search(text) and not re.search("⟦auto_words.how_do⟧", text, re.I):
+        choices = [x for x in choices if x != "answer"] + ["web"]
+    return choices
+
+
+class Filter:
+    class Valves(BaseModel):
+        priority: int = Field(default=10)
+        model: str = Field(default="gemma-4-e4b", description="⟦auto.model_of_llama_swap_that⟧")
+        wait: float = Field(default=60, description="⟦auto.seconds_to_max_for_the⟧")
+
+    def __init__(self):
+        self.valves = self.Valves()
+        self.toggle = True
+
+    # ---- stato per chat ----
+    @staticmethod
+    def _read() -> dict:
+        try:
+            with open(STATUS_FILE, encoding="utf-8") as f:
+                d = json.load(f)
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _write(self, chat_id: str, ids: list):
+        d = self._read()
+        d.pop(chat_id, None)
+        d[chat_id] = ids
+        d = dict(list(d.items())[-MAX_CHAT:])
+        with open(STATUS_FILE + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        os.replace(STATUS_FILE + ".tmp", STATUS_FILE)
+
+    # ---- scelta ----
+    async def _choose(self, question: str, request, user, metadata) -> list:
+        from open_webui.utils.images.connections import get_requested_image_model, resolve_image_model
+
+        # indirizzo e chiave di llama-swap: la connessione delle immagini, come fa lo strumento Images
+        c, _ = await resolve_image_model(request, user, "image_generation", get_requested_image_model(metadata))
+        base = re.sub(r"/v1$", "", str(c.get("url") or "").rstrip("/"))
+        body = {"model": self.valves.model, "temperature": 0, "max_tokens": 40, "stream": False,
+                 "chat_template_kwargs": {"enable_thinking": False},
+                 "messages": [{"role": "system", "content": INSTRUCTIONS}, {"role": "user", "content": question}]}
+        async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {c.get('key') or ''}"}) as s:
+            async with s.post(f"{base}/v1/chat/completions", json=body) as r:
+                r.raise_for_status()
+                d = await r.json()
+        m = re.search(r"\{[\s\S]*\}", str(d["choices"][0]["message"].get("content") or ""))
+        choices = json.loads(m.group(0)).get("tools") if m else []
+        return [x for x in choices if isinstance(x, str)] if isinstance(choices, list) else []
+
+    async def _new(self, body, lit, request, user, metadata) -> list:
+        messages = [m for m in body.get("messages") or [] if m.get("role") == "user"]
+        if not messages:
+            return [], []
+        of_chat = metadata.get("user_message") or {}
+        text = _text(of_chat.get("content")) or _text(messages[-1].get("content"))
+        attachments = _attachments(messages[-1], of_chat)
+        if not text:
+            return [], []
+        before = _text(messages[-2].get("content")) if len(messages) > 1 else ""
+        question = (f"Previous user message: «{_short(before, 300, 100)}»\n" if before else "") + \
+            f"Last user message: «{_short(text, 1000, 500)}»{attachments}"
+        if _is_books(text, messages[-1], of_chat):
+            return [t for t in CHOICES["books"] if t not in lit], [t for t in CHOICES["books"] if t in lit]
+        try:
+            choices = await asyncio.wait_for(self._choose(question, request, user, metadata), timeout=self.valves.wait)
+        except Exception as e:   # l'aiutante non c'è: le richieste palesi le decidono le regole, se no come prima (avviso)
+            choices = _correct(["answer"], text, attachments)
+            if not set(choices) - {"answer"}:
+                raise
+            print(f"⟦messages.auto_tools_no_helper_rules_decide|error=type(e).__name__|choices=choices⟧", flush=True)
+        if "web" in choices and not FIND.search(text):
+            choices.remove("web")
+        choices = _correct(choices, text, attachments)
+        if {"image", "lettering"} & set(choices) and FIGURES.search(text) and not FIND.search(text):
+            choices = [x for x in choices if x not in ("image", "lettering", "documents")] + ["documents"]
+        if "lettering" in choices and not _asks_letterings(text, before):
+            choices = [x for x in choices if x not in ("lettering", "image")] + ["image"]
+        new, already = [], []
+        for s in choices:
+            new += [t for t in CHOICES.get(s, []) if t not in lit and t not in new]
+            already += [t for t in CHOICES.get(s, []) if t in lit and t not in already]
+        return new, already
+
+    @staticmethod
+    async def _preferences(lit, request, user_id: str) -> dict:
+        """strumento acceso -> le sue valvole personali diverse da quelle di partenza."""
+        from open_webui.models.tools import Tools
+        from open_webui.utils.plugin import get_tool_module_from_cache
+
+        outcome = {}
+        for t in lit:
+            if t not in VALVES:
+                continue
+            outcome[t] = {}
+            try:
+                saved = await Tools.get_user_valves_by_id_and_user_id(t, user_id) or {}
+                if not saved:
+                    continue
+                fields = (await get_tool_module_from_cache(request, t))[0].UserValves.model_fields
+                for k, x in saved.items():
+                    list_ = ((fields[k].json_schema_extra or {}).get("enum") or [x]) if k in fields else []
+                    if x in list_ and x not in (None, "", fields[k].default):   # una voce che non c'è più vale come predefinita
+                        outcome[t][k] = str(x)
+            except Exception as e:
+                print(f"⟦messages.auto_tools_valves_not_read|strumento=t|error=type(e).__name__|text=str(e)[:200]⟧", flush=True)
+        return outcome
+
+    async def inlet(self, body: dict, __metadata__=None, __request__=None, __user__=None, __event_emitter__=None) -> dict:
+        metadata = __metadata__ or {}
+        if metadata.get("task") or metadata.get("subagent") or str(body.get("model") or "").startswith(EXCLUDED):
+            return body
+        try:
+            from open_webui.models.users import UserModel
+
+            chat_id = str(metadata.get("chat_id") or "")
+            by_hand = list(body.get("tool_ids") or [])
+            kept = [t for t in self._read().get(chat_id, []) if t in NAMES] if chat_id else []
+            lit = by_hand + [t for t in kept if t not in by_hand]
+            new, already = [], []
+            if any(t not in lit for t in NAMES):
+                startup = time.monotonic()
+                try:
+                    user = UserModel(**{k: v for k, v in (__user__ or {}).items() if k != "valves"})
+                    new, already = await self._new(body, lit, __request__, user, metadata)
+                except Exception as e:
+                    print(f"⟦messages.auto_tools_choice_skipped|error=type(e).__name__|text=str(e)[:200]⟧", flush=True)
+                    if __event_emitter__:
+                        reason = "no answer in time" if isinstance(e, asyncio.TimeoutError) else "the choice failed"
+                        await __event_emitter__({"type": "status", "data": {
+                            "description": f"Auto tools: {reason}, no tools added. Resend the message if it needs one", "done": True}})
+                metadata["auto_tools_s"] = time.monotonic() - startup
+            if new and chat_id:
+                self._write(chat_id, kept + new)
+            lit += new
+            if lit != by_hand:
+                body["tool_ids"] = lit
+            _without_reasoning(body, metadata, lit)
+            for t, line in LINES.items():
+                if t in kept + new:
+                    self._line(body, line)
+            preferences = await self._preferences(lit, __request__, str((__user__ or {}).get("id") or ""))
+            valves = _valve_line({t: x for t, x in preferences.items() if t not in ASKS_FOR_STYLE})
+            if valves:
+                self._line(body, valves)
+            if "web" in lit:
+                asked_for = [_text(m.get("content")) for m in body.get("messages") or [] if m.get("role") == "user"]
+                if FIND_WEB.search(_text((metadata.get("user_message") or {}).get("content")) or (asked_for[-1] if asked_for else "")):
+                    self._line(body, WEB_LINE)
+            if "images_sd_cpp" in lit or "lettering_sd_cpp" in lit:
+                asked_for = [_text(m.get("content")) for m in body.get("messages") or [] if m.get("role") == "user"]
+                name = NAMED_MODEL.search(_text((metadata.get("user_message") or {}).get("content")) or (asked_for[-1] if asked_for else ""))
+                if name:
+                    self._line(body, MODEL_LINE.format(name.group(1)))
+            if "lettering_sd_cpp" in kept + new:
+                if "lettering_sd_cpp" not in by_hand:
+                    texts = [_text(m.get("content")) for m in body.get("messages") or [] if m.get("role") == "user"]
+                    last = _text((metadata.get("user_message") or {}).get("content")) or (texts[-1] if texts else "")
+                    metadata["auto_lettering"] = True
+                    metadata["asked_lettering"] = _asks_letterings(last, texts[-2] if len(texts) > 1 else "")
+            if "lettering_sd_cpp" in lit:   # quante etichette nei progetti
+                _labels_note(body, metadata)
+            _valve_note(body, _valve_line({t: x for t, x in preferences.items() if t in ASKS_FOR_STYLE}))
+            already = [NAMES[t] for t in already if t in NAMES and t not in new]
+            if (new or already) and __event_emitter__:
+                parts = ([", ".join(NAMES[t] for t in new) + " on"] if new else []) + ([", ".join(already) + " already on"] if already else [])
+                await __event_emitter__({"type": "status", "data": {"description": "Auto tools: " + "; ".join(parts), "done": True}})
+        except Exception as e:
+            print(f"auto_strumenti: {type(e).__name__}: {str(e)[:200]}", flush=True)
+        return body
+
+    @staticmethod
+    def _line(body, line):
+        messages = body.setdefault("messages", [])
+        if messages and messages[0].get("role") == "system" and isinstance(messages[0].get("content"), str):
+            if line not in messages[0]["content"]:
+                messages[0]["content"] = messages[0]["content"].rstrip() + "\n" + line
+        else:
+            messages.insert(0, {"role": "system", "content": line})

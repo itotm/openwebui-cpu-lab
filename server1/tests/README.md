@@ -406,7 +406,7 @@ language of the chat.
 
 Two small models serve the tools, not the chat. **Choosing the tools** (🧰 Auto tools filter): the helper reads the message
 and names the tools to switch on, with the instructions of
-[auto_strumenti.py.modello](../../shared/comune/owui/auto_strumenti.py.modello). 90 messages in Italian with a known answer: 60
+[auto_tools.py.modello](../../shared/common/owui/auto_tools.py.template). 90 messages in Italian with a known answer: 60
 used while writing the instructions, 30 new; plain image requests count as "no other tool":
 
 | Model | First 60 | 30 new ones | Median (s) | Slowest (s) |
@@ -1015,7 +1015,7 @@ xychart-beta horizontal
 
 LoRA styles only. In a later comparison, style by style on three candidates (the LoRA, FLUX.3 klein and Fibo 2.0 with a description), a
 description won almost everywhere: 8 styles out of 554 still use a LoRA, 280 run on Fibo and 266 on FLUX.3
-([stili.json](../../shared/comune/catalogo/stili.json)).
+([styles.json](../../shared/common/catalog/styles.json)).
 
 ### Every entry of the menu at 880×672
 

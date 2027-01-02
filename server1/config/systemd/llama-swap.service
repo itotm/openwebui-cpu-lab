@@ -1,5 +1,5 @@
 [Unit]
-Description=llama-swap (ik_llama.cpp, un modello alla volta; config /etc/llama-swap/config.yaml)
+Description=llama-swap (config /etc/llama-swap/config.yaml), behind the single queue of ai-queue.service
 After=network-online.target
 Wants=network-online.target
 
@@ -10,6 +10,7 @@ EnvironmentFile=/etc/llama/llama-swap.env
 ExecStart=/usr/local/bin/llama-swap --config /etc/llama-swap/config.yaml --listen 127.0.0.1:8081 -watch-config
 Restart=on-failure
 RestartSec=5
+# if the host runs out of memory, the OOM killer closes this one first (with its llama-servers), not the virtual machines
 OOMScoreAdjust=800
 
 [Install]

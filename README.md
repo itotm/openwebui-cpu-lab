@@ -25,7 +25,7 @@ versions, configuration files, models with their origin and sha256, setup steps 
 | How to replicate | [setup.md](server1/setup.md) | [setup.md](server2/setup.md) |
 | Models | [models.md](server1/models.md), [models.tsv](server1/models.tsv) | [models.md](server2/models.md), [models.tsv](server2/models.tsv) |
 | Configuration files | [config/](server1/config/README.md) | [config/](server2/config/README.md) |
-| Open WebUI tools, functions, admin scripts, image catalogue, services | [shared/](shared/README.md): one copy for both, with one configuration file per server: [server1.json](shared/macchine/server1.json) | [server2.json](shared/macchine/server2.json) |
+| Open WebUI tools, functions, admin scripts, image catalogue, services | [shared/](shared/README.md): one copy for both, with one configuration file per server: [server1.json](shared/machines/server1.json) | [server2.json](shared/machines/server2.json) |
 | What only one server has | [openwebui/admin/](server1/openwebui/admin/README.md) | [openwebui/admin/](server2/openwebui/admin/README.md) |
 | Services | [services/](server1/services/README.md) | [services/](server2/services/README.md) |
 | Scripts | [scripts/](server1/scripts/README.md) (local conversions) | [scripts/](server2/scripts/README.md) (model download, local conversions) |
@@ -76,7 +76,7 @@ server1 adds video (stable-diffusion.cpp), faces (PhotoMaker) and stem separatio
   values of a configuration file, never a test on the machine in the code.
 - **Placeholders.** `<TIMEZONE>` and `<COUNTRY>` stand for local values in prompts and compose files.
 - **Language.** Documentation is in English. The two servers run in Italian, and the same code builds an English version: one value
-  (`"LINGUA": "en"`) changes menus, messages, style names, voices, in-app guides and the words recognised in a request
+  (`"LANGUAGE": "en"`) changes menus, messages, style names, voices, in-app guides and the words recognised in a request
   ([how](shared/README.md#language)). Code comments and internal names stay in
   Italian.
 

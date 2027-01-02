@@ -6,7 +6,7 @@
 
 Converter of the Documents tool, copied to `/opt/documenti` in the Open Terminal image.
 
-The converter itself is shared by the two servers: [convertitore.py](../../../../shared/comune/servizi/convertitore.py), built as `converti.py`; the
+The converter itself is shared by the two servers: [convertitore.py](../../../../shared/common/services/converter.py), built as `converti.py`; the
 [setup](../../../setup.md) puts it next to these files before the image is built.
 
 | Name | Content |

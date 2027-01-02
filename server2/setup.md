@@ -42,7 +42,7 @@ Two things are not in this repository:
 
 - **The fonts of the Lettering tool**: download the fonts listed in [software.md](software.md#fonts-of-the-lettering-tool)
   into `open-webui/data/caratteri/` (`Montserrat-VF.ttf`, `Anton-Regular.ttf`, … as named in the `caratteri` valve and in
-  [lettering.json](../shared/comune/catalogo/lettering.json)); `python3 owui/lettering_controlla.py` says what is missing. Without them the
+  [lettering.json](../shared/common/catalog/lettering.json)); `python3 owui/lettering_controlla.py` says what is missing. Without them the
   tool uses DejaVu Sans Bold.
 - **The thumbnails of the image menu** (`esempi/mini/*.webp` and `esempi/esempi.json`): without them the hover box
   shows the description and the example only.
@@ -145,7 +145,7 @@ echo '<API key>' > ~/.local/share/ai/.owui-chiave && chmod 600 ~/.local/share/ai
 ## 6. Open WebUI configuration (through the API)
 
 The scripts in `owui/` set everything through the Open WebUI API; addresses, keys and folders are in
-[server2.json](../shared/macchine/server2.json), the only file to adapt to another
+[server2.json](../shared/machines/server2.json), the only file to adapt to another
 installation. Run them on the host, in this order:
 
 | Script | What it sets |
@@ -183,7 +183,7 @@ systemctl --user daemon-reload && systemctl --user enable --now stato-ai
 ## 8. Optional: links for the user
 
 The Documents tool shows where its files are on the host as `~/AI/terminale/…` (`HOME_HOST` in
-[server2.json](../shared/macchine/server2.json)). To match it:
+[server2.json](../shared/machines/server2.json)). To match it:
 
 ```sh
 mkdir -p ~/AI

@@ -6,4 +6,4 @@
 
 Face service of the Faces tool, started by llama-swap.
 
-The code is in [shared/](../../../shared/README.md): [volti.py](../../../shared/comune/servizi/volti.py).
+The code is in [shared/](../../../shared/README.md): [face_service.py](../../../shared/common/services/face_service.py).

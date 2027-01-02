@@ -1,7 +1,7 @@
 # Lettering: images with exact words
 
 Image models misspell words, above all the small ones. The 🔤 Lettering tool
-([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py), version 1.9.12) splits the work: one model draws the scene without
+([lettering_sdcpp.py](../shared/common/tools/images_sdcpp.py), version 1.9.12) splits the work: one model draws the scene without
 words, another finds the parts, a third draws the title, and the program typesets all the other words with real fonts. It
 makes labelled projects (machines, inventions, diagrams), titles, captions and signs.
 
@@ -143,7 +143,7 @@ Blue steps are done by models, green ones by the program. The chat model calls o
 | Writes captions, section names and side notes of a project | Gemma 4 E4B | `modello_scelta` |
 | Draws a title or caption to lay over a scene | MOSS-Image | `modello_titolo` |
 | Chooses the look of those words from the scene | Qwen3-VL 4B | `modello_verifica` |
-| Adds words on an object of the scene (sign, label) | Ideogram 4.6, then FLUX.3 klein | `modelli_scritte` |
+| Adds words on an object of the scene (sign, label) | Ideogram 4.6, then FLUX.3 klein | `lettering_models` |
 | Reads the drawn words back | Qwen3-VL 4B | `modello_verifica` |
 | Writes labels, explanations, note and arrows | none: the program (Pillow), with real fonts | – |
 
@@ -214,15 +214,15 @@ image style, the drawing follows that style.
 ### 3. Fonts and title by tags
 
 Fonts and title follow the style and change every time. The data are in
-[lettering.json](../shared/comune/catalogo/lettering.json), which the tool reads again by itself when it changes:
+[lettering.json](../shared/common/catalog/lettering.json), which the tool reads again by itself when it changes:
 
 | Table | Content |
 | --- | --- |
 | `tag` | 44 tags in four groups: period, world (comics, manga, East…), technique, tone; each group has a weight, period the heaviest |
-| `caratteri` | the 65 fonts: 4–5 tags, what each is good for (title, labels, small text), the words that ask for it, a size correction |
-| `stili` | the 554 styles of the Image menu, 3–5 tags each; the 32 project styles have theirs in the tool source |
-| `titoli` | 52 ways of drawing a title: tags, letters, ornaments |
-| `forme` | 14 shapes of the letters (tall and narrow, arched upwards…), and the tags they go with |
+| `fonts` | the 65 fonts: 4–5 tags, what each is good for (title, labels, small text), the words that ask for it, a size correction |
+| `styles` | the 554 styles of the Image menu, 3–5 tags each; the 32 project styles have theirs in the tool source |
+| `titles` | 52 ways of drawing a title: tags, letters, ornaments |
+| `shapes` | 14 shapes of the letters (tall and narrow, arched upwards…), and the tags they go with |
 
 ```mermaid
 flowchart LR
@@ -237,7 +237,7 @@ flowchart LR
 - The chat model has no part in it; a font asked for in the message still wins.
 - Before, the 12 styles had three fixed fonts each, and every style of the Image menu got those of the technical plate.
 - To change a font or a tag: edit the file, then run
-  [lettering_controlla.py](../shared/comune/catalogo/lettering_controlla.py), which checks it, measures new fonts and
+  [check_lettering.py](../shared/common/catalog/check_lettering.py), which checks it, measures new fonts and
   publishes it. No restart.
 
 ### 4. Scene and notes
@@ -427,7 +427,7 @@ enlarged.
 - **FLUX.3 klein and Fibo 2.0** give a picture of the full size: the model draws it with half the sides, sd-server enlarges it with Lanczos
   (`hires`) and a single step at full size (`custom_sigmas` 0.25, 0) cleans it up. FLUX.3 takes 67 s instead of 160, Fibo 92 instead of 157
   ([test](tests/README.md#q5_1-files-and-the-full-size-draft)). Only for new pictures of at least 0.5 megapixels; the models are in the valve
-  `modelli_veloci`.
+  `fast_models`.
 - **The other models** draw the area of a 256×256 square, in the proportions asked for, with half the steps (at least 4). Some need
   more, found by trying every entry of the menu: 384 for Anima; 512 for MiniMax-H3, SDXL and SD 1.5, the last two with all their steps;
   768 for Iris. Below that they repeat the subject or do not compose the scene.
@@ -497,18 +497,18 @@ Main valves:
 
 | Valve | Value | Effect |
 | --- | --- | --- |
-| `modello_progetti` | FLUX.3 klein | draws the scene of the projects |
-| `impaginazione` | libera | layout of the projects: `libera` = different every time, `margini` = scene in the middle, labels at the sides |
-| `modello_titolo` | MOSS-Image | draws the title of the projects and the words laid over a scene; with two names separated by a comma the second one does the second attempt; empty = always the font |
-| `modello_scelta` | gemma-4-e4b | picks the fonts, invents the letters of the title, writes captions and side notes |
-| `caratteri` | empty | exceptions to the fonts of `lettering.json`: `words=file.ttf[:weight]` |
-| `modello_vista` | qwen3-vl-4b | finds the parts |
-| `modello_verifica` | qwen3-vl-4b | reads the words back; empty = no check |
-| `modelli_scritte` | Ideogram 4.6, FLUX.3 klein | add the words on objects of the scene, in order of attempt |
-| `tentativi_scritta` | 2 | attempts before the font |
-| `max_caratteri_scritta` | 80 | longer texts go straight to the font |
-| `margine_didascalie` | 0.375 | width of each margin, relative to the scene (`margini` layout) |
-| `soglia_ricucitura` | 24 | how much a pixel must change to be taken from the edit |
+| `project_model` | FLUX.3 klein | draws the scene of the projects |
+| `layout` | libera | layout of the projects: `libera` = different every time, `margini` = scene in the middle, labels at the sides |
+| `title_model` | MOSS-Image | draws the title of the projects and the words laid over a scene; with two names separated by a comma the second one does the second attempt; empty = always the font |
+| `choice_model` | gemma-4-e4b | picks the fonts, invents the letters of the title, writes captions and side notes |
+| `fonts` | empty | exceptions to the fonts of `lettering.json`: `words=file.ttf[:weight]` |
+| `vision_model` | qwen3-vl-4b | finds the parts |
+| `check_model` | qwen3-vl-4b | reads the words back; empty = no check |
+| `lettering_models` | Ideogram 4.6, FLUX.3 klein | add the words on objects of the scene, in order of attempt |
+| `lettering_attempts` | 2 | attempts before the font |
+| `max_lettering_chars` | 80 | longer texts go straight to the font |
+| `caption_margin` | 0.375 | width of each margin, relative to the scene (`margini` layout) |
+| `stitching_threshold` | 24 | how much a pixel must change to be taken from the edit |
 
 ## Times
 
@@ -532,19 +532,19 @@ The chat model needs its own time to write the call: 98 s with Gemma 4 26B for 8
 
 ```mermaid
 flowchart LR
-    S["One common source"] --> B["strumenti_immagini.py"]
+    S["One common source"] --> B["image_tools.py"]
     B --> I["Images"]
     B --> R["Retouch"]
     B --> L["Lettering"]
-    I --> O["strumenti.py<br/>installs in Open WebUI"]
+    I --> O["tools.py<br/>installs in Open WebUI"]
     R --> O
     L --> O
 ```
 
 Images, Retouch and Lettering come from
-[one source](../shared/comune/strumenti/immagini_sdcpp.py): change that file, never
-`scritte_sdcpp.py`. Build with [strumenti_immagini.py](../shared/comune/strumenti/strumenti_immagini.py), then install with
-[strumenti.py](../shared/comune/owui/strumenti.py) and [funzioni.py](../shared/comune/owui/funzioni.py), as in
+[one source](../shared/common/tools/images_sdcpp.py): change that file, never
+`lettering_sdcpp.py`. Build with [image_tools.py](../shared/common/tools/image_tools.py), then install with
+[tools.py](../shared/common/owui/tools.py) and [functions.py](../shared/common/owui/functions.py), as in
 [setup.md](setup.md). llama-swap does not need a reload.
 
 ## Troubleshooting

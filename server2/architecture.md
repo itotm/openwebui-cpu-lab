@@ -210,9 +210,9 @@ A style asked for in a message runs on its own model. The 546 described styles r
 named ("in oil painting style, with Fibo") or chosen in the user valve `modello_stili`. Edits use Fibo 2.0 at 0.59 megapixels, or FLUX.2 klein 4B when it is picked or named. The user valve `passi` or
 "with 4 steps" in the message changes the steps, except for the models with a LoRA made for few steps.
 
-Model, LoRA, strengths and fonts of each style are in [stili.json](../shared/comune/catalogo/stili.json); name, description, prompt words and
-synonyms, in Italian and in English, in [stili.it.json](../shared/comune/lingue/stili.it.json) and
-[stili.en.json](../shared/comune/lingue/stili.en.json). [catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) reads them and
+Model, LoRA, strengths and fonts of each style are in [stili.json](../shared/common/catalog/styles.json); name, description, prompt words and
+synonyms, in Italian and in English, in [stili.it.json](../shared/common/languages/styles.it.json) and
+[stili.en.json](../shared/common/languages/styles.en.json). [catalogo_immagini.py](../shared/common/catalog/image_catalog.py) reads them and
 builds the menu; the files of the models are listed in [models.md](models.md).
 
 ## Services outside llama-swap
@@ -222,13 +222,13 @@ They run in the `ai` container under [supervisord](config/ai-image/supervisord.c
 | Service | Command | Notes |
 | --- | --- | --- |
 | ace-server (acestep.cpp) | `ace-server --port 8085 --models /srv/modelli/musica/acestep --adapters /srv/modelli/musica/adapters --max-batch 1` | DiT networks in Q4_K_M (sftturbo50 2B in Q8_0), language models 4B Q6_K and 1.7B Q8_0; reads models and LoRA adapters only at start (`docker exec ai supervisorctl -s unix:///tmp/supervisor.sock restart ace-server` after adding one) |
-| voice service | [voci_server.py](../shared/comune/servizi/voci_server.py) on `:8086` | 27 voices: Kokoro (8), Libra (8), Kitten (4) and Reverb (3) through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora (1, torch) and Piper (3, onnx) in process; loaded at first use, unloaded after 15 minutes idle |
-| dictation service | [trascrizione_server.py](../shared/comune/servizi/trascrizione_server.py) on `:8088` | ffmpeg turns the browser recording into 16 kHz WAV; a child `audiocpp_server` (127.0.0.1:8089, [audiocpp.json](services/transcription/audiocpp.json)) transcribes it with Fluid Speech Pro clean (the default), Fluid Speech Pro or Cohere Transcribe 2.0 Nano |
+| voice service | [voci_server.py](../shared/common/services/voice_server.py) on `:8086` | 27 voices: Kokoro (8), Libra (8), Kitten (4) and Reverb (3) through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora (1, torch) and Piper (3, onnx) in process; loaded at first use, unloaded after 15 minutes idle |
+| dictation service | [trascrizione_server.py](../shared/common/services/transcription_server.py) on `:8088` | ffmpeg turns the browser recording into 16 kHz WAV; a child `audiocpp_server` (127.0.0.1:8089, [audiocpp.json](services/transcription/audiocpp.json)) transcribes it with Fluid Speech Pro clean (the default), Fluid Speech Pro or Cohere Transcribe 2.0 Nano |
 
 ### Book translator
 
 The `libri` container ([config/books/](config/books/README.md)) watches `open-webui/data/libri`, where the
-[Books tool](../shared/comune/owui/libri.py) puts the attached EPUB, and translates one book at a time through the queue: Gemma 4 26B reads
+[Books tool](../shared/common/owui/books.py) puts the attached EPUB, and translates one book at a time through the queue: Gemma 4 26B reads
 the book and notes characters and terms, Hy-MT3 translates it in blocks. It has no port. If it stops, or the machine is switched
 off, it goes on from where it was (`libri/dati`). [config.json](config/books/config.json) offers one quality, `recommended` (those
 of server1 that use other models are left out), with the pace measured here for the estimate given in the chat
@@ -236,7 +236,7 @@ of server1 that use other models are left out), with the pace measured here for 
 
 ### Status service
 
-[stato_ai.py](../shared/comune/servizi/stato_ai.py) runs on the host as a systemd user service
+[stato_ai.py](../shared/common/services/ai_status.py) runs on the host as a systemd user service
 ([stato-ai.service](config/systemd/stato-ai.service)). Every 5 seconds it writes `monitor/uscita/stato.json`: memory, swap, CPU and
 temperature of the machine, CPU and memory of each container (from the cgroup files), and the loaded models with their state,
 declared GiB and minutes to unloading (from the event stream of llama-swap), and the queue. A model counts as at work also when llama-swap
@@ -258,10 +258,10 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
   scripts in [shared/](../shared/README.md) write them through the API (order in [setup.md](setup.md)).
 - `CORS_ALLOW_ORIGIN` lists the addresses Open WebUI is opened from; a page of any other origin cannot use its API with
   the login cookie of the browser. A new address must be added there.
-- [custom.css](../shared/comune/catalogo/custom.css) and [loader.js](../shared/comune/catalogo/loader_modello.js) are mounted into the
+- [custom.css](../shared/common/catalog/custom.css) and [loader.js](../shared/common/catalog/loader_template.js) are mounted into the
   container, with the thumbnails folder `esempi/mini` as `/static/esempi` (the thumbnails are not in this repository).
-  loader.js is generated by [genera_loader.py](../shared/comune/catalogo/genera_loader.py) from
-  [loader_modello.js](../shared/comune/catalogo/loader_modello.js): a wider image-model menu with large group headings that
+  loader.js is generated by [genera_loader.py](../shared/common/catalog/generate_loader.py) from
+  [loader_modello.js](../shared/common/catalog/loader_template.js): a wider image-model menu with large group headings that
   open and close (accordion) and the number of different styles, the time in grey, a ⧉ on entries that are in more than one
   group, a tooltip on every symbol, a hover box with the description, an example, a thumbnail and the largest size of each
   model and style (also on the options the tools propose), a voice drop-down in *Settings → Audio* and the status bar.
@@ -351,7 +351,7 @@ folder is mounted read-only in Open WebUI, which serves it as `/static/stato/`. 
   the last message, drops the system prompt and translates into Italian, into English if the text is Italian, or into
   the language written at the start ("in French: …").
 - **Task model** (chat titles, tags, search queries): Gemma 4 E2B without thinking, with Italian prompts
-  ([titolo.txt, domande.txt, tag.txt](../shared/comune/owui)); follow-up questions are off. It must be among the models of
+  ([titolo.txt, domande.txt, tag.txt](../shared/common/owui)); follow-up questions are off. It must be among the models of
   Open WebUI, otherwise the chat model writes the titles and the first answer waits 10–20 s: a card hides it from the
   menus. It is in the `piccoli` pool, so it neither evicts the chat model nor spoils its prompt cache.
   **Embeddings**: EmbeddingGemma 2 with its query and document prefixes. Both through llama-swap.

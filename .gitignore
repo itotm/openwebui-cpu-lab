@@ -4,6 +4,6 @@ __pycache__/
 *.pyc
 .DS_Store
 
-uscita/
+output/
 # written by server1/setup.md
-/server1/config/open-webui/open-terminal/documenti/converti.py
+/server1/config/open-webui/open-terminal/documents/convert.py

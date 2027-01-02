@@ -24,7 +24,7 @@ reach the host).
    │ voice service :8086 (text-to-speech, OpenAI API) ── audiocpp_server 127.0.0.1:8087 │
    │ transcription service :8088 (speech-to-text) ── audiocpp_server 127.0.0.1:8089     │
    │ status service: writes a JSON file that Open WebUI serves (no port)                │
-   │ /srv/modelli (model files)                                                         │
+   │ /srv/models (model files)                                                         │
    └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -58,10 +58,10 @@ Every entry declares how much memory it takes and its kind; an entry starts besi
 | --- | --- | --- |
 | `ram` | 84 GiB | all: each one declares its GiB (1–39), measured where possible, otherwise estimated from the files |
 | `chat` | 3 | chat and vision models, and the translator Hy-MT3 30B |
-| `immagini` | 2 | image models, fine upscaler (Kandinsky ImageSR, SeedVR2), face and hand repair, PhotoMaker |
-| `aiutanti` | 2 | helpers of the tools: Gemma 4 E4B (picks tools and image entries) and Qwen3-VL 4B (finds the parts of a drawing to label, reads words back) |
-| `piccoli` | 2 | Gemma 4 E2B (task model) |
-| `suoni`, `video` | 1 each | sound entries; video entries |
+| `images` | 2 | image models, fine upscaler (Kandinsky ImageSR, SeedVR2), face and hand repair, PhotoMaker |
+| `helpers` | 2 | helpers of the tools: Gemma 4 E4B (picks tools and image entries) and Qwen3-VL 4B (finds the parts of a drawing to label, reads words back) |
+| `small` | 2 | Gemma 4 E2B (task model) |
+| `sounds`, `video` | 1 each | sound entries; video entries |
 | only `ram` | – | EmbeddingGemma 2, upscaler, background removal, track separation, image to SVG |
 
 When there is no room, llama-swap stops the entries with the lowest `evict_cost` first:
@@ -111,8 +111,9 @@ the AI services have about 100 and the servers outside llama-swap need the rest 
 ### One heavy job at a time
 
 Two jobs at once on a CPU slow each other down and fill the memory, so a small proxy
-([services/queue/coda.py](services/queue/README.md)) sits on port 8080 in front of llama-swap and lets one heavy job
-through at a time, in order of arrival. Addresses and API key stay the same for every client.
+([services/queue/ai_queue.py](services/queue/README.md)) sits on port 8080 in front of llama-swap and lets one heavy job
+through at a time. A chat that arrives goes ahead of everything that waits, behind the other waiting chats; the rest is in order of
+arrival, and the job at work is never interrupted. Addresses and API key stay the same for every client.
 
 | Passes at once | Waits for its turn |
 | --- | --- |
@@ -122,16 +123,17 @@ through at a time, in order of arrival. Addresses and API key stay the same for 
   protect a job with a placeholder: a POST to `/upstream/<model>` kept open until the end. llama-swap v278 counted it as a
   request in progress; since v283 it does not count anything sent to `/upstream`, and could stop the model that was drawing. Now the
   queue holds the placeholder, and the turn lasts as long as it stays open.
-- **One job, several models.** A tool sends the same code in the `X-Lavoro` header with the placeholder and with its other
+- **One job, several models.** A tool sends the same code in the `X-Job` header with the placeholder and with its other
   requests: they all belong to one turn, so a job that needs a second heavy model does not wait for itself.
-- **ace-server** is outside llama-swap: Music and Remix take their turn with `POST /coda/turno/ace-server`.
+- **ace-server** is outside llama-swap: Music and Remix take their turn with `POST /queue/turn/ace-server`.
 - **A helper that has to load during a job**: the queue first stops the heavy models that are idle, cheapest first, until
   there is room; never the one at work.
 - **Stop** closes the connection and gives the turn to the next job at once.
 - **What the user sees**: "in queue, 2 ahead" with the model at work in the status line of the tools (waiting does not count
-  towards their time limit), and "⏸ 2 in coda" in the status bar, with the list in its details. A chat that waits shows
+  towards their time limit), and "⏸ 2 in queue" in the status bar, with the list in its details. A chat that waits shows
   no text; its stream receives a comment every 10 seconds, so the connection stays open.
-- `GET /coda` (with the API key) returns the job at work and those that wait. If the queue is not there, the tools get a
+- `GET /queue` (with the API key) returns the job at work and those that wait; `GET /queue/history?days=7` a summary of the past turns
+  by kind and by model: how many, how they ended, how long they waited and worked. If the queue is not there, the tools get a
   404 and work as before.
 - It was tested with the real llama-swap and fake models: an image then a chat and a video, two jobs on the same model,
   a client that leaves while it waits or works, nested models, a helper that needs room.
@@ -145,31 +147,31 @@ through at a time, in order of arrival. Addresses and API key stay the same for 
 | `mtp` | speculative decoding with the model's MTP head (`--spec-type mtp:n_max=2,p_min=0.0 -mtprot iq4_ks`) |
 | `lc` | llama.cpp `llama-server`, `-t 10 -tb 20 --jinja`, without `LLAMA_API_KEY` in its environment |
 | `janas` | `janas-server` |
-| `sd`, `sdh` | leejet `sd-server`, `nice -n 19`: `sd` with 10 threads and model folder `immagini`, `sdh` with 20 and `video`, for the MiniMax-H3 video entries |
+| `sd`, `sdh` | leejet `sd-server`, `nice -n 19`: `sd` with 10 threads and model folder `images`, `sdh` with 20 and `video`, for the MiniMax-H3 video entries |
 | `sdu`, `sdv` | Unsloth `sd-server`, `nice -n 19`: images and LTX video, 20 threads |
 | `sa3`, `acpp` | sa3.cpp and audio.cpp servers, 10 threads, `nice -n 19` |
-| `llm`, `img`, `tae`, `upscaler`, `vid`, `mus` | model folders under `/srv/modelli` |
-| `h3comuni` | the VAE, audio VAE and text encoder shared by the MiniMax-H3 video entries |
+| `llm`, `img`, `tae`, `upscaler`, `vid`, `mus` | model folders under `/srv/models` |
+| `h3common` | the VAE, audio VAE and text encoder shared by the MiniMax-H3 video entries |
 
 ## Services outside llama-swap
 
 | Service | Unit | Code | Notes |
 | --- | --- | --- | --- |
-| ace-server (acestep.cpp) | [ace-server.service](config/systemd/ace-server.service) | — | models in `/srv/modelli/musica/acestep`, LoRA adapters in `/srv/modelli/musica/adapters` (top level only), one job at a time |
-| voice service | [voci.service](config/systemd/voci.service) | [services/voices/](services/voices/README.md) | 27 voices: Kokoro 8, Kitten 4, Reverb 3 and Libra 8 through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora 1 (torch) and Piper 3 (onnx) in process; loaded at first use, unloaded after 15 minutes idle. Open WebUI lists the voices without sending a key, so the service is not behind llama-swap |
-| transcription service | [trascrizione.service](config/systemd/trascrizione.service) | [services/transcription/](services/transcription/README.md) | dictation: Fluid Speech Pro (verbatim and clean, the default) and Cohere Transcribe 2.0 Nano through a child `audiocpp_server` ([audiocpp.json](services/transcription/audiocpp.json)); ffmpeg turns the browser recording (webm, ogg, mp4) into 16 kHz mono WAV, the only input audio.cpp takes; one transcription at a time, model unloaded after 15 minutes idle |
+| ace-server (acestep.cpp) | [ace-server.service](config/systemd/ace-server.service) | — | models in `/srv/models/music/acestep`, LoRA adapters in `/srv/models/music/adapters` (top level only), one job at a time |
+| voice service | [voices.service](config/systemd/voices.service) | [services/voices/](services/voices/README.md) | 27 voices: Kokoro 8, Kitten 4, Reverb 3 and Libra 8 through a child `audiocpp_server` ([audiocpp.json](services/voices/audiocpp.json)), Canora 1 (torch) and Piper 3 (onnx) in process; loaded at first use, unloaded after 15 minutes idle. Open WebUI lists the voices without sending a key, so the service is not behind llama-swap |
+| transcription service | [transcription.service](config/systemd/transcription.service) | [services/transcription/](services/transcription/README.md) | dictation: Fluid Speech Pro (verbatim and clean, the default) and Cohere Transcribe 2.0 Nano through a child `audiocpp_server` ([audiocpp.json](services/transcription/audiocpp.json)); ffmpeg turns the browser recording (webm, ogg, mp4) into 16 kHz mono WAV, the only input audio.cpp takes; one transcription at a time, model unloaded after 15 minutes idle |
 
-| queue | [coda-ai.service](config/systemd/coda-ai.service) | [services/queue/](services/queue/README.md) | port 8080: one heavy job at a time, in front of llama-swap |
-| status service | [stato-ai.service](config/systemd/stato-ai.service) (user unit) | [services/status/](services/status/README.md) | every 5 s writes memory, CPU, temperature, loaded models, containers and the queue to `stato.json`, which the Open WebUI container mounts read-only and serves as `/static/stato/stato.json`; it follows the event stream of llama-swap and reads `/proc` and the cgroups; no keys and no chat content in the file, but `/static` asks for no login |
+| queue | [ai-queue.service](config/systemd/ai-queue.service) | [services/queue/](services/queue/README.md) | port 8080: one heavy job at a time, in front of llama-swap |
+| status service | [ai-status.service](config/systemd/ai-status.service) (user unit) | [services/status/](services/status/README.md) | every 5 s writes memory, CPU, temperature, loaded models, containers and the queue to `status.json`, which the Open WebUI container mounts read-only and serves as `/static/status/status.json`; it follows the event stream of llama-swap and reads `/proc` and the cgroups; no keys and no chat content in the file, but `/static` asks for no login |
 
 Three small services are started by llama-swap like any other entry: the face service
 ([services/faces/](services/faces/README.md), entry `img-photomaker`), background removal
-([sfondo_server.py](../shared/comune/servizi/sfondo_server.py), BiRefNet lite, entry `img-sfondo`) and track separation
-([servizio_utilita.py](../shared/comune/servizi/servizio_utilita.py), entry `audio-tracce`).
+([background_server.py](../shared/common/services/background_server.py), BiRefNet lite, entry `img-background`) and track separation
+([utility_service.py](../shared/common/services/utility_service.py), entry `audio-tracks`).
 
 ## Model files
 
-- One folder, `/srv/modelli`, with subfolders `llm`, `immagini`, `video`, `musica`, `voce`, `trascrizione`; the complete
+- One folder, `/srv/models`, with subfolders `llm`, `images`, `video`, `music`, `voice`, `transcription`; the complete
   list with sha256 is in [models.md](models.md).
 - Every file is checked against the sha256 published by Hugging Face (LFS oid) or Civitai before use.
 
@@ -179,16 +181,16 @@ Three small services are started by llama-swap like any other entry: the face se
   [open-terminal/Dockerfile](config/open-webui/open-terminal/Dockerfile)) and SearXNG
   ([settings.yml](config/open-webui/searxng/settings.yml)). Secrets come from the stack `.env`: `LLAMA_API_KEY`,
   `TERMINAL_API_KEY`.
-- [custom.css](../shared/comune/catalogo/custom.css) and [loader.js](../shared/comune/catalogo/loader_modello.js) are mounted into the container:
+- [custom.css](../shared/common/catalog/custom.css) and [loader.js](../shared/common/catalog/loader_template.js) are mounted into the container:
   an image-model menu with groups that open and close, a hover box with description, example and thumbnail for each entry
   and style (also on the options the Images tool proposes) and a tooltip on every symbol; the block of a new chat a little
   above the centre, status lines shown whole, a status icon in the corner, and, in the light theme only, darker and
   larger small text, tables with a grid and black-on-white tooltips. Open WebUI serves a copy of both files made when it
   starts: restart the container after a change, or copy them into it as
-  [pubblica.sh](openwebui/admin/catalogo/pubblica.sh) does.
+  [publish.sh](openwebui/admin/catalog/publish.sh) does.
 - **Configured through the API.** The scripts in [shared/](../shared/README.md) install tools and functions
-  and write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `sito.py` holds
-  the list of the tools and [server1.json](../shared/macchine/server1.json) the values of the machine. The order is in [setup.md](setup.md).
+  and write model cards, image connections, task model, embeddings, text-to-speech and the in-app guide; `site_settings.py` holds
+  the list of the tools and [server1.json](../shared/machines/server1.json) the values of the machine. The order is in [setup.md](setup.md).
 - **Chats start with no tools; 🧰 Auto tools switches them on.** Every tool costs tokens of description in every message,
   so none is tied to a model and the built-in ones are off. The Auto tools filter, on by default on the chat models (not
   on the translator), gives the last message, the one before and the kind of the attachments to Gemma 4 E4B, which answers
@@ -212,8 +214,8 @@ Three small services are started by llama-swap like any other entry: the face se
   asks. An orange ⚙️ next to the “+” shows which tools have one that is not the default. Auto tools tells the chat model which
   parameters are already set, so it leaves them empty ([how](../shared/README.md#rules-of-the-tools)).
 - **Image catalogue.** Models, styles, groups, names, synonyms, LoRA files and prompt words are in
-  [catalogo_immagini.py](../shared/comune/catalogo/catalogo_immagini.py) and the files beside it; the scripts of that
-  [folder](openwebui/admin/catalogo/README.md) write from it the image connections, the hover texts, the valves of the
+  [image_catalog.py](../shared/common/catalog/image_catalog.py) and the files beside it; the scripts of that
+  [folder](openwebui/admin/catalog/README.md) write from it the image connections, the hover texts, the valves of the
   tools and the thumbnails, and it gives the aliases of the llama-swap entries. The menu has 17 groups (one connection
   each, all to the same llama-swap): ⭐ Consigliati, 🧱 Modelli base, 📷 Foto, 🎨 Arte e pittura, 🏺 Antichità e Medioevo, 🖼
   Dal Rinascimento al Romanticismo, 🌻 Arte moderna, 🌏 Asia e arte del mondo, 🧵 Materiali e artigianato, 🧪 Stili insoliti,
@@ -223,10 +225,10 @@ Three small services are started by llama-swap like any other entry: the face se
 - **Names in the image menu**: models are "🌈 FLUX.3 klein - stili artistici, scritte · *time*", with one symbol per
   model; styles are "Van Gogh · 🧱🧬 · *time*": the symbol of the model they run on, then 🧬 for a LoRA or 💬 for prompt only.
   Styles of artists carry only the artist's name. The times come from
-  [tempi.json](openwebui/admin/catalogo/tempi.json) and are indicative.
+  [times.json](openwebui/admin/catalog/times.json) and are indicative.
 - **554 styles**, each on the model that draws it best, chosen by looking at the pictures side by side: 280 run on Fibo 2.0 and 266 on
   FLUX.3 klein as a long English description of the style, 8 on a LoRA: FLUX.2 klein 9B (3), SDXL 1.0 base (2), FLUX.3 klein, FLUX.2 klein 4B
-  and Anima 1.2b (1 each). The list is in [stili.json](../shared/comune/catalogo/stili.json).
+  and Anima 1.2b (1 each). The list is in [styles.json](../shared/common/catalog/styles.json).
 - **Which image model is used**: an entry picked in the menu wins over everything, also over a model named in the
   message. With *Auto* the tool takes the model or style named in the message; a name that fits several entries ("flux")
   brings up a choice among them. When nothing is named, Gemma 4 E4B reads the catalogue (about 550 lines, kept in its
@@ -240,7 +242,7 @@ Three small services are started by llama-swap like any other entry: the face se
   (🎀 FLUX.3 o Fibo, the best one for each style by default) makes it the rule. The entry of the menu wins over everything, then the valve, then the message. The style with a FLUX.3 LoRA stays on FLUX.3.
 - **Steps**: the user valve `passi` (👣) or "with 8 steps" in the message change the steps of an image or an edit. Models that
   use a LoRA made for few steps (Ideogram, MOSS-Image, Krea 2, the SDXL ones…) keep their own.
-- **Language**: names of styles and menus, messages, words recognised in a request and voices come from one file per language, chosen by `LINGUA`
+- **Language**: names of styles and menus, messages, words recognised in a request and voices come from one file per language, chosen by `LANGUAGE`
   ([shared/](../shared/README.md#language)). server1 runs in Italian.
 - **Image prompts in English**: image models understand English best. A prompt in another language is rejected with an
   error that asks the chat model to write it again in English; quoted words do not count.
@@ -257,13 +259,13 @@ Three small services are started by llama-swap like any other entry: the face se
 - **Exact figures**: a theorem or a shape with measures cannot be left to an image model. With Documents on, a line of the
   system prompt tells the chat model to draw charts, diagrams and figures with the tool; `create_diagram` also takes a whole SVG
   written by the model, which the converter checks (valid XML, no scripts, no external links, size) and turns into a PNG.
-- **Music and Remix share one source**: [costruisci.py](../shared/costruisci.py) writes 🎵 Music (new songs) and 🎛️ Remix
+- **Music and Remix share one source**: [build.py](../shared/build.py) writes 🎵 Music (new songs) and 🎛️ Remix
   (remix, cover, a part redone, extension, track separation) from the full Music source, so with Music on the model reads
   fewer instructions; Remix finds the source song in the chat and works with Music off. The 🎸 Stile menu of Music holds 47
   genres and nothing else: Country is a description without an adapter; Blues and Reggae are DoRA adapters rewritten as
-  LoKr by [converti_dora.py](scripts/converti_dora.py), because ace-server does not read DoRA.
+  LoKr by [convert_dora.py](scripts/convert_dora.py), because ace-server does not read DoRA.
 - **Images, Retouch and Lettering share one source**:
-  [strumenti_immagini.py](../shared/comune/strumenti/strumenti_immagini.py) writes the three tools and makes private, in
+  [image_tools.py](../shared/common/tools/image_tools.py) writes the three tools and makes private, in
   each, the methods of the other two. Open WebUI shows the model only public methods, so a chat carries only the
   descriptions it needs, and the code stays one. All three have the same valves, taken from the catalogue.
 - **Image to SVG**: Unlimited-SVG draws on a square canvas, so the tool crops the drawing to the proportions of the image.
@@ -289,9 +291,9 @@ Three small services are started by llama-swap like any other entry: the face se
   it only if it is in its own model list, otherwise it falls back to the chat model without saying so: the llama-swap
   entry is therefore not `unlisted`, and a hidden model card keeps it out of the menu. The title, follow-up and tag
   prompts are in Italian. **Embeddings**: EmbeddingGemma 2, both through llama-swap.
-- **Open Terminal** is used by the Documents tool (converter in `/opt/documenti`) and is offered to the models as a
+- **Open Terminal** is used by the Documents tool (converter in `/opt/documents`) and is offered to the models as a
   "Machine" (🖥️ Terminal) chosen from the + menu of the chat. Its home is `/srv/open-terminal/home`.
-- **Text-to-speech**: OpenAI engine at `http://ai-host:8086/v1`, model `voci`, default voice `kokoro-if_sara`. In
+- **Text-to-speech**: OpenAI engine at `http://ai-host:8086/v1`, model `voices`, default voice `kokoro-if_sara`. In
   *Settings → Audio* `loader.js` puts a drop-down menu with every voice, grouped by engine, next to the "Set Voice" box.
 - **Speech-to-text** (dictation): OpenAI engine at `http://ai-host:8088/v1`, request format `multipart`, model
-  `fluid-clean` (no fillers or repeats), set by [trascrizione_owui.py](../shared/comune/owui/trascrizione_owui.py).
+  `fluid-clean` (no fillers or repeats), set by [transcription_owui.py](../shared/common/owui/transcription_owui.py).

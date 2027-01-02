@@ -55,43 +55,43 @@ Source in [shared/](../shared/README.md). The versions are those installed here;
 
 | Tool | Version | What it does |
 | --- | --- | --- |
-| Images ([immagini_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py)) | 1.9.12 | generate and edit; the entry picked in the Image menu always wins, then the preferences, then the model or style named in the message, else Gemma 4 E4B reads the catalogue and the tool asks with the entries that fit; 554 styles named in Italian, with synonyms, each on the model that draws it best; a prompt that is not in English is sent back to the chat model; quick drafts ("in bozza"), steps on request; edits on Fibo 2.0 |
-| Retouch ([ritocchi_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py)) | 1.9.12 | remove background, upscale (x4, or "fine" x2 and x4 with Kandinsky ImageSR), extend an image beyond its borders, fix faces and hands in photos, turn an image into an SVG (Unlimited-SVG) |
-| Lettering ([scritte_sdcpp.py](../shared/comune/strumenti/immagini_sdcpp.py)) | 1.9.12 | images with exact words: a title or caption laid over the scene, a sign inside it, or a project with 2–20 labels, explanations, arrows, notes and a title, in one of 32 styles or in a new one, with a different layout every time; the words typeset with real fonts, the titles drawn by an image model and read back; fonts and titles follow the style by tags ([lettering.json](../shared/comune/catalogo/lettering.json)) |
-| Music ([musica_acestep.py](../shared/comune/strumenti/musica_acestep.py)) | 0.11.9 | songs with ACE-Step 1.5 (variants, 48 genre styles: 47 adapters, and Country made by its description alone) or ACE-Music V1 Flash, up to 600 s |
-| Remix ([remix_acestep.py](../shared/comune/strumenti/musica_acestep.py)) | 0.11.9 | remix a song of the chat or an attached file in a new style, add or extract an instrument part, complete an arrangement |
-| Sounds ([suoni_stable_audio.py](../shared/comune/strumenti/suoni_stable_audio.py)) | 0.6.7 | instrumental music, exact loops and sound effects (Stable Audio 3, Magenta RealTime 3, MOSS-SoundEffect v2) |
-| Documents ([documenti.py](../shared/comune/owui/documenti.py)) | 0.3.1 | PDF, DOCX, ODT, HTML, Markdown, PPTX, XLSX, ODS, CSV, charts, Mermaid/Graphviz diagrams and exact figures written as SVG (geometry, theorems, shapes with measures) through Open Terminal, with a download panel |
-| Web ([web.py](../shared/comune/owui/web.py)) | 0.1.0 | SearXNG search and page reading (HTML and PDF); private addresses refused |
-| Books ([libri.py](../shared/comune/owui/libri.py)) | 0.2.0 | starts the translation of an attached EPUB in the background, says how far it is and gives the translated EPUB |
+| Images ([immagini_sdcpp.py](../shared/common/tools/images_sdcpp.py)) | 1.9.12 | generate and edit; the entry picked in the Image menu always wins, then the preferences, then the model or style named in the message, else Gemma 4 E4B reads the catalogue and the tool asks with the entries that fit; 554 styles named in Italian, with synonyms, each on the model that draws it best; a prompt that is not in English is sent back to the chat model; quick drafts ("in bozza"), steps on request; edits on Fibo 2.0 |
+| Retouch ([ritocchi_sdcpp.py](../shared/common/tools/images_sdcpp.py)) | 1.9.12 | remove background, upscale (x4, or "fine" x2 and x4 with Kandinsky ImageSR), extend an image beyond its borders, fix faces and hands in photos, turn an image into an SVG (Unlimited-SVG) |
+| Lettering ([scritte_sdcpp.py](../shared/common/tools/images_sdcpp.py)) | 1.9.12 | images with exact words: a title or caption laid over the scene, a sign inside it, or a project with 2–20 labels, explanations, arrows, notes and a title, in one of 32 styles or in a new one, with a different layout every time; the words typeset with real fonts, the titles drawn by an image model and read back; fonts and titles follow the style by tags ([lettering.json](../shared/common/catalog/lettering.json)) |
+| Music ([musica_acestep.py](../shared/common/tools/music_acestep.py)) | 0.11.9 | songs with ACE-Step 1.5 (variants, 48 genre styles: 47 adapters, and Country made by its description alone) or ACE-Music V1 Flash, up to 600 s |
+| Remix ([remix_acestep.py](../shared/common/tools/music_acestep.py)) | 0.11.9 | remix a song of the chat or an attached file in a new style, add or extract an instrument part, complete an arrangement |
+| Sounds ([suoni_stable_audio.py](../shared/common/tools/sounds_stable_audio.py)) | 0.6.7 | instrumental music, exact loops and sound effects (Stable Audio 3, Magenta RealTime 3, MOSS-SoundEffect v2) |
+| Documents ([documenti.py](../shared/common/owui/documents.py)) | 0.3.1 | PDF, DOCX, ODT, HTML, Markdown, PPTX, XLSX, ODS, CSV, charts, Mermaid/Graphviz diagrams and exact figures written as SVG (geometry, theorems, shapes with measures) through Open Terminal, with a download panel |
+| Web ([web.py](../shared/common/owui/web.py)) | 0.1.0 | SearXNG search and page reading (HTML and PDF); private addresses refused |
+| Books ([libri.py](../shared/common/owui/books.py)) | 0.2.0 | starts the translation of an attached EPUB in the background, says how far it is and gives the translated EPUB |
 
 Images, Retouch and Lettering are generated from one source: in each, the functions of the other two are private
 (`_name`), so Open WebUI does not offer them to the model; all three have the same valves.
 
-Functions, from [funzioni.py](../shared/comune/owui/funzioni.py) unless noted:
+Functions, from [funzioni.py](../shared/common/owui/functions.py) unless noted:
 
 | Function | Type | What it does |
 | --- | --- | --- |
-| 🧰 Auto tools 0.4.10 ([auto_strumenti.py.modello](../shared/comune/owui/auto_strumenti.py.modello)) | toggle in the "+" menu, on by default on every chat model except the translator | Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for the whole chat; checks in the code correct it (Lettering only when words are asked for, charts and geometry to Documents, dictated words, backgrounds to remove, files to download, explicit web searches) and decide the plain cases when it does not answer; Books, for a whole EPUB, is decided by the code alone |
+| 🧰 Auto tools 0.4.10 ([auto_strumenti.py.modello](../shared/common/owui/auto_tools.py.template)) | toggle in the "+" menu, on by default on every chat model except the translator | Gemma 4 E4B reads the message and switches on the tools it needs, Images included; they stay on for the whole chat; checks in the code correct it (Lettering only when words are asked for, charts and geometry to Documents, dictated words, backgrounds to remove, files to download, explicit web searches) and decide the plain cases when it does not answer; Books, for a whole EPUB, is decided by the code alone |
 | Images (Image button) | global filter | adds the Images tool to the request when the *Image* button of the chat is on (off by default; it serves to pick the model) |
 | Retouch, Lettering, Documents, Web, Books | toggles in the "+" menu, off by default | each adds its tool; Lettering, Documents and Books also add a line to the system prompt, and Lettering a note with the number of labels to write; every toggle records its id in the request metadata, which the tools read |
 | Current time | global filter, invisible | appends the current time to the last user message (not for the translator) |
 | traduzione_hy_mt | global filter, acts on the translator only | builds the translation request Hy-MT3 expects from the last message |
 | Export files | action (button under each answer) | saves code blocks, diagrams and charts of the message as files, plus Markdown and PDF |
-| ⏱ Timings 0.4.0 ([tempi_risposta.py](../shared/comune/owui/tempi_risposta.py)) | global filter | a status line above each answer with the total time split into loading, choice of the tools, waiting, prompt reading, thinking, tools, reading of the tool results and answer, with tokens/s measured by the engine, draft acceptance and context used; installed by [installa_tempi.py](../shared/comune/owui/installa_tempi.py) |
+| ⏱ Timings 0.4.0 ([tempi_risposta.py](../shared/common/owui/response_times.py)) | global filter | a status line above each answer with the total time split into loading, choice of the tools, waiting, prompt reading, thinking, tools, reading of the tool results and answer, with tokens/s measured by the engine, draft acceptance and context used; installed by [installa_tempi.py](../shared/common/owui/install_response_times.py) |
 
 Music, Remix and Sounds have no toggle: Auto tools or the Tools submenu switch them on.
 
-The **status bar** in the corner of every page is not a function: [loader.js](../shared/comune/catalogo/loader_modello.js) draws it from a
+The **status bar** in the corner of every page is not a function: [loader.js](../shared/common/catalog/loader_template.js) draws it from a
 small JSON file written by the [status service](services/status/README.md).
 
 ## Fonts of the Lettering tool
 
 The Lettering tool typesets words with real fonts from a folder of the Open WebUI data
-(`/app/backend/data/caratteri`, valve `cartella_caratteri`; the valve `caratteri` maps keywords to files, [lettering.json](../shared/comune/catalogo/lettering.json),
+(`/app/backend/data/caratteri`, valve `cartella_caratteri`; the valve `caratteri` maps keywords to files, [lettering.json](../shared/common/catalog/lettering.json),
 in the same folder, gives each file its tags): 65 files, all under the SIL OFL 1.1 or Apache 2.0 licence. The font files are not in
 this repository;
-[lettering_controlla.py](../shared/comune/catalogo/lettering_controlla.py) checks that every file named in the list is there. [Routed Gothic](https://github.com/dse/routed-gothic) (upright and half italic, the lettering of the blueprint) comes
+[lettering_controlla.py](../shared/common/catalog/check_lettering.py) checks that every file named in the list is there. [Routed Gothic](https://github.com/dse/routed-gothic) (upright and half italic, the lettering of the blueprint) comes
 from its own repository, the others from [Google Fonts](https://fonts.google.com/): Montserrat (the default), Almendra, Amatic
 SC, Anton, Architects Daughter, Audiowide, B612 Mono, Bangers, Bebas Neue, Berkshire Swash, Cabin Sketch, Caveat, Chakra Petch,
 Cinzel, Cinzel Decorative, Comic Neue, Cormorant, Covered By Your Grace, Creepster, EB Garamond, Eagle Lake, Elsie Swash Caps,

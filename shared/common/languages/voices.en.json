@@ -1,0 +1,23 @@
+{
+ "default": "kokoro-af_heart",
+ "language": "en",
+ "voices": {
+  "kokoro-af_heart": ["Kokoro · Heart (US)", "kokoro", "af_heart"],
+  "kokoro-am_michael": ["Kokoro · Michael (US)", "kokoro", "am_michael"],
+  "kokoro-bf_emma": ["Kokoro · Emma (UK)", "kokoro", "bf_emma"],
+  "kokoro-bm_george": ["Kokoro · George (UK)", "kokoro", "bm_george"],
+  "reverb-en_male_narrator_1": ["Reverb · English male (narrator 1)", "reverb", "en_male_narrator_1"],
+  "reverb-en_male_narrator_2": ["Reverb · English male (narrator 2)", "reverb", "en_male_narrator_2"],
+  "reverb-en_female_narrator": ["Reverb · English female (narrator)", "reverb", "en_female_narrator"],
+  "reverb-en_female_whisper": ["Reverb · English female (whisper)", "reverb", "en_female_whisper"],
+  "libra-nina": ["Libra · Nina", "libra", "nina"],
+  "libra-sofia": ["Libra · Sofia", "libra", "sofia"],
+  "libra-aliya": ["Libra · Aliya", "libra", "aliya"],
+  "libra-maya": ["Libra · Maya", "libra", "maya"],
+  "libra-omar": ["Libra · Omar", "libra", "omar"],
+  "libra-jon": ["Libra · Jon", "libra", "jon"],
+  "libra-bob": ["Libra · Bob", "libra", "bob"],
+  "libra-sam": ["Libra · Sam", "libra", "sam"]
+ },
+ "alias": {}
+}

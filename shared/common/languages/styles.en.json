@@ -1,0 +1,6050 @@
+{
+ "oil-painting": {
+  "name": "Oil painting",
+  "use": "thick brushstrokes",
+  "description": "Oil painting, impressionism and chiaroscuro",
+  "example": "e.g.: a harbor with fishing boats at sunset",
+  "synonyms": [
+   "oil",
+   "painted in oil"
+  ]
+ },
+ "epic-fantasy-painting": {
+  "name": "Epic fantasy painting",
+  "use": "fantasy painting",
+  "description": "Digital fantasy painting in the manner of Greg Rutkowski",
+  "example": "e.g.: a knight facing a dragon on a mountain",
+  "synonyms": [
+   "Greg Rutkowski",
+   "Rutkowski",
+   "epic fantasy"
+  ]
+ },
+ "black-and-white-manga": {
+  "name": "Black and white manga",
+  "use": "screentones, Urasawa",
+  "description": "Black and white manga with screentones, in the manner of Naoki Urasawa",
+  "example": "e.g.: a detective in a trench coat on a rainy street at night",
+  "synonyms": [
+   "manga",
+   "b/w manga",
+   "screentone",
+   "Urasawa"
+  ]
+ },
+ "watercolor": {
+  "name": "Watercolor",
+  "use": "light painting",
+  "description": "Natural watercolor",
+  "example": "e.g.: a Tuscan village among cypress trees",
+  "synonyms": [
+   "Watercolor painting",
+   "watercolour"
+  ]
+ },
+ "studio-portrait": {
+  "name": "Studio portrait",
+  "use": "realistic skin",
+  "description": "Studio portraits with realistic skin, fast",
+  "example": "e.g.: portrait of a middle-aged man with a beard",
+  "synonyms": [
+   "Studio portrait photo",
+   "portrait",
+   "professional portrait"
+  ]
+ },
+ "fantasy-illustration": {
+  "name": "Fantasy illustration",
+  "use": "fantasy, concept art",
+  "description": "Painterly fantasy illustration and concept art",
+  "example": "e.g.: a floating castle above the clouds",
+  "synonyms": [
+   "concept art"
+  ]
+ },
+ "tintin-ligne-claire": {
+  "name": "Tintin ligne claire",
+  "use": "clear line",
+  "description": "Franco-Belgian clear line comic (Tintin style)",
+  "example": "e.g.: a young reporter and his dog in front of an old car in a European town",
+  "synonyms": [
+   "Ligne claire comic",
+   "ligne claire",
+   "Tintin",
+   "Herge",
+   "Belgian comic"
+  ]
+ },
+ "french-comic": {
+  "name": "French comic",
+  "use": "bande dessinée",
+  "description": "Humorous Franco-Belgian comic: clean outlines, caricatured characters, flat colours",
+  "example": "e.g.: two cavalry soldiers riding through a desert canyon",
+  "synonyms": [
+   "Franco-Belgian comic",
+   "bande dessinee",
+   "BD",
+   "Tuniques Bleues",
+   "European comic"
+  ]
+ },
+ "realistic-photo": {
+  "name": "Realistic photo",
+  "use": "everyday photo",
+  "description": "Realism of an everyday camera",
+  "example": "e.g.: an elderly couple with a small dog sitting on a park bench",
+  "synonyms": [
+   "Everyday realistic photo",
+   "amateur photo",
+   "phone photo"
+  ]
+ },
+ "technicolor-film": {
+  "name": "Technicolor film",
+  "use": "vintage colour film",
+  "description": "Look of an old Technicolor film",
+  "example": "e.g.: a woman in a red dress at a train station",
+  "synonyms": [
+   "Technicolor film look",
+   "Technicolor",
+   "1950s film"
+  ]
+ },
+ "35mm-film-photo": {
+  "name": "35mm film photo",
+  "use": "grain, soft colours",
+  "description": "Analogue photo on 35 mm film: grain, lifted blacks, soft colours",
+  "example": "e.g.: a mountain lake with pine trees",
+  "synonyms": [
+   "35mm",
+   "analog photo",
+   "film grain"
+  ]
+ },
+ "movie-still": {
+  "name": "Movie still",
+  "use": "film frame",
+  "description": "Cinematic film frames",
+  "example": "e.g.: a man in a coat walking in a neon-lit city at night",
+  "synonyms": [
+   "Cinematic movie still",
+   "cinematic",
+   "film still"
+  ]
+ },
+ "vintage-american-comic": {
+  "name": "Vintage American comic",
+  "use": "1950s-60s",
+  "description": "Period American comic book",
+  "example": "e.g.: a superhero flying over a city",
+  "synonyms": [
+   "American comic",
+   "comic",
+   "comics",
+   "comic book",
+   "superheroes",
+   "1960s comic"
+  ]
+ },
+ "manara": {
+  "name": "Manara",
+  "use": "Milo Manara",
+  "description": "The comic style of Milo Manara",
+  "example": "e.g.: a woman in a long dress in a Venetian alley",
+  "synonyms": [
+   "Manara-style Italian comic",
+   "Milo Manara",
+   "Italian comic"
+  ]
+ },
+ "pratt": {
+  "name": "Pratt",
+  "use": "Corto Maltese",
+  "description": "The watercolor style of Hugo Pratt's comics",
+  "example": "e.g.: a sailor with a cap on the deck of a ship",
+  "synonyms": [
+   "Pratt-style watercolor comic",
+   "Hugo Pratt",
+   "Corto Maltese"
+  ]
+ },
+ "3d-animation": {
+  "name": "3D animation",
+  "use": "Pixar style",
+  "description": "Look of a 3D animated film (Disney/Pixar)",
+  "example": "e.g.: a little girl and a robot in a garden",
+  "synonyms": [
+   "3D animated movie",
+   "Pixar",
+   "Disney 3D",
+   "3D cartoon"
+  ]
+ },
+ "classic-cartoon": {
+  "name": "Classic cartoon",
+  "use": "Disney 2D",
+  "description": "Classic 2D Disney animation",
+  "example": "e.g.: a fox and a rabbit in a forest",
+  "synonyms": [
+   "Classic 2D cartoon",
+   "Disney cartoon",
+   "classic Disney",
+   "cartoon",
+   "2D cartoon"
+  ]
+ },
+ "pixel-art": {
+  "name": "Pixel art",
+  "use": "retro video game",
+  "description": "Pixel art",
+  "example": "e.g.: a knight in front of a castle",
+  "synonyms": [
+   "pixel",
+   "8 bit",
+   "16 bit",
+   "retro video game",
+   "retro graphics"
+  ]
+ },
+ "manhwa": {
+  "name": "Manhwa",
+  "use": "Korean webtoon",
+  "description": "Korean manhwa and webtoons: clean colours, good-looking characters, soft light",
+  "example": "e.g.: a young couple under an umbrella on a city street at night",
+  "synonyms": [
+   "webtoon",
+   "Korean comic",
+   "manhua",
+   "Manhwa webtoon"
+  ]
+ },
+ "chinese-ink": {
+  "name": "Chinese ink",
+  "use": "shuimo",
+  "description": "Chinese ink painting on rice paper: mountains in the mist, graded tones of black",
+  "example": "e.g.: misty mountains and a small boat on a river",
+  "synonyms": [
+   "shuimo",
+   "guohua",
+   "水墨",
+   "水墨风",
+   "Chinese ink painting"
+  ]
+ },
+ "sumi-e": {
+  "name": "Sumi-e",
+  "use": "Japanese ink",
+  "description": "Sumi-e: diluted Japanese ink, few strokes, much empty space",
+  "example": "e.g.: a bamboo branch and a small bird",
+  "synonyms": [
+   "sumie",
+   "ink wash",
+   "Sumi-e ink wash",
+   "Japanese ink painting"
+  ]
+ },
+ "ukiyo-e": {
+  "name": "Ukiyo-e",
+  "use": "Hiroshige, Hokusai",
+  "description": "Japanese ukiyo-e woodblock print in the manner of Hiroshige: crisp outlines, flat colours, waves and mountains",
+  "example": "e.g.: travellers with straw hats and paper umbrellas crossing a wooden bridge in a sudden rain shower",
+  "synonyms": [
+   "ukiyoe",
+   "Hiroshige",
+   "Hokusai",
+   "Ukiyo-e woodblock print",
+   "Japanese print"
+  ]
+ },
+ "soviet-poster": {
+  "name": "Soviet poster",
+  "use": "propaganda, constructivism",
+  "description": "Soviet propaganda poster: reds, diagonals, heroic figures",
+  "example": "e.g.: a heroic worker holding a hammer",
+  "synonyms": [
+   "Soviet propaganda poster",
+   "constructivism",
+   "propaganda poster"
+  ]
+ },
+ "risograph-print": {
+  "name": "Risograph print",
+  "use": "risography",
+  "description": "Risograph print: few overlapping colours, grain and slight misregistration",
+  "example": "e.g.: a cyclist in a city park",
+  "synonyms": [
+   "risograph",
+   "riso print",
+   "risography"
+  ]
+ },
+ "egyptian-painting": {
+  "name": "Egyptian painting",
+  "use": "tombs and papyri",
+  "description": "Wall painting of ancient Egypt: figures in profile, flat ochre and blue, worn plaster",
+  "example": "e.g.: a pharaoh offering lotus flowers to a falcon-headed god",
+  "synonyms": [
+   "Egyptian art",
+   "Ancient Egyptian mural",
+   "Egyptian papyrus"
+  ]
+ },
+ "pompeian-fresco": {
+  "name": "Pompeian fresco",
+  "use": "Roman painting",
+  "description": "Roman fresco from Pompeii: red and ochre walls, faded figures, cracked plaster",
+  "example": "e.g.: a Roman fresco of a woman in a tunic playing a lyre in a garden",
+  "synonyms": [
+   "Roman fresco",
+   "Pompeii",
+   "Roman painting"
+  ]
+ },
+ "byzantine-icon": {
+  "name": "Byzantine icon",
+  "use": "gold ground",
+  "description": "Byzantine icon: gold ground, solemn frontal figures, haloes",
+  "example": "e.g.: a bearded saint holding a book",
+  "synonyms": [
+   "Byzantine",
+   "Byzantine art",
+   "orthodox icon",
+   "iconography"
+  ]
+ },
+ "medieval-miniature": {
+  "name": "Medieval miniature",
+  "use": "illuminated page",
+  "description": "Medieval miniature on parchment: tempera, gold leaf, vine borders",
+  "example": "e.g.: an illuminated manuscript page",
+  "synonyms": [
+   "illuminated manuscript",
+   "illuminated codex"
+  ]
+ },
+ "medieval-painting": {
+  "name": "Medieval painting",
+  "use": "flat perspective",
+  "description": "Rustic medieval painting: flat perspective, earthy colours, naive figures",
+  "example": "e.g.: peasants harvesting wheat in front of a castle",
+  "synonyms": [
+   "medieval",
+   "medieval art",
+   "Middle Ages"
+  ]
+ },
+ "sienese-gold-ground": {
+  "name": "Sienese gold ground",
+  "use": "Simone Martini",
+  "description": "Fourteenth-century Sienese tempera on gold ground, in the manner of Simone Martini: slender saints, punched haloes, intense blues",
+  "example": "e.g.: the Virgin and Child enthroned with angels",
+  "synonyms": [
+   "Simone Martini",
+   "gold ground",
+   "Sienese painting",
+   "international Gothic",
+   "Sienese gold-ground painting"
+  ]
+ },
+ "gothic-stained-glass": {
+  "name": "Gothic stained glass",
+  "use": "coloured glass",
+  "description": "Gothic stained glass: leading, jewel colours, light shining through",
+  "example": "e.g.: a gothic cathedral window showing a knight slaying a dragon",
+  "synonyms": [
+   "stained glass window",
+   "stained glass"
+  ]
+ },
+ "medieval-tapestry": {
+  "name": "Medieval tapestry",
+  "use": "millefleurs grounds",
+  "description": "Woven medieval tapestry: visible weave, millefleurs grounds, muted reds and greens",
+  "example": "e.g.: a hunting party with hounds chasing a deer in a forest of stylised trees",
+  "synonyms": [
+   "tapestry",
+   "unicorn tapestry"
+  ]
+ },
+ "bayeux-embroidery": {
+  "name": "Bayeux embroidery",
+  "use": "embroidery on linen",
+  "description": "Eleventh-century embroidery on linen: wool stitches, figures in profile, narrative frieze",
+  "example": "e.g.: Norman knights on horseback and longships crossing the sea",
+  "synonyms": [
+   "Bayeux tapestry",
+   "Bayeux",
+   "medieval embroidery",
+   "embroidery",
+   "Bayeux tapestry embroidery"
+  ]
+ },
+ "celtic-knotwork": {
+  "name": "Celtic knotwork",
+  "use": "Book of Kells",
+  "description": "Celtic knots: interlaced ribbons and spirals as in the Book of Kells",
+  "example": "e.g.: an illuminated manuscript initial letter with interlaced knots and a dragon",
+  "synonyms": [
+   "Celtic knot",
+   "Celtic art",
+   "Celtic",
+   "Book of Kells"
+  ]
+ },
+ "flemish-painting": {
+  "name": "Flemish painting",
+  "use": "van Eyck",
+  "description": "Fifteenth-century Flemish oil painting in the manner of van Eyck: minute details, jewel colours, window light",
+  "example": "e.g.: a merchant couple in a Flemish room with a convex mirror and a brass chandelier",
+  "synonyms": [
+   "van Eyck",
+   "Jan van Eyck",
+   "Early Netherlandish",
+   "Flemish primitives"
+  ]
+ },
+ "old-masters": {
+  "name": "Old masters",
+  "use": "Renaissance to 18th century",
+  "description": "Oil painting of the old masters (trained on museum paintings): look from the Renaissance to the eighteenth century, varnish and craquelure",
+  "example": "e.g.: a Renaissance portrait of a young merchant in a black cap",
+  "synonyms": [
+   "Old masters painting",
+   "classical painting",
+   "Renaissance painting",
+   "Renaissance",
+   "Raphael",
+   "Leonardo"
+  ]
+ },
+ "classical-oil": {
+  "name": "Classical oil",
+  "use": "portraits and still lifes",
+  "description": "Classical oil painting with visible brushstrokes and rich glazes, good for portraits and still lifes",
+  "example": "e.g.: a vase of sunflowers on a wooden table by a window",
+  "synonyms": [
+   "Classical oil painting",
+   "classipeint"
+  ]
+ },
+ "etching": {
+  "name": "Etching",
+  "use": "hatched engraving",
+  "description": "Monochrome etching: fine hatching and cross-hatching, black ink on paper",
+  "example": "e.g.: a Gothic town with a cathedral and a river",
+  "synonyms": [
+   "engraving",
+   "Dürer",
+   "engraved print"
+  ]
+ },
+ "baroque-painting": {
+  "name": "Baroque painting",
+  "use": "theatrical light",
+  "description": "Baroque painting: dramatic candlelight, rich drapery, theatrical poses",
+  "example": "e.g.: a nobleman in a velvet doublet reading a letter by candlelight in a dark room",
+  "synonyms": [
+   "Baroque",
+   "Baroque art"
+  ]
+ },
+ "caravaggio": {
+  "name": "Caravaggio",
+  "use": "light out of darkness",
+  "description": "Strong chiaroscuro in the manner of Caravaggio: figures emerging from the dark, a single hard light",
+  "example": "e.g.: men around a tavern table",
+  "synonyms": [
+   "chiaroscuro",
+   "Caravaggesque",
+   "candlelight",
+   "Fantasy chiaroscuro"
+  ]
+ },
+ "tenebrism": {
+  "name": "Tenebrism",
+  "use": "almost black grounds",
+  "description": "Tenebrism: almost black grounds and a single dramatic light, darker than Caravaggio's chiaroscuro",
+  "example": "e.g.: an old woman peeling apples at a wooden table",
+  "synonyms": [
+   "tenebrist",
+   "Caravaggesque nocturne"
+  ]
+ },
+ "vermeer": {
+  "name": "Vermeer",
+  "use": "Dutch interiors",
+  "description": "Dutch Golden Age interior in the manner of Vermeer: soft window light, pearly tones, quiet scenes",
+  "example": "e.g.: a maid pouring milk by a window in a quiet Dutch kitchen",
+  "synonyms": [
+   "Johannes Vermeer",
+   "Dutch golden age",
+   "Dutch painting"
+  ]
+ },
+ "rococo": {
+  "name": "Rococo",
+  "use": "pastels and wigs",
+  "description": "Pastel rococo fantasy, like a costume film: powdered wigs, pinks and pale blues, gilding",
+  "example": "e.g.: a lady in a powdered wig and a silk gown on a swing in a garden",
+  "synonyms": [
+   "Rococo opera",
+   "rococo painting"
+  ]
+ },
+ "academic-painting": {
+  "name": "Academic painting",
+  "use": "Bouguereau",
+  "description": "Nineteenth-century academic painting in the manner of Bouguereau: polished skin, idealised figures, pastoral scenes",
+  "example": "e.g.: a shepherdess in a long dress with a lamb in a meadow",
+  "synonyms": [
+   "Bouguereau",
+   "neoclassical",
+   "academicism",
+   "Bouguereau academic painting"
+  ]
+ },
+ "john-martin": {
+  "name": "John Martin",
+  "use": "the sublime",
+  "description": "The apocalyptic sublime of John Martin: tiny cities under immense skies, lightning and fire",
+  "example": "e.g.: the destruction of an ancient city",
+  "synonyms": [
+   "John Martin apocalyptic",
+   "sublime",
+   "apocalyptic",
+   "painted apocalypse"
+  ]
+ },
+ "aivazovsky": {
+  "name": "Aivazovsky",
+  "use": "stormy sea",
+  "description": "Seascape in the manner of Aivazovsky: luminous waves, ships in a storm, moonlight on the sea",
+  "example": "e.g.: a sailing ship in a stormy sea at night",
+  "synonyms": [
+   "Aivazovsky seascape",
+   "seascape",
+   "marine painting"
+  ]
+ },
+ "courbet": {
+  "name": "Courbet",
+  "use": "country life",
+  "description": "French realism in the manner of Courbet: country people, earthy colours, solid brushwork",
+  "example": "e.g.: peasants resting in a field near a village",
+  "synonyms": [
+   "Courbet realism",
+   "Gustave Courbet",
+   "realism",
+   "French realism"
+  ]
+ },
+ "shishkin": {
+  "name": "Shishkin",
+  "use": "Russian landscape",
+  "description": "Russian landscape in the manner of Shishkin: detailed pines and oaks, sunlight in the forest",
+  "example": "e.g.: a pine forest in the morning",
+  "synonyms": [
+   "Shishkin forest landscape",
+   "Russian landscape",
+   "Russian realism",
+   "Russian forest"
+  ]
+ },
+ "pre-raphaelites": {
+  "name": "Pre-Raphaelites",
+  "use": "Rossetti, Millais",
+  "description": "Pre-Raphaelite painting: long-haired ladies, jewel colours, flowers and symbols",
+  "example": "e.g.: a lady in a long medieval dress drifting in a boat on a river among reeds",
+  "synonyms": [
+   "Pre-Raphaelite",
+   "Rossetti",
+   "Millais"
+  ]
+ },
+ "waterhouse": {
+  "name": "Waterhouse",
+  "use": "Victorian romanticism",
+  "description": "Victorian painting in the manner of John William Waterhouse: heroines of legend, waters and gardens",
+  "example": "e.g.: a lady in a long flowing dress in a garden of roses",
+  "synonyms": [
+   "John William Waterhouse",
+   "Victorian style"
+  ]
+ },
+ "impressionism": {
+  "name": "Impressionism",
+  "use": "Monet, Renoir",
+  "description": "Impressionism: open-air light, broken touches of colour, scenes of life",
+  "example": "e.g.: a woman with a parasol walking in a poppy field on a summer day",
+  "synonyms": [
+   "impressionist",
+   "impressionist painting",
+   "Monet",
+   "Renoir",
+   "en plein air"
+  ]
+ },
+ "impressionist-oil": {
+  "name": "Impressionist oil",
+  "use": "thick brushstrokes",
+  "description": "Impressionist oil painting with thick brushstrokes and reflections",
+  "example": "e.g.: sailing boats on the Seine at sunrise",
+  "synonyms": [
+   "Impressionist oil painting"
+  ]
+ },
+ "impressionist-brushwork": {
+  "name": "Impressionist brushwork",
+  "use": "brush marks",
+  "description": "Clearly visible impressionist brushstrokes, lively colours",
+  "example": "e.g.: a vase of sunflowers on a wooden table by a window",
+  "synonyms": [
+   "brushstrokes",
+   "visible brushwork"
+  ]
+ },
+ "van-gogh": {
+  "name": "Van Gogh",
+  "use": "swirling skies",
+  "description": "In the manner of Van Gogh: thick swirling brushstrokes, intense yellows and blues",
+  "example": "e.g.: a wheat field with cypresses under a swirling night sky",
+  "synonyms": [
+   "Vincent van Gogh",
+   "Van Gogh brushstrokes"
+  ]
+ },
+ "klimt": {
+  "name": "Klimt",
+  "use": "gold and mosaics",
+  "description": "In the manner of Klimt: gold leaf, mosaic patterns, elegant figures of the Vienna Secession",
+  "example": "e.g.: a woman in a long golden patterned dress",
+  "synonyms": [
+   "Gustav Klimt",
+   "Vienna Secession",
+   "secession",
+   "Klimt gold"
+  ]
+ },
+ "anton-pieck": {
+  "name": "Anton Pieck",
+  "use": "old Holland",
+  "description": "Nostalgic illustration in the manner of Anton Pieck: old Dutch streets, markets, warm light",
+  "example": "e.g.: a busy old Dutch street market in winter",
+  "synonyms": [
+   "Anton Pieck illustration",
+   "Pieck",
+   "Dutch illustration",
+   "period illustration"
+  ]
+ },
+ "schiele": {
+  "name": "Schiele",
+  "use": "nervous lines",
+  "description": "In the manner of Egon Schiele: nervous lines, angular figures, acid colours",
+  "example": "e.g.: portrait of a seated woman in a striped dress",
+  "synonyms": [
+   "Egon Schiele",
+   "Austrian expressionism"
+  ]
+ },
+ "munch": {
+  "name": "Munch",
+  "use": "The Scream",
+  "description": "In the manner of Edvard Munch: wavy shapes, restless colours, anguish",
+  "example": "e.g.: a figure on a bridge under a blood-red sky by a fjord",
+  "synonyms": [
+   "Edvard Munch",
+   "The Scream style"
+  ]
+ },
+ "german-expressionism": {
+  "name": "German Expressionism",
+  "use": "Die Brücke",
+  "description": "German Expressionism: violent colours, angular shapes, restless cities",
+  "example": "e.g.: a crowded Berlin street at night with tilted buildings",
+  "synonyms": [
+   "expressionism",
+   "expressionist",
+   "Die Brücke",
+   "Kirchner"
+  ]
+ },
+ "fauvism": {
+  "name": "Fauvism",
+  "use": "pure colours",
+  "description": "Fauvism in the manner of Derain and Matisse: pure bright colours, free outlines",
+  "example": "e.g.: the port of Collioure with boats",
+  "synonyms": [
+   "fauves",
+   "fauve",
+   "Derain",
+   "André Derain",
+   "Matisse"
+  ]
+ },
+ "cubism": {
+  "name": "Cubism",
+  "use": "geometric shapes",
+  "description": "Cubism: objects broken into planes and geometric shapes",
+  "example": "e.g.: a guitar",
+  "synonyms": [
+   "cubist",
+   "Braque",
+   "cubist painting"
+  ]
+ },
+ "picasso": {
+  "name": "Picasso",
+  "use": "broken faces",
+  "description": "In the manner of Picasso: broken faces, several viewpoints at once",
+  "example": "e.g.: a cubist portrait of a woman in a hat",
+  "synonyms": [
+   "Pablo Picasso",
+   "Picasso cubism"
+  ]
+ },
+ "magritte": {
+  "name": "Magritte",
+  "use": "impossible situations",
+  "description": "Surrealism in the manner of Magritte: ordinary objects in impossible situations, clean skies",
+  "example": "e.g.: a man in a bowler hat with a green apple floating in front of his face",
+  "synonyms": [
+   "René Magritte",
+   "surrealism",
+   "surrealist",
+   "surrealist painting",
+   "Magritte surrealism"
+  ]
+ },
+ "symbolic-surrealism": {
+  "name": "Symbolic surrealism",
+  "use": "Dalí, metamorphosis",
+  "description": "Symbolic surrealism in the manner of Dalí: metamorphoses, dream landscapes, melting objects",
+  "example": "e.g.: a melting clock on a branch in a desert",
+  "synonyms": [
+   "metamorphosis",
+   "Dalí",
+   "Dali"
+  ]
+ },
+ "beksinski": {
+  "name": "Beksiński",
+  "use": "painted nightmares",
+  "description": "Dystopia in the manner of Beksiński: ruins and skeletal figures in orange mists",
+  "example": "e.g.: a ruined cathedral in a desert at dusk",
+  "synonyms": [
+   "Beksinski",
+   "Beksinski dystopian",
+   "dystopian",
+   "dark surrealism"
+  ]
+ },
+ "giger": {
+  "name": "Giger",
+  "use": "Alien",
+  "description": "Biomechanics in the manner of H. R. Giger: bodies and machines fused, grey glossy tones",
+  "example": "e.g.: a biomechanical cathedral corridor",
+  "synonyms": [
+   "H. R. Giger",
+   "biomechanical",
+   "Giger biomechanical"
+  ]
+ },
+ "art-deco-retro-future": {
+  "name": "Art Deco retro-future",
+  "use": "1930s science fiction",
+  "description": "Retro-futuristic Art Deco science fiction: vertical cities, chrome rockets, elegant lines",
+  "example": "e.g.: a 1920s skyscraper with a zeppelin",
+  "synonyms": [
+   "retrofuturism",
+   "retro-future",
+   "Art Deco science fiction"
+  ]
+ },
+ "art-deco-poster": {
+  "name": "Art Deco poster",
+  "use": "Twenties and Thirties",
+  "description": "Art Deco poster: geometric shapes, flat colours, Twenties elegance",
+  "example": "e.g.: a streamlined ocean liner at night",
+  "synonyms": [
+   "art déco",
+   "art deco",
+   "deco"
+  ]
+ },
+ "tamara-de-lempicka": {
+  "name": "Tamara de Lempicka",
+  "use": "deco portraits",
+  "description": "In the manner of Tamara de Lempicka: glossy sculptural figures, strong colours, deco elegance",
+  "example": "e.g.: a woman in a green dress driving a car",
+  "synonyms": [
+   "Lempicka",
+   "Tamara Lempicka"
+  ]
+ },
+ "suprematism": {
+  "name": "Suprematism",
+  "use": "Malevich",
+  "description": "Suprematism in the manner of Malevich: pure geometric shapes on a white ground",
+  "example": "e.g.: three peasants standing in a field",
+  "synonyms": [
+   "Malevich",
+   "Kazimir Malevich",
+   "geometric abstraction"
+  ]
+ },
+ "bauhaus-and-de-stijl": {
+  "name": "Bauhaus and De Stijl",
+  "use": "Mondrian",
+  "description": "Bauhaus and De Stijl: grids, primary colours, geometry",
+  "example": "e.g.: a poster of a modern house",
+  "synonyms": [
+   "De Stijl",
+   "Mondrian",
+   "neoplasticism",
+   "avant-garde"
+  ]
+ },
+ "pollock": {
+  "name": "Pollock",
+  "use": "drips and splashes",
+  "description": "Dripping in the manner of Pollock: dripped and splashed colour, abstract expressionism",
+  "example": "e.g.: a jazz musician playing saxophone",
+  "synonyms": [
+   "dripping",
+   "Jackson Pollock",
+   "action painting",
+   "Drip painting"
+  ]
+ },
+ "pop-art": {
+  "name": "Pop Art",
+  "use": "Warhol, Lichtenstein",
+  "description": "Pop Art in the manner of Warhol and Lichtenstein: flat colours, dot screen, pop icons",
+  "example": "e.g.: a woman with a telephone",
+  "synonyms": [
+   "Warhol",
+   "Andy Warhol",
+   "Lichtenstein",
+   "Ben-Day dots"
+  ]
+ },
+ "optical-art": {
+  "name": "Optical art",
+  "use": "Op Art, Vasarely",
+  "description": "Op Art in the manner of Vasarely and Bridget Riley: optical illusions in black and white or colour",
+  "example": "e.g.: black and white waves and circles creating an illusion of depth",
+  "synonyms": [
+   "op art",
+   "Vasarely",
+   "Bridget Riley"
+  ]
+ },
+ "moxin-ink": {
+  "name": "MoXin ink",
+  "use": "delicate, light",
+  "description": "Delicate, light Chinese ink (MoXin)",
+  "example": "e.g.: a scholar under a pine tree by a waterfall",
+  "synonyms": [
+   "MoXin",
+   "墨心",
+   "delicate Chinese ink",
+   "light shuimo",
+   "MoXin ink painting"
+  ]
+ },
+ "chinese-landscape": {
+  "name": "Chinese landscape",
+  "use": "shanshui",
+  "description": "Chinese shanshui landscape painting: mountains and waters, vertical scroll",
+  "example": "e.g.: a scholar under a pine tree by a waterfall",
+  "synonyms": [
+   "shanshui",
+   "山水画",
+   "Chinese landscape painting"
+  ]
+ },
+ "chinese-colorwater": {
+  "name": "Chinese Colorwater",
+  "use": "transparent colours",
+  "description": "Chinese watercolor (Colorwater): soft transparent colours",
+  "example": "e.g.: a girl in hanfu holding an umbrella by a lotus pond",
+  "synonyms": [
+   "Colorwater",
+   "沁彩",
+   "Chinese watercolor"
+  ]
+ },
+ "gongbi": {
+  "name": "Gongbi",
+  "use": "meticulous Chinese painting",
+  "description": "Gongbi painting: thin outlines and precisely laid colours, birds and flowers",
+  "example": "e.g.: a pair of peacocks on a blossoming peony branch",
+  "synonyms": [
+   "工笔",
+   "Gongbi painting",
+   "detailed Chinese painting"
+  ]
+ },
+ "guofeng": {
+  "name": "Guofeng",
+  "use": "modern Chinese illustration",
+  "description": "Modern Chinese guofeng illustration: traditional costumes, elegant colours",
+  "example": "e.g.: a girl in hanfu holding an umbrella by a lotus pond",
+  "synonyms": [
+   "国风",
+   "Chinese illustration",
+   "modern Chinese style",
+   "Guofeng illustration"
+  ]
+ },
+ "dunhuang-mural": {
+  "name": "Dunhuang mural",
+  "use": "Buddhist art",
+  "description": "Buddhist murals of the Dunhuang caves: flying apsaras, ochre and turquoise",
+  "example": "e.g.: flying apsaras with ribbons among clouds",
+  "synonyms": [
+   "Dunhuang",
+   "Mogao caves",
+   "Chinese Buddhist art"
+  ]
+ },
+ "xiaorenshu": {
+  "name": "Xiaorenshu",
+  "use": "Chinese line comic",
+  "description": "Xiaorenshu: pocket-size vintage Chinese line comic in black and white",
+  "example": "e.g.: a farmer leading an ox through a village",
+  "synonyms": [
+   "小人书",
+   "black and white Chinese comic",
+   "Xiaorenshu line comic"
+  ]
+ },
+ "lianhuanhua": {
+  "name": "Lianhuanhua",
+  "use": "Chinese ink comic",
+  "description": "Lianhuanhua: vintage Chinese ink comic",
+  "example": "e.g.: a farmer leading an ox through a village",
+  "synonyms": [
+   "连环画",
+   "Chinese ink comic",
+   "vintage Chinese comic"
+  ]
+ },
+ "chinese-figure-painting": {
+  "name": "Chinese figure painting",
+  "use": "Water Margin",
+  "description": "Chinese figure painting in the manner of Dai Dunbang, like the outlaws of Water Margin",
+  "example": "e.g.: a bandit hero with a staff in a mountain pass",
+  "synonyms": [
+   "Water Margin",
+   "Shuihu",
+   "水浒",
+   "Dai Dunbang",
+   "Water Margin figure painting"
+  ]
+ },
+ "door-gods": {
+  "name": "Door gods",
+  "use": "Chinese folk print",
+  "description": "Door gods (menshen) of the Chinese nianhua folk print",
+  "example": "e.g.: a fierce general in armour holding a halberd",
+  "synonyms": [
+   "menshen",
+   "门神",
+   "nianhua",
+   "Chinese folk print",
+   "Chinese door gods"
+  ]
+ },
+ "shin-hanga": {
+  "name": "Shin-hanga",
+  "use": "modern Japanese print",
+  "description": "Japanese shin-hanga print of the early twentieth century",
+  "example": "e.g.: a snowy temple gate at dusk",
+  "synonyms": [
+   "shinhanga",
+   "新版画",
+   "Shin-hanga print",
+   "Kawase Hasui",
+   "Hasui",
+   "Kawase Hasui print"
+  ]
+ },
+ "mughal-miniature": {
+  "name": "Mughal miniature",
+  "use": "India",
+  "description": "Indian Mughal miniature: fine details, gold, gardens and courts",
+  "example": "e.g.: an emperor on a terrace with courtiers and a garden",
+  "synonyms": [
+   "Mughal",
+   "moghul",
+   "Indian miniature"
+  ]
+ },
+ "pattachitra": {
+  "name": "Pattachitra",
+  "use": "Odisha",
+  "description": "Pattachitra from Odisha: mythological figures with crisp outlines, decorated borders",
+  "example": "e.g.: Krishna playing the flute among cows",
+  "synonyms": [
+   "Odisha painting",
+   "Indian folk art"
+  ]
+ },
+ "madhubani": {
+  "name": "Madhubani",
+  "use": "Bihar",
+  "description": "Madhubani painting from Bihar: figures filled with patterns, double lines, vivid colours",
+  "example": "e.g.: a peacock and a fish surrounded by flowers",
+  "synonyms": [
+   "mithila",
+   "Bihar art",
+   "Madhubani painting"
+  ]
+ },
+ "aztec-codex": {
+  "name": "Aztec codex",
+  "use": "Mesoamerica",
+  "description": "Aztec codex: flat squared figures, vivid colours, glyphs",
+  "example": "e.g.: a warrior in a feather headdress with a jaguar",
+  "synonyms": [
+   "Aztec art",
+   "Aztec",
+   "Mesoamerican",
+   "Mesoamerican art"
+  ]
+ },
+ "mexican-muralism": {
+  "name": "Mexican muralism",
+  "use": "Diego Rivera",
+  "description": "Mexican muralism in the manner of Diego Rivera: solid figures of workers, warm colours, large murals",
+  "example": "e.g.: workers in a factory and farmers harvesting corn",
+  "synonyms": [
+   "Mexican mural",
+   "Diego Rivera",
+   "muralism"
+  ]
+ },
+ "aboriginal-painting": {
+  "name": "Aboriginal painting",
+  "use": "dots",
+  "description": "Australian Aboriginal dot painting: circles, paths, animals",
+  "example": "e.g.: a kangaroo and a turtle",
+  "synonyms": [
+   "Aboriginal art",
+   "Aboriginal",
+   "dot painting",
+   "Aboriginal dot painting"
+  ]
+ },
+ "metal-hurlant": {
+  "name": "Metal Hurlant",
+  "use": "1970s science fiction",
+  "description": "Science fiction comic in the manner of Métal Hurlant (Bilal, Druillet)",
+  "example": "e.g.: a lone rider on a strange creature crossing a desert under two moons",
+  "synonyms": [
+   "Métal Hurlant",
+   "Heavy Metal",
+   "Bilal",
+   "Druillet",
+   "1970s science fiction",
+   "Metal Hurlant comic"
+  ]
+ },
+ "moebius": {
+  "name": "Moebius",
+  "use": "Arzach",
+  "description": "Comic in the manner of Moebius: clean line, alien deserts, pastel colours",
+  "example": "e.g.: a traveller riding a giant winged creature above a canyon with a city carved into the rock",
+  "synonyms": [
+   "Jean Giraud",
+   "Giraud",
+   "Arzach",
+   "Moebius comic"
+  ]
+ },
+ "frazetta": {
+  "name": "Frazetta",
+  "use": "sword and sorcery",
+  "description": "Fantasy painting in the manner of Frank Frazetta: barbarians, monsters, warm tones",
+  "example": "e.g.: a barbarian warrior in fur armour on a rock fighting a giant serpent",
+  "synonyms": [
+   "Frank Frazetta",
+   "sword and sorcery",
+   "Frazetta fantasy painting"
+  ]
+ },
+ "studio-ghibli": {
+  "name": "Studio Ghibli",
+  "use": "Miyazaki",
+  "description": "Animation in the manner of Studio Ghibli (Miyazaki): soft landscapes, cloudy skies, serene mood",
+  "example": "e.g.: a small seaside town with red roofs",
+  "synonyms": [
+   "Ghibli",
+   "Ghibli style",
+   "Miyazaki",
+   "Hayao Miyazaki"
+  ]
+ },
+ "tarot-card": {
+  "name": "Tarot card",
+  "use": "decorated border",
+  "description": "Tarot card illustration: ornate border, symbolic figure, engraved lines and muted gold",
+  "example": "e.g.: a young queen in a long gown holding a golden cup",
+  "synonyms": [
+   "tarot",
+   "tarot cards",
+   "tarots"
+  ]
+ },
+ "retro-pc-98-anime": {
+  "name": "Retro PC-98 anime",
+  "use": "1990s visual novel",
+  "description": "Retro anime of Japanese PC-98 games: few colours, dithering, 1990s visual novel",
+  "example": "e.g.: a girl with long hair in a school uniform standing by a window at sunset",
+  "synonyms": [
+   "PC-98",
+   "PC98",
+   "retro pixel anime",
+   "visual novel",
+   "gal game"
+  ]
+ },
+ "1990s-anime": {
+  "name": "1990s anime",
+  "use": "cel anime",
+  "description": "1980s-90s anime painted on cels: soft colours, large eyes, grain",
+  "example": "e.g.: a girl with short hair and a jacket in a city at night",
+  "synonyms": [
+   "90s anime",
+   "80s anime",
+   "retro anime",
+   "vintage anime",
+   "cel anime",
+   "Sailor Moon",
+   "Evangelion",
+   "1990s retro anime"
+  ]
+ },
+ "anime-illustration": {
+  "name": "Anime illustration",
+  "use": "modern anime",
+  "description": "Modern anime illustration, clean lines and bright colours",
+  "example": "e.g.: a smiling girl with short black hair in a school uniform among cherry blossoms in the wind",
+  "synonyms": [
+   "anime drawing",
+   "modern anime"
+  ]
+ },
+ "gouache": {
+  "name": "Gouache",
+  "use": "opaque tempera",
+  "description": "Gouache painting (opaque tempera): flat areas, chalky colours",
+  "example": "e.g.: a countryside farmhouse with a red roof",
+  "synonyms": [
+   "Gouache painting",
+   "tempera"
+  ]
+ },
+ "video-game-pixel-art": {
+  "name": "Video game pixel art",
+  "use": "sprite",
+  "description": "Video game pixel art sprite, crisp outlines",
+  "example": "e.g.: a knight in front of a castle",
+  "synonyms": [
+   "sprite",
+   "sprite pixel art",
+   "Pixel art sprite"
+  ]
+ },
+ "pixel-art-icon": {
+  "name": "Pixel art icon",
+  "use": "16×16 game icons",
+  "description": "16×16 pixel art game icons (objects, potions, weapons)",
+  "example": "e.g.: a red health potion in a round glass bottle",
+  "synonyms": [
+   "pixel icon",
+   "game icon",
+   "16x16 icon",
+   "Pixel art game icon"
+  ]
+ },
+ "charcoal": {
+  "name": "Charcoal",
+  "use": "charcoal sketch",
+  "description": "Charcoal drawing on paper: soft strokes, smudged with the finger",
+  "example": "e.g.: portrait of an old fisherman with a beard",
+  "synonyms": [
+   "charcoal drawing",
+   "Charcoal sketch"
+  ]
+ },
+ "dark-ghibli": {
+  "name": "Dark Ghibli",
+  "use": "dark fairy tale",
+  "description": "Dark fairy tale in the manner of Studio Ghibli: dark woods, spirits, lantern light",
+  "example": "e.g.: a girl with a lantern walking into a dark forest full of spirits",
+  "synonyms": [
+   "dark fairy tale",
+   "Dark Ghibli fairytale"
+  ]
+ },
+ "1980s-fantasy-film": {
+  "name": "1980s fantasy film",
+  "use": "film frame",
+  "description": "Frame of a 1980s fantasy film: costumes, practical effects, film stock",
+  "example": "e.g.: a warrior with a sword facing a dragon in a misty valley",
+  "synonyms": [
+   "80s fantasy movie",
+   "80s fantasy"
+  ]
+ },
+ "retro-film": {
+  "name": "Retro film",
+  "use": "1970s photo",
+  "description": "Photo on 1970s film: faded colours, grain, warm light",
+  "example": "e.g.: a vintage car on a coastal road at sunset",
+  "synonyms": [
+   "retro photo",
+   "1970s photo",
+   "Retro film photo"
+  ]
+ },
+ "ink-sketch": {
+  "name": "Ink sketch",
+  "use": "pen and ink",
+  "description": "Pen and ink sketch: quick hatching, black lines on paper",
+  "example": "e.g.: a narrow street in an old Italian town with laundry hanging",
+  "synonyms": [
+   "pen sketch",
+   "ink drawing",
+   "pen drawing"
+  ]
+ },
+ "opulent-darkness": {
+  "name": "Opulent darkness",
+  "use": "sumptuous gothic",
+  "description": "Sumptuous gothic fantasy: velvets, gold, candles, deep shadows",
+  "example": "e.g.: a queen on a velvet throne in a candlelit hall",
+  "synonyms": [
+   "sumptuous gothic",
+   "sumptuous dark fantasy"
+  ]
+ },
+ "storybook": {
+  "name": "Storybook",
+  "use": "for children",
+  "description": "Children's book illustration: soft shapes, warm colours",
+  "example": "e.g.: a fox and a rabbit having tea in the forest",
+  "synonyms": [
+   "Storybook illustration",
+   "children's illustration",
+   "children's book",
+   "picture book"
+  ]
+ },
+ "pastel": {
+  "name": "Pastel",
+  "use": "pastel colours",
+  "description": "Illustration in pastel colours, soft and bright",
+  "example": "e.g.: a girl in a field of flowers under a soft sky",
+  "synonyms": [
+   "pastel colours",
+   "pastel anime"
+  ]
+ },
+ "art-nouveau": {
+  "name": "Art Nouveau",
+  "use": "Mucha",
+  "description": "Art Nouveau: curved floral lines, firm outlines, soft tints",
+  "example": "e.g.: a woman with flowing hair framed by flowers",
+  "synonyms": [
+   "Jugendstil",
+   "Mucha",
+   "Liberty style"
+  ]
+ },
+ "claymation": {
+  "name": "Claymation",
+  "use": "stop motion",
+  "description": "Hand-modelled clay, as in stop-motion films",
+  "example": "e.g.: a fox in a cosy forest clearing",
+  "synonyms": [
+   "plasticine",
+   "modelling clay",
+   "stop motion",
+   "clay puppets"
+  ]
+ },
+ "black-and-white-street": {
+  "name": "Black and white street",
+  "use": "street, grain, instant",
+  "description": "Black and white street photography, strong grain and crisp contrast, caught on the fly",
+  "example": "e.g.: a busy city crossroads with pedestrians",
+  "synonyms": [
+   "street photography",
+   "black and white street photography"
+  ]
+ },
+ "film-noir": {
+  "name": "Film noir",
+  "use": "crisp shadows, night",
+  "description": "Frame of a 1940s Hollywood noir: black and white, striped shadows, smoke and hard lights",
+  "example": "e.g.: a detective in a trench coat under a streetlamp on a wet night",
+  "synonyms": [
+   "1940s film noir",
+   "Hollywood noir",
+   "classic film noir"
+  ]
+ },
+ "polaroid": {
+  "name": "Polaroid",
+  "use": "instant, white border",
+  "description": "Square instant photo with a white border, faded warm colours, family album feel",
+  "example": "e.g.: a cat sleeping on a sunny windowsill next to a potted plant",
+  "synonyms": [
+   "instant film",
+   "instant photo",
+   "polaroid photo"
+  ]
+ },
+ "2000s-flash-photo": {
+  "name": "2000s flash photo",
+  "use": "direct flash, digital",
+  "description": "Snapshot from an early-2000s compact digital camera: harsh flash, dark background, cold colours",
+  "example": "e.g.: friends laughing at a house party holding drinks in a small kitchen",
+  "synonyms": [
+   "y2k flash photo",
+   "2000s digicam",
+   "flash party photo"
+  ]
+ },
+ "1980s-photo": {
+  "name": "1980s photo",
+  "use": "glossy print, warm colours",
+  "description": "1980s colour print from a compact film camera: warm reds, flat flash, colours slightly shifted by time",
+  "example": "e.g.: a family beach day with a striped umbrella and an old car",
+  "synonyms": [
+   "1980s snapshot",
+   "80s print",
+   "1980s photography"
+  ]
+ },
+ "daguerreotype": {
+  "name": "Daguerreotype",
+  "use": "silver plate, 1840",
+  "description": "The first photography: a mirror-like silver image on a plate, with iridescent halo and velvet case",
+  "example": "e.g.: a seated nineteenth-century gentleman with a top hat and a cane",
+  "synonyms": [
+   "daguerreotypy",
+   "silver plate photograph"
+  ]
+ },
+ "collodion-tintype": {
+  "name": "Collodion tintype",
+  "use": "collodion, dark plate",
+  "description": "Wet collodion photography on an iron plate: warm tones on a black ground, drips and uneven edges",
+  "example": "e.g.: a bearded blacksmith standing in front of his workshop door",
+  "synonyms": [
+   "tintype",
+   "wet plate collodion",
+   "ferrotype",
+   "ambrotype"
+  ]
+ },
+ "autochrome": {
+  "name": "Autochrome",
+  "use": "first colour, dotted",
+  "description": "Colour photography on glass plates of the early twentieth century: faint colours and a dotted shimmer",
+  "example": "e.g.: a garden with roses and a woman in a white dress holding a parasol",
+  "synonyms": [
+   "autochrome lumière",
+   "autochrome photography"
+  ]
+ },
+ "cyanotype": {
+  "name": "Cyanotype",
+  "use": "Prussian blue, sun",
+  "description": "Blue and white photographic print on paper, with the brushed edges of the light-sensitive emulsion",
+  "example": "e.g.: ferns and dandelions with a hummingbird",
+  "synonyms": [
+   "blue print",
+   "photographic blueprint"
+  ]
+ },
+ "infrared": {
+  "name": "Infrared",
+  "use": "false colours, white leaves",
+  "description": "Infrared photography: white or pink vegetation, very dark sky, unreal luminous mood",
+  "example": "e.g.: a tree-lined country road with a lake and a small chapel",
+  "synonyms": [
+   "infrared photography",
+   "infrared photo",
+   "infrared false colours"
+  ]
+ },
+ "long-exposure": {
+  "name": "Long exposure",
+  "use": "light trails, silky water",
+  "description": "Long exposure on a tripod: water like mist, stretched clouds, light trails of cars",
+  "example": "e.g.: a waterfall flowing over mossy rocks in a forest at dusk",
+  "synonyms": [
+   "light trails",
+   "long exposure photo"
+  ]
+ },
+ "macro-photography": {
+  "name": "Macro photography",
+  "use": "tiny detail, blurred",
+  "description": "Extreme close-up with a macro lens: microscopic details, dew drops and a very soft background",
+  "example": "e.g.: a ladybird on a leaf covered in dew drops",
+  "synonyms": [
+   "macro photo",
+   "macro"
+  ]
+ },
+ "miniature-diorama": {
+  "name": "Miniature diorama",
+  "use": "scale model, tilt-shift",
+  "description": "Photo of a handmade scale model: painted figures, synthetic grass and tilt-shift blur",
+  "example": "e.g.: a small Italian harbour town with fishing boats and a lighthouse",
+  "synonyms": [
+   "diorama",
+   "tilt-shift effect",
+   "scale model"
+  ]
+ },
+ "fashion-photo": {
+  "name": "Fashion photo",
+  "use": "editorial, studio light",
+  "description": "Glossy magazine fashion shoot: careful light, elegant poses, one strong accent colour",
+  "example": "e.g.: a model in a red tailored coat on a concrete staircase",
+  "synonyms": [
+   "fashion photography",
+   "fashion editorial"
+  ]
+ },
+ "food-photo": {
+  "name": "Food photo",
+  "use": "side light, appetising",
+  "description": "Cookbook photography: soft window light, matt ceramic plates, inviting details",
+  "example": "e.g.: a plate of tagliatelle with ragù",
+  "synonyms": [
+   "food photography",
+   "food styling",
+   "cookbook photo"
+  ]
+ },
+ "product-photo": {
+  "name": "Product photo",
+  "use": "studio, clean background",
+  "description": "Catalogue advertising photo: even background, controlled reflections, perfect sharpness",
+  "example": "e.g.: a wristwatch with a leather strap on a glossy reflective base",
+  "synonyms": [
+   "product photography",
+   "packshot",
+   "catalogue photo"
+  ]
+ },
+ "wildlife-documentary": {
+  "name": "Wildlife documentary",
+  "use": "telephoto, animals",
+  "description": "Frame from a nature documentary: telephoto lens, golden backlight, blurred natural background",
+  "example": "e.g.: a lioness walking through tall golden grass in the savanna",
+  "synonyms": [
+   "wildlife photography",
+   "nature documentary"
+  ]
+ },
+ "1960s-reportage": {
+  "name": "1960s reportage",
+  "use": "photojournalism, slide",
+  "description": "Reportage from a 1960s illustrated weekly, on faded colour slide film, caught in the middle of the action",
+  "example": "e.g.: a crowded protest march in a city square with banners",
+  "synonyms": [
+   "1960s photojournalism",
+   "period reportage"
+  ]
+ },
+ "neon-night": {
+  "name": "Neon night",
+  "use": "neon lights, wet asphalt",
+  "description": "Night photo lit by neon signs: magenta and cyan, reflections on wet asphalt, bokeh",
+  "example": "e.g.: a narrow Tokyo alley with noodle stalls in the rain at night",
+  "synonyms": [
+   "neon night photography",
+   "neon noir",
+   "neon lights at night"
+  ]
+ },
+ "double-exposure": {
+  "name": "Double exposure",
+  "use": "overlay, silhouette",
+  "description": "Two images fused in one: a silhouette filled with a landscape, on a light clean ground",
+  "example": "e.g.: a woman's profile silhouette blended with a pine forest and birds",
+  "synonyms": [
+   "multiple exposure",
+   "photographic overlay"
+  ]
+ },
+ "low-key-light": {
+  "name": "Low key light",
+  "use": "low key, deep shadow",
+  "description": "Low key photo: a single hard side light on a black ground, almost everything in shadow, deep colours",
+  "example": "e.g.: the weathered face of an old fisherman with a wool cap",
+  "synonyms": [
+   "low key",
+   "low-key lighting"
+  ]
+ },
+ "high-key-light": {
+  "name": "High key light",
+  "use": "high key, bright",
+  "description": "High key photo: soft light everywhere, white ground, almost no shadows and pastel colours",
+  "example": "e.g.: a breakfast table with croissants",
+  "synonyms": [
+   "high key",
+   "high-key lighting"
+  ]
+ },
+ "aerial-photo": {
+  "name": "Aerial photo",
+  "use": "from above, geometry",
+  "description": "View from above by drone or helicopter: the landscape becomes a pattern of shapes, lines and long shadows",
+  "example": "e.g.: terraced rice fields with a winding road and a small village",
+  "synonyms": [
+   "aerial photography",
+   "drone photo",
+   "drone shot",
+   "view from above"
+  ]
+ },
+ "underwater-photo": {
+  "name": "Underwater photo",
+  "use": "underwater, rays of light",
+  "description": "Underwater photography: blue-green water, sun rays from the surface, vivid colours only in the foreground",
+  "example": "e.g.: a sea turtle swimming above a colourful coral reef",
+  "synonyms": [
+   "underwater photography",
+   "underwater shot"
+  ]
+ },
+ "lomography": {
+  "name": "Lomography",
+  "use": "vignetting, acid colours",
+  "description": "Shot from a plastic toy camera: dark corners, acid cross-processed colours, light leaks",
+  "example": "e.g.: friends riding bicycles on a summer seaside promenade",
+  "synonyms": [
+   "lomo",
+   "toy camera",
+   "cross processing"
+  ]
+ },
+ "architectural-photo": {
+  "name": "Architectural photo",
+  "use": "straight lines, geometry",
+  "description": "Professional architectural photography: corrected verticals, crisp geometry, light shaping the volumes",
+  "example": "e.g.: a modern concrete museum with a reflecting pool at blue hour",
+  "synonyms": [
+   "architectural photography",
+   "photo of buildings"
+  ]
+ },
+ "spaghetti-western": {
+  "name": "Spaghetti western",
+  "use": "desert, extreme close-ups",
+  "description": "Frame of a 1960s Italian western: scorched desert, high sun, extreme close-ups and wide spaces",
+  "example": "e.g.: a lone gunslinger in a poncho in a dusty ghost town",
+  "synonyms": [
+   "spaghetti-western",
+   "Italian western"
+  ]
+ },
+ "neorealism": {
+  "name": "Neorealism",
+  "use": "post-war, real life",
+  "description": "Frame of a post-war Italian neorealist film: soft black and white, natural light, real streets",
+  "example": "e.g.: a boy with a bicycle on a cobbled street in postwar Rome",
+  "synonyms": [
+   "Italian neorealism",
+   "neorealist cinema"
+  ]
+ },
+ "italian-giallo": {
+  "name": "Italian giallo",
+  "use": "coloured lights, suspense",
+  "description": "Frame of a 1970s Italian thriller: red and blue lights, sumptuous interiors, voyeuristic framing",
+  "example": "e.g.: a dark baroque palazzo corridor with mirrors and a half-open door",
+  "synonyms": [
+   "giallo",
+   "1970s Italian thriller",
+   "giallo film"
+  ]
+ },
+ "pencil-drawing": {
+  "name": "Pencil drawing",
+  "use": "graphite, pencil shading",
+  "description": "Graphite drawing on white paper: hatching, soft shading and construction marks",
+  "example": "e.g.: an elderly fisherman with a weathered face and a knitted cap",
+  "synonyms": [
+   "graphite sketch",
+   "graphite drawing",
+   "in pencil"
+  ]
+ },
+ "red-chalk": {
+  "name": "Red chalk",
+  "use": "red chalk, ivory paper",
+  "description": "Renaissance red chalk drawing on ivory paper, with white highlights",
+  "example": "e.g.: a study of a young woman's head turned in three-quarter view",
+  "synonyms": [
+   "red chalk drawing",
+   "sanguine",
+   "sanguine drawing"
+  ]
+ },
+ "palette-knife-painting": {
+  "name": "Palette knife painting",
+  "use": "impasto, knife-laid colour",
+  "description": "Oil laid with a palette knife: thick blocks of colour, ridges and raised surfaces",
+  "example": "e.g.: a fishing harbour with moored boats at sunset",
+  "synonyms": [
+   "palette knife",
+   "knife painting",
+   "impasto"
+  ]
+ },
+ "wax-crayons": {
+  "name": "Wax crayons",
+  "use": "wax, childlike marks",
+  "description": "Wax crayon drawing on drawing paper, with rough marks and lively colours like children's",
+  "example": "e.g.: a house with a garden",
+  "synonyms": [
+   "wax crayon drawing",
+   "crayon drawing",
+   "crayons"
+  ]
+ },
+ "ballpoint-pen": {
+  "name": "Ballpoint pen",
+  "use": "blue biro, hatching",
+  "description": "Blue ballpoint drawing on paper: dense hatching, overlapping lines and small ink blots",
+  "example": "e.g.: a cat sleeping curled up on a cushion",
+  "synonyms": [
+   "ballpoint pen drawing",
+   "biro drawing",
+   "ballpoint sketch"
+  ]
+ },
+ "chalkboard": {
+  "name": "Chalkboard",
+  "use": "chalk, green board",
+  "description": "Coloured chalk drawing on a slate board, with dust, smudges and erased marks",
+  "example": "e.g.: the solar system with planets and orbits",
+  "synonyms": [
+   "chalkboard drawing",
+   "chalk on blackboard",
+   "school blackboard"
+  ]
+ },
+ "travel-sketchbook": {
+  "name": "Travel sketchbook",
+  "use": "sketch and watercolor",
+  "description": "Sketchbook page with pen sketches and watercolor washes, notes and quick colours on the spot",
+  "example": "e.g.: a narrow street in Lisbon with a yellow tram and laundry on balconies",
+  "synonyms": [
+   "urban sketching",
+   "carnet de voyage",
+   "travel journal"
+  ]
+ },
+ "soft-pastels": {
+  "name": "Soft pastels",
+  "use": "dry pastel, blended",
+  "description": "Dry pastels on coloured velvety paper: powdery colours, finger-blended, with soft strokes",
+  "example": "e.g.: a ballet dancer tying her shoe backstage",
+  "synonyms": [
+   "soft pastel drawing",
+   "dry pastel",
+   "chalk pastels"
+  ]
+ },
+ "coloured-pencils": {
+  "name": "Coloured pencils",
+  "use": "coloured pencils, layers",
+  "description": "Coloured pencil drawing: thin layers of colour, visible hatching and precise details",
+  "example": "e.g.: a robin perched on a snowy branch with red berries",
+  "synonyms": [
+   "colored pencil drawing",
+   "colored pencils"
+  ]
+ },
+ "acrylic": {
+  "name": "Acrylic",
+  "use": "acrylic, lively flat colours",
+  "description": "Acrylic painting on canvas: full bright colours, crisp brushstrokes and a satin-matt surface",
+  "example": "e.g.: a tropical beach with palm trees and a turquoise lagoon",
+  "synonyms": [
+   "acrylic painting",
+   "acrylic colours",
+   "acrylic on canvas"
+  ]
+ },
+ "encaustic": {
+  "name": "Encaustic",
+  "use": "hot wax, translucent layers",
+  "description": "Painting in melted wax on panel: translucent layers, glossy surface and deep luminous colours",
+  "example": "e.g.: a field of red poppies under a hazy summer sky",
+  "synonyms": [
+   "encaustic painting",
+   "wax painting",
+   "encaustic wax"
+  ]
+ },
+ "grisaille": {
+  "name": "Grisaille",
+  "use": "grey monochrome, mock relief",
+  "description": "Monochrome painting in tones of grey imitating sculpture, with precise light and shade modelling",
+  "example": "e.g.: a mythological scene with a winged horse and a hero",
+  "synonyms": [
+   "grisaille painting",
+   "grey monochrome",
+   "mock relief"
+  ]
+ },
+ "continuous-line-drawing": {
+  "name": "Continuous line drawing",
+  "use": "a single line",
+  "description": "Minimal drawing made with a single line that never leaves the paper",
+  "example": "e.g.: a woman's face in profile with a flower in her hair",
+  "synonyms": [
+   "one line drawing",
+   "single line art"
+  ]
+ },
+ "reverse-glass-painting": {
+  "name": "Reverse glass painting",
+  "use": "painted glass, black outlines",
+  "description": "Folk painting made on the back of glass: black outlines, bright enamel colours and glossy grounds",
+  "example": "e.g.: a folk saint surrounded by flowers and birds",
+  "synonyms": [
+   "Hinterglasmalerei",
+   "painting on glass",
+   "painted glass"
+  ]
+ },
+ "linocut": {
+  "name": "Linocut",
+  "use": "carving, full black",
+  "description": "Print from carved linoleum: gouge marks, large full blacks and a second colour out of register",
+  "example": "e.g.: a fox in a snowy forest under the moon",
+  "synonyms": [
+   "linoleum",
+   "linocut print"
+  ]
+ },
+ "woodcut": {
+  "name": "Woodcut",
+  "use": "wood, hatching",
+  "description": "Old European woodcut: carved wood, angular outlines, hatching and some faded watercolour",
+  "example": "e.g.: a knight on horseback facing a dragon near a castle",
+  "synonyms": [
+   "wood print",
+   "old woodcut"
+  ]
+ },
+ "copperplate-engraving": {
+  "name": "Copperplate engraving",
+  "use": "copper, engraved lines",
+  "description": "Burin engraving on copper: crisp lines that swell and taper, very dense hatching",
+  "example": "e.g.: an allegorical figure of Fortune standing on a globe",
+  "synonyms": [
+   "burin engraving",
+   "burin"
+  ]
+ },
+ "screen-print": {
+  "name": "Screen print",
+  "use": "flat colours, misregistration",
+  "description": "Screen print in a few flat bright colours, with forced halftones and misregistered layers",
+  "example": "e.g.: a glamorous film star portrait repeated in four colour variations",
+  "synonyms": [
+   "silkscreen",
+   "serigraph",
+   "serigraphy"
+  ]
+ },
+ "19th-century-lithograph": {
+  "name": "19th-century lithograph",
+  "use": "greasy crayon, stone",
+  "description": "Nineteenth-century lithograph: velvety tones of greasy crayon on stone, buff ground, hand-coloured",
+  "example": "e.g.: a Mediterranean harbour view with sailing ships and a fortress",
+  "synonyms": [
+   "lithograph",
+   "lithography",
+   "old lithograph"
+  ]
+ },
+ "monotype": {
+  "name": "Monotype",
+  "use": "unique print, smudges",
+  "description": "Single print from a painted plate: marks of brush and rag, transparent veils, a spontaneous feel",
+  "example": "e.g.: ballet dancers resting backstage in dim theatre light",
+  "synonyms": [
+   "monoprint",
+   "monotype print"
+  ]
+ },
+ "mezzotint": {
+  "name": "Mezzotint",
+  "use": "velvety blacks, soft shading",
+  "description": "Eighteenth-century mezzotint: velvety blacks from which soft shapes emerge, without lines",
+  "example": "e.g.: a scholar reading by candlelight among books and a globe",
+  "synonyms": [
+   "mezzotint engraving",
+   "black manner"
+  ]
+ },
+ "victorian-engraving": {
+  "name": "Victorian engraving",
+  "use": "end-grain wood, newspaper",
+  "description": "Wood engraving from a Victorian illustrated newspaper: very fine dense strokes",
+  "example": "e.g.: a steam locomotive crossing an iron bridge over a river",
+  "synonyms": [
+   "wood engraving",
+   "19th-century newspaper engraving"
+  ]
+ },
+ "cave-painting": {
+  "name": "Cave painting",
+  "use": "ochre on rock, prehistory",
+  "description": "Prehistoric painting on a cave wall: ochre, charcoal and animal shapes on the rock",
+  "example": "e.g.: a herd of bison and hunters with spears",
+  "synonyms": [
+   "rock art",
+   "prehistoric painting",
+   "prehistoric cave art"
+  ]
+ },
+ "greek-black-figure-vase": {
+  "name": "Greek black-figure vase",
+  "use": "black figures, terracotta",
+  "description": "Archaic Greek vase painting: glossy black silhouettes on orange clay, incised details",
+  "example": "e.g.: two warriors fighting with spears and round shields",
+  "synonyms": [
+   "black-figure pottery",
+   "black-figure vase",
+   "black-figure amphora"
+  ]
+ },
+ "greek-red-figure-vase": {
+  "name": "Greek red-figure vase",
+  "use": "red figures, black ground",
+  "description": "Classical Greek vase painting: clay-coloured figures on a glossy black ground, fine lines and drapery",
+  "example": "e.g.: a banquet scene with musicians and reclining guests",
+  "synonyms": [
+   "red-figure pottery",
+   "red-figure vase",
+   "red-figure krater"
+  ]
+ },
+ "roman-mosaic": {
+  "name": "Roman mosaic",
+  "use": "stone tesserae",
+  "description": "Roman floor mosaic: stone and glass tesserae, earth colours and geometric frames",
+  "example": "e.g.: dolphins and fishermen in a boat on the sea",
+  "synonyms": [
+   "floor mosaic",
+   "ancient Roman mosaic",
+   "opus tessellatum"
+  ]
+ },
+ "byzantine-mosaic": {
+  "name": "Byzantine mosaic",
+  "use": "gold tesserae, hieratic",
+  "description": "Byzantine apse mosaic: shimmering glass and gold tesserae, frontal solemn figures",
+  "example": "e.g.: an emperor and his court holding offerings",
+  "synonyms": [
+   "Ravenna mosaic",
+   "gold mosaic"
+  ]
+ },
+ "etruscan-fresco": {
+  "name": "Etruscan fresco",
+  "use": "painted tomb, lively figures",
+  "description": "Wall painting from an Etruscan tomb: lively figures in profile, earthy colours on light plaster",
+  "example": "e.g.: dancers and a flute player between leafy trees",
+  "synonyms": [
+   "Etruscan painting",
+   "Etruscan tomb painting"
+  ]
+ },
+ "romanesque-fresco": {
+  "name": "Romanesque fresco",
+  "use": "fresco, hieratic figures",
+  "description": "Romanesque church fresco: stiff figures outlined in dark, earthy colours and decorative bands",
+  "example": "e.g.: a Last Judgement with angels blowing trumpets",
+  "synonyms": [
+   "Romanesque painting",
+   "Romanesque mural"
+  ]
+ },
+ "assyrian-relief": {
+  "name": "Assyrian relief",
+  "use": "stone bas-relief",
+  "description": "Assyrian alabaster bas-relief: crisp profiles, curls and patterns carved in regular rows",
+  "example": "e.g.: a king hunting lions from a horse-drawn chariot",
+  "synonyms": [
+   "Assyrian bas-relief",
+   "Mesopotamian relief",
+   "Assyrian palace relief"
+  ]
+ },
+ "minoan-fresco": {
+  "name": "Minoan fresco",
+  "use": "Cretan palace, vivid colours",
+  "description": "Fresco of the palace of Knossos: slender dynamic figures, bright colours and decorative waves",
+  "example": "e.g.: acrobats leaping over a charging bull",
+  "synonyms": [
+   "Knossos fresco",
+   "Minoan painting"
+  ]
+ },
+ "viking-carving": {
+  "name": "Viking carving",
+  "use": "carved wood, animal knots",
+  "description": "Viking wood carving: animals interlaced in ribbons and knots, in the Urnes and Borre styles",
+  "example": "e.g.: a dragon head carved on the prow of a ship",
+  "synonyms": [
+   "Norse wood carving",
+   "Viking art",
+   "Urnes style"
+  ]
+ },
+ "medieval-bestiary": {
+  "name": "Medieval bestiary",
+  "use": "fantastic animals, codex",
+  "description": "Page of a thirteenth-century bestiary: real and fantastic animals painted naively with Gothic text",
+  "example": "e.g.: a unicorn and a pelican beside a strange whale",
+  "synonyms": [
+   "bestiary",
+   "bestiary illumination",
+   "bestiary animals"
+  ]
+ },
+ "fayum-portrait": {
+  "name": "Fayum portrait",
+  "use": "funeral portrait, encaustic",
+  "description": "Roman-Egyptian funeral portrait on panel: encaustic, large eyes and intense realism",
+  "example": "e.g.: a young man with dark curly hair and a laurel wreath",
+  "synonyms": [
+   "Fayum mummy portrait",
+   "mummy portrait"
+  ]
+ },
+ "giotto-fresco": {
+  "name": "Giotto fresco",
+  "use": "14th-century fresco, blue sky",
+  "description": "Early fourteenth-century fresco: solid simple figures, intense blue sky and a stage-like space",
+  "example": "e.g.: a procession of townspeople entering a medieval city gate",
+  "synonyms": [
+   "Giotto",
+   "Giotto style",
+   "Giottesque painting"
+  ]
+ },
+ "florentine-tempera": {
+  "name": "Florentine tempera",
+  "use": "tempera on panel, 15th century",
+  "description": "Egg tempera on panel of fifteenth-century Florence: elegant lines, light colours and golden details",
+  "example": "e.g.: a noblewoman in profile with pearls in her braided hair",
+  "synonyms": [
+   "Early Renaissance tempera",
+   "Quattrocento painting",
+   "egg tempera"
+  ]
+ },
+ "venetian-colour": {
+  "name": "Venetian colour",
+  "use": "warm glazes, tonal colour",
+  "description": "Sixteenth-century Venetian oil: warm tonal colour, rich glazes and soft brushwork",
+  "example": "e.g.: a reclining figure in a lush landscape at dusk",
+  "synonyms": [
+   "Venetian colorito",
+   "Venetian painting",
+   "Titian style"
+  ]
+ },
+ "mannerism": {
+  "name": "Mannerism",
+  "use": "elongated figures, acid colours",
+  "description": "Sixteenth-century Mannerist painting: elongated twisted figures, shifting colours and unreal space",
+  "example": "e.g.: three dancers in long draped robes in twisting poses on a staircase",
+  "synonyms": [
+   "Mannerist painting",
+   "Mannerist style"
+  ]
+ },
+ "venetian-veduta": {
+  "name": "Venetian veduta",
+  "use": "view, luminous perspective",
+  "description": "Eighteenth-century view: precise perspectives, luminous skies, water and minute architecture",
+  "example": "e.g.: a grand canal with gondolas and palaces under a bright sky",
+  "synonyms": [
+   "vedutismo",
+   "Canaletto style",
+   "18th-century veduta"
+  ]
+ },
+ "arcadian-landscape": {
+  "name": "Arcadian landscape",
+  "use": "ideal classical landscape",
+  "description": "Ideal landscape of the seventeenth century: framing trees, classical ruins and golden light fading into the distance",
+  "example": "e.g.: a classical harbour with temples and ships at sunset",
+  "synonyms": [
+   "ideal landscape",
+   "classical landscape",
+   "Claude Lorrain style"
+  ]
+ },
+ "dutch-still-life": {
+  "name": "Dutch still life",
+  "use": "still life, dark ground",
+  "description": "Seventeenth-century Dutch still life: objects on a dark ground, realistic reflections and raking light",
+  "example": "e.g.: fruit",
+  "synonyms": [
+   "Flemish still life",
+   "pronkstilleven",
+   "still life"
+  ]
+ },
+ "german-romanticism": {
+  "name": "German Romanticism",
+  "use": "mist, sublime, contemplation",
+  "description": "German Romantic painting: mists, mountains, figures seen from behind and a sense of the sublime and silence",
+  "example": "e.g.: a lone wanderer seen from behind on a rocky peak above the fog",
+  "synonyms": [
+   "Friedrich style",
+   "Nordic Romantic landscape",
+   "Romanticism"
+  ]
+ },
+ "turner": {
+  "name": "Turner",
+  "use": "swirling light, golden haze",
+  "description": "English Romantic oil: dazzling light, whirls of steam and colour dissolving the shapes",
+  "example": "e.g.: a sailing ship caught in a storm at sea",
+  "synonyms": [
+   "Turner light",
+   "Turner style",
+   "William Turner"
+  ]
+ },
+ "hudson-river-school": {
+  "name": "Hudson River School",
+  "use": "grand nature, golden light",
+  "description": "Nineteenth-century American landscape: wild valleys, golden light and minute natural details",
+  "example": "e.g.: a wild river valley with a waterfall and distant mountains",
+  "synonyms": [
+   "19th-century American landscape",
+   "American luminism"
+  ]
+ },
+ "history-painting": {
+  "name": "History painting",
+  "use": "grand historical scene",
+  "description": "Large nineteenth-century academic canvas: theatrical historical scene, heroic gestures and polished finish",
+  "example": "e.g.: a general addressing his troops before a battle",
+  "synonyms": [
+   "academic history painting",
+   "historical painting"
+  ]
+ },
+ "macchiaioli": {
+  "name": "Macchiaioli",
+  "use": "patches of colour, Tuscan light",
+  "description": "Nineteenth-century Tuscan painting in patches of colour: strong sunlight, crisp shadows and small formats",
+  "example": "e.g.: a dusty country road with a cart and cypresses in summer",
+  "synonyms": [
+   "Macchiaioli painting",
+   "Tuscan macchia"
+  ]
+ },
+ "divisionism": {
+  "name": "Divisionism",
+  "use": "filaments of pure colour",
+  "description": "Italian Divisionism of the late nineteenth century: light rendered with filaments of pure colour side by side",
+  "example": "e.g.: an alpine pasture with cows grazing under bright sunlight",
+  "synonyms": [
+   "Italian Divisionism",
+   "divisionist painting"
+  ]
+ },
+ "futurism": {
+  "name": "Futurism",
+  "use": "lines of force, movement",
+  "description": "Italian Futurist painting: fragmented shapes, lines of force, speed and energy of machines",
+  "example": "e.g.: a speeding tram and cyclists in a busy city street at night",
+  "synonyms": [
+   "futurist",
+   "Italian Futurism"
+  ]
+ },
+ "metaphysical-painting": {
+  "name": "Metaphysical painting",
+  "use": "empty squares, long shadows",
+  "description": "Italian metaphysical painting: deserted squares, arcades, long shadows and an enigmatic silence",
+  "example": "e.g.: an empty town square lined with long arcades",
+  "synonyms": [
+   "metaphysical art",
+   "de Chirico"
+  ]
+ },
+ "pointillism": {
+  "name": "Pointillism",
+  "use": "dots of pure colour",
+  "description": "Neo-Impressionist painting made entirely of tiny dots of pure colour that blend at a distance",
+  "example": "e.g.: people strolling with parasols along a river bank on a sunny afternoon",
+  "synonyms": [
+   "pointillist",
+   "Seurat style",
+   "pointillisme"
+  ]
+ },
+ "post-impressionism": {
+  "name": "Post-Impressionism",
+  "use": "solid volumes, dark outlines",
+  "description": "Post-Impressionist painting: constructive brushstrokes, geometric volumes, dark outlines and full colours",
+  "example": "e.g.: apples",
+  "synonyms": [
+   "post impressionism",
+   "Cézanne style",
+   "post-impressionist"
+  ]
+ },
+ "nabis": {
+  "name": "Nabis",
+  "use": "intimate interiors, decorative patterns",
+  "description": "Painting of the Nabis: intimate interiors flattened into wallpaper and fabric patterns, muted tones",
+  "example": "e.g.: a cosy room with a lamp",
+  "synonyms": [
+   "Les Nabis",
+   "Vuillard style",
+   "Bonnard style"
+  ]
+ },
+ "symbolism": {
+  "name": "Symbolism",
+  "use": "dream, allegory, mystery",
+  "description": "Symbolist painting of the late nineteenth century: dreamlike mystical moods, sinuous lines, touches of gold",
+  "example": "e.g.: a pale woman holding a lily beside a dark lake at twilight",
+  "synonyms": [
+   "symbolist",
+   "Symbolist painting"
+  ]
+ },
+ "dada-photomontage": {
+  "name": "Dada photomontage",
+  "use": "cuttings, satirical collage",
+  "description": "Berlin Dada photomontage: the subject composed of photo cuttings glued at different scales",
+  "example": "e.g.: a businessman whose head is made of gears and newspaper headlines",
+  "synonyms": [
+   "Dadaist photomontage",
+   "dada collage",
+   "Dadaism"
+  ]
+ },
+ "abstract-expressionism": {
+  "name": "Abstract Expressionism",
+  "use": "violent gesture, broad strokes",
+  "description": "Gestural Abstract Expressionism: broad violent brushstrokes, scraped layers, physical colour",
+  "example": "e.g.: a seated woman dissolving into violent brushstrokes",
+  "synonyms": [
+   "gestural painting",
+   "de Kooning style"
+  ]
+ },
+ "color-field-painting": {
+  "name": "Color Field painting",
+  "use": "large fields of colour",
+  "description": "Color field painting: large soft-edged rectangles of colour that float and vibrate, a meditative mood",
+  "example": "e.g.: a sunset over a calm sea with a low horizon",
+  "synonyms": [
+   "colour field",
+   "Rothko style",
+   "color field"
+  ]
+ },
+ "lyrical-abstraction": {
+  "name": "Lyrical abstraction",
+  "use": "light gestures, visual music",
+  "description": "European lyrical abstraction: free calligraphic marks, floating patches and luminous veils",
+  "example": "e.g.: a spring garden with blossoming trees and a small pond",
+  "synonyms": [
+   "abstraction lyrique",
+   "poetic abstraction"
+  ]
+ },
+ "naive-art": {
+  "name": "Naive art",
+  "use": "naive, minute details",
+  "description": "Self-taught naive painting: lively colours, naive perspective, every detail patiently painted",
+  "example": "e.g.: a village festival with a church",
+  "synonyms": [
+   "naif",
+   "naïve painting",
+   "Ligabue style"
+  ]
+ },
+ "american-realism": {
+  "name": "American Realism",
+  "use": "solitude, raking light",
+  "description": "American realism of the 1930s-40s: silent solitary scenes, crisp architecture, raking light",
+  "example": "e.g.: a corner diner at night with a few customers seen through the window",
+  "synonyms": [
+   "Hopper style",
+   "Hopper realism",
+   "American scene painting"
+  ]
+ },
+ "hyperrealism": {
+  "name": "Hyperrealism",
+  "use": "extreme precision, reflections",
+  "description": "Hyperrealist painting: precision sharper than a photograph, chrome reflections and minute textures",
+  "example": "e.g.: a chrome motorcycle parked in front of a shop window reflecting the street",
+  "synonyms": [
+   "photorealism",
+   "hyperrealist"
+  ]
+ },
+ "new-objectivity": {
+  "name": "New Objectivity",
+  "use": "cold realism, Weimar",
+  "description": "German New Objectivity of the 1920s: cold cutting realism, smooth surfaces, critical gaze",
+  "example": "e.g.: a journalist with a monocle sitting at a café table",
+  "synonyms": [
+   "Neue Sachlichkeit",
+   "Otto Dix style"
+  ]
+ },
+ "magic-realism": {
+  "name": "Magic realism",
+  "use": "sharp, strange quiet",
+  "description": "Magic realism: an everyday world painted with crystal sharpness but full of silent strangeness",
+  "example": "e.g.: a quiet living room where a calm sea fills the floor",
+  "synonyms": [
+   "magischer Realismus",
+   "magic realist painting",
+   "Italian magic realism"
+  ]
+ },
+ "minimalism": {
+  "name": "Minimalism",
+  "use": "essential, empty space",
+  "description": "Minimalist art: very few geometric elements, large empty spaces, flat surfaces and a single accent",
+  "example": "e.g.: a single small boat on a vast still lake",
+  "synonyms": [
+   "minimalist art",
+   "minimal art",
+   "minimal style"
+  ]
+ },
+ "spatialism": {
+  "name": "Spatialism",
+  "use": "cuts and holes, monochrome",
+  "description": "Italian Spatialism: monochrome canvases with cuts and holes opening onto the void, a cosmic taste",
+  "example": "e.g.: a constellation of stars above a sleeping city",
+  "synonyms": [
+   "spatialist",
+   "Fontana cuts",
+   "Concetto spaziale"
+  ]
+ },
+ "matter-painting": {
+  "name": "Matter painting",
+  "use": "matter, sacks, burns",
+  "description": "Italian matter art: stitched sacks, tar, cracks and burns, painting made of matter",
+  "example": "e.g.: a ruined landscape after a war under a heavy sky",
+  "synonyms": [
+   "Art Informel",
+   "material painting",
+   "Burri style",
+   "informel"
+  ]
+ },
+ "art-brut": {
+  "name": "Art brut",
+  "use": "obsessive, outside the rules",
+  "description": "Art brut: obsessive drawings by self-taught artists, repeated patterns and raw colours on poor paper",
+  "example": "e.g.: an imaginary city full of towers",
+  "synonyms": [
+   "outsider art",
+   "raw art",
+   "Dubuffet style"
+  ]
+ },
+ "stencil-street-art": {
+  "name": "Stencil street art",
+  "use": "spray stencil, urban irony",
+  "description": "Stencil street art: crisp spray silhouettes on a city wall, few tones and one accent of colour",
+  "example": "e.g.: a little girl reaching for a red heart-shaped balloon",
+  "synonyms": [
+   "stencil art",
+   "street art stencil",
+   "spray stencil"
+  ]
+ },
+ "graffiti": {
+  "name": "Graffiti",
+  "use": "wildstyle lettering, spray",
+  "description": "Hip-hop spray graffiti: interlocking wildstyle shapes, bright gradients, black outlines and drips",
+  "example": "e.g.: a dragon on a concrete wall beside an underpass",
+  "synonyms": [
+   "graffiti writing",
+   "wildstyle",
+   "hip hop graffiti"
+  ]
+ },
+ "pop-surrealism": {
+  "name": "Pop surrealism",
+  "use": "sweet and unsettling, glossy",
+  "description": "Lowbrow pop surrealism: glossy kitsch dream scenes, candy colours, sweet and unsettling at once",
+  "example": "e.g.: a big-eyed girl with a tiny deer in a candy forest",
+  "synonyms": [
+   "lowbrow art",
+   "lowbrow"
+  ]
+ },
+ "tibetan-thangka": {
+  "name": "Tibetan thangka",
+  "use": "sacred symmetry, gold",
+  "description": "Tibetan thangka: Buddhist painting on cloth with mineral pigments and gold, sacred symmetrical composition",
+  "example": "e.g.: a meditating figure on a lotus throne surrounded by clouds and mountains",
+  "synonyms": [
+   "thangka",
+   "tangka",
+   "Tibetan painting"
+  ]
+ },
+ "persian-miniature": {
+  "name": "Persian miniature",
+  "use": "gardens, jewel colours",
+  "description": "Safavid Persian miniature: view from above, slender figures, flowering gardens, gold and jewel colours",
+  "example": "e.g.: a poet reading to friends in a blossoming palace garden",
+  "synonyms": [
+   "Safavid miniature",
+   "Iranian miniature",
+   "Persian painting"
+  ]
+ },
+ "ottoman-miniature": {
+  "name": "Ottoman miniature",
+  "use": "court chronicle, ordered rows",
+  "description": "Ottoman miniature from a court chronicle: figures in ordered rows, full colours, frontal architecture",
+  "example": "e.g.: a sultan's procession passing in front of a domed mosque",
+  "synonyms": [
+   "Turkish miniature",
+   "nakkaş",
+   "Ottoman painting"
+  ]
+ },
+ "korean-minhwa": {
+  "name": "Korean minhwa",
+  "use": "folk painting, lucky symbols",
+  "description": "Korean minhwa: Joseon folk painting on hanji paper, lively colours, funny animals and lucky symbols",
+  "example": "e.g.: a funny tiger and a magpie under a pine tree",
+  "synonyms": [
+   "minhwa",
+   "Korean folk painting",
+   "Korean folk art"
+  ]
+ },
+ "japanese-emaki": {
+  "name": "Japanese emaki",
+  "use": "narrative scroll, golden clouds",
+  "description": "Japanese emaki: narrative scroll seen from above, roofs removed and golden clouds",
+  "example": "e.g.: courtiers and musicians inside an open-roofed palace with a garden",
+  "synonyms": [
+   "emakimono",
+   "Japanese handscroll",
+   "painted Japanese scroll",
+   "yamato-e"
+  ]
+ },
+ "azulejos": {
+  "name": "Azulejos",
+  "use": "blue tiles, baroque frames",
+  "description": "Portuguese azulejos: scene painted in cobalt blue on white glazed tiles, baroque frames",
+  "example": "e.g.: a sailing ship entering a harbour with a city on the hills",
+  "synonyms": [
+   "azulejo",
+   "Portuguese tiles",
+   "azulejo panel"
+  ]
+ },
+ "batik": {
+  "name": "Batik",
+  "use": "wax and dye, dense patterns",
+  "description": "Javanese batik: wax drawing and dye on cotton, dense patterns, crackle, indigo and brown",
+  "example": "e.g.: two peacocks among flowering vines and small birds",
+  "synonyms": [
+   "Javanese batik",
+   "batik fabric",
+   "Indonesian batik"
+  ]
+ },
+ "mexican-folk-art": {
+  "name": "Mexican folk art",
+  "use": "festive colours, dense patterns",
+  "description": "Mexican folk art: dazzling colours, decorative patterns everywhere, painted wood like alebrijes",
+  "example": "e.g.: a fantastic winged jaguar covered in patterns",
+  "synonyms": [
+   "alebrije style",
+   "alebrijes",
+   "Mexican folk"
+  ]
+ },
+ "palekh-lacquer": {
+  "name": "Palekh lacquer",
+  "use": "black lacquer, fairy-tale gold",
+  "description": "Palekh lacquer: Russian tempera miniature on a black lacquered box, elegant figures and fairy-tale gold",
+  "example": "e.g.: a firebird flying over a troika in a winter forest",
+  "synonyms": [
+   "Palekh",
+   "Russian lacquer",
+   "Palekh miniature",
+   "Palekh box"
+  ]
+ },
+ "russian-lubok": {
+  "name": "Russian lubok",
+  "use": "coloured folk print",
+  "description": "Russian lubok: folk print with black outlines, hand-coloured in lively patches",
+  "example": "e.g.: a dancing bear and musicians at a village fair",
+  "synonyms": [
+   "lubok",
+   "lubok print",
+   "Russian popular print"
+  ]
+ },
+ "ethiopian-painting": {
+  "name": "Ethiopian painting",
+  "use": "large eyes, full colours",
+  "description": "Traditional Ethiopian painting: frontal figures with large almond eyes, full colours and interlaced border",
+  "example": "e.g.: a king on horseback with his followers under parasols",
+  "synonyms": [
+   "Ethiopian art",
+   "Gondarine style"
+  ]
+ },
+ "warli-painting": {
+  "name": "Warli painting",
+  "use": "white on earth, triangle figures",
+  "description": "Indian Warli painting: stylised triangle figures in white on an earth ground, dance rhythms",
+  "example": "e.g.: villagers dancing in a circle around a tree with animals nearby",
+  "synonyms": [
+   "Warli",
+   "Warli art",
+   "Warli tribal painting"
+  ]
+ },
+ "african-wax-print": {
+  "name": "African wax print",
+  "use": "large patterns, bright colours",
+  "description": "African wax fabric: large repeated graphic patterns, bright contrasting colours, wax veins",
+  "example": "e.g.: a woman in a headwrap against bold circular patterns",
+  "synonyms": [
+   "wax fabric",
+   "ankara",
+   "ankara fabric"
+  ]
+ },
+ "haitian-painting": {
+  "name": "Haitian painting",
+  "use": "dense jungle, tropical colours",
+  "description": "Haitian naive painting: dense stylised tropical vegetation, Caribbean colours and many small details",
+  "example": "e.g.: a busy market under banana trees and palms",
+  "synonyms": [
+   "Haitian art",
+   "Haitian naive painting"
+  ]
+ },
+ "panamanian-mola": {
+  "name": "Panamanian mola",
+  "use": "reverse appliqué, layered fabrics",
+  "description": "Panamanian mola: layered and cut coloured fabrics, parallel channel outlines and small stitches",
+  "example": "e.g.: a parrot perched among leaves and flowers",
+  "synonyms": [
+   "mola",
+   "Guna mola",
+   "Kuna mola"
+  ]
+ },
+ "inuit-print": {
+  "name": "Inuit print",
+  "use": "crisp shapes, white ground",
+  "description": "Inuit print: simple strong shapes in full colours on a large white ground, an Arctic spiritual feel",
+  "example": "e.g.: a snowy owl with spread wings",
+  "synonyms": [
+   "Inuit art",
+   "Cape Dorset"
+  ]
+ },
+ "thai-mural": {
+  "name": "Thai mural",
+  "use": "temple, gold and zigzag lines",
+  "description": "Mural of Thai temples: graceful ornate figures, abundant gold, episodes divided by zigzags",
+  "example": "e.g.: a royal procession of elephants and dancers near a temple",
+  "synonyms": [
+   "Thai mural painting",
+   "Thai art",
+   "Thai temple mural"
+  ]
+ },
+ "wuxia": {
+  "name": "Wuxia",
+  "use": "martial arts, flight and mist",
+  "description": "Wuxia: frame of a Chinese martial arts film, silks in the wind, misty mountains, romantic epic",
+  "example": "e.g.: two sword fighters in flowing robes leaping at each other above a bamboo forest",
+  "synonyms": [
+   "wuxia film",
+   "Chinese martial arts film"
+  ]
+ },
+ "bonelli-comic": {
+  "name": "Bonelli comic",
+  "use": "black and white, hatching",
+  "description": "Black and white panel of an Italian newsstand comic: realistic anatomy, dense hatching, black shadows",
+  "example": "e.g.: a detective in a trench coat in a foggy London alley at night",
+  "synonyms": [
+   "Bonelli style",
+   "Italian newsstand comic"
+  ]
+ },
+ "1950s-horror-comic": {
+  "name": "1950s horror comic",
+  "use": "macabre, acid colours",
+  "description": "Panel of a 1950s American horror comic: heavy inks, grotesque faces, acid colours on yellowed paper",
+  "example": "e.g.: a skeleton rising from an open coffin in a candlelit crypt",
+  "synonyms": [
+   "horror comics",
+   "vintage horror comic"
+  ]
+ },
+ "newspaper-strip": {
+  "name": "Newspaper strip",
+  "use": "panels in a row, punchline",
+  "description": "Newspaper comic strip: three panels in a row, simple lively line, newsprint",
+  "example": "e.g.: a lazy cat asleep on a kitchen table while its owner looks at it with hands on hips",
+  "synonyms": [
+   "newspaper comic strip",
+   "comic strip"
+  ]
+ },
+ "underground-comix": {
+  "name": "Underground comix",
+  "use": "obsessive hatching, satire",
+  "description": "American underground comix of the 1960s-70s: dense pen hatching, rubbery grotesque figures",
+  "example": "e.g.: a hippie driving a battered van full of cats through the desert",
+  "synonyms": [
+   "comix",
+   "1970s underground comic",
+   "counterculture comic"
+  ]
+ },
+ "superhero-comic": {
+  "name": "Superhero comic",
+  "use": "dynamic poses, saturated colours",
+  "description": "Modern American superhero page: heroic foreshortened anatomy, saturated digital colours, energy effects",
+  "example": "e.g.: a caped heroine flying between skyscrapers during a thunderstorm",
+  "synonyms": [
+   "superhero style",
+   "superhero comics"
+  ]
+ },
+ "pulp-cover": {
+  "name": "Pulp cover",
+  "use": "dazzling colours, sensational",
+  "description": "Painted cover of a 1930s-40s pulp magazine: dazzling colours, theatrical light, worn paper",
+  "example": "e.g.: an aviator escaping a giant octopus attacking a seaplane",
+  "synonyms": [
+   "1930s pulp cover",
+   "pulp magazine"
+  ]
+ },
+ "italian-humour-comic": {
+  "name": "Italian humour comic",
+  "use": "caricature, cheerful chaos",
+  "description": "Italian humour comic of the 1960s-70s: big noses, huge feet, scenes crowded with absurd gags and lively flat colours",
+  "example": "e.g.: a crowded Italian village festival with a runaway pig",
+  "synonyms": [
+   "Italian comic strip humour",
+   "Jacovitti style"
+  ]
+ },
+ "shojo-manga": {
+  "name": "Shōjo manga",
+  "use": "sparkling eyes, romantic",
+  "description": "Girls' manga of the 1970s-90s: huge bright eyes, flowing hair, flowers and sparkles, romantic pastels",
+  "example": "e.g.: a young violinist on a balcony among falling rose petals",
+  "synonyms": [
+   "shoujo",
+   "shojo manga",
+   "girls' manga",
+   "shojo style"
+  ]
+ },
+ "gekiga": {
+  "name": "Gekiga",
+  "use": "realistic, raw, ink",
+  "description": "Dramatic manga for adults of the 1960s-70s: rough inks, heavy shadows, marked faces, raw mood",
+  "example": "e.g.: a wounded ronin walking along a muddy road in pouring rain",
+  "synonyms": [
+   "gekiga manga",
+   "dramatic manga",
+   "1970s realistic manga",
+   "劇画"
+  ]
+ },
+ "chibi": {
+  "name": "Chibi",
+  "use": "big heads, funny proportions",
+  "description": "Super-deformed Japanese characters: huge head, tiny body, shiny eyes and pastel colours",
+  "example": "e.g.: a tiny knight with a huge helmet riding a round pony",
+  "synonyms": [
+   "super deformed",
+   "chibi style",
+   "chibi characters",
+   "chibi anime"
+  ]
+ },
+ "botanical-plate": {
+  "name": "Botanical plate",
+  "use": "scientific precision, watercolor",
+  "description": "Scientific plate of the eighteenth-nineteenth century: hand-coloured copper engraving, isolated subject on white paper",
+  "example": "e.g.: an artichoke plant with flower",
+  "synonyms": [
+   "botanical illustration",
+   "botanical drawing"
+  ]
+ },
+ "anatomical-plate": {
+  "name": "Anatomical plate",
+  "use": "cutaway, engraving",
+  "description": "Plate of an old scientific atlas: hatched engraving, subject opened in layers, reds and sepia",
+  "example": "e.g.: the anatomy of a dragon with skeleton",
+  "synonyms": [
+   "anatomical atlas",
+   "anatomical illustration",
+   "old anatomical drawing"
+  ]
+ },
+ "ornithological-plate": {
+  "name": "Ornithological plate",
+  "use": "plumage, natural history",
+  "description": "Large-format nineteenth-century natural history plate: minute surfaces, watercolor, isolated subject",
+  "example": "e.g.: a pair of kingfishers perched on a branch over a stream",
+  "synonyms": [
+   "bird illustration",
+   "ornithological illustration",
+   "Audubon style"
+  ]
+ },
+ "fashion-sketch": {
+  "name": "Fashion sketch",
+  "use": "elongated figures, fabrics",
+  "description": "Fashion atelier sketch: slender figures, quick marker and watercolor, suggested fabrics, white ground",
+  "example": "e.g.: a woman in a flowing red evening gown with a long cape",
+  "synonyms": [
+   "fashion illustration",
+   "fashion drawing"
+  ]
+ },
+ "editorial-illustration": {
+  "name": "Editorial illustration",
+  "use": "visual metaphor, flat colours",
+  "description": "Contemporary magazine illustration: one clear visual idea, simple shapes, few flat colours with grain",
+  "example": "e.g.: a tiny man fishing inside a giant light bulb",
+  "synonyms": [
+   "magazine illustration",
+   "conceptual illustration",
+   "newspaper illustration"
+  ]
+ },
+ "nordic-fairy-tale": {
+  "name": "Nordic fairy tale",
+  "use": "mossy woods, folklore",
+  "description": "Illustration from an early-twentieth-century Scandinavian fairy-tale book: watercolor in mossy tones, misty northern light",
+  "example": "e.g.: a giant mossy troll and a small princess in a pine forest",
+  "synonyms": [
+   "Scandinavian fairy tale",
+   "illustrated Nordic folklore",
+   "John Bauer style"
+  ]
+ },
+ "1930s-cartoon": {
+  "name": "1930s cartoon",
+  "use": "rubber limbs, black and white",
+  "description": "Frame of a 1930s cartoon: characters with rubber arms and white gloves, film grain and scratches",
+  "example": "e.g.: a dancing piano and a cheerful teapot on a vaudeville stage",
+  "synonyms": [
+   "rubber hose",
+   "rubber hose cartoon",
+   "1930s black and white cartoon"
+  ]
+ },
+ "1950s-animation": {
+  "name": "1950s animation",
+  "use": "geometric shapes, offset colours",
+  "description": "Modernist animation of the 1950s: geometric characters, colours outside the lines, sponged backgrounds, turquoise and mustard",
+  "example": "e.g.: a cat burglar sneaking across slanted rooftops at night",
+  "synonyms": [
+   "mid-century animation",
+   "1950s cartoons",
+   "limited animation"
+  ]
+ },
+ "cutout-animation": {
+  "name": "Cutout animation",
+  "use": "cut paper, joints",
+  "description": "Frame of stop-motion animation with paper cutouts: jointed figures, scissor edges, layers and shadows",
+  "example": "e.g.: a fox stealing the moon from a paper sky",
+  "synonyms": [
+   "cut-out animation",
+   "paper stop motion"
+  ]
+ },
+ "clay-render": {
+  "name": "Clay render",
+  "use": "matt grey, shapes only",
+  "description": "3D render without textures: everything in a matt grey material, soft light and ambient occlusion, shapes only",
+  "example": "e.g.: a modern villa on a cliff with a car parked outside",
+  "synonyms": [
+   "grey render",
+   "untextured render"
+  ]
+ },
+ "vinyl-toy": {
+  "name": "Vinyl toy",
+  "use": "collectible figure, glossy",
+  "description": "Photo of a vinyl designer toy: round simple shapes, glossy full colours, pastel studio backdrop",
+  "example": "e.g.: a collectible bear astronaut toy with a round helmet",
+  "synonyms": [
+   "designer toy",
+   "art toy",
+   "vinyl figure"
+  ]
+ },
+ "low-poly": {
+  "name": "Low poly",
+  "use": "facets, triangles",
+  "description": "3D render with few polygons: flat triangular surfaces, each in a single colour, clean tones and simple light",
+  "example": "e.g.: a fox standing in an autumn forest next to a lake",
+  "synonyms": [
+   "lowpoly",
+   "low poly graphics",
+   "polygonal 3D"
+  ]
+ },
+ "voxel": {
+  "name": "Voxel",
+  "use": "cubes, blocks",
+  "description": "3D scene made of identical cubes: stepped shapes, full colours, soft light, scale model look",
+  "example": "e.g.: a floating island with a small castle and a waterfall",
+  "synonyms": [
+   "voxel art",
+   "cube graphics",
+   "3D cubes"
+  ]
+ },
+ "isometric": {
+  "name": "Isometric",
+  "use": "isometric projection, tidy",
+  "description": "Illustration in isometric projection: parallel lines without perspective, block scene, flat colours in three tones",
+  "example": "e.g.: a cozy two-room apartment with a home office and plants",
+  "synonyms": [
+   "isometric illustration",
+   "isometric view"
+  ]
+ },
+ "cel-shading": {
+  "name": "Cel shading",
+  "use": "crisp shadows, black outlines",
+  "description": "3D rendered like a cartoon: crisp two-tone shadows, thick black outlines, full saturated colours",
+  "example": "e.g.: a young pirate on the deck of a ship under a bright sky",
+  "synonyms": [
+   "cel-shaded",
+   "toon shading",
+   "cel shaded style"
+  ]
+ },
+ "1990s-3d": {
+  "name": "1990s 3D",
+  "use": "coarse textures, polygons",
+  "description": "3D graphics of the late 1990s: few polygons, coarse textures, jagged edges, fog and colour banding",
+  "example": "e.g.: a spaceship corridor with a robot guard and blinking panels",
+  "synonyms": [
+   "retro 3D",
+   "early 3D",
+   "90s 3D graphics"
+  ]
+ },
+ "8-bit-graphics": {
+  "name": "8-bit graphics",
+  "use": "few colours, sprites",
+  "description": "Screen of an 8-bit video game: few pixels, very small palette, tiled backgrounds",
+  "example": "e.g.: a knight jumping between floating platforms over lava",
+  "synonyms": [
+   "8-bit",
+   "8-bit retro gaming"
+  ]
+ },
+ "3d-icon": {
+  "name": "3D icon",
+  "use": "soft shapes, glossy",
+  "description": "Modern 3D icon: a simplified object in glossy plastic and frosted glass, lively gradients, pastel ground",
+  "example": "e.g.: a rocket icon with a round window and soft flames",
+  "synonyms": [
+   "3D app icon",
+   "3D emoji"
+  ]
+ },
+ "kawaii": {
+  "name": "Kawaii",
+  "use": "little faces, soft colours, sweet",
+  "description": "Japanese kawaii graphics: everything becomes tender with dotted little faces, soft shapes and stationery pastels",
+  "example": "e.g.: a breakfast table where the toast",
+  "synonyms": [
+   "kawaii style",
+   "cute Japanese"
+  ]
+ },
+ "toy-bricks": {
+  "name": "Toy bricks",
+  "use": "interlocking bricks",
+  "description": "Scene built with interlocking plastic bricks: studs on top, primary colours, yellow minifigures, macro",
+  "example": "e.g.: a pirate ship with white sails on a blue sea",
+  "synonyms": [
+   "building bricks",
+   "brick toy",
+   "plastic bricks"
+  ]
+ },
+ "layered-paper-cut": {
+  "name": "Layered paper cut",
+  "use": "layers, depth, shadows",
+  "description": "Sheets of coloured card cut and layered, with soft shadows and depth",
+  "example": "e.g.: a mountain valley with a river and pine forests at sunset",
+  "synonyms": [
+   "paper cut art",
+   "layered paper"
+  ]
+ },
+ "paper-silhouette": {
+  "name": "Paper silhouette",
+  "use": "full black, profile",
+  "description": "Black silhouettes cut with scissors from a single sheet, in profile, with lace-like details",
+  "example": "e.g.: a couple dancing under a tree with birds in the branches",
+  "synonyms": [
+   "scherenschnitte",
+   "cut silhouette",
+   "black paper silhouette"
+  ]
+ },
+ "origami": {
+  "name": "Origami",
+  "use": "folds, facets",
+  "description": "Everything made of folded sheets of paper, with crisp folds and geometric facets",
+  "example": "e.g.: a crane and a dragon flying over folded paper mountains",
+  "synonyms": [
+   "paper folding",
+   "folded paper",
+   "origami art"
+  ]
+ },
+ "quilling": {
+  "name": "Quilling",
+  "use": "rolled strips, spirals",
+  "description": "Strips of coloured paper rolled into spirals and drops, glued on edge on a card",
+  "example": "e.g.: a peacock with its tail fully open among flowers",
+  "synonyms": [
+   "paper quilling",
+   "rolled paper",
+   "paper filigree"
+  ]
+ },
+ "needle-felting": {
+  "name": "Needle felting",
+  "use": "wool, soft, fuzzy",
+  "description": "Little figures of carded wool felted with a needle, soft and fuzzy, with bead eyes",
+  "example": "e.g.: a sleeping fox curled up on a mossy stump",
+  "synonyms": [
+   "needle felted",
+   "felt",
+   "felted wool",
+   "felt puppet"
+  ]
+ },
+ "knitting": {
+  "name": "Knitting",
+  "use": "knit, yarn, stitches",
+  "description": "Everything knitted in thick wool, with V stitches, cables and jacquard patterns",
+  "example": "e.g.: a small cottage with a smoking chimney in a snowy landscape",
+  "synonyms": [
+   "knitted",
+   "knitted wool"
+  ]
+ },
+ "cross-stitch": {
+  "name": "Cross stitch",
+  "use": "little crosses, grid, embroidery",
+  "description": "Cross-stitch embroidery on Aida cloth: small cotton x's on a grid, stepped edges",
+  "example": "e.g.: a basket of strawberries with a small bird and flowers",
+  "synonyms": [
+   "cross-stitch",
+   "cross stitch embroidery"
+  ]
+ },
+ "patchwork": {
+  "name": "Patchwork",
+  "use": "patches, fabrics, seams",
+  "description": "Quilted blanket made of patches of printed fabric, visible seams and stitching",
+  "example": "e.g.: a farm with a red barn",
+  "synonyms": [
+   "quilt",
+   "patchwork quilt"
+  ]
+ },
+ "marble-statue": {
+  "name": "Marble statue",
+  "use": "white marble, classical sculpture",
+  "description": "Everything carved in polished white marble, with drapery and museum light",
+  "example": "e.g.: an astronaut in a spacesuit sculpted as a classical statue",
+  "synonyms": [
+   "marble sculpture",
+   "in marble"
+  ]
+ },
+ "bronze": {
+  "name": "Bronze",
+  "use": "cast metal, patina",
+  "description": "Cast bronze sculpture with brown and verdigris patina, shiny where the metal is worn",
+  "example": "e.g.: a rearing horse on a stone pedestal",
+  "synonyms": [
+   "bronze sculpture",
+   "bronze statue"
+  ]
+ },
+ "blue-and-white-porcelain": {
+  "name": "Blue and white porcelain",
+  "use": "cobalt blue, glaze",
+  "description": "Decoration painted in underglaze cobalt blue on glossy white porcelain, like Ming and Delft vases",
+  "example": "e.g.: a landscape with a pagoda",
+  "synonyms": [
+   "Ming porcelain",
+   "Delftware",
+   "Delft blue"
+  ]
+ },
+ "maiolica": {
+  "name": "Maiolica",
+  "use": "painted ceramic, vivid colours",
+  "description": "Italian Renaissance ceramic with white glaze and lively colours, grotesques and frames",
+  "example": "e.g.: an ancient myth with gods and a chariot painted on a plate",
+  "synonyms": [
+   "majolica",
+   "Deruta ceramics",
+   "Faenza ceramics",
+   "istoriato"
+  ]
+ },
+ "della-robbia-terracotta": {
+  "name": "Della Robbia terracotta",
+  "use": "white on blue, garlands",
+  "description": "White glazed terracotta relief on a blue ground, with fruit garlands, like the Della Robbia",
+  "example": "e.g.: a mother holding a child surrounded by angels",
+  "synonyms": [
+   "Della Robbia",
+   "glazed terracotta"
+  ]
+ },
+ "wood-inlay": {
+  "name": "Wood inlay",
+  "use": "inlaid woods, perspective",
+  "description": "Image composed of inlaid woods of different colours, with Renaissance perspective",
+  "example": "e.g.: a study cabinet with books",
+  "synonyms": [
+   "intarsia",
+   "marquetry",
+   "inlay"
+  ]
+ },
+ "pietra-dura": {
+  "name": "Pietra dura",
+  "use": "inlaid stones, glossy",
+  "description": "Florentine inlay of polished hard stones on black marble, colours given by the veins of the stone",
+  "example": "e.g.: a branch with fruits",
+  "synonyms": [
+   "Florentine mosaic",
+   "pietre dure",
+   "hardstone inlay"
+  ]
+ },
+ "murano-glass": {
+  "name": "Murano glass",
+  "use": "blown glass, transparencies",
+  "description": "Everything in blown Venetian glass, transparent and coloured, with murrine, filigree and bubbles",
+  "example": "e.g.: a goldfish swimming among seaweed and bubbles",
+  "synonyms": [
+   "blown glass",
+   "Venetian glass",
+   "murrine"
+  ]
+ },
+ "carved-wood": {
+  "name": "Carved wood",
+  "use": "carving, grain, gouge",
+  "description": "Sculpture carved in wood with gouge marks, grain and a wax finish",
+  "example": "e.g.: an owl perched on a gnarled branch",
+  "synonyms": [
+   "wood carving",
+   "wood sculpture"
+  ]
+ },
+ "neon-sign": {
+  "name": "Neon sign",
+  "use": "glowing tubes, lines",
+  "description": "Sign made of bent glass neon tubes, glowing coloured lines on a dark wall",
+  "example": "e.g.: a cat sitting next to a steaming coffee cup",
+  "synonyms": [
+   "illuminated sign",
+   "neon lettering",
+   "neon tubes"
+  ]
+ },
+ "ice-sculpture": {
+  "name": "Ice sculpture",
+  "use": "ice, transparency, frost",
+  "description": "Everything carved in blocks of clear ice, lit in blue in the night",
+  "example": "e.g.: a swan with open wings on a frozen pedestal",
+  "synonyms": [
+   "ice carving",
+   "carved ice",
+   "ice statue"
+  ]
+ },
+ "italian-liberty-poster": {
+  "name": "Italian Liberty poster",
+  "use": "floral lines, lithography",
+  "description": "Liberty poster of 1900, lithograph with sinuous lines, soft colours and decorative border",
+  "example": "e.g.: an advertisement for a herbal liqueur with a woman holding a glass",
+  "synonyms": [
+   "Italian Liberty",
+   "Liberty poster"
+  ]
+ },
+ "swiss-poster": {
+  "name": "Swiss poster",
+  "use": "grid, typography, rigour",
+  "description": "Swiss graphic design of the 1950s-60s: strict grid, sans-serif type, black and white photos, much white",
+  "example": "e.g.: a concert poster with a grand piano seen from above",
+  "synonyms": [
+   "Swiss style",
+   "International Typographic Style",
+   "Swiss graphic design"
+  ]
+ },
+ "retro-travel-poster": {
+  "name": "Retro travel poster",
+  "use": "tourism, flat shapes",
+  "description": "1930s lithographed tourist poster: simple shapes, sunny colours, monumental subject",
+  "example": "e.g.: the Amalfi coast with a seaside village and a sailing boat",
+  "synonyms": [
+   "vintage travel poster",
+   "tourist poster",
+   "travel affiche"
+  ]
+ },
+ "hand-painted-sign": {
+  "name": "Hand-painted sign",
+  "use": "lettering, enamel, brush",
+  "description": "Lettering brushed on wood by a sign painter, with shadows, pinstripes and gold leaf",
+  "example": "e.g.: the sign of an old barber shop with ornate lettering",
+  "synonyms": [
+   "sign painting",
+   "hand lettering",
+   "sign painter"
+  ]
+ },
+ "vintage-label": {
+  "name": "Vintage label",
+  "use": "ornate frames, chromolithography",
+  "description": "Late nineteenth-century chromolithographed label, with ornate frames, ribbons, medals and gold",
+  "example": "e.g.: a label for orange marmalade with oranges and a sailing ship",
+  "synonyms": [
+   "antique label",
+   "period label",
+   "retro label"
+  ]
+ },
+ "flat-vector": {
+  "name": "Flat vector",
+  "use": "flat shapes, full colours",
+  "description": "Modern vector illustration: simple geometric shapes, full colours, no outlines",
+  "example": "e.g.: a person working on a laptop at a desk with plants",
+  "synonyms": [
+   "flat design",
+   "vector illustration",
+   "flat graphics"
+  ]
+ },
+ "sticker": {
+  "name": "Sticker",
+  "use": "white border, glossy vinyl",
+  "description": "Die-cut glossy vinyl sticker, with thick outlines and a white border around the shape",
+  "example": "e.g.: a panda eating a bowl of ramen with chopsticks",
+  "synonyms": [
+   "die-cut sticker",
+   "sticker design"
+  ]
+ },
+ "memphis-design": {
+  "name": "Memphis design",
+  "use": "pop shapes, contrasting patterns",
+  "description": "1980s Memphis design: playful geometric shapes, zigzags, dots and bright contrasting colours",
+  "example": "e.g.: a living room with colourful geometric furniture and a lamp",
+  "synonyms": [
+   "Memphis",
+   "Memphis Milano",
+   "Memphis Group",
+   "1980s design"
+  ]
+ },
+ "1980s-airbrush": {
+  "name": "1980s airbrush",
+  "use": "gradients, chrome",
+  "description": "1980s airbrush illustration: perfect gradients, glossy chrome, glows and sunsets",
+  "example": "e.g.: a sports car on a coastal road at sunset with palm trees",
+  "synonyms": [
+   "airbrush",
+   "80s airbrush",
+   "airbrush illustration"
+  ]
+ },
+ "technical-drawing": {
+  "name": "Technical drawing",
+  "use": "projections, dimensions, ink",
+  "description": "Technical drawing sheet in ink: orthogonal views, sections, exploded views, dimensions and title block",
+  "example": "e.g.: a steam engine shown in section and exploded view",
+  "synonyms": [
+   "engineering drawing",
+   "mechanical drawing",
+   "technical sheet"
+  ]
+ },
+ "antique-map": {
+  "name": "Antique map",
+  "use": "cartography, parchment",
+  "description": "Engraved and hand-coloured seventeenth-century map, with compass rose, cartouches and sea monsters",
+  "example": "e.g.: an imaginary island with mountains",
+  "synonyms": [
+   "old map",
+   "17th-century map",
+   "antique cartography"
+  ]
+ },
+ "old-school-tattoo": {
+  "name": "Old school tattoo",
+  "use": "thick outlines, full colours",
+  "description": "Traditional American tattoo flash: thick black outlines, full red, green and yellow, ribbons",
+  "example": "e.g.: an eagle clutching a dagger with a ribbon banner",
+  "synonyms": [
+   "American traditional tattoo",
+   "tattoo flash",
+   "traditional tattoo"
+  ]
+ },
+ "1950s-jazz-cover": {
+  "name": "1950s jazz cover",
+  "use": "toned photo, typography",
+  "description": "1950s jazz record cover: grainy photo toned in one colour, blocks of full colour",
+  "example": "e.g.: a trumpet player in a smoky club under a single spotlight",
+  "synonyms": [
+   "jazz album cover",
+   "hard bop cover",
+   "jazz record sleeve"
+  ]
+ },
+ "psychedelic-poster": {
+  "name": "Psychedelic poster",
+  "use": "vibrating colours, melting lettering",
+  "description": "1960s concert poster: melting shapes, vibrating complementary colours",
+  "example": "e.g.: a rock concert in a park with a giant blooming flower",
+  "synonyms": [
+   "psychedelic",
+   "1960s poster",
+   "psychedelic art"
+  ]
+ },
+ "punk-fanzine": {
+  "name": "Punk fanzine",
+  "use": "photocopy, collage, chaos",
+  "description": "Page of a late-1970s punk fanzine: photocopied collage, torn paper, marker strokes",
+  "example": "e.g.: a band playing in a crowded basement club",
+  "synonyms": [
+   "punk zine",
+   "fanzine",
+   "punk collage",
+   "DIY aesthetic"
+  ]
+ },
+ "painted-movie-poster": {
+  "name": "Painted movie poster",
+  "use": "painting, title, cinema",
+  "description": "Painted film poster of the 1960s-70s: painterly realism, theatrical light, large subject",
+  "example": "e.g.: an adventure film in the jungle with explorers and a temple",
+  "synonyms": [
+   "painted film poster",
+   "movie poster",
+   "1970s movie poster"
+  ]
+ },
+ "flat-logo": {
+  "name": "Flat logo",
+  "use": "symbol, negative space",
+  "description": "Minimal graphic mark: a single geometric symbol, flat colours, clever use of negative space",
+  "example": "e.g.: a logo for a coffee shop combining a cup and a leaf",
+  "synonyms": [
+   "minimal logo",
+   "logotype",
+   "logo design",
+   "minimalist logo"
+  ]
+ },
+ "arts-and-crafts-wallpaper": {
+  "name": "Arts and Crafts wallpaper",
+  "use": "repeated pattern, leaves",
+  "description": "Block-printed English wallpaper of the late nineteenth century: interlaced vines, leaves and flowers in repeat",
+  "example": "e.g.: a repeating pattern of birds",
+  "synonyms": [
+   "William Morris",
+   "William Morris style",
+   "Arts and Crafts",
+   "Morris wallpaper"
+  ]
+ },
+ "cyberpunk": {
+  "name": "Cyberpunk",
+  "use": "neon, hi-tech dystopia",
+  "description": "High-tech dystopian future: magenta and cyan neon on wet asphalt, holograms, rain and chrome",
+  "example": "e.g.: a hacker with a cybernetic arm in a crowded night market",
+  "synonyms": [
+   "cyber punk",
+   "neon dystopian future"
+  ]
+ },
+ "steampunk": {
+  "name": "Steampunk",
+  "use": "brass, gears, steam",
+  "description": "Victorian science fiction: brass and copper, gears, valves and steam, golden gaslight and sepia tones",
+  "example": "e.g.: an airship docking at a brass clock tower above Victorian London",
+  "synonyms": [
+   "steam punk",
+   "Victorian retro-future"
+  ]
+ },
+ "solarpunk": {
+  "name": "Solarpunk",
+  "use": "green future, optimistic",
+  "description": "Ecological optimistic future: curved architecture covered in green, solar panels, golden light and fresh colours",
+  "example": "e.g.: a seaside city with hanging gardens and solar sail boats",
+  "synonyms": [
+   "solar punk",
+   "ecological future",
+   "eco futurism"
+  ]
+ },
+ "dieselpunk": {
+  "name": "Dieselpunk",
+  "use": "steel, engines, war",
+  "description": "1930s-40s retro-future: riveted steel machines, diesel engines, smoky skies, iron and rust tones",
+  "example": "e.g.: an armoured zeppelin over a monumental industrial city",
+  "synonyms": [
+   "diesel punk",
+   "1940s retro-future"
+  ]
+ },
+ "vaporwave": {
+  "name": "Vaporwave",
+  "use": "digital nostalgia, pastel",
+  "description": "Vaporwave aesthetic: 1990s digital collage, pastel pinks and blues, marble busts, palms, grids and glitches",
+  "example": "e.g.: a dolphin leaping over a pink grid ocean at sunset",
+  "synonyms": [
+   "vapor wave",
+   "1990s aesthetic"
+  ]
+ },
+ "synthwave": {
+  "name": "Synthwave",
+  "use": "1980s neon, grid",
+  "description": "1980s neon retro-future: glowing grid, striped sun, purple and hot pink, chrome and glows",
+  "example": "e.g.: a sports car driving toward a striped neon sunset on an empty highway",
+  "synonyms": [
+   "outrun",
+   "retrowave",
+   "1980s neon"
+  ]
+ },
+ "dark-fantasy": {
+  "name": "Dark fantasy",
+  "use": "gloomy, menacing",
+  "description": "Dark oil fantasy: dark palette of greys, purples and dry red, a single cold light, ruins, ash and iron",
+  "example": "e.g.: a lone knight facing a ruined throne in a dark cathedral",
+  "synonyms": [
+   "grimdark",
+   "gloomy fantasy"
+  ]
+ },
+ "gothic-horror": {
+  "name": "Gothic horror",
+  "use": "candles, castles, unease",
+  "description": "Nineteenth-century gothic horror: candlelight and moonlight, ruined stones, velvets and fog, black and blood red tones",
+  "example": "e.g.: a vampire on the grand staircase of a candlelit castle",
+  "synonyms": [
+   "Victorian gothic",
+   "Victorian horror"
+  ]
+ },
+ "cosmic-horror": {
+  "name": "Cosmic horror",
+  "use": "immensity, terror",
+  "description": "Lovecraftian cosmic horror: immense scales, impossible geometries, tentacles in the fog, sickly greens and glows",
+  "example": "e.g.: a small fishing boat before a colossal shape rising from the sea",
+  "synonyms": [
+   "Lovecraftian",
+   "Lovecraftian horror"
+  ]
+ },
+ "retro-sci-fi": {
+  "name": "Retro sci-fi",
+  "use": "rockets, atomic age",
+  "description": "1950s science fiction: finned rockets, chrome domes, ringed planets, gouache and airbrush",
+  "example": "e.g.: a finned rocket landing on a red desert planet with two moons",
+  "synonyms": [
+   "1950s science fiction",
+   "vintage sci-fi"
+  ]
+ },
+ "afrofuturism": {
+  "name": "Afrofuturism",
+  "use": "African traditions, future",
+  "description": "Afrofuturism: African textile patterns and advanced technology, gold and indigo, visionary regal architecture",
+  "example": "e.g.: a warrior queen in golden armour above a futuristic African city",
+  "synonyms": [
+   "afrofuturist",
+   "African futurism",
+   "African science fiction"
+  ]
+ },
+ "liminal-spaces": {
+  "name": "Liminal spaces",
+  "use": "empty places, unease",
+  "description": "Empty silent places of passage: flat neon, beige corridors, cheap digital photo, unsettling familiarity",
+  "example": "e.g.: an empty indoor swimming pool with tiled walls at night",
+  "synonyms": [
+   "liminal space",
+   "backrooms"
+  ]
+ },
+ "post-apocalyptic": {
+  "name": "Post-apocalyptic",
+  "use": "ruins, dust, rust",
+  "description": "World after the collapse: ruins invaded by weeds and sand, rust, dusty colours and hard light",
+  "example": "e.g.: a ruined highway overpass half buried in sand with a lone scavenger",
+  "synonyms": [
+   "postapocalyptic",
+   "after the apocalypse",
+   "ruined world"
+  ]
+ },
+ "gothic-fairy-tale": {
+  "name": "Gothic fairy tale",
+  "use": "tender macabre, fairy tale",
+  "description": "Illustrated gothic fairy tale: thin figures with large eyes, twisted trees, crooked houses, ink and dull watercolor",
+  "example": "e.g.: a pale girl with a lantern walking through a crooked moonlit forest",
+  "synonyms": [
+   "macabre fairy tale",
+   "gothic fable"
+  ]
+ },
+ "babylonian-glazed-bricks": {
+  "name": "Babylonian glazed bricks",
+  "use": "blue bricks, golden lions",
+  "description": "Cobalt blue brick reliefs with golden animals in a row and rosette borders",
+  "example": "e.g.: a row of striding lions below a band of flowers",
+  "synonyms": [
+   "Ishtar Gate",
+   "Babylonian",
+   "Babylonian art",
+   "glazed brick relief"
+  ]
+ },
+ "nuragic-bronze": {
+  "name": "Nuragic bronze",
+  "use": "elongated bronze figurines",
+  "description": "Elongated bronze figurines with disc eyes, weapons and little ships, highly stylised",
+  "example": "e.g.: a warrior with a horned helmet",
+  "synonyms": [
+   "Nuragic",
+   "Nuragic art",
+   "Sardinian bronze"
+  ]
+ },
+ "scythian-gold": {
+  "name": "Scythian gold",
+  "use": "embossed gold of the steppes",
+  "description": "Embossed gold plaques with crouching deer and fighting animals, in the steppe style",
+  "example": "e.g.: a crouching stag with long branching antlers",
+  "synonyms": [
+   "Scythian art",
+   "Scythians",
+   "steppe art"
+  ]
+ },
+ "stone-rubbing": {
+  "name": "Stone rubbing",
+  "use": "white figures on black",
+  "description": "White figures on black made by rubbing ink on paper laid over a relief",
+  "example": "e.g.: a chariot with two horses and a driver under a canopy",
+  "synonyms": [
+   "relief rubbing",
+   "stone frottage"
+  ]
+ },
+ "maya-pottery": {
+  "name": "Maya pottery",
+  "use": "black and red line, glyphs",
+  "description": "Maya vase painting: black and red calligraphic line on cream, crisp profiles",
+  "example": "e.g.: a seated lord receiving a messenger in a palace",
+  "synonyms": [
+   "Maya vase",
+   "Maya",
+   "Maya art",
+   "Maya painting"
+  ]
+ },
+ "nazca-lines": {
+  "name": "Nazca lines",
+  "use": "huge lines in the desert",
+  "description": "Huge single-line shapes traced in the desert, seen from above",
+  "example": "e.g.: a hummingbird with a long beak and spread wings",
+  "synonyms": [
+   "Nazca",
+   "geoglyphs",
+   "geoglyph"
+  ]
+ },
+ "baghdad-school": {
+  "name": "Baghdad School",
+  "use": "lively Arab miniature",
+  "description": "Lively Arab miniature: groups of merchants and camels without a background, curly-folded robes",
+  "example": "e.g.: merchants resting with their camels beside a palm tree",
+  "synonyms": [
+   "Arab miniature",
+   "al-Wasiti",
+   "Abbasid miniature"
+  ]
+ },
+ "medieval-herbal": {
+  "name": "Medieval herbal",
+  "use": "plants of the health codices",
+  "description": "Plants and trades of the health codices (Tacuinum), naive drawing and soft tints",
+  "example": "e.g.: a person picking sage in a small garden",
+  "synonyms": [
+   "Tacuinum Sanitatis",
+   "illuminated herbal",
+   "herbal"
+  ]
+ },
+ "danse-macabre": {
+  "name": "Danse macabre",
+  "use": "dancing skeletons",
+  "description": "Dancing skeletons dragging kings and peasants, fresco or woodcut",
+  "example": "e.g.: skeletons leading a king and a baker in a dance",
+  "synonyms": [
+   "dance of death",
+   "macabre dance"
+  ]
+ },
+ "limoges-enamel": {
+  "name": "Limoges enamel",
+  "use": "blue enamel on gilt copper",
+  "description": "Gilt copper with fields of blue, green and white enamel, figures in relief",
+  "example": "e.g.: an angel holding a book between two trees",
+  "synonyms": [
+   "champlevé",
+   "champlevé enamel",
+   "medieval enamel"
+  ]
+ },
+ "bosch": {
+  "name": "Bosch",
+  "use": "monsters and absurd structures",
+  "description": "Landscapes swarming with hybrids, demons and absurd structures, light enamel colours",
+  "example": "e.g.: a strange fountain in a lake with tiny hybrid creatures",
+  "synonyms": [
+   "Hieronymus Bosch",
+   "Boschian",
+   "garden of earthly delights"
+  ]
+ },
+ "bruegel": {
+  "name": "Bruegel",
+  "use": "crowded villages from above",
+  "description": "Village scenes from above, crowds of peasants, snow and earth colours",
+  "example": "e.g.: a village market in winter with a frozen pond",
+  "synonyms": [
+   "Pieter Bruegel",
+   "Brueghel",
+   "Bruegel the Elder"
+  ]
+ },
+ "arcimboldo": {
+  "name": "Arcimboldo",
+  "use": "heads made of fruit",
+  "description": "Heads composed of fruit, flowers, fish or books on a dark ground",
+  "example": "e.g.: a bust portrait made entirely of autumn fruit and vegetables",
+  "synonyms": [
+   "Giuseppe Arcimboldo",
+   "Arcimboldi",
+   "composite head",
+   "Arcimboldesque"
+  ]
+ },
+ "grotesques": {
+  "name": "Grotesques",
+  "use": "vines, sphinxes and masks",
+  "description": "Candelabra decoration on a white ground: sphinxes, vines, masks, birds",
+  "example": "e.g.: a winged sphinx between two candelabra with birds",
+  "synonyms": [
+   "grotesque ornament",
+   "grotesque decoration"
+  ]
+ },
+ "el-greco": {
+  "name": "El Greco",
+  "use": "elongated figures, livid skies",
+  "description": "Flame-like figures, stormy skies, livid greens and blues",
+  "example": "e.g.: a saint looking up at a stormy sky above a city",
+  "synonyms": [
+   "Theotokopoulos"
+  ]
+ },
+ "rembrandt": {
+  "name": "Rembrandt",
+  "use": "brown shadow, golden light",
+  "description": "Brown and golden shadow, marked faces, thick impasto in the lights",
+  "example": "e.g.: an old man reading a letter by a window",
+  "synonyms": [
+   "Rembrandt van Rijn",
+   "Rembrandt light"
+  ]
+ },
+ "spanish-bodegon": {
+  "name": "Spanish bodegón",
+  "use": "humble objects on black",
+  "description": "A few humble objects on a ledge, black ground, dry light",
+  "example": "e.g.: a cabbage",
+  "synonyms": [
+   "bodegon",
+   "Spanish still life",
+   "Zurbarán"
+  ]
+ },
+ "ceiling-fresco": {
+  "name": "Ceiling fresco",
+  "use": "open skies seen from below",
+  "description": "Open skies with flying figures seen from below, mock architecture",
+  "example": "e.g.: winged figures and horses rising into bright clouds",
+  "synonyms": [
+   "frescoed ceiling",
+   "baroque quadratura",
+   "Tiepolo"
+  ]
+ },
+ "piranesi": {
+  "name": "Piranesi",
+  "use": "prisons and immense stairs",
+  "description": "Etchings of immense prisons: stairs, bridges, chains, endless arches",
+  "example": "e.g.: a vast underground hall with stairways",
+  "synonyms": [
+   "Giovanni Battista Piranesi",
+   "imaginary prisons",
+   "Piranesi etching"
+  ]
+ },
+ "neoclassicism": {
+  "name": "Neoclassicism",
+  "use": "crisp outlines, togas",
+  "description": "In the manner of David: relief-like composition, crisp outlines, cold light, togas",
+  "example": "e.g.: three warriors swearing an oath before a colonnade",
+  "synonyms": [
+   "French neoclassical",
+   "Jacques-Louis David",
+   "Ingres"
+  ]
+ },
+ "goya-black-paintings": {
+  "name": "Goya black paintings",
+  "use": "blacks and deformed faces",
+  "description": "Deformed faces and dark crowds, blacks, earths and scraped whites",
+  "example": "e.g.: a crowd of pilgrims walking at night in the hills",
+  "synonyms": [
+   "Goya",
+   "Francisco Goya",
+   "Black Paintings"
+  ]
+ },
+ "william-blake": {
+  "name": "William Blake",
+  "use": "visionary bodies and flames",
+  "description": "Visionary watercolors: muscular floating bodies, sun and flames, pen outline",
+  "example": "e.g.: a bearded giant leaning out of the sun with a compass",
+  "synonyms": [
+   "Blake",
+   "visionary watercolor"
+  ]
+ },
+ "french-romanticism": {
+  "name": "French Romanticism",
+  "use": "movement and bright reds",
+  "description": "In the manner of Delacroix: movement, bright reds, horses, turmoil, free brushwork",
+  "example": "e.g.: riders charging through smoke under a red banner",
+  "synonyms": [
+   "Delacroix",
+   "Eugène Delacroix",
+   "Géricault"
+  ]
+ },
+ "orientalism": {
+  "name": "Orientalism",
+  "use": "courtyards and dazzling light",
+  "description": "Markets, deserts and courtyards with almost photographic precision and dazzling light",
+  "example": "e.g.: a carpet seller in a shaded bazaar street",
+  "synonyms": [
+   "orientalist painting",
+   "orientalist",
+   "Gérôme"
+  ]
+ },
+ "school-of-posillipo": {
+  "name": "School of Posillipo",
+  "use": "gulf, pines and warm light",
+  "description": "Romantic views of the gulf, warm light, boats, pines and Vesuvius",
+  "example": "e.g.: fishing boats in a bay with a smoking volcano behind",
+  "synonyms": [
+   "Posillipo",
+   "Neapolitan veduta",
+   "Gigante"
+  ]
+ },
+ "russian-itinerants": {
+  "name": "Russian Itinerants",
+  "use": "Russian social realism",
+  "description": "Grand social realism in the manner of Repin: crowds, snow, intense faces",
+  "example": "e.g.: barge workers pulling a boat along a muddy river",
+  "synonyms": [
+   "Peredvizhniki",
+   "Itinerants",
+   "Repin",
+   "Ilya Repin"
+  ]
+ },
+ "scapigliatura": {
+  "name": "Scapigliatura",
+  "use": "vanishing outlines",
+  "description": "Figures dissolving into the light, undone outlines, languid mood",
+  "example": "e.g.: two young people whispering in dim evening light",
+  "synonyms": [
+   "Tranquillo Cremona",
+   "Scapigliatura painting"
+  ]
+ },
+ "gauguin": {
+  "name": "Gauguin",
+  "use": "flat areas, tropical",
+  "description": "Flat areas and dark outlines, pink, orange and tropical green",
+  "example": "e.g.: a woman with a basket of mangoes beside a red path",
+  "synonyms": [
+   "Paul Gauguin",
+   "Synthetism",
+   "cloisonnism"
+  ]
+ },
+ "odilon-redon": {
+  "name": "Odilon Redon",
+  "use": "pastels, visions, flowers",
+  "description": "Pastel visions: luminous flowers, closed profiles, floating eyes",
+  "example": "e.g.: a vase of wild flowers with a dreaming face in profile",
+  "synonyms": [
+   "Redon"
+  ]
+ },
+ "beardsley": {
+  "name": "Beardsley",
+  "use": "decadent black and white",
+  "description": "Pure black and white ink, decadent curves, large voids, dotted details",
+  "example": "e.g.: a lady in a huge peacock-patterned cloak",
+  "synonyms": [
+   "Aubrey Beardsley"
+  ]
+ },
+ "toulouse-lautrec": {
+  "name": "Toulouse-Lautrec",
+  "use": "cabaret, flat shapes",
+  "description": "Posters and cabaret: flat shapes, brush outline, lithographic spatter",
+  "example": "e.g.: a dancer on stage seen over the heads of the audience",
+  "synonyms": [
+   "Lautrec",
+   "Henri de Toulouse-Lautrec",
+   "Moulin Rouge poster"
+  ]
+ },
+ "modigliani": {
+  "name": "Modigliani",
+  "use": "long necks, empty eyes",
+  "description": "Long necks, empty almond eyes, warm earths and a continuous outline",
+  "example": "e.g.: a young woman with a long neck in a blue dress",
+  "synonyms": [
+   "Amedeo Modigliani"
+  ]
+ },
+ "chagall": {
+  "name": "Chagall",
+  "use": "flying lovers, intense blues",
+  "description": "Lovers and goats flying over the roofs, intense blues, dream and folklore",
+  "example": "e.g.: a couple flying over a village with a violin and a goat",
+  "synonyms": [
+   "Marc Chagall"
+  ]
+ },
+ "kandinsky": {
+  "name": "Kandinsky",
+  "use": "circles and musical lines",
+  "description": "Circles, lines and patches moving like music",
+  "example": "e.g.: mountains",
+  "synonyms": [
+   "Wassily Kandinsky"
+  ]
+ },
+ "paul-klee": {
+  "name": "Paul Klee",
+  "use": "little squares of colour",
+  "description": "Little squares of colour, childlike signs, poetic cities and fish",
+  "example": "e.g.: a small town at night with a full moon",
+  "synonyms": [
+   "Klee"
+  ]
+ },
+ "miro": {
+  "name": "Miró",
+  "use": "stars, eyes, primaries",
+  "description": "Black biomorphic shapes, stars and eyes, primaries on a blended ground",
+  "example": "e.g.: a woman",
+  "synonyms": [
+   "Joan Miró"
+  ]
+ },
+ "matisse-cut-outs": {
+  "name": "Matisse cut-outs",
+  "use": "painted and cut paper",
+  "description": "Seaweed and figures cut from gouache-painted paper, full colours side by side",
+  "example": "e.g.: a swimmer among seaweed and coral",
+  "synonyms": [
+   "papiers découpés",
+   "gouaches découpées"
+  ]
+ },
+ "vorticism-and-dazzle": {
+  "name": "Vorticism and dazzle",
+  "use": "black and white diagonals",
+  "description": "Black and white diagonals breaking up ships and cities",
+  "example": "e.g.: a warship in a harbour",
+  "synonyms": [
+   "Vorticism",
+   "dazzle camouflage",
+   "dazzle"
+  ]
+ },
+ "precisionism": {
+  "name": "Precisionism",
+  "use": "silos and factories, crisp light",
+  "description": "Silos, factories and bridges in smooth planes and crisp light, no figures",
+  "example": "e.g.: grain silos and a water tower under a clear sky",
+  "synonyms": [
+   "Precisionist",
+   "Charles Sheeler"
+  ]
+ },
+ "american-regionalism": {
+  "name": "American Regionalism",
+  "use": "round hills and farms",
+  "description": "Hills round as cushions, farms and stylised farmers in the manner of Grant Wood",
+  "example": "e.g.: rolling farmland with a road and tiny haystacks",
+  "synonyms": [
+   "Grant Wood",
+   "1930s American regionalism"
+  ]
+ },
+ "italian-novecento": {
+  "name": "Italian Novecento",
+  "use": "empty suburbs, massive figures",
+  "description": "Massive still figures, empty suburbs, earths and greys in the manner of Sironi",
+  "example": "e.g.: a cyclist passing empty factories at the edge of a city",
+  "synonyms": [
+   "Mario Sironi",
+   "Sironi",
+   "1920s Italian painting",
+   "Novecento Italiano painting"
+  ]
+ },
+ "morandi": {
+  "name": "Morandi",
+  "use": "bottles, dusty tones",
+  "description": "Bottles and boxes in a row, dusty tones, still light",
+  "example": "e.g.: a few bottles",
+  "synonyms": [
+   "Giorgio Morandi",
+   "metaphysical still life of bottles"
+  ]
+ },
+ "escher": {
+  "name": "Escher",
+  "use": "impossible stairs and tilings",
+  "description": "Impossible stairs and tessellations of animals, grey lithograph",
+  "example": "e.g.: lizards crawling out of a drawing and climbing on books",
+  "synonyms": [
+   "MC Escher",
+   "tessellation",
+   "impossible geometry"
+  ]
+ },
+ "surreal-engraving-collage": {
+  "name": "Surreal engraving collage",
+  "use": "old engravings recomposed",
+  "description": "Old engravings cut and recomposed into absurd scenes in the manner of Max Ernst",
+  "example": "e.g.: a gentleman with a bird's head in a Victorian parlour",
+  "synonyms": [
+   "Max Ernst",
+   "surreal Victorian collage",
+   "engraving collage"
+  ]
+ },
+ "botero": {
+  "name": "Botero",
+  "use": "swollen smooth figures",
+  "description": "Swollen monumental people and things, smooth surfaces, irony",
+  "example": "e.g.: a family with a dog having a picnic",
+  "synonyms": [
+   "Fernando Botero",
+   "Boterian figures"
+  ]
+ },
+ "keith-haring": {
+  "name": "Keith Haring",
+  "use": "little men and movement lines",
+  "description": "Thick-outlined little men with movement lines, primary colours",
+  "example": "e.g.: dancing people and a barking dog around a radiant heart",
+  "synonyms": [
+   "Haring"
+  ]
+ },
+ "brazilian-modernism": {
+  "name": "Brazilian Modernism",
+  "use": "round tropical shapes",
+  "description": "Swollen figures, cacti and suns, tropical green and yellow in the manner of Tarsila do Amaral",
+  "example": "e.g.: a figure with huge feet beside a cactus and a yellow sun",
+  "synonyms": [
+   "Tarsila do Amaral",
+   "Tarsila",
+   "antropofagia"
+  ]
+ },
+ "generative-art": {
+  "name": "Generative art",
+  "use": "plotter lines and flows",
+  "description": "Plotter lines, grids falling into disorder, flow fields",
+  "example": "e.g.: mountain ridges built from shifting parallel lines",
+  "synonyms": [
+   "plotter art",
+   "algorithmic art",
+   "flow field",
+   "creative coding"
+  ]
+ },
+ "yokai": {
+  "name": "Yōkai",
+  "use": "monsters of Japanese folklore",
+  "description": "Monsters and ghosts of folklore in prints and scrolls, grotesque and comic",
+  "example": "e.g.: a one-eyed umbrella ghost and a parade of old objects",
+  "synonyms": [
+   "yokai",
+   "Japanese monsters",
+   "Hyakki Yagyo",
+   "Toriyama Sekien"
+  ]
+ },
+ "gyotaku": {
+  "name": "Gyotaku",
+  "use": "ink print of a fish",
+  "description": "Ink print of a real fish on rice paper",
+  "example": "e.g.: a large sea bream with detailed scales and fins",
+  "synonyms": [
+   "fish print",
+   "fish rubbing"
+  ]
+ },
+ "chinese-paper-cutting": {
+  "name": "Chinese paper cutting",
+  "use": "pierced red paper",
+  "description": "Pierced red paper: flowers, animals and lucky symbols",
+  "example": "e.g.: a rooster among peonies inside a round frame",
+  "synonyms": [
+   "jianzhi",
+   "Chinese papercut",
+   "Chinese red paper"
+  ]
+ },
+ "dong-ho-print": {
+  "name": "Đông Hồ print",
+  "use": "black outline on pearly paper",
+  "description": "Pigs, roosters and children outlined in black on pearly paper, natural colours",
+  "example": "e.g.: a fat sow with piglets and yin-yang spirals on their sides",
+  "synonyms": [
+   "Dong Ho",
+   "Đông Hồ",
+   "Vietnamese folk print",
+   "Dong Ho painting"
+  ]
+ },
+ "vietnamese-lacquer": {
+  "name": "Vietnamese lacquer",
+  "use": "brown lacquer and eggshell",
+  "description": "Polished layers of brown and red lacquer, eggshell and silver",
+  "example": "e.g.: carp swimming under lotus leaves by moonlight",
+  "synonyms": [
+   "son mai",
+   "sơn mài",
+   "lacquer painting"
+  ]
+ },
+ "mongol-zurag": {
+  "name": "Mongol zurag",
+  "use": "nomads, horses and yurts",
+  "description": "Nomads, horses and yurts in flat minute painting, pale blues and reds",
+  "example": "e.g.: nomads with horses and white yurts on the steppe",
+  "synonyms": [
+   "Mongol zurag painting",
+   "Mongolian painting",
+   "Mongolian art"
+  ]
+ },
+ "pahari-miniature": {
+  "name": "Pahari miniature",
+  "use": "green gardens and lovers",
+  "description": "Krishna and lovers in green gardens, delicate lines, round hills",
+  "example": "e.g.: two lovers under a flowering tree in a garden at dusk",
+  "synonyms": [
+   "Pahari painting",
+   "Kangra",
+   "Kangra miniature"
+  ]
+ },
+ "rajput-miniature": {
+  "name": "Rajput miniature",
+  "use": "flat red and yellow fields",
+  "description": "Pure bright colours, flat red and yellow fields, profiles with large eyes",
+  "example": "e.g.: a prince on an elephant outside a fort",
+  "synonyms": [
+   "Rajput painting",
+   "Rajasthani miniature"
+  ]
+ },
+ "kalighat-painting": {
+  "name": "Kalighat painting",
+  "use": "single figure in curved strokes",
+  "description": "Single figures in curved shaded brushstrokes, satire, empty ground",
+  "example": "e.g.: a cat holding a prawn in its mouth",
+  "synonyms": [
+   "Kalighat",
+   "Kalighat pat"
+  ]
+ },
+ "gond-art": {
+  "name": "Gond art",
+  "use": "lively dashes and dots",
+  "description": "Animals and trees filled with dashes and dots, vivid colours",
+  "example": "e.g.: a deer whose antlers grow into a tree full of birds",
+  "synonyms": [
+   "Gond",
+   "Gond painting",
+   "Gond tribal art"
+  ]
+ },
+ "kalamkari": {
+  "name": "Kalamkari",
+  "use": "pen-painted cloth",
+  "description": "Pen-painted cloth: myths and trees of life in madder red, indigo and black",
+  "example": "e.g.: a tree of life with peacocks and flowers",
+  "synonyms": [
+   "Kalamkari textile",
+   "kalamkari cloth"
+  ]
+ },
+ "indian-oleograph": {
+  "name": "Indian oleograph",
+  "use": "goddesses in saris, chromolithography",
+  "description": "Goddesses in saris, parlour realism, saturated chromolithography",
+  "example": "e.g.: a goddess playing a string instrument beside a river",
+  "synonyms": [
+   "Raja Ravi Varma",
+   "Ravi Varma",
+   "Indian calendar art"
+  ]
+ },
+ "painted-bollywood-poster": {
+  "name": "Painted Bollywood poster",
+  "use": "huge faces, melodrama",
+  "description": "Huge brushed faces, orange and magenta, melodrama",
+  "example": "e.g.: a hero and heroine under a burning sunset with a train",
+  "synonyms": [
+   "Bollywood poster",
+   "painted Bollywood",
+   "hand-painted Bollywood poster"
+  ]
+ },
+ "kantha": {
+  "name": "Kantha",
+  "use": "running-stitch quilt",
+  "description": "Quilts embroidered in running stitch: elephants, lotuses and village scenes",
+  "example": "e.g.: elephants and a central lotus surrounded by village scenes",
+  "synonyms": [
+   "nakshi kantha",
+   "kantha embroidery"
+  ]
+ },
+ "rangoli": {
+  "name": "Rangoli",
+  "use": "coloured powders on the floor",
+  "description": "Symmetrical designs of coloured powders and petals on the floor, seen from above",
+  "example": "e.g.: a peacock inside a symmetrical flower pattern",
+  "synonyms": [
+   "kolam",
+   "Indian coloured powders"
+  ]
+ },
+ "sand-mandala": {
+  "name": "Sand mandala",
+  "use": "sacred geometry in sand",
+  "description": "Sacred geometry in coloured sand, seen from above",
+  "example": "e.g.: a palace with four gates in the centre of concentric circles",
+  "synonyms": [
+   "mandala",
+   "Tibetan mandala",
+   "kalachakra"
+  ]
+ },
+ "iznik-pottery": {
+  "name": "Iznik pottery",
+  "use": "blue and red tulips on white",
+  "description": "Tulips and carnations in blue, turquoise and tomato red on white",
+  "example": "e.g.: a ship with sails among tulips and waves",
+  "synonyms": [
+   "Iznik",
+   "İznik pottery",
+   "Ottoman ceramics",
+   "Iznik tiles"
+  ]
+ },
+ "persian-carpet": {
+  "name": "Persian carpet",
+  "use": "medallion and wool knots",
+  "description": "Central medallion, arabesques and borders, visible wool knots",
+  "example": "e.g.: a garden with cypress trees",
+  "synonyms": [
+   "Persian rug",
+   "oriental carpet",
+   "knotted carpet"
+  ]
+ },
+ "al-qatt-al-asiri": {
+  "name": "Al-Qatt Al-Asiri",
+  "use": "bright zigzag bands",
+  "description": "Bands of zigzags and triangles painted by the women, bright colours",
+  "example": "e.g.: a house entrance with a small window and a bench",
+  "synonyms": [
+   "Al-Qatt",
+   "Al Qatt Al Asiri",
+   "Asiri mural",
+   "Saudi mural painting"
+  ]
+ },
+ "benin-bronzes": {
+  "name": "Benin bronzes",
+  "use": "brass plaques with kings",
+  "description": "Brass plaques with frontal kings and warriors, floral ground",
+  "example": "e.g.: a king with two attendants and raised swords",
+  "synonyms": [
+   "Benin bronze",
+   "Benin art"
+  ]
+ },
+ "african-mask": {
+  "name": "African mask",
+  "use": "dark wood in crisp volumes",
+  "description": "Dark wood carved in crisp volumes, scarification, raffia and shells",
+  "example": "e.g.: an antelope face with tall curved horns",
+  "synonyms": [
+   "tribal mask",
+   "African sculpture"
+  ]
+ },
+ "maori-carving": {
+  "name": "Maori carving",
+  "use": "koru spirals and mother-of-pearl",
+  "description": "Koru spirals, tiki figures with mother-of-pearl eyes, red wood",
+  "example": "e.g.: a war canoe prow with a fierce guardian figure",
+  "synonyms": [
+   "whakairo",
+   "Maori art",
+   "Maori"
+  ]
+ },
+ "haida-art": {
+  "name": "Haida art",
+  "use": "animals in black and red",
+  "description": "Animals broken into ovoids and U curves, black and red",
+  "example": "e.g.: a raven above a killer whale",
+  "synonyms": [
+   "Haida",
+   "formline",
+   "Northwest Coast art"
+  ]
+ },
+ "mimbres-pottery": {
+  "name": "Mimbres pottery",
+  "use": "black animals on white",
+  "description": "Animals and insects in black on white in the centre of bowls, geometric borders",
+  "example": "e.g.: a rabbit curled inside a circle of zigzag lines",
+  "synonyms": [
+   "Mimbres",
+   "New Mexico pottery"
+  ]
+ },
+ "navajo-weaving": {
+  "name": "Navajo weaving",
+  "use": "stepped wool diamonds",
+  "description": "Stepped diamonds, red, black, wool grey, symmetry",
+  "example": "e.g.: a thunderbird over stepped mountains",
+  "synonyms": [
+   "Navajo",
+   "Navajo rug",
+   "Navajo carpet"
+  ]
+ },
+ "huichol-yarn-painting": {
+  "name": "Huichol yarn painting",
+  "use": "electric coloured yarns",
+  "description": "Glued wool yarns: deer, peyote and suns in electric colours",
+  "example": "e.g.: a deer with the sun between its antlers and corn plants",
+  "synonyms": [
+   "Huichol art",
+   "Huichol",
+   "nierika"
+  ]
+ },
+ "sicilian-cart": {
+  "name": "Sicilian cart",
+  "use": "paladins in bright panels",
+  "description": "Paladins and battles in panels, yellow, red and blue, ornaments everywhere",
+  "example": "e.g.: a knight on a white horse fighting a dragon",
+  "synonyms": [
+   "Sicilian carts",
+   "Sicilian folk art"
+  ]
+ },
+ "neapolitan-nativity": {
+  "name": "Neapolitan nativity",
+  "use": "terracotta, crowded markets",
+  "description": "Terracotta and cloth figures, crowded markets, ruins and warm light",
+  "example": "e.g.: a baker and a fishmonger in a crowded alley",
+  "synonyms": [
+   "nativity scene",
+   "San Gregorio Armeno",
+   "presepe"
+  ]
+ },
+ "carnival-papier-mache": {
+  "name": "Carnival papier-mâché",
+  "use": "glossy caricature giants",
+  "description": "Caricature giants in glossy papier-mâché on allegorical floats",
+  "example": "e.g.: a giant grinning king riding a wobbly tower",
+  "synonyms": [
+   "papier-mâché",
+   "Viareggio carnival",
+   "carnival float"
+  ]
+ },
+ "lace": {
+  "name": "Lace",
+  "use": "white thread on a dark ground",
+  "description": "Figures and flowers in white thread on a dark ground",
+  "example": "e.g.: a swan on a lake among ferns",
+  "synonyms": [
+   "lace art",
+   "Burano lace",
+   "bobbin lace"
+  ]
+ },
+ "rosemaling": {
+  "name": "Rosemaling",
+  "use": "scrolls and flowers on wood",
+  "description": "C-shaped scrolls and flowers on blue, red and green wood",
+  "example": "e.g.: a bird sitting among scrolling flowers",
+  "synonyms": [
+   "rosemåling",
+   "Norwegian painting on wood",
+   "Norwegian folk painting"
+  ]
+ },
+ "tiffany-glass": {
+  "name": "Tiffany glass",
+  "use": "wisteria and opalescent glass",
+  "description": "Wisteria, dragonflies and landscapes in opalescent glass",
+  "example": "e.g.: a pond with irises and dragonflies at sunset",
+  "synonyms": [
+   "Tiffany lamp",
+   "Tiffany"
+  ]
+ },
+ "gustave-dore": {
+  "name": "Gustave Doré",
+  "use": "epic engravings, abysses",
+  "description": "Epic engravings: abysses, forests, rays of light, tiny crowds",
+  "example": "e.g.: a lone traveller at the edge of an enormous canyon",
+  "synonyms": [
+   "Doré",
+   "Doré engraving"
+  ]
+ },
+ "english-watercolor-animals": {
+  "name": "English watercolor animals",
+  "use": "dressed little animals, light tints",
+  "description": "Dressed little rabbits and mice, thin line and delicate tints",
+  "example": "e.g.: a hedgehog in an apron hanging out laundry",
+  "synonyms": [
+   "Beatrix Potter",
+   "Peter Rabbit",
+   "English animal watercolour",
+   "English children's watercolor"
+  ]
+ },
+ "american-golden-age": {
+  "name": "American Golden Age",
+  "use": "pirates and adventure in oil",
+  "description": "Pirates and knights in oil in the manner of Pyle and Wyeth, action and dramatic light",
+  "example": "e.g.: pirates burying a chest on a windy beach",
+  "synonyms": [
+   "Golden Age illustration",
+   "Howard Pyle",
+   "NC Wyeth",
+   "Brandywine School",
+   "American adventure illustration"
+  ]
+ },
+ "1940s-american-cover": {
+  "name": "1940s American cover",
+  "use": "funny, warm daily life",
+  "description": "Funny tender daily life, warm realism, precise expressions",
+  "example": "e.g.: a boy showing a frog to his surprised teacher",
+  "synonyms": [
+   "Norman Rockwell",
+   "Rockwell",
+   "Saturday Evening Post",
+   "vintage American cover"
+  ]
+ },
+ "english-satirical-caricature": {
+  "name": "English satirical caricature",
+  "use": "fat politicians, speech balloons",
+  "description": "Obese politicians and speech balloons, hand-coloured etching in the manner of Gillray",
+  "example": "e.g.: two politicians carving a huge pudding",
+  "synonyms": [
+   "Gillray",
+   "James Gillray",
+   "Georgian caricature",
+   "Georgian satire",
+   "English caricature"
+  ]
+ },
+ "fashion-pochoir": {
+  "name": "Fashion pochoir",
+  "use": "stencilled fashion plates",
+  "description": "Stencilled fashion plates from the Gazette du Bon Ton, pure colours and emptiness",
+  "example": "e.g.: an elegant woman in a long cape on a terrace",
+  "synonyms": [
+   "pochoir",
+   "Gazette du Bon Ton",
+   "pochoir fashion plate",
+   "Art Deco fashion plate"
+  ]
+ },
+ "soviet-children-s-books": {
+  "name": "Soviet children's books",
+  "use": "geometry, few inks",
+  "description": "Geometric shapes, few flat inks, trains, firemen and bread",
+  "example": "e.g.: a red locomotive delivering bread to the city",
+  "synonyms": [
+   "Soviet children's book",
+   "Lebedev",
+   "Soviet children's illustration"
+  ]
+ },
+ "1950s-american-picture-book": {
+  "name": "1950s American picture book",
+  "use": "cheerful chubby gouache",
+  "description": "Cheerful gouache, chubby animals, decorative details",
+  "example": "e.g.: a little tugboat waving at the morning sun",
+  "synonyms": [
+   "Little Golden Books",
+   "Golden Book",
+   "1950s children's book"
+  ]
+ },
+ "modernist-animals": {
+  "name": "Modernist animals",
+  "use": "birds made of circles",
+  "description": "Birds reduced to circles and stripes, flat colours in the manner of Charley Harper",
+  "example": "e.g.: an owl and two small birds on a birch branch",
+  "synonyms": [
+   "Charley Harper",
+   "minimal realism",
+   "geometric birds",
+   "mid-century wildlife"
+  ]
+ },
+ "ink-stippling": {
+  "name": "Ink stippling",
+  "use": "shadows in black dots",
+  "description": "Shadows made only of black dots, scientific precision",
+  "example": "e.g.: a nautilus shell and a beetle",
+  "synonyms": [
+   "stippling",
+   "dot illustration",
+   "dotwork"
+  ]
+ },
+ "ex-libris": {
+  "name": "Ex libris",
+  "use": "engraving with frame and lettering",
+  "description": "Small symbolic engraving with a thin frame",
+  "example": "e.g.: an owl on a stack of books under a crescent moon",
+  "synonyms": [
+   "bookplate",
+   "exlibris",
+   "ex-libris"
+  ]
+ },
+ "haeckel-plates": {
+  "name": "Haeckel plates",
+  "use": "marine symmetry on black",
+  "description": "Jellyfish and radiolarians in perfect symmetry on black or paper",
+  "example": "e.g.: jellyfish and sea anemones arranged around a centre",
+  "synonyms": [
+   "Haeckel",
+   "Ernst Haeckel",
+   "Kunstformen der Natur",
+   "art forms in nature"
+  ]
+ },
+ "classic-paleoart": {
+  "name": "Classic paleoart",
+  "use": "dinosaurs in painted swamps",
+  "description": "Dinosaurs and mammoths in painted swamps, museum gouache",
+  "example": "e.g.: two long-necked dinosaurs near a prehistoric swamp",
+  "synonyms": [
+   "paleoart",
+   "vintage paleoart",
+   "Charles Knight",
+   "Zdeněk Burian"
+  ]
+ },
+ "1970s-spaceships": {
+  "name": "1970s spaceships",
+  "use": "striped spaceships, airbrush",
+  "description": "Huge striped airbrushed spaceships, planets, immense scales",
+  "example": "e.g.: a huge striped cargo spaceship above a ringed planet",
+  "synonyms": [
+   "1970s space art",
+   "1970s science fiction cover"
+  ]
+ },
+ "soviet-space-art": {
+  "name": "Soviet space art",
+  "use": "cosmonauts, red and night blue",
+  "description": "Cosmonauts and lunar domes in tempera, red and night blue",
+  "example": "e.g.: cosmonauts walking on an alien plain toward a rocket",
+  "synonyms": [
+   "Soviet science fiction",
+   "Soviet retrofuturism"
+  ]
+ },
+ "1980s-role-playing-game": {
+  "name": "1980s role-playing game",
+  "use": "hatched adventurers and monsters",
+  "description": "Slightly clumsy ink monsters and adventurers, hatching and dots",
+  "example": "e.g.: adventurers with torches facing a monster in a cavern",
+  "synonyms": [
+   "old school D&D",
+   "Dungeons & Dragons",
+   "1980s D&D",
+   "old school RPG",
+   "role-playing manual"
+  ]
+ },
+ "vintage-christmas-card": {
+  "name": "Vintage Christmas card",
+  "use": "holly, glossy and sweet",
+  "description": "Glossy sugary Santas, kittens and holly",
+  "example": "e.g.: a robin on a snowy fence beside a lit cottage",
+  "synonyms": [
+   "Victorian Christmas card",
+   "Christmas card"
+  ]
+ },
+ "domenica-del-corriere": {
+  "name": "Domenica del Corriere",
+  "use": "dramatic news on the cover",
+  "description": "Dramatic events in full action in the manner of Beltrame, cover watercolor",
+  "example": "e.g.: a tram running out of control through a frightened crowd",
+  "synonyms": [
+   "Achille Beltrame",
+   "Beltrame",
+   "Italian illustrated weekly"
+  ]
+ },
+ "italian-sci-fi-cover": {
+  "name": "Italian sci-fi cover",
+  "use": "white and red circle, surreal",
+  "description": "White and red circle, surreal biological visions in the manner of Karel Thole",
+  "example": "e.g.: a lone astronaut before a strange organic city",
+  "synonyms": [
+   "Urania",
+   "Urania cover",
+   "Karel Thole"
+  ]
+ },
+ "pop-up-book": {
+  "name": "Pop-up book",
+  "use": "paper castles from the book",
+  "description": "Pages opening into paper castles and forests",
+  "example": "e.g.: a castle with a dragon rising from its towers",
+  "synonyms": [
+   "pop-up",
+   "movable book",
+   "paper engineering"
+  ]
+ },
+ "illustrated-map": {
+  "name": "Illustrated map",
+  "use": "landmarks and little people on a map",
+  "description": "The scene becomes a map from above, with the important things out of scale",
+  "example": "e.g.: an island with its towns",
+  "synonyms": [
+   "pictorial map",
+   "tourist map",
+   "drawn map"
+  ]
+ },
+ "stick-figures": {
+  "name": "Stick figures",
+  "use": "stick men and jokes",
+  "description": "Stick figures in black pen, charts and jokes",
+  "example": "e.g.: a stick figure explaining a huge machine to another",
+  "synonyms": [
+   "stick figure",
+   "stickman",
+   "xkcd"
+  ]
+ },
+ "italian-crime-comic": {
+  "name": "Italian crime comic",
+  "use": "pocket format, screentone, night",
+  "description": "Thieves in tights, black and white pocket comic, grey screentone and night",
+  "example": "e.g.: a masked thief running across rooftops at night",
+  "synonyms": [
+   "Diabolik",
+   "Kriminal",
+   "Satanik",
+   "fumetti neri"
+  ]
+ },
+ "argentine-cartoon-humour": {
+  "name": "Argentine cartoon humour",
+  "use": "round line, speaking looks",
+  "description": "Clean round line, speaking looks, a silent scene, in the manner of Quino",
+  "example": "e.g.: a small man looking up at a gigantic queue of people",
+  "synonyms": [
+   "Quino",
+   "Mafalda",
+   "silent cartoon",
+   "Quino humour"
+  ]
+ },
+ "indian-mythological-comic": {
+  "name": "Indian mythological comic",
+  "use": "gods and kings in warm tints",
+  "description": "Warm flat colours, soft outlines, serene faces",
+  "example": "e.g.: a young prince breaking an enormous bow at court",
+  "synonyms": [
+   "Amar Chitra Katha",
+   "Indian comic"
+  ]
+ },
+ "feng-zikai-cartoons": {
+  "name": "Feng Zikai cartoons",
+  "use": "few brushstrokes, childhood",
+  "description": "Few brushstrokes, featureless faces, childhood and willows",
+  "example": "e.g.: two children watching the moon beneath a willow",
+  "synonyms": [
+   "Feng Zikai",
+   "Zikai manhua",
+   "Chinese brush cartoon"
+  ]
+ },
+ "kung-fu-manhua": {
+  "name": "Kung fu manhua",
+  "use": "blows with energy trails",
+  "description": "Muscles, blows with energy trails, airbrushed colours",
+  "example": "e.g.: two martial artists clashing on a temple roof",
+  "synonyms": [
+   "Hong Kong manhua",
+   "kung fu comic",
+   "wuxia manhua"
+  ]
+ },
+ "valencian-ligne-claire": {
+  "name": "Valencian ligne claire",
+  "use": "clear line, Mediterranean",
+  "description": "Retro clear line, 1950s design, flat Mediterranean colours",
+  "example": "e.g.: a couple driving a convertible along a seaside road",
+  "synonyms": [
+   "Valencian clear line",
+   "Nueva escuela valenciana"
+  ]
+ },
+ "atom-style": {
+  "name": "Atom style",
+  "use": "edges, 1950s design",
+  "description": "Edges, finned cars and modern furniture, 1950s nostalgia",
+  "example": "e.g.: a scooter parked in front of a world's fair pavilion",
+  "synonyms": [
+   "Atomium style",
+   "atoomstijl",
+   "atomic style comic",
+   "École de Marcinelle"
+  ]
+ },
+ "franco-belgian-western": {
+  "name": "Franco-Belgian western",
+  "use": "dirty brush, deserts",
+  "description": "Dirty realistic brushwork, deserts, unnatural colours",
+  "example": "e.g.: a bearded scout on horseback crossing a desert canyon",
+  "synonyms": [
+   "western comic",
+   "Blueberry"
+  ]
+ },
+ "graphic-memoir": {
+  "name": "Graphic memoir",
+  "use": "full black, autobiography",
+  "description": "Full black and simple figures, autobiography, regular rhythm",
+  "example": "e.g.: a girl and her grandmother talking in a kitchen",
+  "synonyms": [
+   "Persepolis",
+   "autobiographical comic",
+   "autobiographical graphic novel"
+  ]
+ },
+ "1990s-superheroes": {
+  "name": "1990s superheroes",
+  "use": "muscles and dashes everywhere",
+  "description": "Pouches, clenched teeth, dashes everywhere, impossible muscles",
+  "example": "e.g.: a caped vigilante with glowing eyes leaping from a tower",
+  "synonyms": [
+   "1990s superhero comic",
+   "1990s comics",
+   "Image Comics"
+  ]
+ },
+ "1950s-manga": {
+  "name": "1950s manga",
+  "use": "big eyes, round bodies",
+  "description": "Big eyes, round bodies, cinematic framing in the manner of Tezuka",
+  "example": "e.g.: a small robot boy flying over a city",
+  "synonyms": [
+   "Tezuka",
+   "Osamu Tezuka",
+   "Astro Boy",
+   "classic manga"
+  ]
+ },
+ "shonen-manga": {
+  "name": "Shōnen manga",
+  "use": "speed, explosive poses",
+  "description": "Speed lines, explosive poses, spiky hair",
+  "example": "e.g.: a spiky-haired boy charging a glowing punch",
+  "synonyms": [
+   "shonen",
+   "shōnen",
+   "shonen manga",
+   "battle manga",
+   "action manga"
+  ]
+ },
+ "seinen-dark-fantasy": {
+  "name": "Seinen dark fantasy",
+  "use": "armour, dense hatching",
+  "description": "Armour and demons in maniacal hatching, dense blacks",
+  "example": "e.g.: a swordsman in dark armour before a ruined cathedral",
+  "synonyms": [
+   "Berserk",
+   "dark fantasy manga",
+   "seinen"
+  ]
+ },
+ "horror-manga": {
+  "name": "Horror manga",
+  "use": "staring faces, spirals",
+  "description": "Staring faces, spirals and worms, minute hatching",
+  "example": "e.g.: a girl finding an endless hole behind her mirror",
+  "synonyms": [
+   "Umezu",
+   "J-horror manga",
+   "Japanese horror comic"
+  ]
+ },
+ "cyberpunk-manga": {
+  "name": "Cyberpunk manga",
+  "use": "megacities, motorbikes, rubble",
+  "description": "Detailed megacities, motorbikes, cables and rubble",
+  "example": "e.g.: a motorcycle rider in a ruined neon megacity",
+  "synonyms": [
+   "Akira",
+   "Otomo",
+   "1980s science fiction manga"
+  ]
+ },
+ "soviet-animation": {
+  "name": "Soviet animation",
+  "use": "soft watercolor fairy tales",
+  "description": "Soft fairy tales, watercolor woods, gentle animals",
+  "example": "e.g.: a bear and a hare drinking tea in a snowy forest",
+  "synonyms": [
+   "Soyuzmultfilm",
+   "Soviet cartoon",
+   "Russian cartoon"
+  ]
+ },
+ "zagreb-school": {
+  "name": "Zagreb School",
+  "use": "reduced signs and irony",
+  "description": "Figures reduced to signs, textured grounds, irony",
+  "example": "e.g.: a tiny office worker chased by a giant telephone",
+  "synonyms": [
+   "Zagreb Film",
+   "Yugoslav animation",
+   "Zagreb animation"
+  ]
+ },
+ "czech-puppets": {
+  "name": "Czech puppets",
+  "use": "wooden puppets, poetry",
+  "description": "Wooden puppets with fixed faces, poetic sets, shadows",
+  "example": "e.g.: a wooden shepherd playing a flute on a small stage",
+  "synonyms": [
+   "Czech puppet animation",
+   "Jiří Trnka",
+   "Trnka",
+   "Czech stop motion"
+  ]
+ },
+ "1960s-tv-cartoon": {
+  "name": "1960s TV cartoon",
+  "use": "thick outlines, simple backgrounds",
+  "description": "Thick outlines, collars and ties, repeated sponged backgrounds",
+  "example": "e.g.: a cat burglar tiptoeing past a sleeping bulldog",
+  "synonyms": [
+   "Hanna-Barbera",
+   "Hanna and Barbera",
+   "1960s cartoons"
+  ]
+ },
+ "stylised-1950s-backgrounds": {
+  "name": "Stylised 1950s backgrounds",
+  "use": "squared gouache woods",
+  "description": "Squared trees, gothic gouache woods, blade-like shadows, in the manner of Eyvind Earle",
+  "example": "e.g.: a forest with a distant castle on a cliff",
+  "synonyms": [
+   "Eyvind Earle",
+   "stylized 1950s background",
+   "1950s animation background"
+  ]
+ },
+ "1990s-cartoon": {
+  "name": "1990s cartoon",
+  "use": "nervous outline, grimaces",
+  "description": "Nervous outline, bulging eyes, acid colours, grimaces",
+  "example": "e.g.: two kids and a nervous dog in a messy living room",
+  "synonyms": [
+   "Nicktoons",
+   "Nickelodeon cartoon",
+   "90s cartoon"
+  ]
+ },
+ "modern-rounded-cartoon": {
+  "name": "Modern rounded cartoon",
+  "use": "dot eyes, pastels",
+  "description": "Dot eyes, noodle arms, pastels, dreamy backgrounds",
+  "example": "e.g.: a boy and a talking cloud on candy-coloured hills",
+  "synonyms": [
+   "Adventure Time",
+   "CalArts style",
+   "Cartoon Network style"
+  ]
+ },
+ "painterly-3d-animation": {
+  "name": "Painterly 3D animation",
+  "use": "3D with brushstrokes",
+  "description": "3D models with brushstroke textures, painting-like light",
+  "example": "e.g.: a young inventor in a workshop full of brass machines",
+  "synonyms": [
+   "Arcane",
+   "painted 3D"
+  ]
+ },
+ "1970s-super-robot": {
+  "name": "1970s super robot",
+  "use": "square robots, primaries",
+  "description": "Square robots in primary colours, thick lines, heroic poses",
+  "example": "e.g.: a giant robot rising from the sea beside a base",
+  "synonyms": [
+   "Mazinger",
+   "Grendizer",
+   "super robot",
+   "giant robots",
+   "1970s mecha"
+  ]
+ },
+ "1980s-ova": {
+  "name": "1980s OVA",
+  "use": "neon, chrome, detail",
+  "description": "Cel-painted night cities, chrome, diffused lights and mechanical details",
+  "example": "e.g.: a woman in powered armour on a rain-soaked rooftop",
+  "synonyms": [
+   "OVA",
+   "Bubblegum Crisis",
+   "1980s cyberpunk anime"
+  ]
+ },
+ "luminous-sky-anime": {
+  "name": "Luminous sky anime",
+  "use": "immense clouds, reflections",
+  "description": "Huge clouds, reflections, trains and hyperreal sunsets",
+  "example": "e.g.: a train crossing shallow water beneath a huge sky",
+  "synonyms": [
+   "Makoto Shinkai",
+   "Shinkai",
+   "Your Name",
+   "luminous anime sky"
+  ]
+ },
+ "rotoscope": {
+  "name": "Rotoscope",
+  "use": "traced real figures",
+  "description": "Traced real figures, trembling flat areas",
+  "example": "e.g.: a man running along a pier in the evening",
+  "synonyms": [
+   "rotoscoping",
+   "rotoscoping animation"
+  ]
+ },
+ "animated-paint-on-glass": {
+  "name": "Animated paint on glass",
+  "use": "oil moved with the fingers",
+  "description": "Oil moved with the fingers, light from behind, melting shapes",
+  "example": "e.g.: an old fisherman in a small boat in heavy waves",
+  "synonyms": [
+   "paint-on-glass",
+   "paint on glass animation",
+   "Petrov"
+  ]
+ },
+ "sand-animation": {
+  "name": "Sand animation",
+  "use": "sand on lit glass",
+  "description": "Sand on lit glass, sepia and hand-made shadows",
+  "example": "e.g.: a tree turning into a flock of birds",
+  "synonyms": [
+   "sand art animation",
+   "animated sand"
+  ]
+ },
+ "muppet": {
+  "name": "Muppet",
+  "use": "foam, fur, wide mouths",
+  "description": "Foam and fur puppets, ball eyes, wide mouths",
+  "example": "e.g.: a furry green creature reading a newspaper on a couch",
+  "synonyms": [
+   "Muppets",
+   "cloth puppets",
+   "hand puppet"
+  ]
+ },
+ "czech-film-poster": {
+  "name": "Czech film poster",
+  "use": "collage and surrealism",
+  "description": "Collage, enlarged halftones and elegant surrealism",
+  "example": "e.g.: a giant eye watching a tiny staircase",
+  "synonyms": [
+   "Czech poster",
+   "Czech movie poster"
+  ]
+ },
+ "cuban-poster": {
+  "name": "Cuban poster",
+  "use": "flat tropical screen print",
+  "description": "Flat-colour screen prints, silhouettes and solidarity, tropical and pop",
+  "example": "e.g.: a raised fist growing out of a sugar cane field",
+  "synonyms": [
+   "OSPAAAL",
+   "ICAIC",
+   "Cuban screen print"
+  ]
+ },
+ "constructivist-film-poster": {
+  "name": "Constructivist film poster",
+  "use": "cut-out faces, whirls",
+  "description": "Cut-out photographic faces, whirls and impossible perspectives in the manner of the Stenbergs",
+  "example": "e.g.: a camera operator spiralling above a skyscraper",
+  "synonyms": [
+   "Stenberg",
+   "Stenberg brothers",
+   "constructivist poster"
+  ]
+ },
+ "vienna-secession-graphics": {
+  "name": "Vienna Secession graphics",
+  "use": "little squares, gold and black",
+  "description": "Little squares, gold and black, vertical squared shapes",
+  "example": "e.g.: a female figure holding a laurel wreath",
+  "synonyms": [
+   "Ver Sacrum",
+   "Wiener Werkstätte",
+   "Koloman Moser"
+  ]
+ },
+ "1960s-push-pin-graphics": {
+  "name": "1960s Push Pin graphics",
+  "use": "rainbows, black profiles",
+  "description": "Rainbow hair, black profiles, round shadows, colourful retro",
+  "example": "e.g.: a man whose hat is full of rainbows and birds",
+  "synonyms": [
+   "Push Pin Studios",
+   "Push Pin",
+   "Milton Glaser",
+   "1960s pop graphics"
+  ]
+ },
+ "modern-japanese-graphics": {
+  "name": "Modern Japanese graphics",
+  "use": "red circles, emptiness",
+  "description": "Red circles, geometric faces, emptiness and perfect gradients",
+  "example": "e.g.: a runner crossing a huge red sun",
+  "synonyms": [
+   "Japanese modernist graphic design",
+   "Yusaku Kamekura",
+   "1960s Japanese graphics",
+   "modern Japanese poster"
+  ]
+ },
+ "japanese-pop-collage": {
+  "name": "Japanese pop collage",
+  "use": "rayed sun, kitsch",
+  "description": "Rayed sun, waves, photos and kitsch, saturated colours",
+  "example": "e.g.: a smiling geisha above a wave with a bullet train",
+  "synonyms": [
+   "Tadanori Yokoo",
+   "Japanese collage",
+   "Japanese pop"
+  ]
+ },
+ "circus-poster": {
+  "name": "Circus poster",
+  "use": "tigers, acrobats, giant type",
+  "description": "Heroic poses, bright colours, grainy lithograph",
+  "example": "e.g.: a tiger jumping through a flaming hoop",
+  "synonyms": [
+   "vintage circus poster",
+   "circus bill"
+  ]
+ },
+ "wood-type-poster": {
+  "name": "Wood type poster",
+  "use": "rows of worn type",
+  "description": "Rows of different typefaces, worn ink, two colours",
+  "example": "e.g.: a boxing glove between lines of big letters",
+  "synonyms": [
+   "letterpress",
+   "letterpress poster",
+   "movable type print"
+  ]
+ },
+ "b-movie-poster": {
+  "name": "B-movie poster",
+  "use": "monsters, screams, dripping letters",
+  "description": "Gigantic subject, livid light from below, acid green and red",
+  "example": "e.g.: a giant spider attacking a drive-in cinema",
+  "synonyms": [
+   "B movie",
+   "1950s horror poster",
+   "B-movie"
+  ]
+ },
+ "heavy-metal-cover": {
+  "name": "Heavy metal cover",
+  "use": "demons, lightning, pointed logos",
+  "description": "Demons, warriors and lightning, pointed logos",
+  "example": "e.g.: a horned skeleton king on a throne of thunder",
+  "synonyms": [
+   "heavy metal album cover",
+   "metal cover",
+   "metal album"
+  ]
+ },
+ "prog-rock-cover": {
+  "name": "Prog rock cover",
+  "use": "gentle alien landscapes",
+  "description": "Floating islands, rock arches, gentle alien landscapes",
+  "example": "e.g.: floating islands with waterfalls under two moons",
+  "synonyms": [
+   "prog rock album cover",
+   "progressive rock cover",
+   "Roger Dean"
+  ]
+ },
+ "1960s-italian-advertising": {
+  "name": "1960s Italian advertising",
+  "use": "playful shapes, white ground",
+  "description": "Subject reduced to spheres, cones and cylinders, white ground, in the manner of Testa",
+  "example": "e.g.: an elephant balancing a tyre on its trunk",
+  "synonyms": [
+   "Armando Testa",
+   "Carosello",
+   "1960s advertising"
+  ]
+ },
+ "grunge-typography": {
+  "name": "Grunge typography",
+  "use": "scratched dirty letters",
+  "description": "Scratched overlapping letters, dirt, illegible text",
+  "example": "e.g.: a distorted face behind layers of scratched words",
+  "synonyms": [
+   "David Carson",
+   "grunge graphics",
+   "grunge design"
+  ]
+ },
+ "rave-flyer": {
+  "name": "Rave flyer",
+  "use": "fractals, fluorescent, chrome",
+  "description": "Fractals, smileys, 3D chrome and fluorescent acids",
+  "example": "e.g.: a smiling sun over a spiral of dolphins and planets",
+  "synonyms": [
+   "techno flyer",
+   "acid graphics",
+   "1990s flyer"
+  ]
+ },
+ "postage-stamp": {
+  "name": "Postage stamp",
+  "use": "perforated edge, engraving",
+  "description": "Minute engraving, perforated edge, value and frame",
+  "example": "e.g.: a sailing ship passing a lighthouse",
+  "synonyms": [
+   "stamp",
+   "postage stamps"
+  ]
+ },
+ "banknote": {
+  "name": "Banknote",
+  "use": "burin and guilloche rosettes",
+  "description": "Burin portrait, guilloche rosettes, green and purple inks",
+  "example": "e.g.: a portrait of an astronomer with a telescope and stars",
+  "synonyms": [
+   "banknotes",
+   "guilloché",
+   "paper money"
+  ]
+ },
+ "heraldry": {
+  "name": "Heraldry",
+  "use": "shields and rampant lions",
+  "description": "Shields, rampant lions, flat tinctures and jagged mantling",
+  "example": "e.g.: a rampant lion holding a tower",
+  "synonyms": [
+   "coat of arms",
+   "blazon",
+   "heraldic arms"
+  ]
+ },
+ "matchbox-label": {
+  "name": "Matchbox label",
+  "use": "three inks out of register",
+  "description": "An animal or an object in three misregistered inks",
+  "example": "e.g.: a black cat arching its back under a star",
+  "synonyms": [
+   "matchbox art",
+   "matchbox"
+  ]
+ },
+ "subway-map": {
+  "name": "Subway map",
+  "use": "45-degree lines, dots",
+  "description": "The subject drawn with coloured 45-degree lines and dot stations, without lettering",
+  "example": "e.g.: a city transport network with a river",
+  "synonyms": [
+   "tube map",
+   "metro map",
+   "underground map"
+  ]
+ },
+ "1980s-video-game-box": {
+  "name": "1980s video game box",
+  "use": "airbrushed epic",
+  "description": "Epic airbrush illustration for a game of four pixels",
+  "example": "e.g.: a tiny spaceship facing an enormous alien fortress",
+  "synonyms": [
+   "video game box art",
+   "1980s box art",
+   "Atari box art"
+  ]
+ },
+ "frutiger-aero": {
+  "name": "Frutiger Aero",
+  "use": "glossy glass, water, meadows",
+  "description": "Glossy glass, drops, meadows, blue sky, bubbles and fish",
+  "example": "e.g.: water splashing around green hills and glass spheres",
+  "synonyms": [
+   "Web 2 glossy",
+   "glossy 2000s graphics",
+   "Windows Vista"
+  ]
+ },
+ "1990s-clip-art": {
+  "name": "1990s clip art",
+  "use": "office people in patches",
+  "description": "Office people with variable outlines and patches of colour",
+  "example": "e.g.: an office worker juggling a telephone and a clock",
+  "synonyms": [
+   "clip art",
+   "clipart",
+   "Microsoft clip art"
+  ]
+ },
+ "1990s-graphic-adventure": {
+  "name": "1990s graphic adventure",
+  "use": "256 colours, irony",
+  "description": "Backgrounds painted in 256 colours, crooked perspectives, irony",
+  "example": "e.g.: a pirate tavern at night on a tropical dock",
+  "synonyms": [
+   "Monkey Island",
+   "point and click",
+   "LucasArts adventure",
+   "VGA adventure game"
+  ]
+ },
+ "vector-arcade": {
+  "name": "Vector arcade",
+  "use": "phosphor lines on black",
+  "description": "Phosphor lines on black, wireframe",
+  "example": "e.g.: a triangular spaceship among drifting asteroids",
+  "synonyms": [
+   "vector graphics arcade",
+   "Asteroids",
+   "wireframe"
+  ]
+ },
+ "pixel-art-in-a-3d-scene": {
+  "name": "Pixel art in a 3D scene",
+  "use": "pixels with light and blur",
+  "description": "Pixel characters in dioramas with modern light and blur",
+  "example": "e.g.: a village square with a fountain at dusk",
+  "synonyms": [
+   "HD-2D",
+   "HD 2D",
+   "3D pixel art",
+   "Octopath Traveler"
+  ]
+ },
+ "fractal-art": {
+  "name": "Fractal art",
+  "use": "infinite self-similar spirals",
+  "description": "Infinite self-similar spirals, electric gradients",
+  "example": "e.g.: a seahorse-shaped coast of endless spirals",
+  "synonyms": [
+   "fractal",
+   "fractals",
+   "Mandelbrot"
+  ]
+ },
+ "early-ray-tracing": {
+  "name": "Early ray tracing",
+  "use": "mirror spheres, chequerboard",
+  "description": "Mirror spheres on a chequerboard, early computer graphics",
+  "example": "e.g.: three mirror spheres and a glass cone by the sea",
+  "synonyms": [
+   "ray tracing",
+   "first rendering",
+   "1980s computer graphics"
+  ]
+ },
+ "cameo": {
+  "name": "Cameo",
+  "use": "light relief in an oval",
+  "description": "Light relief on a brown or pale blue layer, oval",
+  "example": "e.g.: a profile of a woman with flowers in her hair",
+  "synonyms": [
+   "cameo carving",
+   "cameos"
+  ]
+ },
+ "filigree": {
+  "name": "Filigree",
+  "use": "silver thread lacework",
+  "description": "Silver thread lacework and granules",
+  "example": "e.g.: a butterfly resting on a flower",
+  "synonyms": [
+   "silver filigree",
+   "filigree jewellery"
+  ]
+ },
+ "imperial-egg": {
+  "name": "Imperial egg",
+  "use": "enamel, gold and surprise",
+  "description": "Translucent guilloche enamel, gold, pearls, surprise inside",
+  "example": "e.g.: a miniature golden carriage inside an open egg",
+  "synonyms": [
+   "Fabergé",
+   "Fabergé egg",
+   "imperial Easter egg"
+  ]
+ },
+ "carved-jade": {
+  "name": "Carved jade",
+  "use": "translucent green stone",
+  "description": "Translucent milky green stone, polished shapes",
+  "example": "e.g.: a dragon coiled around a cloud",
+  "synonyms": [
+   "jade",
+   "jade carving",
+   "Chinese jade"
+  ]
+ },
+ "scrimshaw": {
+  "name": "Scrimshaw",
+  "use": "ships and whales engraved on bone",
+  "description": "Ships and whales engraved in ink on an ivory tooth",
+  "example": "e.g.: a whaling ship chasing a sperm whale",
+  "synonyms": [
+   "ivory engraving",
+   "whalebone engraving"
+  ]
+ },
+ "pyrography": {
+  "name": "Pyrography",
+  "use": "drawing burnt into wood",
+  "description": "Drawing burnt into light wood, sepia tones",
+  "example": "e.g.: a wolf looking out from pine branches",
+  "synonyms": [
+   "wood burning",
+   "burnt wood drawing"
+  ]
+ },
+ "wire-sculpture": {
+  "name": "Wire sculpture",
+  "use": "drawings in wire",
+  "description": "Faces and animals drawn in the air with wire",
+  "example": "e.g.: a tightrope walker with an umbrella",
+  "synonyms": [
+   "wire art",
+   "metal wire"
+  ]
+ },
+ "string-art": {
+  "name": "String art",
+  "use": "taut threads between nails",
+  "description": "Curves of coloured threads between small nails on black velvet",
+  "example": "e.g.: a sailing boat on geometric waves",
+  "synonyms": [
+   "thread art",
+   "string picture"
+  ]
+ },
+ "embroidered-patch": {
+  "name": "Embroidered patch",
+  "use": "satin-stitch patch",
+  "description": "Satin-stitch patch, thick border, flat colours",
+  "example": "e.g.: a mountain with a campfire and a rising moon",
+  "synonyms": [
+   "patch",
+   "iron-on patch"
+  ]
+ },
+ "cardboard": {
+  "name": "Cardboard",
+  "use": "corrugated card and tape",
+  "description": "Everything in corrugated card, visible cuts and tape",
+  "example": "e.g.: a castle with a drawbridge and flags",
+  "synonyms": [
+   "cardboard art",
+   "recycled cardboard",
+   "cardboard sculpture"
+  ]
+ },
+ "meccano": {
+  "name": "Meccano",
+  "use": "perforated strips and screws",
+  "description": "Perforated strips, screws and pulleys in red and green",
+  "example": "e.g.: a tall crane lifting a small car",
+  "synonyms": [
+   "Erector set",
+   "metal construction set"
+  ]
+ },
+ "balloons": {
+  "name": "Balloons",
+  "use": "glossy knotted balloons",
+  "description": "Glossy swollen knotted shapes, balloon reflections",
+  "example": "e.g.: a long-necked giraffe with a bird on its head",
+  "synonyms": [
+   "balloon animal",
+   "balloon art",
+   "balloon sculpture",
+   "balloon"
+  ]
+ },
+ "carved-food": {
+  "name": "Carved food",
+  "use": "scenes of vegetables and bread",
+  "description": "Scenes made of vegetables, bread, rice and fruit",
+  "example": "e.g.: a village with hills",
+  "synonyms": [
+   "food art",
+   "foodscape",
+   "vegetable carving"
+  ]
+ },
+ "sugar-paste": {
+  "name": "Sugar paste",
+  "use": "sculpted cake, pastel",
+  "description": "Sculpted cake, glossy sugar, pastel colours",
+  "example": "e.g.: a fox sleeping beside mushrooms",
+  "synonyms": [
+   "fondant cake",
+   "cake design",
+   "fondant",
+   "decorated cake"
+  ]
+ },
+ "topiary": {
+  "name": "Topiary",
+  "use": "hedges trimmed into figures",
+  "description": "Figures of trimmed hedge, green and gravel",
+  "example": "e.g.: an elephant family walking across a lawn",
+  "synonyms": [
+   "topiary art",
+   "trimmed hedge"
+  ]
+ },
+ "sandcastle": {
+  "name": "Sandcastle",
+  "use": "carved packed sand",
+  "description": "Sculpture of packed sand, spatula details",
+  "example": "e.g.: a fairy-tale castle with bridges and towers",
+  "synonyms": [
+   "sand castle",
+   "sand sculpture"
+  ]
+ },
+ "dollhouse": {
+  "name": "Dollhouse",
+  "use": "little rooms and tiny furniture",
+  "description": "Little sectioned rooms with tiny furniture",
+  "example": "e.g.: a tiny kitchen with a cat by the stove",
+  "synonyms": [
+   "doll house",
+   "doll's house"
+  ]
+ },
+ "pressed-flowers": {
+  "name": "Pressed flowers",
+  "use": "dried petals on paper",
+  "description": "Figures composed of dried petals on paper",
+  "example": "e.g.: a hummingbird feeding from a blossom",
+  "synonyms": [
+   "dried flowers",
+   "herbarium art",
+   "oshibana"
+  ]
+ },
+ "pictorialism": {
+  "name": "Pictorialism",
+  "use": "photo soft as a painting",
+  "description": "Photo soft as a painting, gum bichromate, haze",
+  "example": "e.g.: a woman with a parasol beside a misty pond",
+  "synonyms": [
+   "pictorialist photography",
+   "gum bichromate"
+  ]
+ },
+ "new-vision": {
+  "name": "New Vision",
+  "use": "angles and diagonals",
+  "description": "Angles from above and below, diagonals, graphic shadows",
+  "example": "e.g.: a spiral staircase with people seen from above",
+  "synonyms": [
+   "New Vision photography",
+   "Neues Sehen",
+   "Moholy-Nagy",
+   "Rodchenko",
+   "Bauhaus photography"
+  ]
+ },
+ "spirit-photography": {
+  "name": "Spirit photography",
+  "use": "sepia portraits with ghosts",
+  "description": "Sepia portraits with superimposed ghosts",
+  "example": "e.g.: a seated man with a pale figure floating behind him",
+  "synonyms": [
+   "spirit photo",
+   "Victorian ghost photo",
+   "posing ghost"
+  ]
+ },
+ "kaiju": {
+  "name": "Kaiju",
+  "use": "monster on a miniature city",
+  "description": "Costumed monster on a miniature city, smoke and grain",
+  "example": "e.g.: a giant reptile wading through a harbour city",
+  "synonyms": [
+   "Godzilla",
+   "tokusatsu",
+   "Japanese monster film"
+  ]
+ },
+ "pastel-symmetrical-cinema": {
+  "name": "Pastel symmetrical cinema",
+  "use": "central framing, pastels",
+  "description": "Central framing, pastels, aligned objects",
+  "example": "e.g.: a small hotel reception with a porter and suitcases",
+  "synonyms": [
+   "Wes Anderson",
+   "symmetrical pastel film",
+   "pastel cinema"
+  ]
+ },
+ "vhs": {
+  "name": "VHS",
+  "use": "noise, on-screen date",
+  "description": "Noise lines, smeared colours, videocassette picture",
+  "example": "e.g.: a birthday party in a living room",
+  "synonyms": [
+   "videocassette",
+   "found footage",
+   "1990s camcorder",
+   "VHS home movie"
+  ]
+ },
+ "light-painting": {
+  "name": "Light painting",
+  "use": "light trails in the dark",
+  "description": "Light trails drawn in the dark with a torch",
+  "example": "e.g.: a dancer surrounded by glowing spirals",
+  "synonyms": [
+   "light graffiti",
+   "painting with light"
+  ]
+ },
+ "x-ray": {
+  "name": "X-ray",
+  "use": "transparent interiors on black",
+  "description": "Transparent blue-white interiors on black",
+  "example": "e.g.: a lily and a seashell",
+  "synonyms": [
+   "X-ray art",
+   "radiograph"
+  ]
+ },
+ "thermography": {
+  "name": "Thermography",
+  "use": "from purple to yellow",
+  "description": "Scale from purple to yellow following the heat",
+  "example": "e.g.: a cat walking across a kitchen floor at night",
+  "synonyms": [
+   "thermal camera",
+   "infrared heat map"
+  ]
+ },
+ "astrophotography": {
+  "name": "Astrophotography",
+  "use": "nebulae and stardust",
+  "description": "Nebulae, dust and diffraction spikes",
+  "example": "e.g.: a glowing nebula above a desert observatory",
+  "synonyms": [
+   "nebula photo",
+   "deep sky"
+  ]
+ },
+ "norse-jewellery": {
+  "name": "Norse jewellery",
+  "use": "openwork Viking silver",
+  "description": "Openwork Viking silver: a ribbon beast interlacing in thin rings",
+  "example": "e.g.: a coiled beast biting its own tail",
+  "synonyms": [
+   "Viking jewellery",
+   "Urnes brooch",
+   "Viking silver"
+  ]
+ },
+ "islamic-geometry": {
+  "name": "Islamic geometry",
+  "use": "stars and interlaces in tiles",
+  "description": "Interlaced stars and polygons in glazed tesserae",
+  "example": "e.g.: a palace courtyard wall with a small fountain in front",
+  "synonyms": [
+   "zellige",
+   "zellij",
+   "Moorish geometry",
+   "Moroccan mosaic",
+   "geometric arabesque"
+  ]
+ },
+ "tingatinga": {
+  "name": "Tingatinga",
+  "use": "round dotted animals",
+  "description": "Round animals in bicycle enamel, dots and blended grounds",
+  "example": "e.g.: a leopard and two birds under an acacia",
+  "synonyms": [
+   "Tinga Tinga",
+   "Tanzanian art",
+   "Tanzanian painting",
+   "East African painting"
+  ]
+ },
+ "calaveras": {
+  "name": "Calaveras",
+  "use": "partying skeletons, engraved",
+  "description": "Partying skeletons engraved for broadsides, black and white",
+  "example": "e.g.: an elegant skeleton couple dancing with a guitar player",
+  "synonyms": [
+   "Posada",
+   "José Guadalupe Posada",
+   "Día de Muertos",
+   "Mexican engraving",
+   "calavera"
+  ]
+ },
+ "czechoslovak-picture-books": {
+  "name": "Czechoslovak picture books",
+  "use": "poetic collage, round heads",
+  "description": "Watercolor and poetic collage, round figures, dirty tints",
+  "example": "e.g.: children skating on a village pond with a dog",
+  "synonyms": [
+   "Czech picture book",
+   "Czechoslovak children's book",
+   "Czech children's books"
+  ]
+ },
+ "illustrated-cutaway": {
+  "name": "Illustrated cutaway",
+  "use": "revealed interiors, magazine style",
+  "description": "Ships, castles and engines cut open to show the inside",
+  "example": "e.g.: a submarine under the sea with its crew at work inside",
+  "synonyms": [
+   "cutaway",
+   "cutaway illustration",
+   "technical cutaway",
+   "cross-section illustration"
+  ]
+ },
+ "expressionist-argentine-comic": {
+  "name": "Expressionist Argentine comic",
+  "use": "collage, scratches and blots",
+  "description": "Scratched blacks, collage and blots in the manner of Breccia, horror and politics",
+  "example": "e.g.: a man in a raincoat entering an abandoned house",
+  "synonyms": [
+   "Breccia",
+   "Alberto Breccia",
+   "Argentine comic",
+   "historieta argentina"
+  ]
+ },
+ "animation-in-the-fog": {
+  "name": "Animation in the fog",
+  "use": "fog, milky light",
+  "description": "Layers of glass and haze, paper figurines, milky light",
+  "example": "e.g.: one small owl in a misty meadow at night",
+  "synonyms": [
+   "Norstein",
+   "Yuri Norstein",
+   "Norstein animation",
+   "glass layer animation"
+  ]
+ },
+ "tin-toy": {
+  "name": "Tin toy",
+  "use": "lithographed clockwork tin",
+  "description": "Lithographed tin, clockwork robots and toy cars",
+  "example": "e.g.: a toy robot standing with a key in its back and sparks in its chest",
+  "synonyms": [
+   "vintage tin toy",
+   "tin robot",
+   "lithographed tin",
+   "tin toys"
+  ]
+ },
+ "hand-coloured-photo": {
+  "name": "Hand-coloured photo",
+  "use": "sepia with soft tints",
+  "description": "Albumen prints with soft brushed tints, Yokohama",
+  "example": "e.g.: an empty street of wooden shops leading to a distant snowy mountain",
+  "synonyms": [
+   "hand-colored photograph",
+   "hand-tinted photo",
+   "Yokohama photography"
+  ]
+ },
+ "german-expressionist-cinema": {
+  "name": "German Expressionist cinema",
+  "use": "crooked sets, sharp shadows",
+  "description": "Crooked painted sets, sharp shadows, heavy make-up",
+  "example": "e.g.: an actor as a sleepwalker crossing a stage set of crooked rooftops",
+  "synonyms": [
+   "Caligari",
+   "expressionist cinema",
+   "German expressionist film",
+   "German silent film"
+  ]
+ },
+ "3d-anaglyph": {
+  "name": "3D anaglyph",
+  "use": "offset red and cyan",
+  "description": "Offset double image in red and cyan",
+  "example": "e.g.: a dinosaur skeleton in a museum hall reaching toward the viewer",
+  "synonyms": [
+   "anaglyph",
+   "anaglyph 3D",
+   "red cyan 3D photo",
+   "3D glasses"
+  ]
+ },
+ "electron-microscope": {
+  "name": "Electron microscope",
+  "use": "extreme magnification, reliefs",
+  "description": "Magnified alien surfaces, grey or false colours",
+  "example": "e.g.: the head of a fly seen from the front",
+  "synonyms": [
+   "SEM",
+   "scanning electron microscope",
+   "electron micrograph",
+   "microscope"
+  ]
+ },
+ "arabic-calligraphy": {
+  "name": "Arabic calligraphy",
+  "use": "letters forming a figure",
+  "description": "The subject formed by interlaced Arabic letters, black ink and gold",
+  "example": "e.g.: a standing bird in profile with a beak and a long raised tail",
+  "synonyms": [
+   "Islamic calligraphy",
+   "Ottoman calligraphy",
+   "Arabic calligram",
+   "zoomorphic calligraphy"
+  ]
+ },
+ "marbled-paper": {
+  "name": "Marbled paper",
+  "use": "colours floating in veins",
+  "description": "Floating colours: veins, combs, flowers",
+  "example": "e.g.: a single big tulip flower on a curved stem with two long leaves",
+  "synonyms": [
+   "ebru",
+   "paper marbling",
+   "marbling"
+  ]
+ },
+ "bauhaus": {
+  "name": "Bauhaus",
+  "use": "circles, triangles and diagonals",
+  "description": "Circles, triangles and bars, red blue yellow and black, much emptiness",
+  "example": "e.g.: a teapot next to a table lamp on a table",
+  "synonyms": [
+   "Bauhaus style",
+   "Herbert Bayer",
+   "Joost Schmidt",
+   "Bauhaus school"
+  ]
+ },
+ "mucha": {
+  "name": "Mucha",
+  "use": "arabesques, halo and old gold",
+  "description": "Decorative panel in the manner of Alphonse Mucha: soft outlines, arabesques, ornamental disc, pastel colours and gold",
+  "example": "e.g.: a woman with long flowing hair holding white lilies",
+  "synonyms": [
+   "Alphonse Mucha",
+   "Alfons Mucha",
+   "Mucha style"
+  ]
+ },
+ "orphism": {
+  "name": "Orphism",
+  "use": "discs of colour, Delaunay",
+  "description": "The subject breaks up into discs and arcs of pure colour, in the manner of Delaunay",
+  "example": "e.g.: a tall iron tower rising over city rooftops",
+  "synonyms": [
+   "Orphic cubism",
+   "Robert Delaunay",
+   "Sonia Delaunay",
+   "Delaunay"
+  ]
+ },
+ "tonalism": {
+  "name": "Tonalism",
+  "use": "mist and few tones, Whistler",
+  "description": "Very thin glazes, silhouettes in the haze, harmonies of grey and blue, in the manner of Whistler",
+  "example": "e.g.: a wooden bridge over a river at dusk with a small boat",
+  "synonyms": [
+   "tonalist",
+   "James Whistler",
+   "Whistler",
+   "Whistler nocturne"
+  ]
+ },
+ "rinpa": {
+  "name": "Rinpa",
+  "use": "gold leaf, Japanese screens",
+  "description": "Simple rhythmic shapes on gold leaf, mineral greens and blues, in the manner of Korin",
+  "example": "e.g.: blue irises growing along a winding stream",
+  "synonyms": [
+   "Rimpa",
+   "Rinpa school",
+   "Ogata Korin",
+   "Korin",
+   "golden Japanese screen"
+  ]
+ },
+ "nihonga": {
+  "name": "Nihonga",
+  "use": "Japanese mineral pigments",
+  "description": "Modern Japanese painting on silk: grainy pigments, misty gradations, thin outlines",
+  "example": "e.g.: a white heron standing under a willow tree",
+  "synonyms": [
+   "nihonga painting",
+   "Yokoyama Taikan"
+  ]
+ },
+ "aeropainting": {
+  "name": "Aeropainting",
+  "use": "futurism from above",
+  "description": "The scene seen in a nosedive, rotating perspectives and blades of light, in the manner of Crali",
+  "example": "e.g.: a dense city seen from a diving aeroplane",
+  "synonyms": [
+   "futurist aeropainting",
+   "Tullio Crali",
+   "Crali",
+   "Gerardo Dottori"
+  ]
+ },
+ "cubo-futurism": {
+  "name": "Cubo-Futurism",
+  "use": "Russian cones and cylinders",
+  "description": "The subject rebuilt with moving metal cones and cylinders, in the manner of Popova",
+  "example": "e.g.: a knife grinder working at his wheel",
+  "synonyms": [
+   "cubofuturism",
+   "Russian cubo-futurism",
+   "Lyubov Popova",
+   "Popova"
+  ]
+ },
+ "harlem-renaissance": {
+  "name": "Harlem Renaissance",
+  "use": "silhouettes and circles of light",
+  "description": "Profile silhouettes crossed by concentric circles of light, soft tones, in the manner of Aaron Douglas",
+  "example": "e.g.: a saxophone player among skyscrapers",
+  "synonyms": [
+   "Aaron Douglas",
+   "Harlem art"
+  ]
+ },
+ "group-of-seven": {
+  "name": "Group of Seven",
+  "use": "Canadian landscapes",
+  "description": "Broad separate brushstrokes, rhythmic masses, orange and northern blue, in the manner of Tom Thomson",
+  "example": "e.g.: a lone pine bent by the wind beside a lake",
+  "synonyms": [
+   "Tom Thomson",
+   "Lawren Harris",
+   "Canadian painting"
+  ]
+ },
+ "fairy-painting": {
+  "name": "Fairy painting",
+  "use": "minute Victorian fairy tale",
+  "description": "Very minute details, moonlight and insect scale, in the manner of Richard Dadd",
+  "example": "e.g.: tiny elves feasting under a mushroom",
+  "synonyms": [
+   "Victorian fairy painting",
+   "Richard Dadd",
+   "John Anster Fitzgerald"
+  ]
+ },
+ "cobra": {
+  "name": "CoBrA",
+  "use": "childlike instinct and colour",
+  "description": "Childlike monstrous shapes, thick blacks, pasty colour, in the manner of Karel Appel",
+  "example": "e.g.: a cat and a parrot quarrelling",
+  "synonyms": [
+   "COBRA art",
+   "CoBrA group",
+   "Karel Appel",
+   "Asger Jorn"
+  ]
+ },
+ "basquiat": {
+  "name": "Basquiat",
+  "use": "street neo-expressionism",
+  "description": "Nervous oil-stick marks, skulls, crowns, layers erased and repainted",
+  "example": "e.g.: a boxer with raised arms",
+  "synonyms": [
+   "Jean-Michel Basquiat",
+   "neo-expressionism"
+  ]
+ },
+ "henri-rousseau": {
+  "name": "Henri Rousseau",
+  "use": "enchanted jungles",
+  "description": "Crisp outlines, leaves one by one, dozens of greens and dreamlike silence",
+  "example": "e.g.: a tiger prowling through a jungle under the moon",
+  "synonyms": [
+   "Le Douanier Rousseau",
+   "Douanier Rousseau"
+  ]
+ },
+ "hammershoi": {
+  "name": "Hammershøi",
+  "use": "grey interiors and silence",
+  "description": "Pearl greys, cold side light, bare geometry and great silence",
+  "example": "e.g.: a woman in a dark dress standing beside a table with a bowl",
+  "synonyms": [
+   "Vilhelm Hammershøi",
+   "Hammershoi",
+   "Vilhelm Hammershoi"
+  ]
+ },
+ "hilma-af-klint": {
+  "name": "Hilma af Klint",
+  "use": "spirals and symbols",
+  "description": "The subject becomes a diagram of spirals, petals and circles in pastel tints",
+  "example": "e.g.: two swans facing each other",
+  "synonyms": [
+   "af Klint"
+  ]
+ },
+ "hundertwasser": {
+  "name": "Hundertwasser",
+  "use": "spirals and crooked lines",
+  "description": "Wavy bands, spirals and bright colours with gold and silver leaf",
+  "example": "e.g.: crooked houses with trees growing on their roofs",
+  "synonyms": [
+   "Friedensreich Hundertwasser"
+  ]
+ },
+ "frida-kahlo": {
+  "name": "Frida Kahlo",
+  "use": "symbols and frontal portrait",
+  "description": "Solemn frontal presentation, surreal symbols, Mexican colours",
+  "example": "e.g.: a woman in an embroidered shawl with a small monkey on her shoulder",
+  "synonyms": [
+   "Kahlo"
+  ]
+ },
+ "cuzco-school": {
+  "name": "Cuzco School",
+  "use": "gilded Andean baroque",
+  "description": "Andean baroque: frontal figures covered in gold leaf embroidery, dark grounds",
+  "example": "e.g.: an archangel wearing a feathered hat and wide lace sleeves",
+  "synonyms": [
+   "Escuela Cusqueña",
+   "Cusco painting",
+   "Andean baroque"
+  ]
+ },
+ "depero": {
+  "name": "Depero",
+  "use": "futurist advertising",
+  "description": "The subject becomes a mechanical puppet in blocks, flat colours and zigzags",
+  "example": "e.g.: a waiter carrying a tray with a bottle",
+  "synonyms": [
+   "Fortunato Depero"
+  ]
+ },
+ "superflat": {
+  "name": "Superflat",
+  "use": "Japanese pop, Murakami",
+  "description": "Everything flat and very glossy, huge eyes, multiplied patterns, in the manner of Murakami",
+  "example": "e.g.: a panda surrounded by smiling daisies",
+  "synonyms": [
+   "Takashi Murakami",
+   "Murakami",
+   "super flat"
+  ]
+ },
+ "high-contrast-noir": {
+  "name": "High contrast noir",
+  "use": "Sin City black and white",
+  "description": "Only full black and white, shapes cut by the light, at most a touch of red",
+  "example": "e.g.: a man in a trench coat walking in heavy rain",
+  "synonyms": [
+   "Sin City",
+   "Frank Miller",
+   "noir comic"
+  ]
+ },
+ "mignola": {
+  "name": "Mignola",
+  "use": "full blacks and angular shapes",
+  "description": "Large full blacks, angular shapes, dull colours and a single red, Hellboy style",
+  "example": "e.g.: an armoured knight standing before an old crypt",
+  "synonyms": [
+   "Mike Mignola",
+   "Hellboy"
+  ]
+ },
+ "toppi": {
+  "name": "Toppi",
+  "use": "hatching and broken pages",
+  "description": "Very dense textures of marks, jagged shapes and huge whites, in the manner of Sergio Toppi",
+  "example": "e.g.: an old warrior wrapped in a heavy cloak",
+  "synonyms": [
+   "Sergio Toppi"
+  ]
+ },
+ "crepax": {
+  "name": "Crepax",
+  "use": "1960s elegance, Valentina",
+  "description": "Long elegant line, page broken into close details, 1960s",
+  "example": "e.g.: a woman in a mod coat taking a photograph with a camera",
+  "synonyms": [
+   "Guido Crepax",
+   "Crepax's Valentina"
+  ]
+ },
+ "shadow-puppets": {
+  "name": "Shadow puppets",
+  "use": "animated silhouettes, Lotte Reiniger",
+  "description": "Very fine cut-out black silhouettes on backlit tissue paper",
+  "example": "e.g.: a prince riding a flying horse above a domed palace",
+  "synonyms": [
+   "shadow play",
+   "shadow theatre",
+   "Lotte Reiniger",
+   "silhouette animation"
+  ]
+ },
+ "irezumi": {
+  "name": "Irezumi",
+  "use": "Japanese tattoo",
+  "description": "Bold black outlines, bokashi shading, curves that follow the body, wind bars",
+  "example": "e.g.: a koi carp swimming upstream among maple leaves",
+  "synonyms": [
+   "Japanese tattoo",
+   "horimono"
+  ]
+ },
+ "fileteado": {
+  "name": "Fileteado",
+  "use": "Buenos Aires decoration",
+  "description": "Scrolls, ribbons and flowers in glossy enamel with a raised effect, perfect symmetry",
+  "example": "e.g.: a couple dancing tango",
+  "synonyms": [
+   "fileteado porteño",
+   "filete porteño"
+  ]
+ },
+ "kintsugi": {
+  "name": "Kintsugi",
+  "use": "cracks mended in gold",
+  "description": "The subject in broken ceramic put back together with raised veins of gold",
+  "example": "e.g.: a sitting fox",
+  "synonyms": [
+   "kintsukuroi",
+   "gold-mended ceramic",
+   "golden cracks"
+  ]
+ },
+ "cloisonne-enamel": {
+  "name": "Cloisonné enamel",
+  "use": "cells of gilt wire",
+  "description": "Gilt wires enclosing cells of glossy enamel, turquoise and lapis lazuli",
+  "example": "e.g.: two cranes among peonies",
+  "synonyms": [
+   "cloisonné",
+   "cloisonne enamel",
+   "shippo"
+  ]
+ },
+ "sashiko": {
+  "name": "Sashiko",
+  "use": "white stitches on indigo",
+  "description": "Everything drawn in white running stitch on indigo cotton, with geometric patterns",
+  "example": "e.g.: Mount Fuji and a small fishing boat",
+  "synonyms": [
+   "sashiko embroidery",
+   "Japanese boro"
+  ]
+ },
+ "ikat": {
+  "name": "Ikat",
+  "use": "silk with blurred outlines",
+  "description": "Silk fabric with large symmetrical patterns whose edges blur along the threads",
+  "example": "e.g.: pomegranates and peacocks",
+  "synonyms": [
+   "ikat textile",
+   "Uzbek ikat",
+   "adras"
+  ]
+ },
+ "suzani": {
+  "name": "Suzani",
+  "use": "Uzbek medallion embroidery",
+  "description": "Silk embroidery with rosettes, vines and dense stitches on light cotton",
+  "example": "e.g.: a teapot and cups among flowers",
+  "synonyms": [
+   "suzani embroidery",
+   "Uzbek embroidery"
+  ]
+ },
+ "khokhloma": {
+  "name": "Khokhloma",
+  "use": "Russian red, black and gold",
+  "description": "Curls painted in red, black and gold on lacquered wood",
+  "example": "e.g.: a firebird with a long tail",
+  "synonyms": [
+   "Khokhloma painting",
+   "Russian lacquered wood"
+  ]
+ },
+ "wycinanki": {
+  "name": "Wycinanki",
+  "use": "Polish paper cutouts",
+  "description": "Layers of cut and glued coloured paper, serrated edges, symmetry",
+  "example": "e.g.: two roosters beside a vase of flowers",
+  "synonyms": [
+   "Polish paper cut",
+   "Łowicz cutouts"
+  ]
+ },
+ "toile-de-jouy": {
+  "name": "Toile de Jouy",
+  "use": "pastoral scenes in one colour",
+  "description": "Small islands engraved in fine strokes in a single colour on cream cotton, repeated as fabric",
+  "example": "e.g.: a couple picnicking beside a swing under an old tree",
+  "synonyms": [
+   "toile",
+   "toile fabric"
+  ]
+ },
+ "plush": {
+  "name": "Plush",
+  "use": "everything in soft fur",
+  "description": "The subject and everything else sewn in soft fur, with seams and shiny eyes",
+  "example": "e.g.: a little dragon in a forest",
+  "synonyms": [
+   "plush toy",
+   "stuffed toy"
+  ]
+ },
+ "glitch": {
+  "name": "Glitch",
+  "use": "digital errors",
+  "description": "Shifted bands, separated colour channels, dragged pixels, noise lines",
+  "example": "e.g.: the bust of a classical statue",
+  "synonyms": [
+   "glitch art",
+   "datamosh",
+   "datamoshing",
+   "glitch effect"
+  ]
+ },
+ "ascii-art": {
+  "name": "ASCII art",
+  "use": "image made of characters",
+  "description": "The subject drawn with green letters and signs on a black screen",
+  "example": "e.g.: the face of a cat",
+  "synonyms": [
+   "ASCII",
+   "text art",
+   "terminal characters"
+  ]
+ },
+ "1-bit-dithering": {
+  "name": "1-bit dithering",
+  "use": "old computer black and white",
+  "description": "Only black and white pixels, greys made of chequerboard dots",
+  "example": "e.g.: a lighthouse on a cliff above the sea",
+  "synonyms": [
+   "dithering",
+   "1-bit",
+   "1 bit",
+   "1-bit pixel art",
+   "1984 Macintosh graphics"
+  ]
+ },
+ "liquid-metal": {
+  "name": "Liquid metal",
+  "use": "fluid Y2K chrome",
+  "description": "The subject melted into fluid chrome, crisp reflections and pale blue and lilac iridescence",
+  "example": "e.g.: a butterfly with open wings",
+  "synonyms": [
+   "liquid chrome",
+   "Y2K chrome",
+   "molten chrome"
+  ]
+ },
+ "rural-science-fiction": {
+  "name": "Rural science fiction",
+  "use": "huge machines in the countryside, Stålenhag",
+  "description": "Colossal rusty machines in an ordinary countryside, grey northern light",
+  "example": "e.g.: two children looking at an abandoned giant robot in a snowy field",
+  "synonyms": [
+   "Simon Stålenhag",
+   "Stålenhag",
+   "Stalenhag",
+   "Simon Stalenhag",
+   "Tales from the Loop"
+  ]
+ }
+}

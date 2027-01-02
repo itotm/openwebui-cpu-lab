@@ -1,0 +1,88 @@
+"""
+title: Export files
+description: Saves the code blocks of this message as files (Mermaid and Graphviz as SVG, PNG and source; charts as HTML, SVG, PNG; SVG, HTML, code) plus the message as Markdown and PDF, with a download panel.
+version: 0.1.0
+icon_url: @ICON@
+"""
+
+# Azione di Open WebUI (pulsante sotto ogni risposta)
+
+import base64
+import html
+import json
+import re
+import time
+
+import aiohttp
+from pydantic import BaseModel, Field
+
+@COMMON@
+
+class Action:
+    class Valves(BaseModel):
+        terminal_url: str = Field("@@TERMINAL_URL@@", title="⟦export.open_terminal_address⟧")
+        terminal_key: str = Field("", title="⟦export.open_terminal_key⟧")
+        folder: str = Field("/home/user/documents", title="⟦export.jobs_folder_container⟧")
+        pdf: bool = Field(True, title="⟦export.also_pdf_message⟧")
+        where: str = Field("@@WHERE@@", title="⟦export.label_folder_panel_empty_do_not⟧")
+        home_host: str = Field("@@HOME_HOST@@", title="⟦export.where_terminal_home_user_seen_server⟧")
+
+    def __init__(self):
+        self.valves = self.Valves()
+
+    async def action(self, body: dict, __user__=None, __event_emitter__=None, __metadata__=None, __chat_id__=None):
+        async def status(text, finished=False):
+            if __event_emitter__:
+                await __event_emitter__({"type": "status", "data": {"description": text, "done": finished, "hidden": False}})
+
+        messages = body.get("messages") or []
+        mid = body.get("id")
+        message = next((m for m in messages if m.get("id") == mid), None) or \
+            next((m for m in reversed(messages) if m.get("role") == "assistant"), None)
+        text = (message or {}).get("content") or ""
+        if isinstance(text, list):
+            text = "\n".join(p.get("text", "") for p in text if isinstance(p, dict))
+        text = re.sub(r"<details type=\"(reasoning|tool_calls)\".*?</details>\s*", "", text, flags=re.S).strip()
+        if not text:
+            await status("⟦export.no_text_export⟧", True)
+            return
+        title = "⟦converter.message_2⟧"
+        try:
+            from open_webui.models.chats import Chats
+            chat = await Chats.get_chat_by_id(__chat_id__ or body.get("chat_id"))
+            title = (chat.title if chat else "") or title
+        except Exception:
+            pass
+        folder = f"{self.valves.folder.rstrip('/')}/{time.strftime('%Y%m%d-%H%M%S')}-⟦!documents.export⟧-{_slug(title, '⟦!documents.message⟧')}"
+        await status("⟦export.exporting_files_message⟧")
+        try:
+            headers = {"Authorization": f"Bearer {self.valves.terminal_key}"}
+            async with aiohttp.ClientSession(headers=headers, timeout=aiohttp.ClientTimeout(total=300)) as s:
+                base = self.valves.terminal_url.rstrip("/")
+                job = {"kind": "export", "title": title, "markdown": text, "pdf": self.valves.pdf}
+                async with s.post(f"{base}/files/write", json={"path": f"{folder}/job.json",
+                                                               "content": json.dumps(job, ensure_ascii=False)}) as r:
+                    if r.status != 200:
+                        raise RuntimeError(f"⟦export.writing_failed_http|r=r.status⟧")
+                async with s.post(f"{base}/execute", params={"wait": "240"},
+                                  json={"command": f"python3 /opt/documents/convert.py '{folder}'"}) as r:
+                    outcome = await r.json()
+                output = "".join(e.get("data", "") for e in outcome.get("output", []) if isinstance(e, dict))
+                lines = [x for x in output.splitlines() if x.startswith("RESULT ")]
+                if not lines:
+                    raise RuntimeError(f"⟦export.conversion_not_finished|output=output[-200:]⟧")
+                result = json.loads(lines[-1].removeprefix("RESULT "))
+                if result.get("error"):
+                    raise RuntimeError(result["error"])
+                file = []
+                for f in result["files"]:
+                    async with s.get(f"{base}/files/view", params={"path": f["path"]}) as r:
+                        file.append({**f, "data": await r.read() if f["size"] <= 3 * 1048576 else None})
+        except Exception as e:
+            await status(f"⟦export.export_failed|e=str(e)[:150]⟧", True)
+            return
+        note = "; ".join(result.get("warnings") or [])[:300]
+        page = panel(f"⟦export.files_message|file=len(file)⟧", file, None, folder, note, self.valves.where, self.valves.home_host)
+        if __event_emitter__:
+            await __event_emitter__({"type": "embeds", "data": {"embeds": [page]}})
+        await status(f"⟦export.files_ready|file=len(file)⟧", True)

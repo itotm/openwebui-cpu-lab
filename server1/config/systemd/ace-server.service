@@ -1,16 +1,18 @@
 [Unit]
-Description=ace-server (acestep.cpp, ACE-Step 1.5, modelli in /srv/modelli/musica/acestep)
+Description=ace-server (acestep.cpp, ACE-Step 1.5, models in /srv/models/music/acestep)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 User=user
 Group=user
-Environment=FILI=20
-ExecStart=/home/user/src/acestep.cpp-dea01b4-dreamvae/build/ace-server --host 0.0.0.0 --port 8085 --models /srv/modelli/musica/acestep --adapters /srv/modelli/musica/adapters --max-batch 1
+# acestep.cpp dea01b4 with DreamVAE (vae.h) and the number of threads from ACE_THREADS; standard decoder kept in /srv/models/music/vae-standard
+Environment=ACE_THREADS=20
+ExecStart=/home/user/src/acestep.cpp-dea01b4-dreamvae/build/ace-server --host 0.0.0.0 --port 8085 --models /srv/models/music/acestep --adapters /srv/models/music/adapters --max-batch 1
 Restart=on-failure
 RestartSec=5
 OOMScoreAdjust=800
+# low priority: the chat stays smooth when music and images run together
 Nice=19
 
 [Install]

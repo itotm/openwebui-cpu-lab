@@ -424,7 +424,7 @@ would not fit beside an image model.
 ## Task model
 
 Chat titles, tags and search queries on 30 real chats, with the Italian prompts of
-[shared/comune/owui](../../shared/comune/owui) (`titolo.txt`, `domande.txt`, `tag.txt`):
+[shared/comune/owui](../../shared/common/owui) (`titolo.txt`, `domande.txt`, `tag.txt`):
 
 | Model | Valid JSON | Seconds per request |
 | --- | --- | --- |
@@ -497,7 +497,7 @@ sticker is the wording to try first.
 
 ## Queue
 
-[coda.py](../../shared/comune/servizi/coda.py) with the real models: while an image is drawn, a request to the task model passes in 3 s, and a chat sent
+[coda.py](../../shared/common/services/ai_queue.py) with the real models: while an image is drawn, a request to the task model passes in 3 s, and a chat sent
 after the image waits for its end, in order of arrival.
 
 **A fault found and fixed**: a request body passed on as it arrives lost its `Content-Length`, because the HTTP client sends a stream in

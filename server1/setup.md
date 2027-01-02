@@ -2,7 +2,7 @@
 
 Steps to rebuild this configuration on a Debian 13 machine. Versions are in [software.md](software.md), the layout in
 [architecture.md](architecture.md). Paths are the ones used by the configuration files: the AI services run as the
-user `user` (home `/home/user`), models are in `/srv/modelli`, the Open WebUI stack keeps its data under `/srv`.
+user `user` (home `/home/user`), models are in `/srv/models`, the Open WebUI stack keeps its data under `/srv`.
 In every file, `ai-host` is the address of the machine that runs llama-swap, as seen from the Open WebUI containers.
 
 ## 1. Base packages
@@ -31,9 +31,9 @@ git clone --depth 1 --branch v1.2.0 https://github.com/ggml-org/llama.cpp llama.
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DGGML_LLAMAFILE=ON -DBUILD_SHARED_LIBS=ON -DLLAMA_CURL=OFF \
   && cmake --build build -j $J --target llama-server )
 
-# llama.cpp with the Unlimited-SVG patch published next to the model (/srv/modelli must already hold it)
+# llama.cpp with the Unlimited-SVG patch published next to the model (/srv/models must already hold it)
 git clone --depth 1 --branch v1.1.1 https://github.com/ggml-org/llama.cpp llama.cpp-v1.1.1-svg
-( cd llama.cpp-v1.1.1-svg && git apply /srv/modelli/llm/unlimited-svg/xylolabs/llama.cpp-unlimited-svg.patch \
+( cd llama.cpp-v1.1.1-svg && git apply /srv/models/llm/unlimited-svg/xylolabs/llama.cpp-unlimited-svg.patch \
   && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON && cmake --build build -j $J --target llama-server )
 
 # stable-diffusion.cpp (leejet)
@@ -86,11 +86,11 @@ llama-swap: download the v286 Linux amd64 binary from its
 
 ## 3. Models
 
-Create `/srv/modelli` (readable by `user`) and download every file listed in [models.tsv](models.tsv) to
-`/srv/modelli/<path>` from the origin in the fourth column. Then check them:
+Create `/srv/models` (readable by `user`) and download every file listed in [models.tsv](models.tsv) to
+`/srv/models/<path>` from the origin in the fourth column. Then check them:
 
 ```sh
-awk -F'\t' 'NR > 1 && $3 != "" {print $3 "  /srv/modelli/" $1}' models.tsv | sha256sum -c --quiet
+awk -F'\t' 'NR > 1 && $3 != "" {print $3 "  /srv/models/" $1}' models.tsv | sha256sum -c --quiet
 ```
 
 The few files made locally (Q4_0 image models, the Janas files, one corrected LoRA, the Blues and Reggae adapters) are
@@ -99,27 +99,27 @@ described at the top of [models.md](models.md).
 ## 4. Python services
 
 The services come from [shared/](../shared/README.md): write the values of the machine in
-[server1.json](../shared/macchine/server1.json) (paths, addresses, threads, time zone), then build and check the files. `"LINGUA"` is the language of everything the user reads and writes: `"it"` or `"en"`
+[server1.json](../shared/machines/server1.json) (paths, addresses, threads, time zone), then build and check the files. `"LANGUAGE"` is the language of everything the user reads and writes: `"it"` or `"en"`
 ([details](../shared/README.md#language)).
 
 ```sh
-( cd ../shared && python3 costruisci.py server1 && python3 prove/prova.py --macchina server1 )    # the tests need pydantic, aiohttp, fastapi, pillow, numpy, pyyaml
+( cd ../shared && python3 build.py server1 && python3 prove/run.py --machine server1 )    # the tests need pydantic, aiohttp, fastapi, pillow, numpy, pyyaml
 
 python3 -m venv ~/venv-tts    && ~/venv-tts/bin/pip install kokoro==0.7.16 piper-tts==1.8.0 \
     torch==2.15.0+cpu --extra-index-url https://download.pytorch.org/whl/cpu transformers==5.24.1 onnxruntime==1.32.0 soundfile==0.14.0
-python3 -m venv ~/venv-volti  && ~/venv-volti/bin/pip install insightface==0.7.3 onnxruntime==1.32.0 pillow==13.0.0
-python3 -m venv ~/venv-sfondo && ~/venv-sfondo/bin/pip install rembg==2.0.88 onnxruntime==1.32.0 pillow
-python3 -m venv ~/coda-ai/venv && ~/coda-ai/venv/bin/pip install aiohttp==3.14.5 PyYAML==6.0.5
+python3 -m venv ~/venv-faces  && ~/venv-faces/bin/pip install insightface==0.7.3 onnxruntime==1.32.0 pillow==13.0.0
+python3 -m venv ~/venv-background && ~/venv-background/bin/pip install rembg==2.0.88 onnxruntime==1.32.0 pillow
+python3 -m venv ~/ai-queue/venv && ~/ai-queue/venv/bin/pip install aiohttp==3.14.5 PyYAML==6.0.5
 python3 -m venv ~/venv-stems  && ~/venv-stems/bin/pip install demucs==4.1.0 \
     torch==2.15.0+cpu torchaudio==2.11.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu
 
-mkdir -p ~/voci ~/trascrizione ~/servizio-volti ~/servizio-utilita
-AI=../shared/uscita/server1/ai
-cp $AI/voci/voci_server.py services/voices/audiocpp.json ~/voci/
-cp $AI/trascrizione/trascrizione_server.py services/transcription/audiocpp.json ~/trascrizione/
-cp $AI/coda-ai/coda.py ~/coda-ai/
-cp $AI/servizio-utilita/*.py ~/servizio-utilita/
-cp $AI/servizio-volti/servizio_volti.py ~/servizio-volti/
+mkdir -p ~/voices ~/transcription ~/face-service ~/utility-service
+AI=../shared/output/server1/ai
+cp $AI/voices/voice_server.py services/voices/audiocpp.json ~/voices/
+cp $AI/transcription/transcription_server.py services/transcription/audiocpp.json ~/transcription/
+cp $AI/ai-queue/ai_queue.py ~/ai-queue/
+cp $AI/utility-service/*.py ~/utility-service/
+cp $AI/face-service/face_service.py ~/face-service/
 ```
 
 ## 5. llama-swap and the services (systemd)
@@ -129,13 +129,13 @@ sudo install -d /etc/llama-swap /etc/llama
 sudo cp config/llama-swap/config.yaml /etc/llama-swap/config.yaml
 echo "LLAMA_API_KEY=$(openssl rand -hex 32)" | sudo tee /etc/llama/llama-swap.env > /dev/null
 sudo chmod 600 /etc/llama/llama-swap.env
-sudo cp config/systemd/{llama-swap,coda-ai,ace-server,voci,trascrizione}.service /etc/systemd/system/
+sudo cp config/systemd/{llama-swap,ai-queue,ace-server,voices,transcription}.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now llama-swap coda-ai ace-server voci trascrizione
+sudo systemctl enable --now llama-swap ai-queue ace-server voices transcription
 curl -s -H "Authorization: Bearer <llama-swap key>" http://localhost:8080/v1/models | head
 ```
 
-`coda-ai` is the queue: it answers on port 8080 and passes the requests on to llama-swap on 127.0.0.1:8081
+`ai-queue` is the queue: it answers on port 8080 and passes the requests on to llama-swap on 127.0.0.1:8081
 ([one heavy job at a time](architecture.md#one-heavy-job-at-a-time)). Without it, start llama-swap with `--listen 0.0.0.0:8080`.
 
 The first start loads four models (Gemma 4 26B, E4B and E2B, Qwen3-VL 4B); the others load at the first request. ace-server reads its
@@ -144,9 +144,9 @@ adapters when it starts: restart it after adding one.
 ## 6. Open WebUI stack
 
 ```sh
-sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-webui/esempi /srv/open-webui/stato /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
+sudo install -d -o $USER /srv/open-webui/stack /srv/open-webui/data /srv/open-webui/examples /srv/open-webui/status /srv/open-terminal/home /srv/searxng/config /srv/searxng/cache
 cp config/open-webui/compose.yaml /srv/open-webui/stack/
-cp ../shared/uscita/server1/owui/custom.css /srv/open-webui/
+cp ../shared/output/server1/owui/custom.css /srv/open-webui/
 touch /srv/open-webui/loader.js      # section 7 writes it; without the file the engine would mount a folder in its place
 cp config/open-webui/searxng/settings.yml /srv/searxng/config/     # then set server.secret_key
 sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time zone
@@ -155,28 +155,28 @@ sed -i 's|<TIMEZONE>|Etc/UTC|' /srv/open-webui/stack/compose.yaml    # your time
 printf 'LLAMA_API_KEY=%s\nTERMINAL_API_KEY=%s\n' "<llama-swap key>" "$(openssl rand -hex 32)" > /srv/open-webui/stack/.env
 chmod 600 /srv/open-webui/stack/.env
 
-cp ../shared/uscita/server1/terminale/documenti/converti.py config/open-webui/open-terminal/documenti/     # the document converter
-docker build -t localhost/open-terminal-custom:0.19.3-4 config/open-webui/open-terminal
+cp ../shared/output/server1/terminal/documents/convert.py config/open-webui/open-terminal/documents/     # the document converter
+docker build -t localhost/open-terminal-custom:0.19.3-5 config/open-webui/open-terminal
 cd /srv/open-webui/stack && docker compose up -d
 ```
 
-The commands are written for Docker; the scripts call the engine named by `CONTENITORI` and `PYTHON_PILLOW` in
-[server1.json](../shared/macchine/server1.json), `podman` here: put `docker` there if you use it, and in `CGROUP_CONTAINER` its path.
+The commands are written for Docker; the scripts call the engine named by `CONTAINERS` and `PYTHON_PILLOW` in
+[server1.json](../shared/machines/server1.json), `podman` here: put `docker` there if you use it, and in `CGROUP_CONTAINER` its path.
 
-`/srv/open-webui/esempi` holds the thumbnails that `loader.js` shows beside image models and styles; it can stay empty, and
-[miniature.py](openwebui/admin/catalogo/miniature.py) makes them. The fonts of the Lettering tool
-([list](software.md#fonts-of-the-lettering-tool)) go in `/srv/open-webui/data/caratteri`;
-[lettering_controlla.py](../shared/comune/catalogo/lettering_controlla.py) checks `lettering.json` and copies it there. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
+`/srv/open-webui/examples` holds the thumbnails that `loader.js` shows beside image models and styles; it can stay empty, and
+[thumbnails.py](openwebui/admin/catalog/thumbnails.py) makes them. The fonts of the Lettering tool
+([list](software.md#fonts-of-the-lettering-tool)) go in `/srv/open-webui/data/fonts`;
+[check_lettering.py](../shared/common/catalog/check_lettering.py) checks `lettering.json` and copies it there. Open WebUI creates its session key in `data/.webui_secret_key` at the first start (`WEBUI_SECRET_KEY_FILE`)
 and keeps logins valid for 52 weeks (`JWT_EXPIRES_IN`).
 
 The status icon needs its service, which runs as the user (no root). Its addresses, the stack `.env` with the key and the cgroup of the
-containers are values of [server1.json](../shared/macchine/server1.json); without the service the icon does not appear and nothing else changes.
+containers are values of [server1.json](../shared/machines/server1.json); without the service the icon does not appear and nothing else changes.
 
 ```sh
-mkdir -p ~/owui/stato ~/.config/systemd/user
-cp ../shared/uscita/server1/owui/stato/stato_ai.py ~/owui/stato/ && cp config/systemd/stato-ai.service ~/.config/systemd/user/
+mkdir -p ~/owui/status ~/.config/systemd/user
+cp ../shared/output/server1/owui/status/ai_status.py ~/owui/status/ && cp config/systemd/ai-status.service ~/.config/systemd/user/
 sudo loginctl enable-linger $USER
-systemctl --user daemon-reload && systemctl --user enable --now stato-ai
+systemctl --user daemon-reload && systemctl --user enable --now ai-status
 ```
 
 Replace `ai-host` in `compose.yaml` with the real address before the first start. List in
@@ -186,36 +186,36 @@ create the admin account.
 ## 7. Open WebUI configuration (through the API)
 
 1. In *Admin Panel → Settings → General* enable API keys; in *Settings → Account* create an API key and save it in
-   `~/.owui-chiave` (mode 600) on the machine that runs the scripts.
+   `~/.owui-key` (mode 600) on the machine that runs the scripts.
 2. The user that runs the scripts needs read access to the stack `.env` and permission to run `docker exec`.
 3. Copy the files built in section 4 into one folder, `~/owui`, with those that only this server has:
 
    ```sh
-   mkdir -p ~/owui && cp -r ../shared/uscita/server1/owui/. ~/owui/ && cp -r openwebui/admin/. ~/owui/
-   cp config/llama-swap/config.yaml ~/owui/catalogo/config.yaml
-   ls /srv/modelli/immagini/lora > ~/owui/catalogo/lora.txt      # styles without their LoRA file are left out
+   mkdir -p ~/owui && cp -r ../shared/output/server1/owui/. ~/owui/ && cp -r openwebui/admin/. ~/owui/
+   cp config/llama-swap/config.yaml ~/owui/catalog/config.yaml
+   ls /srv/models/images/lora > ~/owui/catalog/lora.txt      # styles without their LoRA file are left out
    ```
 
-   `strumenti_immagini.py` writes Images, Retouch and Lettering from one source; Music and Remix are both written by `costruisci.py`. A
-   change is made in [shared/comune](../shared/README.md), then the files are built again.
+   `image_tools.py` writes Images, Retouch and Lettering from one source; Music and Remix are both written by `build.py`. A
+   change is made in [shared/common](../shared/README.md), then the files are built again.
 
 4. Run, in this order, from `~/owui`:
 
    | Script | What it sets |
    |---|---|
    | `python3 owui.py backup` | a copy of the database and the current settings, before any change |
-   | `python3 catalogo/strumenti_immagini.py catalogo/lora.txt` | writes the three image tools and `catalogo/valvole-immagini.json`, which `sito.py` needs |
-   | `python3 strumenti.py` | the ten tools, with their valves |
-   | `python3 funzioni.py` | 🧰 Auto tools, the Images filter (Image button), the switches 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web, current-time filter, Translator filter, "Export files" action |
-   | `python3 filtri/installa_tempi.py` | the ⏱ Timings filter |
-   | `python3 modelli.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector; hidden card of the task model |
-   | `python3 catalogo/alias_config.py --apply --solo-catalogo` | writes in the llama-swap configuration the names of the image menu in your language and with your times; then copy the file where llama-swap reads it |
-   | `python3 catalogo/connessioni.py` | the image connections: one per group of the image-model menu, and the default model |
-   | `bash catalogo/pubblica.sh` | `loader.js` with the hover texts, published with `custom.css` (it uses `podman`: replace it with `docker` if needed) |
-   | `python3 compiti.py` | task model (Gemma 4 E2B) with its title, follow-up and tag prompts, embedding model (EmbeddingGemma 2) |
-   | `python3 voci_owui.py` | text-to-speech: voice service, model `voci`, default voice |
+   | `python3 catalog/image_tools.py catalog/lora.txt` | writes the three image tools and `catalog/image-valves.json`, which `site_settings.py` needs |
+   | `python3 tools.py` | the ten tools, with their valves |
+   | `python3 functions.py` | 🧰 Auto tools, the Images filter (Image button), the switches 🪄 Retouch, 🔤 Lettering, 📄 Documents and 🌐 Web, current-time filter, Translator filter, "Export files" action |
+   | `python3 filters/install_response_times.py` | the ⏱ Timings filter |
+   | `python3 models.py` | chat model cards: names, descriptions, tags, capabilities, context, default model, order, system prompt, reasoning selector; hidden card of the task model |
+   | `python3 catalog/alias_config.py --apply --catalog-only` | writes in the llama-swap configuration the names of the image menu in your language and with your times; then copy the file where llama-swap reads it |
+   | `python3 catalog/connections.py` | the image connections: one per group of the image-model menu, and the default model |
+   | `bash catalog/publish.sh` | `loader.js` with the hover texts, published with `custom.css` (it uses `podman`: replace it with `docker` if needed) |
+   | `python3 tasks.py` | task model (Gemma 4 E2B) with its title, follow-up and tag prompts, embedding model (EmbeddingGemma 2) |
+   | `python3 voices_owui.py` | text-to-speech: voice service, model `voices`, default voice |
 
-5. Optional: [guida_strumenti.py](../shared/comune/guide/guida_strumenti.py) (the built copy is in `uscita/server1/owui/`) writes the in-app tool guide from the tools'
+5. Optional: [tool_guide.py](../shared/common/guides/tool_guide.py) (the built copy is in `uscita/server1/owui/`) writes the in-app tool guide from the tools'
    valves; it runs inside the open-webui container and its output is pasted into a Note.
 
 6. In *Admin Panel → Settings → Images* set the size to `768x768`: a 4:3 image comes out at 880×672.
@@ -224,11 +224,11 @@ create the admin account.
 
 The times in the menu names are part of the llama-swap aliases, so they change together:
 
-1. [miniature.py](openwebui/admin/catalogo/miniature.py) (where llama-swap runs) makes one image per entry at the area
-   of 768×768, saves the thumbnails and writes the seconds in `esempi.json`; the whole menu takes most of a day.
-2. [aggiorna_tempi.py](openwebui/admin/catalogo/aggiorna_tempi.py) `esempi.json` copies the seconds into `tempi.json`.
-3. Write the aliases given by `catalogo_immagini.alias_voce(entry)` into the `img-*` entries of the llama-swap
-   configuration and copy the file again to `~/owui/catalogo/config.yaml`.
-4. Run again `strumenti_immagini.py`, `strumenti.py`, `connessioni.py` and `pubblica.sh`.
+1. [thumbnails.py](openwebui/admin/catalog/thumbnails.py) (where llama-swap runs) makes one image per entry at the area
+   of 768×768, saves the thumbnails and writes the seconds in `examples.json`; the whole menu takes most of a day.
+2. [update_times.py](openwebui/admin/catalog/update_times.py) `examples.json` copies the seconds into `times.json`.
+3. Write the aliases given by `image_catalog.alias_voce(entry)` into the `img-*` entries of the llama-swap
+   configuration and copy the file again to `~/owui/catalog/config.yaml`.
+4. Run again `image_tools.py`, `tools.py`, `connections.py` and `publish.sh`.
 
 Every script can be run again: it updates what already exists.

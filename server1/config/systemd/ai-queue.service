@@ -1,0 +1,17 @@
+[Unit]
+Description=Single queue in front of llama-swap: one heavy job at a time (8080 -> 127.0.0.1:8081)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=user
+Group=user
+EnvironmentFile=/etc/llama/llama-swap.env
+ExecStart=/home/user/ai-queue/venv/bin/python -u /home/user/ai-queue/ai_queue.py --port 8080 --swap http://127.0.0.1:8081 --config /etc/llama-swap/config.yaml --history /home/user/ai-queue/history.db
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+OOMScoreAdjust=-200
+
+[Install]
+WantedBy=multi-user.target

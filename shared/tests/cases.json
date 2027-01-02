@@ -1,0 +1,414 @@
+{
+ "auto_tools": {
+  "_correct": [
+   {
+    "with": [
+     ["retouch"],
+     "@",
+     "[attached: image]"
+    ],
+    "expected": ["image"],
+    "it": ["Metti un cappello rosso all'uomo di questa foto.", "togli gli occhiali", "aggiungi un gatto accanto", "cambia il vestito in uno blu", "rendi la foto più gialla"],
+    "en": ["Put a red hat on the man in this photo.", "remove the glasses", "add a cat next to him", "change the dress to a blue one", "make the photo more yellow"]
+   },
+   {
+    "with": [
+     ["retouch"],
+     "@",
+     "[attached: image]"
+    ],
+    "expected": ["retouch"],
+    "it": ["Togli lo sfondo da questa foto.", "Allarga questa foto a destra e a sinistra.", "Ingrandisci questa foto.", "sistema la mano", "trasformala in svg", "migliora la qualità", "ritaglia la persona"],
+    "en": ["Remove the background from this photo.", "Extend this photo to the left and right.", "Upscale this photo.", "fix the hand", "turn it into an svg", "improve the quality", "cut out the person"]
+   },
+   {
+    "with": [
+     ["image"],
+     "@",
+     ""
+    ],
+    "expected": ["lettering"],
+    "it": ["Progetto di una macchina per sbucciare le uova", "fammi il progetto di un aspirapolvere a pedali"],
+    "en": ["Project of a machine for peeling eggs", "make me the project of a pedal-powered vacuum cleaner"]
+   },
+   {
+    "with": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "expected": ["web"],
+    "it": ["cerca sul web le novità sui treni", "cerca online il prezzo del rame"],
+    "en": ["search the web for train news", "look up the price of copper online"]
+   },
+   {
+    "with": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "expected": ["answer"],
+    "it": ["come si cerca sul web?", "quanto è alto il monte Bianco?", "ciao, come va?"],
+    "en": ["how do I search the web?", "how tall is Mont Blanc?", "hi, how are you?"]
+   },
+   {
+    "with": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "expected": ["documents"],
+    "it": ["fammi un diagramma di flusso della procedura di reso", "fammi un file excel con la tabella"],
+    "en": ["make me a flowchart of the returns procedure", "make me an excel file with the table"]
+   },
+   {
+    "with": [
+     ["answer"],
+     "@",
+     ""
+    ],
+    "expected": ["lettering"],
+    "it": ["vista esplosa di un orologio da taschino"],
+    "en": ["exploded view of a pocket watch"]
+   }
+  ],
+  "_asks_letterings": [
+   {
+    "with": ["@"],
+    "expected": true,
+    "it": ["aggiungi la scritta BUONE FESTE", "un cartello con scritto APERTO"],
+    "en": ["add the words HAPPY HOLIDAYS", "a sign that says OPEN"]
+   },
+   {
+    "with": ["@"],
+    "expected": false,
+    "it": ["un gatto sul divano", "disegna una barca a vela"],
+    "en": ["a cat on the sofa", "draw a sailing boat"]
+   }
+  ]
+ },
+ "images": {
+  "_not_english": [
+   {
+    "with": ["@"],
+    "expected": true,
+    "it": ["un gatto rosso che dorme sul divano della nonna"],
+    "en": ["un gatto rosso che dorme sul divano della nonna", "un gato rojo que duerme en el sofá con los niños", "ein roter Kater auf dem Sofa und eine Lampe"]
+   },
+   {
+    "with": ["@"],
+    "expected": false,
+    "it": ["a red cat sleeping on the sofa, soft light"],
+    "en": ["a red cat sleeping on the sofa in Piazza della Signoria", "a poster of the Día de los Muertos with a skull and flowers", "red cat, no background, soft light"]
+   }
+  ],
+  "_ratio": [
+   {
+    "with": ["@"],
+    "expected": [16.0, 9.0],
+    "it": ["16:9", "16x9"],
+    "en": ["16:9", "16 x 9"]
+   },
+   {
+    "with": ["@"],
+    "direction": "alto",
+    "it": ["verticale"],
+    "en": ["portrait", "vertical"]
+   },
+   {
+    "with": ["@"],
+    "direction": "largo",
+    "it": ["orizzontale"],
+    "en": ["landscape", "horizontal"]
+   }
+  ],
+  "_size_level": [
+   {
+    "with": ["@"],
+    "expected": "piccola",
+    "it": ["piccola"],
+    "en": ["small"]
+   },
+   {
+    "with": ["@"],
+    "expected": "media",
+    "it": ["media · circa 768×768"],
+    "en": ["medium · about 768×768"]
+   },
+   {
+    "with": ["@"],
+    "expected": "grande",
+    "it": ["grande"],
+    "en": ["large"]
+   },
+   {
+    "with": ["@"],
+    "expected": "bozza",
+    "it": ["bozza"],
+    "en": ["draft"]
+   }
+  ],
+  "_shape_and_measure": [
+   {
+    "with": ["@", "draft"],
+    "expected": "9:16 draft",
+    "it": ["9:16"],
+    "en": ["9:16"]
+   },
+   {
+    "with": ["@", "1536x1024"],
+    "expected": "1536x1024",
+    "it": ["orizzontale"],
+    "en": ["landscape"]
+   },
+   {
+    "with": ["@", ""],
+    "expected": "16:9",
+    "it": ["16:9"],
+    "en": ["16:9"]
+   }
+  ],
+  "_decide_draft": [
+   {
+    "with": ["", null, "@"],
+    "expected": true,
+    "it": ["un gatto, in bozza", "fammi una bozza veloce di un drago"],
+    "en": ["a cat, as a draft", "make me a quick draft of a dragon"]
+   },
+   {
+    "with": ["", null, "@"],
+    "expected": false,
+    "it": ["un gatto sul tetto", "niente bozza, un gatto sul tetto"],
+    "en": ["a cat on the roof", "not a draft, a cat on the roof"]
+   }
+  ],
+  "_place_from_message": [
+   {
+    "with": ["@"],
+    "expected": "bottom",
+    "it": ["scrivici sotto CIAO", "con la scritta CIAO in basso"],
+    "en": ["write below HELLO", "with the words HELLO at the bottom"]
+   },
+   {
+    "with": ["@"],
+    "expected": "",
+    "it": ["scrivi CIAO sotto il gatto", "un gatto sul tetto"],
+    "en": ["write HELLO under the cat", "a cat on the roof"]
+   }
+  ],
+  "_simple_position": [
+   {
+    "with": ["@"],
+    "expected": "top",
+    "it": ["in alto", "top"],
+    "en": ["at the top", "top"]
+   },
+   {
+    "with": ["@"],
+    "expected": null,
+    "it": ["on the shop sign above the door"],
+    "en": ["on the shop sign above the door"]
+   }
+  ],
+  "_wants_simple_title": [
+   {
+    "with": [
+     ["@"],
+     ""
+    ],
+    "expected": true,
+    "it": ["progetto di un trattore, titolo semplice"],
+    "en": ["project of a tractor, simple title"]
+   },
+   {
+    "with": [
+     ["@"],
+     ""
+    ],
+    "expected": false,
+    "it": ["progetto di un trattore", "non voglio un titolo semplice"],
+    "en": ["project of a tractor", "I do not want a simple title"]
+   }
+  ],
+  "_title_place": [
+   {
+    "with": [
+     ["@"]
+    ],
+    "contains": "bottom",
+    "it": ["il titolo in basso"],
+    "en": ["the title at the bottom"]
+   },
+   {
+    "with": [
+     ["@"]
+    ],
+    "expected": "",
+    "it": ["progetto di un trattore"],
+    "en": ["project of a tractor"]
+   }
+  ],
+  "_tone": [
+   {
+    "with": [
+     ["@"]
+    ],
+    "index_": 1,
+    "expected": true,
+    "it": ["progetto buffo di un trattore", "con spiegazioni divertenti"],
+    "en": ["a funny project of a tractor", "with funny explanations"]
+   },
+   {
+    "with": [
+     ["@"]
+    ],
+    "index_": 1,
+    "expected": false,
+    "it": ["progetto serio di un trattore", "progetto di un trattore"],
+    "en": ["a serious project of a tractor", "project of a tractor"]
+   }
+  ],
+  "_wants_box": [
+   {
+    "with": ["@"],
+    "expected": true,
+    "it": ["con un riquadro con le avvertenze"],
+    "en": ["with a box with the warnings"]
+   },
+   {
+    "with": ["@"],
+    "expected": false,
+    "it": ["senza riquadro", "niente riquadro", "senza il riquadro con l'avviso"],
+    "en": ["without the box", "no box", "without the warning box"]
+   }
+  ],
+  "_asked_detail": [
+   {
+    "with": [
+     "@",
+     []
+    ],
+    "expected": false,
+    "it": ["senza dettaglio ingrandito"],
+    "en": ["without an enlarged detail"]
+   },
+   {
+    "with": [
+     "@",
+     []
+    ],
+    "expected": null,
+    "it": ["progetto di un trattore"],
+    "en": ["project of a tractor"]
+   }
+  ],
+  "_generic_title": [
+   {
+    "with": ["@", ""],
+    "expected": true,
+    "it": ["", "Progetto di un trattore"],
+    "en": ["", "Project of a tractor"]
+   },
+   {
+    "with": ["@", "trattore"],
+    "expected": false,
+    "it": ["Trattorix 3000"],
+    "en": ["Tractorix 3000"]
+   }
+  ]
+ },
+ "music": {
+  "_duration_in_message": [
+   {
+    "with": ["@"],
+    "expected": 150,
+    "it": ["una canzone di 2 minuti e 30 secondi", "2 minuti e mezzo", "2m30s"],
+    "en": ["a song of 2 minutes and 30 seconds", "2 minutes and a half", "2m30s"]
+   },
+   {
+    "with": ["@"],
+    "expected": 90,
+    "it": ["un minuto e mezzo", "90 secondi"],
+    "en": ["one minute and a half", "90 seconds"]
+   },
+   {
+    "with": ["@"],
+    "expected": 30,
+    "it": ["mezzo minuto"],
+    "en": ["half a minute", "a track of half a minute"]
+   },
+   {
+    "with": ["@"],
+    "expected": 0,
+    "it": ["una canzone allegra"],
+    "en": ["a cheerful song"]
+   }
+  ],
+  "_key_signature": [
+   {
+    "with": ["@"],
+    "expected": "C major",
+    "it": ["do maggiore", "C major"],
+    "en": ["C major"]
+   },
+   {
+    "with": ["@"],
+    "expected": "A minor",
+    "it": ["la minore"],
+    "en": ["A minor"]
+   }
+  ],
+  "_variant": [
+   {
+    "with": ["@"],
+    "expected": "bozza",
+    "it": ["bozza"],
+    "en": ["draft"]
+   },
+   {
+    "with": ["@"],
+    "expected": "veloce",
+    "it": ["veloce"],
+    "en": ["fast"]
+   },
+   {
+    "with": ["@"],
+    "expected": "",
+    "it": ["chissà"],
+    "en": ["whatever"]
+   }
+  ]
+ },
+ "sounds": {
+  "_looks_italian": [
+   {
+    "with": ["@"],
+    "expected": true,
+    "it": ["il rumore della pioggia sul tetto di una casa"],
+    "en": ["il rumore della pioggia sul tetto di una casa"]
+   },
+   {
+    "with": ["@"],
+    "expected": false,
+    "it": ["rain falling on the roof of a house"],
+    "en": ["rain falling on the roof of a house"]
+   }
+  ]
+ },
+ "translation": {
+  "in_language": [
+   {
+    "with": ["@"],
+    "expected": true,
+    "it": ["Questa è la casa che ho comprato con gli amici."],
+    "en": ["This is the house that I bought with my friends."]
+   },
+   {
+    "with": ["@"],
+    "expected": false,
+    "it": ["This is the house that I bought with my friends."],
+    "en": ["Questa è la casa che ho comprato con gli amici."]
+   }
+  ]
+ }
+}
